@@ -1219,6 +1219,50 @@ Would you like to ignore the error and continue?</source>
             <translation>Стереоскопия</translation>
         </message>
         <message>
+            <source>AMD FSR &amp; Frame Generation</source>
+            <translation>AMD FSR и генерация кадров</translation>
+        </message>
+        <message>
+            <source>AMD FSR Upscaling</source>
+            <translation>Масштабирование AMD FSR</translation>
+        </message>
+        <message>
+            <source>FSR Quality Preset</source>
+            <translation>Пресет качества FSR</translation>
+        </message>
+        <message>
+            <source>Ultra Quality</source>
+            <translation>Ультра-качество</translation>
+        </message>
+        <message>
+            <source>Quality</source>
+            <translation>Качество</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>Баланс</translation>
+        </message>
+        <message>
+            <source>Performance</source>
+            <translation>Производительность</translation>
+        </message>
+        <message>
+            <source>Custom</source>
+            <translation>Пользовательский</translation>
+        </message>
+        <message>
+            <source>FSR RCAS Sharpness</source>
+            <translation>Резкость FSR RCAS</translation>
+        </message>
+        <message>
+            <source>Optical-flow intermediate frame interpolation for 120 Hz monitors (adds ~16.7 ms input latency)</source>
+            <translation>Оптическая интерполяция промежуточного кадра для мониторов 120 Гц (добавляет около 16.7 миллисекунд задержки ввода)</translation>
+        </message>
+        <message>
+            <source>Frame Generation (60 -&gt; 120 FPS, +16.7 ms latency)</source>
+            <translation>Генерация кадров (60 -&gt; 120 FPS, задержка +16.7 миллисекунд)</translation>
+        </message>
+        <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="322" />
             <source>Stereoscopic 3D Mode</source>
             <translation>Стереоскопический режим 3D</translation>
@@ -1365,6 +1409,14 @@ Would you like to ignore the error and continue?</source>
             <location filename="../../src/citra_qt/configuration/configure_general.ui" line="45" />
             <source>Prerelease</source>
             <translation>Пререлиз</translation>
+        </message>
+        <message>
+            <source>Default Update Source</source>
+            <translation>Источник обновлений по умолчанию</translation>
+        </message>
+        <message>
+            <source>Auto (Fastest Mirror)</source>
+            <translation>Авто (быстрое зеркало)</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_general.ui" line="56" />
@@ -4490,7 +4542,7 @@ It is recommended to instead run Azahar using the `open` command, e.g.:
             <location filename="../../src/citra_qt/citra_qt.cpp" line="636" />
             <location filename="../../src/citra_qt/citra_qt.cpp" line="4724" />
             <source>Time taken to emulate a 3DS frame, not counting framelimiting or v-sync. For full-speed emulation this should be at most 16.67 ms.</source>
-            <translation>Время, затрачиваемое на эмуляцию кадра 3DS, без учёта ограничения кадров или вертикальной синхронизации. Для полноскоростной эмуляции это значение должно быть не более 16,67 мс.</translation>
+            <translation>Время, затрачиваемое на эмуляцию кадра 3DS, без учёта ограничения кадров или вертикальной синхронизации. Для полноскоростной эмуляции это значение должно быть не более 16,67 миллисекунды.</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="699" />
@@ -8240,6 +8292,10 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Дата: %1</translation>
         </message>
         <message>
+            <source>Download Source:</source>
+            <translation>Источник скачивания:</translation>
+        </message>
+        <message>
             <source>Release Notes</source>
             <translation>Список изменений</translation>
         </message>
@@ -8277,6 +8333,148 @@ If you wish to clean up the files which were left in the old data location, you 
         <message>
             <source>Version mismatch! Please update to the latest version of STORM 3DS. If the problem persists, contact the room host and ask them to update the server.</source>
             <translation>Несовпадение версий! Обновитесь до последней версии STORM 3DS и попросите хоста обновить сервер.</translation>
+        </message>
+    </context>
+    <context>
+        <name>GMainWindow</name>
+        <message>
+            <source>STORM GAMES WORLD...</source>
+            <translation>Каталог STORM GAMES WORLD...</translation>
+        </message>
+    </context>
+    <context>
+        <name>SgwStoreDialog</name>
+        <message>
+            <source>STORM GAMES WORLD - Nintendo 3DS &amp; New 3DS</source>
+            <translation>STORM GAMES WORLD - Каталог Nintendo 3DS и New 3DS</translation>
+        </message>
+        <message>
+            <source>Search Nintendo 3DS and New Nintendo 3DS games...</source>
+            <translation>Поиск игр Nintendo 3DS и New Nintendo 3DS...</translation>
+        </message>
+        <message>
+            <source>All Platforms</source>
+            <translation>Все платформы</translation>
+        </message>
+        <message>
+            <source>Russian Translations (RUS)</source>
+            <translation>Переводы RUS</translation>
+        </message>
+        <message>
+            <source>Available Updates</source>
+            <translation>Доступные обновления</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Обновить</translation>
+        </message>
+        <message>
+            <source>Title</source>
+            <translation>Название</translation>
+        </message>
+        <message>
+            <source>Platform</source>
+            <translation>Платформа</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>Язык</translation>
+        </message>
+        <message>
+            <source>Region</source>
+            <translation>Регион</translation>
+        </message>
+        <message>
+            <source>Code Name</source>
+            <translation>Кодовое имя</translation>
+        </message>
+        <message>
+            <source>Title ID</source>
+            <translation>Title ID</translation>
+        </message>
+        <message>
+            <source>Translator</source>
+            <translation>Переводчик</translation>
+        </message>
+        <message>
+            <source>Translation Version</source>
+            <translation>Версия перевода</translation>
+        </message>
+        <message>
+            <source>Version</source>
+            <translation>Версия</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Размер</translation>
+        </message>
+        <message>
+            <source>Library Status</source>
+            <translation>Статус в библиотеке</translation>
+        </message>
+        <message>
+            <source>Loading catalog from STORM GAMES WORLD...</source>
+            <translation>Загрузка каталога STORM GAMES WORLD...</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Скачать</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>RUS</source>
+            <translation>RUS</translation>
+        </message>
+        <message>
+            <source>ENG / INT</source>
+            <translation>ENG / INT</translation>
+        </message>
+        <message>
+            <source>Update: %1</source>
+            <translation>Обновление: %1</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Установлено</translation>
+        </message>
+        <message>
+            <source>Available</source>
+            <translation>Доступно</translation>
+        </message>
+        <message>
+            <source>Loaded %1 games (%2 updates found)</source>
+            <translation>Загружено игр: %1 (найдено обновлений: %2)</translation>
+        </message>
+        <message>
+            <source>Update &amp; Replace</source>
+            <translation>Обновить с заменой</translation>
+        </message>
+        <message>
+            <source>Download &amp; Install</source>
+            <translation>Скачать и установить</translation>
+        </message>
+        <message>
+            <source>Select Folder for Nintendo 3DS Games</source>
+            <translation>Выберите папку для игр Nintendo 3DS</translation>
+        </message>
+        <message>
+            <source>Confirm Game Update</source>
+            <translation>Подтверждение обновления игры</translation>
+        </message>
+        <message>
+            <source>Download update for %1?
+
+Old file (%2) will be deleted ONLY after the new file is verified on disk. All Nintendo 3DS saves and quick saves will be preserved.</source>
+            <translation>Скачать обновление для %1?
+
+Старый файл (%2) будет удален ТОЛЬКО после проверки нового файла на диске. Все сохранения и быстрые сохранения Nintendo 3DS будут сохранены.</translation>
+        </message>
+        <message>
+            <source>Preparing download for %1...</source>
+            <translation>Подготовка загрузки %1...</translation>
         </message>
     </context>
 </TS>

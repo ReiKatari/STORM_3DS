@@ -107,20 +107,6 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         runCatching { setPreferencesFromResource(R.xml.pref_general, rootKey) }
-        runCatching { addPreferencesFromResource(R.xml.pref_general_updates) }
-        hideDependentsWhenInactive("github_check_for_updates", "github_update_channel")
-        findPreference<ListPreference>("github_update_channel")?.let { channelPref ->
-            val stableVal = com.storm3ds.emulator.github.GitHubUpdateChannel.STABLE.preferenceValue
-            if (channelPref.value != stableVal) {
-                channelPref.value = stableVal
-            }
-            helper.bindPreferenceSummaryToValue(channelPref)
-        }
-
-        findPreference<Preference>("manual_check_updates")?.setOnPreferenceClickListener {
-            com.storm3ds.emulator.ui.settings.ManualUpdateChecker.checkNow(activity ?: requireContext())
-            true
-        }
 
         findPreference<Preference>("settings_export_json")?.setOnPreferenceClickListener {
             val dateStr = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
@@ -386,8 +372,6 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         updateRewindSummary()
         updateFrameLimitSpeedPreferenceState()
         updateManagePauseMenuSummary()
-        findPreference<Preference>("github_update_channel")?.isVisible =
-            findPreference<SwitchPreference>("github_check_for_updates")?.isChecked ?: true
     }
 
     private fun updateRewindSummary() {

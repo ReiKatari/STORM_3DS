@@ -3,10 +3,14 @@
 // Refer to the misc/licenses/gplv2.txt file included.
 
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
+#include <memory>
 #include <mutex>
 #include <queue>
 #include "common/polyfill_thread.h"
+#include "video_core/renderer_vulkan/vk_fsr.h"
+#include "video_core/renderer_vulkan/vk_fsr3_frame_gen.h"
 #include "video_core/renderer_vulkan/vk_swapchain.h"
 #include "video_core/storm_librashader.h"
 
@@ -33,6 +37,7 @@ struct Frame {
     vk::Semaphore render_ready;
     vk::Fence present_done;
     vk::CommandBuffer cmdbuf;
+    vk::CommandBuffer fg_cmdbuf;
 };
 
 class PresentWindow final {
@@ -101,9 +106,18 @@ private:
     bool blit_supported;
     bool use_present_thread{true};
     bool surface_needs_recreate{false};
-    bool shutting_down{false};
+    std::atomic<bool> shutting_down{false};
     void* last_render_surface{};
     VideoCore::StormLibrashader librashader;
+    std::unique_ptr<FsrUpscaler> fsr_upscaler;
+    std::unique_ptr<Fsr3FrameGen> fsr3_frame_gen;
+    vk::Semaphore fg_to_real_semaphore{};
+    vk::Fence fg_fence{};
+    bool fg_fence_pending{false};
+    bool has_last_frame_time{false};
+    std::chrono::steady_clock::time_point last_frame_time{};
+    u32 fg_fifo_slow_streak{0};
+    u32 fg_cooldown_frames{0};
 };
 
 } // namespace Vulkan

@@ -608,6 +608,7 @@ void QtConfig::ReadMiscellaneousValues() {
 #ifdef ENABLE_QT_UPDATE_CHECKER
     ReadBasicSetting(UISettings::values.check_for_update_on_start);
     ReadBasicSetting(UISettings::values.update_check_channel);
+    ReadBasicSetting(UISettings::values.update_download_source);
 #endif
 
     qt_config->endGroup();
@@ -746,6 +747,10 @@ void QtConfig::ReadRendererValues() {
 
     ReadGlobalSetting(Settings::values.texture_filter);
     ReadGlobalSetting(Settings::values.texture_sampling);
+    ReadGlobalSetting(Settings::values.fsr_mode);
+    ReadGlobalSetting(Settings::values.fsr_quality_preset);
+    ReadGlobalSetting(Settings::values.fsr_sharpness);
+    ReadGlobalSetting(Settings::values.frame_generation_enabled);
 
     ReadGlobalSetting(Settings::values.delay_game_render_thread_us);
     ReadGlobalSetting(Settings::values.disable_right_eye_render);
@@ -1213,6 +1218,7 @@ void QtConfig::SaveMiscellaneousValues() {
 #ifdef ENABLE_QT_UPDATE_CHECKER
     WriteBasicSetting(UISettings::values.check_for_update_on_start);
     WriteBasicSetting(UISettings::values.update_check_channel);
+    WriteBasicSetting(UISettings::values.update_download_source);
 #endif
     qt_config->endGroup();
 }
@@ -1313,6 +1319,10 @@ void QtConfig::SaveRendererValues() {
 
     WriteGlobalSetting(Settings::values.texture_filter);
     WriteGlobalSetting(Settings::values.texture_sampling);
+    WriteGlobalSetting(Settings::values.fsr_mode);
+    WriteGlobalSetting(Settings::values.fsr_quality_preset);
+    WriteGlobalSetting(Settings::values.fsr_sharpness);
+    WriteGlobalSetting(Settings::values.frame_generation_enabled);
 
     WriteGlobalSetting(Settings::values.delay_game_render_thread_us);
     WriteGlobalSetting(Settings::values.disable_right_eye_render);

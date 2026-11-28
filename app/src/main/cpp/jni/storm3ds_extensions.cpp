@@ -480,4 +480,23 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
     return (cia_entries > 0 && has_base_app) ? JNI_TRUE : JNI_FALSE;
 }
 
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setFsrSettingsNative(
+    JNIEnv*, jobject, jint fsr_mode, jint fsr_quality, jint fsr_sharpness, jboolean frame_gen) {
+    const u32 clamped_mode = static_cast<u32>(std::clamp<int>(fsr_mode, 0, 2));
+    const u32 clamped_quality = static_cast<u32>(std::clamp<int>(fsr_quality, 0, 4));
+    const u32 clamped_sharpness = static_cast<u32>(std::clamp<int>(fsr_sharpness, 0, 100));
+    const bool fg = (frame_gen == JNI_TRUE);
+
+    Settings::values.fsr_mode.SetValue(static_cast<Settings::FsrMode>(clamped_mode));
+    Settings::values.fsr_quality_preset.SetValue(
+        static_cast<Settings::FsrQualityPreset>(clamped_quality));
+    Settings::values.fsr_sharpness.SetValue(clamped_sharpness);
+    Settings::values.frame_generation_enabled.SetValue(fg);
+
+    Config::AddDefaultSettingValue("fsr_mode", std::to_string(clamped_mode));
+    Config::AddDefaultSettingValue("fsr_quality_preset", std::to_string(clamped_quality));
+    Config::AddDefaultSettingValue("fsr_sharpness", std::to_string(clamped_sharpness));
+    Config::AddDefaultSettingValue("frame_generation_enabled", fg ? "1" : "0");
+}
+
 } // extern "C"

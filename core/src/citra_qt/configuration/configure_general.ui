@@ -47,6 +47,32 @@
           </item>
          </widget>
         </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="update_source_label">
+          <property name="text">
+           <string>Default Update Source</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QComboBox" name="update_source_combobox">
+          <item>
+           <property name="text">
+            <string>Auto (Fastest Mirror)</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string notr="true">STORM GAMES WORLD</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string notr="true">GitHub</string>
+           </property>
+          </item>
+         </widget>
+        </item>
        </layout>
       </widget>
      </item>

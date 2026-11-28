@@ -95,6 +95,16 @@ void ConfigureGeneral::SetConfiguration() {
             UISettings::values.check_for_update_on_start.GetValue());
         ui->update_channel_combobox->setCurrentIndex(
             UISettings::values.update_check_channel.GetValue());
+        {
+            const auto& src = UISettings::values.update_download_source.GetValue();
+            int idx = 0;
+            if (src == "storm_games_world") {
+                idx = 1;
+            } else if (src == "github") {
+                idx = 2;
+            }
+            ui->update_source_combobox->setCurrentIndex(idx);
+        }
 #endif
 #ifdef __unix__
         ui->toggle_gamemode->setChecked(Settings::values.enable_gamemode.GetValue());
@@ -185,6 +195,17 @@ void ConfigureGeneral::ApplyConfiguration() {
 #ifdef ENABLE_QT_UPDATE_CHECKER
         UISettings::values.check_for_update_on_start = ui->toggle_update_checker->isChecked();
         UISettings::values.update_check_channel = ui->update_channel_combobox->currentIndex();
+        switch (ui->update_source_combobox->currentIndex()) {
+        case 1:
+            UISettings::values.update_download_source = "storm_games_world";
+            break;
+        case 2:
+            UISettings::values.update_download_source = "github";
+            break;
+        default:
+            UISettings::values.update_download_source = "auto";
+            break;
+        }
 #endif
 #ifdef __unix__
         Settings::values.enable_gamemode = ui->toggle_gamemode->isChecked();

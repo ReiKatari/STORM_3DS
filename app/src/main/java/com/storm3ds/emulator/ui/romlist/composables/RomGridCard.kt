@@ -47,6 +47,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.storm3ds.emulator.R
+import androidx.compose.ui.res.stringResource
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.ui.theme.WatermelonColors
 import com.storm3ds.emulator.ui.theme.WatermelonMono
@@ -96,6 +98,8 @@ fun RomGridCard(
     boxArtUrl: String? = null,
     boxArtLoading: Boolean = false,
     showAchievementBadge: Boolean,
+    updateBadgeVersion: String? = null,
+    onUpdateClick: (() -> Unit)? = null,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
@@ -281,6 +285,26 @@ fun RomGridCard(
                 raCoverUrl = coverUrl,
                 modifier = Modifier.align(Alignment.BottomStart).padding(7.dp),
             )
+        }
+
+        if (!updateBadgeVersion.isNullOrBlank()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(colors.green.copy(alpha = 0.92f))
+                    .clickable(enabled = onUpdateClick != null) { onUpdateClick?.invoke() }
+                    .padding(horizontal = 5.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.sgw_rom_update_badge),
+                    color = Color(0xFF071018),
+                    fontSize = 8.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                )
+            }
         }
 
         if (isFocused) {

@@ -112,6 +112,10 @@ void LogSettings() {
     log_setting("Renderer_PostProcessingShader", values.pp_shader_name.GetValue());
     log_setting("Renderer_FilterMode", values.filter_mode.GetValue());
     log_setting("Renderer_TextureFilter", GetTextureFilterName(values.texture_filter.GetValue()));
+    log_setting("Renderer_FsrMode", static_cast<u32>(values.fsr_mode.GetValue()));
+    log_setting("Renderer_FsrQualityPreset", static_cast<u32>(values.fsr_quality_preset.GetValue()));
+    log_setting("Renderer_FsrSharpness", values.fsr_sharpness.GetValue());
+    log_setting("Renderer_FrameGeneration", values.frame_generation_enabled.GetValue());
     log_setting("Renderer_TextureSampling",
                 GetTextureSamplingName(values.texture_sampling.GetValue()));
     log_setting("Renderer_DelayGameRenderThreadUs", values.delay_game_render_thread_us.GetValue());
@@ -249,6 +253,10 @@ void RestoreGlobalState(bool is_powered_on) {
     values.swap_eyes_3d.SetGlobal(true);
     values.factor_3d.SetGlobal(true);
     values.filter_mode.SetGlobal(true);
+    values.fsr_mode.SetGlobal(true);
+    values.fsr_quality_preset.SetGlobal(true);
+    values.fsr_sharpness.SetGlobal(true);
+    values.frame_generation_enabled.SetGlobal(true);
     values.pp_shader_name.SetGlobal(true);
     values.anaglyph_shader_name.SetGlobal(true);
     values.dump_textures.SetGlobal(true);

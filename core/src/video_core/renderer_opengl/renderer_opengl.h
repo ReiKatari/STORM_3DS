@@ -9,6 +9,7 @@
 #include "video_core/storm_librashader.h"
 #include "video_core/renderer_opengl/frame_dumper_opengl.h"
 #include "video_core/renderer_opengl/gl_driver.h"
+#include "video_core/renderer_opengl/gl_fsr.h"
 #include "video_core/renderer_opengl/gl_rasterizer.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
 #include "video_core/renderer_opengl/gl_state.h"
@@ -111,6 +112,7 @@ private:
     GLuint uniform_gyro_params = 0;
     Settings::StereoRenderOption current_render_3d_mode = Settings::StereoRenderOption::Off;
     VideoCore::StormLibrashader librashader;
+    GLFsrUpscaler fsr_upscaler;
 
     // Shader attribute input indices
     GLuint attrib_position;

@@ -63,6 +63,8 @@ fun RomListRow(
     boxArtLoading: Boolean = false,
     allowConfiguration: Boolean,
     showAchievementBadge: Boolean,
+    updateBadgeVersion: String? = null,
+    onUpdateClick: (() -> Unit)? = null,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     onConfigClick: () -> Unit,
@@ -243,6 +245,24 @@ fun RomListRow(
                 text = romPlatformLabel(rom),
                 fontSize = 8.sp,
             )
+            if (!updateBadgeVersion.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(colors.green.copy(alpha = 0.22f))
+                        .border(0.7.dp, colors.green.copy(alpha = 0.75f), RoundedCornerShape(3.dp))
+                        .clickable(enabled = onUpdateClick != null) { onUpdateClick?.invoke() }
+                        .padding(horizontal = 4.dp, vertical = 1.5.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.sgw_rom_update_badge),
+                        color = colors.green,
+                        fontSize = 7.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                    )
+                }
+            }
             val hours = formatHoursLabel(rom.totalPlayTime)
             if (hours.isNotEmpty()) {
                 Text(

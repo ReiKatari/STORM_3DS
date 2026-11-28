@@ -66,6 +66,9 @@ class RomListViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    private val _sgwUpdatesByUri = MutableStateFlow<Map<String, com.storm3ds.emulator.sgw.SgwGameUpdateInfo>>(emptyMap())
+    val sgwUpdatesByUri: StateFlow<Map<String, com.storm3ds.emulator.sgw.SgwGameUpdateInfo>> = _sgwUpdatesByUri.asStateFlow()
+
     private val _boxArtByUri = MutableStateFlow<Map<String, String>>(emptyMap())
 
     init {
@@ -266,6 +269,19 @@ class RomListViewModel @Inject constructor(
             dsiStorageTitlesScanner.refreshStorageTitles()
         }
 
+        viewModelScope.launch(Dispatchers.IO) {
+            @OptIn(FlowPreview::class)
+            romsWithParents
+                .debounce(1500L)
+                .collectLatest { list ->
+                    if (list.isEmpty()) {
+                        _sgwUpdatesByUri.value = emptyMap()
+                        return@collectLatest
+                    }
+                    refreshSgwGameUpdates(roms = list.map { it.rom }, forceRefresh = false)
+                }
+        }
+
         viewModelScope.launch {
             romsRepository.getRoms().collect { romList ->
                 val romsWithDocIds = withContext(Dispatchers.Default) {
@@ -319,6 +335,7 @@ class RomListViewModel @Inject constructor(
                 _sortingOrder,
                 _romsWithSavesUris,
                 QuickResumeStore.quickSaveTimestampsFlow,
+                confirmedAchievementHashes,
             ) { values: Array<Any?> ->
                 @Suppress("UNCHECKED_CAST")
                 val sortedTriple = values[0] as Triple<List<RomWithParent>, SortingMode, SortingOrder>
@@ -328,6 +345,8 @@ class RomListViewModel @Inject constructor(
                 val romsWithSaves = values[6] as Set<String>
                 @Suppress("UNCHECKED_CAST")
                 val quickSaveTimestamps = values[7] as Map<String, Long>
+                @Suppress("UNCHECKED_CAST")
+                val knownRaHashes = values[8] as Set<String>
                 buildBrowserState(
                     sortedRoms = sortedTriple.first,
                     query = values[1] as String,
@@ -338,6 +357,7 @@ class RomListViewModel @Inject constructor(
                     viewMode = values[4] as RomViewMode,
                     romsWithSavesUris = romsWithSaves,
                     quickSaveTimestamps = quickSaveTimestamps,
+                    knownRaHashes = knownRaHashes,
                 )
             }.collect { state ->
                 _browserState.value = state
@@ -362,6 +382,29 @@ class RomListViewModel @Inject constructor(
         }
         refreshSavesStatus()
         romsRepository.rescanRoms()
+        viewModelScope.launch(Dispatchers.IO) {
+            refreshSgwGameUpdates(roms = romsWithParents.value.map { it.rom }, forceRefresh = true)
+        }
+    }
+
+    suspend fun refreshSgwGameUpdates(
+        roms: List<Rom> = romsWithParents.value.map { it.rom },
+        forceRefresh: Boolean = false,
+    ) {
+        if (roms.isEmpty()) return
+        runCatching {
+            val catalog = com.storm3ds.emulator.sgw.SgwApiClient.fetchStoreCatalog(
+                context = context,
+                forceRefresh = forceRefresh,
+            )
+            com.storm3ds.emulator.sgw.SgwGameUpdateChecker.findUpdatesForRoms(
+                context = context,
+                roms = roms,
+                storeItems = catalog,
+            )
+        }.onSuccess { found ->
+            _sgwUpdatesByUri.value = found
+        }
     }
 
     fun refreshSavesStatus() {
@@ -450,6 +493,7 @@ class RomListViewModel @Inject constructor(
         viewMode: RomViewMode,
         romsWithSavesUris: Set<String>,
         quickSaveTimestamps: Map<String, Long>,
+        knownRaHashes: Set<String> = confirmedAchievementHashes.value,
     ): RomBrowserUiState = withContext(Dispatchers.Default) {
         val continuePlaying = sortedRoms
             .mapNotNull { it.rom.takeIf { rom -> rom.lastPlayed != null } }
@@ -481,7 +525,7 @@ class RomListViewModel @Inject constructor(
         }
 
         if (query.isNotEmpty()) {
-            val filtered = filterRoms(sortedRoms, query).filter { matchesFilter(it.rom, filter, romsWithSavesUris) }
+            val filtered = filterRoms(sortedRoms, query).filter { matchesFilter(it.rom, filter, romsWithSavesUris, knownRaHashes) }
             val romEntries = filtered.map { RomBrowserEntry.RomItem(it.rom) }
             return@withContext RomBrowserUiState(
                 entries = romEntries,
@@ -502,7 +546,7 @@ class RomListViewModel @Inject constructor(
         }
 
         val entries = sortedRoms
-            .filter { matchesFilter(it.rom, filter, romsWithSavesUris) }
+            .filter { matchesFilter(it.rom, filter, romsWithSavesUris, knownRaHashes) }
             .map { RomBrowserEntry.RomItem(it.rom) }
 
         RomBrowserUiState(
@@ -545,7 +589,12 @@ class RomListViewModel @Inject constructor(
         return true
     }
 
-    private fun matchesFilter(rom: Rom, filter: RomFilter, romsWithSavesUris: Set<String> = _romsWithSavesUris.value): Boolean {
+    private fun matchesFilter(
+        rom: Rom,
+        filter: RomFilter,
+        romsWithSavesUris: Set<String> = _romsWithSavesUris.value,
+        knownRaHashes: Set<String> = confirmedAchievementHashes.value,
+    ): Boolean {
         if (!isRomAllowedByDsiStorage(rom)) {
             return false
         }
@@ -555,7 +604,7 @@ class RomListViewModel @Inject constructor(
             RomFilter.DS_ONLY -> !rom.isDsiWareTitle && !rom.isInstalledDsiWareShortcut && !rom.isDsiEnhanced
             RomFilter.DSI_ENHANCED_ONLY -> rom.isDsiEnhanced
             RomFilter.DSIWARE_ONLY -> rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut
-            RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotEmpty()
+            RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotBlank() && (rom.retroAchievementsHash in knownRaHashes)
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null
             RomFilter.UNPLAYED -> rom.lastPlayed == null && rom.totalPlayTime.inWholeSeconds <= 0L
             RomFilter.HAS_SAVES -> rom.uri.toString() in romsWithSavesUris

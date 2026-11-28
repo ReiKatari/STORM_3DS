@@ -20,8 +20,15 @@ struct ReleaseInfo {
     std::string download_url;
     std::string release_url;
     std::string source_name;
+    std::string sgw_download_url;
+    std::string sgw_release_url;
+    std::uint64_t sgw_asset_size = 0;
+    std::string github_download_url;
+    std::string github_release_url;
+    std::uint64_t github_asset_size = 0;
 };
 
-std::optional<ReleaseInfo> GetLatestRelease(bool include_prereleases);
+std::optional<ReleaseInfo> GetLatestRelease(bool include_prereleases,
+                                            const std::string& preferred_source = "auto");
 
 } // namespace UpdateChecker

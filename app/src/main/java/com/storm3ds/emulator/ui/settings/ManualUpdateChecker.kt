@@ -19,12 +19,15 @@ import com.storm3ds.emulator.R
 import com.storm3ds.emulator.domain.model.DownloadProgress
 import com.storm3ds.emulator.domain.model.Version
 import com.storm3ds.emulator.domain.model.appupdate.AppUpdate
+import com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption
 import com.storm3ds.emulator.domain.services.UpdateInstallManager
 import com.storm3ds.emulator.github.GitHubReleaseCandidate
 import com.storm3ds.emulator.github.GitHubReleaseSelector
 import com.storm3ds.emulator.github.GitHubUpdateChannel
 import com.storm3ds.emulator.github.PREF_KEY_GITHUB_UPDATE_CHANNEL
+import com.storm3ds.emulator.github.PREF_KEY_UPDATE_DOWNLOAD_SOURCE
 import com.storm3ds.emulator.github.StormUpdateMirrorClient
+import com.storm3ds.emulator.github.UpdateDownloadSource
 import com.storm3ds.emulator.github.services.GitHubUpdateInstallManager
 import com.storm3ds.emulator.ui.updates.showStormUpdateAvailableDialog
 import com.storm3ds.emulator.ui.updates.showStormUpdateInfoDialog
@@ -135,7 +138,19 @@ object ManualUpdateChecker {
                 )
 
                 if (candidate != null) {
-                    showStyledUpdateDialog(activity, owner, candidate, currentVersionStr)
+                    val preferredSource = UpdateDownloadSource.fromPreference(
+                        defaultPrefs.getString(
+                            PREF_KEY_UPDATE_DOWNLOAD_SOURCE,
+                            UpdateDownloadSource.AUTO.preferenceValue,
+                        ),
+                    )
+                    val sources = GitHubReleaseSelector.collectSourcesForVersion(
+                        releases = fetchResult.releases,
+                        targetVersion = candidate.version,
+                        preferLegacyApk = preferLegacyApk,
+                        preferredSource = preferredSource,
+                    )
+                    showStyledUpdateDialog(activity, owner, candidate, currentVersionStr, sources)
                 } else {
                     activeUpdateDialog?.dismiss()
                     activeUpdateDialog = showStormUpdateInfoDialog(
@@ -168,9 +183,11 @@ object ManualUpdateChecker {
         owner: LifecycleOwner?,
         candidate: GitHubReleaseCandidate,
         currentVersionStr: String,
+        sources: List<UpdateSourceOption>,
     ) {
         val remoteVersion = candidate.release.tagName.removePrefix("v").removePrefix("V")
         val rawBody = candidate.release.body.ifBlank { candidate.release.name }
+        val primary = sources.firstOrNull()
 
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = showStormUpdateAvailableDialog(
@@ -178,11 +195,15 @@ object ManualUpdateChecker {
             currentVersion = currentVersionStr,
             newVersion = remoteVersion,
             changelogMd = rawBody,
-            binarySizeBytes = candidate.asset.size,
+            binarySizeBytes = primary?.binarySize ?: candidate.asset.size,
             publishedEpochMillis = candidate.publishedAt.toEpochMilliseconds(),
-            sourceReleaseUrl = candidate.release.htmlUrl,
-            downloadUrl = candidate.asset.url,
-            onUpdateNow = { startVerifiedUpdateDownload(activity, owner, candidate) },
+            sourceReleaseUrl = primary?.releaseUrl ?: candidate.release.htmlUrl,
+            downloadUrl = primary?.downloadUri?.toString() ?: candidate.asset.url,
+            availableSources = sources,
+            onUpdateNow = { startVerifiedUpdateDownload(activity, owner, candidate, primary) },
+            onSelectSourceUpdate = { chosen ->
+                startVerifiedUpdateDownload(activity, owner, candidate, chosen)
+            },
             onRemindLater = {},
             onSkipVersion = { sessionSkippedVersion = candidate.version },
         )
@@ -192,21 +213,26 @@ object ManualUpdateChecker {
         activity: Activity,
         owner: LifecycleOwner?,
         candidate: GitHubReleaseCandidate,
+        selectedSource: UpdateSourceOption? = null,
     ) {
         if (activity.isFinishing || activity.isDestroyed) return
         if (activeDownloadJob?.isActive == true) return
         val appContext = activity.applicationContext
 
+        val effectiveUrl = selectedSource?.downloadUri ?: Uri.parse(candidate.asset.url)
+        val effectiveSize = selectedSource?.binarySize ?: candidate.asset.size
+        val effectivePageUrl = selectedSource?.releaseUrl ?: candidate.release.htmlUrl
+
         val appUpdate = AppUpdate(
             type = AppUpdate.Type.PRODUCTION,
             id = candidate.asset.id,
-            downloadUri = Uri.parse(candidate.asset.url),
+            downloadUri = effectiveUrl,
             newVersion = candidate.version,
             description = candidate.release.body,
-            binarySize = candidate.asset.size,
+            binarySize = effectiveSize,
             updateDate = candidate.publishedAt,
             releaseTag = candidate.release.tagName,
-            sourceReleaseUrl = candidate.release.htmlUrl,
+            sourceReleaseUrl = effectivePageUrl,
         )
 
         val installManager = runCatching {

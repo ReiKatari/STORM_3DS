@@ -104,6 +104,7 @@ class RomListFragment : Fragment() {
                     val isRaAuthenticated by romListViewModel.isRaAuthenticated.collectAsState()
                     val raCoverByHash by romListViewModel.raCoverByHash.collectAsState()
                     val boxArtByUri by romListViewModel.boxArtByUri.collectAsState()
+                    val sgwUpdatesByUri by romListViewModel.sgwUpdatesByUri.collectAsState()
                     val searchQuery by romListViewModel.searchQuery.collectAsState()
                     var contextRomUri by remember { mutableStateOf<String?>(null) }
 
@@ -137,6 +138,13 @@ class RomListFragment : Fragment() {
                         scanningStatus = scanningStatus,
                         confirmedAchievementHashes = confirmedAchievementHashes,
                         isRaAuthenticated = isRaAuthenticated,
+                        sgwUpdatesByUri = sgwUpdatesByUri,
+                        onOpenSgwStore = { (activity as? RomListActivity)?.openSgwStore() },
+                        onOpenSgwUpdates = {
+                            (activity as? RomListActivity)?.openSgwStore(
+                                com.storm3ds.emulator.sgw.SgwCatalogFilter.UPDATES.name,
+                            )
+                        },
                         onFolderClick = {},
                         onRomClick = { rom ->
                             checkAndLaunch(rom)

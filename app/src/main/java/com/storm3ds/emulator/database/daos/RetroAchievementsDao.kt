@@ -129,7 +129,7 @@ abstract class RetroAchievementsDao {
     @Query("SELECT game_hash FROM ra_game_hash_library WHERE game_id = :gameId LIMIT 1")
     abstract suspend fun getAnyGameHashForGameId(gameId: Long): String?
 
-    @Query("SELECT game_hash FROM ra_game_hash_library")
+    @Query("SELECT game_hash FROM ra_game_hash_library WHERE game_id > 0")
     abstract fun observeAllGameHashes(): Flow<List<String>>
 
     @Query("""

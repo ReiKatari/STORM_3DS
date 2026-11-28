@@ -86,6 +86,7 @@
 #include "citra_qt/multiplayer/state.h"
 #include "citra_qt/qt_image_interface.h"
 #include "citra_qt/qt_swizzle.h"
+#include "citra_qt/sgw_store_dialog.h"
 #include "citra_qt/storm_theme.h"
 #include "citra_qt/uisettings.h"
 #include "common/play_time_manager.h"
@@ -288,7 +289,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.12.1";
+    return "1.13.0";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -790,6 +791,7 @@ void GMainWindow::InitializeMainToolbar() {
 
     main_toolbar->addAction(ui->action_Load_File);
     main_toolbar->addAction(ui->action_Install_CIA);
+    main_toolbar->addAction(ui->action_STORM_GAMES_WORLD);
     main_toolbar->addSeparator();
     main_toolbar->addAction(ui->action_Pause);
     main_toolbar->addAction(ui->action_Stop);
@@ -1464,6 +1466,7 @@ void GMainWindow::ConnectMenuEvents() {
     // File
     connect_menu(ui->action_Load_File, &GMainWindow::OnMenuLoadFile);
     connect_menu(ui->action_Install_CIA, &GMainWindow::OnMenuInstallCIA);
+    connect_menu(ui->action_STORM_GAMES_WORLD, &GMainWindow::OnMenuSgwStore);
     connect_menu(ui->action_Connect_Artic, &GMainWindow::OnMenuConnectArticBase);
     connect_menu(ui->action_Setup_System_Files, &GMainWindow::OnMenuSetUpSystemFiles);
     for (u32 region = 0; region < Core::NUM_SYSTEM_TITLE_REGIONS; region++) {
@@ -2816,6 +2819,15 @@ void GMainWindow::OnMenuInstallCIA() {
 
     UISettings::values.roms_path = QFileInfo(filepaths[0]).path();
     InstallCIA(filepaths);
+}
+
+void GMainWindow::OnMenuSgwStore() {
+    SgwStoreDialog dialog(this);
+    connect(&dialog, &SgwStoreDialog::LibraryChanged, this, [this]() {
+        config->Save();
+        game_list->PopulateAsync(UISettings::values.game_dirs);
+    });
+    dialog.exec();
 }
 
 void GMainWindow::OnMenuConnectArticBase() {
@@ -4996,9 +5008,11 @@ void GMainWindow::TriggerUpdateCheck(bool manual) {
     }
     manual_update_check = manual;
     const bool include_prereleases = ShouldCheckForPrereleaseUpdates();
-    update_future = QtConcurrent::run([include_prereleases]() -> std::optional<UpdateChecker::ReleaseInfo> {
-        return UpdateChecker::GetLatestRelease(include_prereleases);
-    });
+    const std::string preferred_source = UISettings::values.update_download_source.GetValue();
+    update_future = QtConcurrent::run(
+        [include_prereleases, preferred_source]() -> std::optional<UpdateChecker::ReleaseInfo> {
+            return UpdateChecker::GetLatestRelease(include_prereleases, preferred_source);
+        });
     update_watcher.setFuture(update_future);
 }
 

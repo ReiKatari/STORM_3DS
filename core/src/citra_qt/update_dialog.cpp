@@ -14,6 +14,7 @@
 #include <shellapi.h>
 #include <winhttp.h>
 #endif
+#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -312,7 +313,7 @@ bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
     }
 
     HINTERNET hSession =
-        WinHttpOpen(L"STORM-3DS-Updater/1.12.1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+        WinHttpOpen(L"STORM-3DS-Updater/1.13.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return false;
@@ -430,7 +431,12 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
     root->setContentsMargins(16, 16, 16, 16);
     root->setSpacing(12);
 
-    auto* header_label = new QLabel(QString::fromStdString(info.title));
+    QString clean_title = QString::fromStdString(info.title).trimmed();
+    if (clean_title.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) && clean_title.size() > 1 &&
+        clean_title[1].isDigit()) {
+        clean_title.remove(0, 1);
+    }
+    auto* header_label = new QLabel(clean_title);
     header_label->setStyleSheet(QStringLiteral("font-size: 16px; font-weight: bold;"));
     header_label->setWordWrap(true);
     root->addWidget(header_label);
@@ -506,36 +512,68 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
     download_status_label->setVisible(false);
     root->addWidget(download_status_label);
 
+    const bool has_sgw = !info.sgw_download_url.empty();
+    const bool has_gh = !info.github_download_url.empty();
+    QComboBox* source_combo = nullptr;
+    if (has_sgw && has_gh) {
+        auto* source_row = new QHBoxLayout();
+        source_row->setSpacing(8);
+        auto* source_lbl = new QLabel(tr("Download Source:"), this);
+        source_lbl->setStyleSheet(QStringLiteral("font-weight: bold; font-size: 12px;"));
+        source_combo = new QComboBox(this);
+        source_combo->addItem(QStringLiteral("STORM GAMES WORLD"),
+                              QString::fromStdString(info.sgw_download_url));
+        source_combo->addItem(QStringLiteral("GitHub"),
+                              QString::fromStdString(info.github_download_url));
+        if (UISettings::values.update_download_source.GetValue() == "github") {
+            source_combo->setCurrentIndex(1);
+        }
+        source_row->addWidget(source_lbl);
+        source_row->addWidget(source_combo, 1);
+        root->addLayout(source_row);
+    }
+
     auto* btn_row = new QHBoxLayout();
     btn_row->setSpacing(8);
 
     const QString primary_url =
         QString::fromStdString(info.download_url.empty() ? info.release_url : info.download_url);
+    const QString sgw_page_url = QString::fromStdString(info.sgw_release_url);
+    const QString gh_page_url = QString::fromStdString(info.github_release_url);
     const QString page_url = QString::fromStdString(info.release_url);
     const QString asset_name = QString::fromStdString(info.asset_name);
 
     download_btn = new QPushButton(tr("Download Update"), this);
     download_btn->setDefault(true);
     connect(download_btn, &QPushButton::clicked, this,
-            [this, primary_url, has_direct = !info.download_url.empty(), asset_name] {
+            [this, source_combo, primary_url, has_direct = !info.download_url.empty(), asset_name] {
+                const QString chosen_url =
+                    source_combo ? source_combo->currentData().toString() : primary_url;
 #ifdef _WIN32
-                if (has_direct && !asset_name.isEmpty()) {
-                    StartDownload(primary_url, asset_name);
+                if ((has_direct || source_combo != nullptr) && !asset_name.isEmpty()) {
+                    StartDownload(chosen_url, asset_name);
                     return;
                 }
 #endif
-                if (!primary_url.isEmpty()) {
-                    QDesktopServices::openUrl(QUrl(primary_url));
+                if (!chosen_url.isEmpty()) {
+                    QDesktopServices::openUrl(QUrl(chosen_url));
                 }
                 accept();
             });
 
     auto* page_btn = new QPushButton(tr("Open Release Page"), this);
-    connect(page_btn, &QPushButton::clicked, this, [page_url] {
-        if (!page_url.isEmpty()) {
-            QDesktopServices::openUrl(QUrl(page_url));
-        }
-    });
+    connect(page_btn, &QPushButton::clicked, this,
+            [source_combo, page_url, sgw_page_url, gh_page_url] {
+                QString target_page = page_url;
+                if (source_combo) {
+                    target_page = (source_combo->currentIndex() == 1 && !gh_page_url.isEmpty())
+                                      ? gh_page_url
+                                      : (!sgw_page_url.isEmpty() ? sgw_page_url : page_url);
+                }
+                if (!target_page.isEmpty()) {
+                    QDesktopServices::openUrl(QUrl(target_page));
+                }
+            });
 
     auto* later_btn = new QPushButton(tr("Remind Later"), this);
     connect(later_btn, &QPushButton::clicked, this, &QDialog::reject);

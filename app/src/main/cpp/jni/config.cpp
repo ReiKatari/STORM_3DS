@@ -246,6 +246,10 @@ void Config::ReadValues() {
     ReadSetting("Renderer", Settings::values.librashader_enabled);
     ReadSetting("Renderer", Settings::values.librashader_preset_path);
     ReadSetting("Renderer", Settings::values.librashader_parameters);
+    ReadSetting("Renderer", Settings::values.fsr_mode);
+    ReadSetting("Renderer", Settings::values.fsr_quality_preset);
+    ReadSetting("Renderer", Settings::values.fsr_sharpness);
+    ReadSetting("Renderer", Settings::values.frame_generation_enabled);
     ReadSetting("Renderer", Settings::values.use_hw_shader);
     ReadSetting("Renderer", Settings::values.use_shader_jit);
     ReadSetting("Renderer", Settings::values.resolution_factor);

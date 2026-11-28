@@ -14,7 +14,9 @@ import com.storm3ds.emulator.github.GitHubReleaseSelector
 import com.storm3ds.emulator.github.GitHubUpdateChannel
 import com.storm3ds.emulator.github.PREF_KEY_GITHUB_CHECK_FOR_UPDATES
 import com.storm3ds.emulator.github.PREF_KEY_GITHUB_UPDATE_CHANNEL
+import com.storm3ds.emulator.github.PREF_KEY_UPDATE_DOWNLOAD_SOURCE
 import com.storm3ds.emulator.github.StormUpdateMirrorClient
+import com.storm3ds.emulator.github.UpdateDownloadSource
 import com.storm3ds.emulator.github.dtos.ReleaseDto
 import com.storm3ds.emulator.utils.PackageManagerCompat
 
@@ -107,16 +109,31 @@ open class BaseMirrorUpdatesRepository(
                 skippedVersion = sessionSkippedVersion,
                 preferLegacyApk = preferLegacyApk,
             )?.let { candidate ->
+                val defaultPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                val preferredSource = UpdateDownloadSource.fromPreference(
+                    defaultPrefs.getString(
+                        PREF_KEY_UPDATE_DOWNLOAD_SOURCE,
+                        UpdateDownloadSource.AUTO.preferenceValue,
+                    ),
+                )
+                val sourceOptions = GitHubReleaseSelector.collectSourcesForVersion(
+                    releases = releases,
+                    targetVersion = candidate.version,
+                    preferLegacyApk = preferLegacyApk,
+                    preferredSource = preferredSource,
+                )
+                val primary = sourceOptions.firstOrNull()
                 AppUpdate(
                     type = AppUpdate.Type.PRODUCTION,
                     id = candidate.asset.id,
-                    downloadUri = candidate.asset.url.toUri(),
+                    downloadUri = primary?.downloadUri ?: candidate.asset.url.toUri(),
                     newVersion = candidate.version,
                     description = candidate.release.body,
-                    binarySize = candidate.asset.size,
+                    binarySize = primary?.binarySize ?: candidate.asset.size,
                     updateDate = candidate.publishedAt,
                     releaseTag = candidate.release.tagName,
-                    sourceReleaseUrl = candidate.release.htmlUrl,
+                    sourceReleaseUrl = primary?.releaseUrl ?: candidate.release.htmlUrl,
+                    availableSources = sourceOptions,
                 )
             }
         }

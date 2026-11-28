@@ -89,6 +89,7 @@
     </widget>
     <addaction name="action_Load_File"/>
     <addaction name="action_Install_CIA"/>
+    <addaction name="action_STORM_GAMES_WORLD"/>
     <addaction name="action_Connect_Artic"/>
     <addaction name="separator"/>
     <addaction name="action_Setup_System_Files"/>
@@ -819,6 +820,11 @@
   <action name="action_Check_For_Updates">
    <property name="text">
     <string>Check for Updates...</string>
+   </property>
+  </action>
+  <action name="action_STORM_GAMES_WORLD">
+   <property name="text">
+    <string>STORM GAMES WORLD...</string>
    </property>
   </action>
   <action name="action_Configure_Current_Game">

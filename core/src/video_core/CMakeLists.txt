@@ -126,6 +126,8 @@ if (ENABLE_OPENGL)
         renderer_opengl/frame_dumper_opengl.h
         renderer_opengl/gl_blit_helper.cpp
         renderer_opengl/gl_blit_helper.h
+        renderer_opengl/gl_fsr.cpp
+        renderer_opengl/gl_fsr.h
         renderer_opengl/gl_driver.cpp
         renderer_opengl/gl_driver.h
         renderer_opengl/gl_rasterizer.cpp
@@ -187,6 +189,10 @@ if (ENABLE_VULKAN)
         renderer_vulkan/vk_pipeline_cache.h
         $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_platform.cpp>
         renderer_vulkan/vk_platform.h
+        $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_fsr.cpp>
+        $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_fsr.h>
+        $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_fsr3_frame_gen.cpp>
+        $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_fsr3_frame_gen.h>
         $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_present_window.cpp>
         $<$<NOT:$<BOOL:${ENABLE_LIBRETRO}>>:renderer_vulkan/vk_present_window.h>
         renderer_vulkan/vk_render_manager.cpp

@@ -164,6 +164,47 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+            android:key="pref_cat_fsr_frame_gen"
+            android:title="@string/pref_cat_fsr_frame_gen"
+            app:iconSpaceReserved="false">
+
+        <ListPreference
+                android:key="video_fsr_mode"
+                android:title="@string/pref_3ds_fsr_mode_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/video_fsr_mode_options"
+                android:entryValues="@array/video_fsr_mode_values"
+                android:defaultValue="0" />
+
+        <ListPreference
+                android:key="video_fsr_quality_preset"
+                android:title="@string/pref_3ds_fsr_quality_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/video_fsr_quality_options"
+                android:entryValues="@array/video_fsr_quality_values"
+                android:defaultValue="1" />
+
+        <SeekBarPreference
+                android:key="video_fsr_sharpness"
+                android:title="@string/pref_3ds_fsr_sharpness_title"
+                android:summary="@string/pref_3ds_fsr_sharpness_summary"
+                app:iconSpaceReserved="false"
+                app:min="0"
+                android:max="100"
+                android:defaultValue="50"
+                app:showSeekBarValue="true" />
+
+        <SwitchPreference
+                android:key="video_frame_generation"
+                android:title="@string/pref_3ds_frame_gen_title"
+                android:summary="@string/pref_3ds_frame_gen_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
             android:key="pref_cat_depth_color"
             android:title="@string/v794_cat_video_depth_color"
             app:iconSpaceReserved="false">

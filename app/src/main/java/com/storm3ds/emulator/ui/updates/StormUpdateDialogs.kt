@@ -46,6 +46,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -310,13 +311,15 @@ fun showStormUpdateAvailableDialog(
     sourceReleaseUrl: String,
     downloadUrl: String,
     titleOverride: String? = null,
+    availableSources: List<com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption> = emptyList(),
     onUpdateNow: () -> Unit,
+    onSelectSourceUpdate: ((com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption) -> Unit)? = null,
     onRemindLater: () -> Unit,
     onSkipVersion: () -> Unit,
 ): Dialog {
     val cleanCur = currentVersion.trim().removePrefix("v").removePrefix("V")
     val cleanNew = newVersion.trim().removePrefix("v").removePrefix("V")
-    val mirrorLabel = detectMirrorLabel(sourceReleaseUrl, downloadUrl)
+    val defaultMirrorLabel = detectMirrorLabel(sourceReleaseUrl, downloadUrl)
     val dateLabel = formatEpochMillisDate(publishedEpochMillis)
     val activeLocale = context.resources.configuration.locales.let {
         if (!it.isEmpty) it[0] else Locale.getDefault()
@@ -333,7 +336,12 @@ fun showStormUpdateAvailableDialog(
     ) { dismiss ->
         val colors = LocalWatermelonColors.current
         val ctx = LocalContext.current
-        val sizeMb = if (binarySizeBytes > 0L) binarySizeBytes.toDouble() / (1024.0 * 1024.0) else 0.0
+        var selectedSourceIndex by remember { mutableStateOf(0) }
+        val activeSource = availableSources.getOrNull(selectedSourceIndex)
+        val effectiveSizeBytes = activeSource?.binarySize?.takeIf { it > 0L } ?: binarySizeBytes
+        val effectiveMirrorLabel = activeSource?.label ?: defaultMirrorLabel
+        val effectiveReleaseUrl = activeSource?.releaseUrl ?: sourceReleaseUrl
+        val sizeMb = if (effectiveSizeBytes > 0L) effectiveSizeBytes.toDouble() / (1024.0 * 1024.0) else 0.0
         val sizeLabel = if (sizeMb > 0.0) stringResource(R.string.update_dialog_size_mb_fmt, sizeMb) else ""
 
         UpdateDialogCardShell(
@@ -464,12 +472,56 @@ fun showStormUpdateAvailableDialog(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    MetadataChip(Icons.Filled.Public, mirrorLabel, colors, highlighted = true)
+                    MetadataChip(Icons.Filled.Public, effectiveMirrorLabel, colors, highlighted = true)
                     if (sizeLabel.isNotBlank()) {
                         MetadataChip(Icons.Filled.Storage, sizeLabel, colors)
                     }
                     if (dateLabel.isNotBlank()) {
                         MetadataChip(Icons.Filled.CalendarToday, dateLabel, colors)
+                    }
+                }
+
+                if (availableSources.size > 1) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = stringResource(R.string.update_dialog_choose_source).uppercase(Locale.getDefault()),
+                            color = colors.text2,
+                            fontFamily = WatermelonMono,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            availableSources.forEachIndexed { idx, opt ->
+                                val isSel = idx == selectedSourceIndex
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (isSel) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                                        .border(
+                                            1.dp,
+                                            if (isSel) colors.green else colors.line,
+                                            RoundedCornerShape(10.dp),
+                                        )
+                                        .clickable { selectedSourceIndex = idx }
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = opt.label,
+                                        color = if (isSel) colors.green else colors.text2,
+                                        fontFamily = SpaceGrotesk,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -592,7 +644,12 @@ fun showStormUpdateAvailableDialog(
                         .background(colors.green)
                         .clickable {
                             dismiss()
-                            onUpdateNow()
+                            val chosen = activeSource
+                            if (chosen != null && onSelectSourceUpdate != null) {
+                                onSelectSourceUpdate(chosen)
+                            } else {
+                                onUpdateNow()
+                            }
                         }
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center,
@@ -641,7 +698,7 @@ fun showStormUpdateAvailableDialog(
                 }
 
                 // Footer Link to Open Release Page
-                if (sourceReleaseUrl.isNotBlank()) {
+                if (effectiveReleaseUrl.isNotBlank()) {
                     Row(
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
@@ -649,7 +706,7 @@ fun showStormUpdateAvailableDialog(
                             .clickable {
                                 runCatching {
                                     ctx.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(sourceReleaseUrl))
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(effectiveReleaseUrl))
                                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     )
                                 }

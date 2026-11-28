@@ -696,4 +696,12 @@ object NativeLibrary {
         CARDBOARD_VR(6),
         GYRO_PARALLAX(7);
     }
+
+    @JvmStatic
+    external fun setFsrSettingsNative(
+        fsrMode: Int,
+        fsrQualityPreset: Int,
+        fsrSharpness: Int,
+        frameGenerationEnabled: Boolean,
+    )
 }

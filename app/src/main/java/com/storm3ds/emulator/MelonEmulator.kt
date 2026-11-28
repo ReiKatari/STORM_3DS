@@ -255,6 +255,18 @@ object MelonEmulator {
         NativeLibrary.addDefaultSetting(SettingKeys.dump_textures(), if (dumpTex) "1" else "0")
         NativeLibrary.addDefaultSetting(SettingKeys.preload_textures(), if (preloadTex) "1" else "0")
 
+        val fsrMode = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
+        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+        val frameGenEnabled = prefs.getBoolean("video_frame_generation", false)
+        NativeLibrary.addDefaultSetting(SettingKeys.fsr_mode(), fsrMode.toString())
+        NativeLibrary.addDefaultSetting(SettingKeys.fsr_quality_preset(), fsrQuality.toString())
+        NativeLibrary.addDefaultSetting(SettingKeys.fsr_sharpness(), fsrSharpness.toString())
+        NativeLibrary.addDefaultSetting(SettingKeys.frame_generation_enabled(), if (frameGenEnabled) "1" else "0")
+        runCatching {
+            NativeLibrary.setFsrSettingsNative(fsrMode, fsrQuality, fsrSharpness, frameGenEnabled)
+        }
+
         val fmvHack = prefs.getBoolean("3ds_fmv_hack", false)
         val skipSlowDraw = prefs.getBoolean("3ds_skip_slow_draw", false)
         val skipTexCopy = prefs.getBoolean("3ds_skip_tex_copy", false)

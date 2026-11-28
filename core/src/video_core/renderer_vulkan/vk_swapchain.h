@@ -57,6 +57,10 @@ public:
         return image_count;
     }
 
+    [[nodiscard]] vk::PresentModeKHR GetPresentMode() const noexcept {
+        return present_mode;
+    }
+
     vk::Extent2D GetExtent() const {
         return extent;
     }

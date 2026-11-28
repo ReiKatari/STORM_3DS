@@ -400,6 +400,132 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="fsr_group">
+     <property name="title">
+      <string>AMD FSR &amp; Frame Generation</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout_fsr">
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_fsr_mode">
+        <item>
+         <widget class="QLabel" name="fsr_mode_label">
+          <property name="text">
+           <string>AMD FSR Upscaling</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="fsr_mode_combobox">
+          <item>
+           <property name="text">
+            <string>Off</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string notr="true">AMD FSR 1 (EASU + RCAS)</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string notr="true">AMD FSR 3 (Temporal + RCAS)</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_fsr_quality">
+        <item>
+         <widget class="QLabel" name="fsr_quality_label">
+          <property name="text">
+           <string>FSR Quality Preset</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="fsr_quality_combobox">
+          <item>
+           <property name="text">
+            <string>Ultra Quality</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Quality</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Balanced</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Performance</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Custom</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_fsr_sharpness">
+        <item>
+         <widget class="QLabel" name="fsr_sharpness_label">
+          <property name="text">
+           <string>FSR RCAS Sharpness</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSlider" name="fsr_sharpness_slider">
+          <property name="maximum">
+           <number>100</number>
+          </property>
+          <property name="value">
+           <number>50</number>
+          </property>
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="fsr_sharpness_value_label">
+          <property name="minimumSize">
+           <size>
+            <width>42</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="text">
+           <string notr="true">50%</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="frame_generation_checkbox">
+        <property name="toolTip">
+         <string>Optical-flow intermediate frame interpolation for 120 Hz monitors (adds ~16.7 ms input latency)</string>
+        </property>
+        <property name="text">
+         <string>Frame Generation (60 -&gt; 120 FPS, +16.7 ms latency)</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QGroupBox" name="stereo_group">
      <property name="title">
       <string>Stereoscopy</string>

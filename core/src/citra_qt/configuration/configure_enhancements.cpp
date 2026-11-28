@@ -86,7 +86,13 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
         ui->retroarch_shader_clear_history->setEnabled(enabled && has_path);
         UpdateRetroArchStatusLabel();
     };
-    connect(ui->retroarch_shader_enable, &QCheckBox::toggled, this, syncRetroArchUiEnabled);
+    connect(ui->retroarch_shader_enable, &QCheckBox::toggled, this,
+            [this, syncRetroArchUiEnabled](bool checked) {
+                if (checked && ui->fsr_mode_combobox->currentIndex() != 0) {
+                    ui->fsr_mode_combobox->setCurrentIndex(0);
+                }
+                syncRetroArchUiEnabled();
+            });
     connect(ui->retroarch_shader_path, &QLineEdit::textChanged, this, syncRetroArchUiEnabled);
     connect(ui->retroarch_shader_browse, &QPushButton::clicked, this, [this] {
         QString start_dir = QCoreApplication::applicationDirPath() + QStringLiteral("/shaders");
@@ -115,6 +121,42 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
         VideoCore::StormLibrashader::RequestClearHistory();
         UpdateRetroArchStatusLabel();
     });
+
+    auto syncFsrUi = [this] {
+        const bool active = ui->fsr_mode_combobox->currentIndex() != 0;
+        ui->fsr_quality_combobox->setEnabled(active);
+        ui->fsr_sharpness_slider->setEnabled(active);
+        ui->fsr_sharpness_value_label->setEnabled(active);
+        ui->fsr_sharpness_value_label->setText(
+            QStringLiteral("%1%").arg(ui->fsr_sharpness_slider->value()));
+    };
+    connect(ui->fsr_mode_combobox, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this, syncFsrUi](int idx) {
+                if (idx != 0 && ui->retroarch_shader_enable->isChecked()) {
+                    ui->retroarch_shader_enable->setChecked(false);
+                }
+                syncFsrUi();
+            });
+    connect(ui->fsr_quality_combobox, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this, syncFsrUi](int index) {
+                static constexpr int kPresetSharpness[] = {25, 50, 65, 80};
+                if (index >= 0 && index < 4) {
+                    ui->fsr_sharpness_slider->blockSignals(true);
+                    ui->fsr_sharpness_slider->setValue(kPresetSharpness[index]);
+                    ui->fsr_sharpness_slider->blockSignals(false);
+                }
+                syncFsrUi();
+            });
+    connect(ui->fsr_sharpness_slider, &QSlider::valueChanged, this,
+            [this, syncFsrUi](int) {
+                if (ui->fsr_quality_combobox->currentIndex() != 4) {
+                    ui->fsr_quality_combobox->blockSignals(true);
+                    ui->fsr_quality_combobox->setCurrentIndex(4);
+                    ui->fsr_quality_combobox->blockSignals(false);
+                }
+                syncFsrUi();
+            });
+    syncFsrUi();
     syncRetroArchUiEnabled();
 }
 
@@ -160,6 +202,26 @@ void ConfigureEnhancements::SetConfiguration() {
         QString::fromStdString(Settings::values.librashader_preset_path.GetValue()));
     pending_librashader_parameters = Settings::values.librashader_parameters.GetValue();
     UpdateRetroArchStatusLabel();
+
+    ui->fsr_mode_combobox->blockSignals(true);
+    ui->fsr_quality_combobox->blockSignals(true);
+    ui->fsr_sharpness_slider->blockSignals(true);
+    ui->fsr_mode_combobox->setCurrentIndex(
+        std::clamp(static_cast<int>(Settings::values.fsr_mode.GetValue()), 0, 2));
+    ui->fsr_quality_combobox->setCurrentIndex(
+        std::clamp(static_cast<int>(Settings::values.fsr_quality_preset.GetValue()), 0, 4));
+    ui->fsr_sharpness_slider->setValue(
+        std::clamp<int>(static_cast<int>(Settings::GetEffectiveFsrSharpness()), 0, 100));
+    ui->fsr_sharpness_value_label->setText(
+        QStringLiteral("%1%").arg(ui->fsr_sharpness_slider->value()));
+    ui->frame_generation_checkbox->setChecked(Settings::values.frame_generation_enabled.GetValue());
+    ui->fsr_mode_combobox->blockSignals(false);
+    ui->fsr_quality_combobox->blockSignals(false);
+    ui->fsr_sharpness_slider->blockSignals(false);
+    const bool fsr_active = ui->fsr_mode_combobox->currentIndex() != 0;
+    ui->fsr_quality_combobox->setEnabled(fsr_active);
+    ui->fsr_sharpness_slider->setEnabled(fsr_active);
+    ui->fsr_sharpness_value_label->setEnabled(fsr_active);
 }
 
 void ConfigureEnhancements::updateShaders(Settings::StereoRenderOption stereo_option) {
@@ -281,6 +343,14 @@ void ConfigureEnhancements::ApplyConfiguration() {
         if (changed) {
             VideoCore::StormLibrashader::RequestReload();
         }
+        Settings::values.fsr_mode.SetValue(
+            static_cast<Settings::FsrMode>(std::clamp(ui->fsr_mode_combobox->currentIndex(), 0, 2)));
+        Settings::values.fsr_quality_preset.SetValue(static_cast<Settings::FsrQualityPreset>(
+            std::clamp(ui->fsr_quality_combobox->currentIndex(), 0, 4)));
+        Settings::values.fsr_sharpness.SetValue(
+            static_cast<u32>(std::clamp(ui->fsr_sharpness_slider->value(), 0, 100)));
+        Settings::values.frame_generation_enabled.SetValue(
+            ui->frame_generation_checkbox->isChecked());
     }
 }
 

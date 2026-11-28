@@ -31,6 +31,19 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
 
+        hideDependentsWhenInactive("github_check_for_updates", "github_update_channel")
+        findPreference<androidx.preference.ListPreference>("github_update_channel")?.let { channelPref ->
+            val stableVal = com.storm3ds.emulator.github.GitHubUpdateChannel.STABLE.preferenceValue
+            if (channelPref.value.isNullOrBlank()) {
+                channelPref.value = stableVal
+            }
+        }
+        findPreference<androidx.preference.ListPreference>("update_download_source")?.let { sourcePref ->
+            if (sourcePref.value.isNullOrBlank()) {
+                sourcePref.value = "auto"
+            }
+        }
+
         val actManager = requireContext().getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
         val memInfo = android.app.ActivityManager.MemoryInfo()
         actManager?.getMemoryInfo(memInfo)
@@ -151,6 +164,12 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }.onFailure {
             Toast.makeText(ctx, getString(R.string.about_no_browser_toast), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        findPreference<Preference>("github_update_channel")?.isVisible =
+            findPreference<androidx.preference.SwitchPreference>("github_check_for_updates")?.isChecked ?: true
     }
 
     override fun getTitle(): String = getString(R.string.about_app_title)

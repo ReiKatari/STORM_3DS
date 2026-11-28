@@ -127,6 +127,15 @@
 -keep class com.storm3ds.emulator.nativebridge.** { *; }
 -keepclassmembers class com.storm3ds.emulator.nativebridge.** { *; }
 
+# STORM GAMES WORLD Catalog, Updater DTOs & kotlinx.serialization under R8 fullMode
+-keep class com.storm3ds.emulator.sgw.** { *; }
+-keepclassmembers class com.storm3ds.emulator.sgw.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep class com.storm3ds.emulator.domain.model.appupdate.** { *; }
+-keep class com.storm3ds.emulator.github.** { *; }
+
 # Archive extractors (.zip / .7z / .rar / .xz)
 -keep class org.apache.commons.compress.** { *; }
 -keep class com.github.junrar.** { *; }

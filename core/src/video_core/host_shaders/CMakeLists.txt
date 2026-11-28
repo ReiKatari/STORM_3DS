@@ -31,6 +31,15 @@ set(SHADER_FILES
     vulkan_blit_depth_stencil.frag
     vulkan_cursor.frag
     vulkan_cursor.vert
+    vulkan_fsr_fullscreen.vert
+    vulkan_fsr_easu.frag
+    vulkan_fsr3_temporal.frag
+    vulkan_fsr_rcas.frag
+    vulkan_fsr3_optical_flow.comp
+    vulkan_fsr3_frame_interpolation.comp
+    opengl_fsr_easu.frag
+    opengl_fsr3_temporal.frag
+    opengl_fsr_rcas.frag
 )
 
 set(SHADER_INCLUDE ${CMAKE_CURRENT_BINARY_DIR}/include)

@@ -817,4 +817,41 @@
         <item>@string/layout_even_portrait_locked</item>
         <item>@string/layout_auto_rotate</item>
     </string-array>
+
+    <string-array name="video_fsr_mode_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="video_fsr_mode_options">
+        <item>@string/pref_3ds_fsr_mode_off</item>
+        <item>@string/pref_3ds_fsr_mode_fsr1</item>
+        <item>@string/pref_3ds_fsr_mode_fsr3</item>
+    </string-array>
+
+    <string-array name="video_fsr_quality_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_fsr_quality_options">
+        <item>@string/pref_3ds_fsr_quality_ultra</item>
+        <item>@string/pref_3ds_fsr_quality_quality</item>
+        <item>@string/pref_3ds_fsr_quality_balanced</item>
+        <item>@string/pref_3ds_fsr_quality_performance</item>
+        <item>@string/pref_3ds_fsr_quality_custom</item>
+    </string-array>
+
+    <string-array name="update_download_source_values" translatable="false">
+        <item>auto</item>
+        <item>storm_games_world</item>
+        <item>github</item>
+    </string-array>
+    <string-array name="update_download_source_options">
+        <item>@string/update_download_source_auto</item>
+        <item>STORM GAMES WORLD</item>
+        <item>GitHub</item>
+    </string-array>
 </resources>

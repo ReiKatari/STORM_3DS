@@ -152,6 +152,20 @@ enum class TextureFilter : u32 {
     MMPX = 5,
 };
 
+enum class FsrMode : u32 {
+    Off = 0,
+    Fsr1 = 1,
+    Fsr3 = 2,
+};
+
+enum class FsrQualityPreset : u32 {
+    UltraQuality = 0,
+    Quality = 1,
+    Balanced = 2,
+    Performance = 3,
+    Custom = 4,
+};
+
 enum class OptimizeSpirv : u32 {
     Disabled = 0,
     Size = 1,
@@ -589,6 +603,11 @@ struct Values {
     Setting<bool> librashader_enabled{false, Keys::librashader_enabled};
     Setting<std::string> librashader_preset_path{"", Keys::librashader_preset_path};
     Setting<std::string> librashader_parameters{"", Keys::librashader_parameters};
+    SwitchableSetting<FsrMode> fsr_mode{FsrMode::Off, Keys::fsr_mode};
+    SwitchableSetting<FsrQualityPreset> fsr_quality_preset{FsrQualityPreset::Quality,
+                                                           Keys::fsr_quality_preset};
+    SwitchableSetting<u32, true> fsr_sharpness{50, 0, 100, Keys::fsr_sharpness};
+    SwitchableSetting<bool> frame_generation_enabled{false, Keys::frame_generation_enabled};
     Setting<bool> storm_custom_layout_enabled{false, Keys::storm_custom_layout_enabled};
     SwitchableSetting<bool> async_shader_compilation{false, Keys::async_shader_compilation};
     SwitchableSetting<bool> async_presentation{true, Keys::async_presentation};
@@ -779,6 +798,38 @@ static inline void ResetTemporaryFrameLimit() {
 }
 static inline double GetFrameLimit() {
     return is_temporary_frame_limit ? temporary_frame_limit : values.frame_limit.GetValue();
+}
+
+[[nodiscard]] static inline u32 GetEffectiveFsrSharpness() {
+    switch (values.fsr_quality_preset.GetValue()) {
+    case FsrQualityPreset::UltraQuality:
+        return 25u;
+    case FsrQualityPreset::Quality:
+        return 50u;
+    case FsrQualityPreset::Balanced:
+        return 65u;
+    case FsrQualityPreset::Performance:
+        return 80u;
+    case FsrQualityPreset::Custom:
+    default:
+        return std::clamp(values.fsr_sharpness.GetValue(), 0u, 100u);
+    }
+}
+
+[[nodiscard]] static inline float GetFsrTemporalWeight() {
+    switch (values.fsr_quality_preset.GetValue()) {
+    case FsrQualityPreset::UltraQuality:
+        return 0.16f;
+    case FsrQualityPreset::Quality:
+        return 0.20f;
+    case FsrQualityPreset::Balanced:
+        return 0.24f;
+    case FsrQualityPreset::Performance:
+        return 0.28f;
+    case FsrQualityPreset::Custom:
+    default:
+        return 0.20f;
+    }
 }
 
 } // namespace Settings

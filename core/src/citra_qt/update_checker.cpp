@@ -24,7 +24,7 @@ namespace {
 
 #ifdef _WIN32
 std::optional<std::string> WinHttpGet(const std::wstring& host, const std::wstring& path) {
-    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Updater/1.9", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Updater/1.13.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return {};
@@ -249,6 +249,10 @@ std::optional<UpdateChecker::ReleaseInfo> ParseGitHubRelease(const nlohmann::jso
     UpdateChecker::ReleaseInfo info;
     info.version = ver;
     info.title = JsonString(item, "name");
+    if (!info.title.empty() && (info.title[0] == 'v' || info.title[0] == 'V') &&
+        info.title.size() > 1 && std::isdigit(static_cast<unsigned char>(info.title[1]))) {
+        info.title.erase(0, 1);
+    }
     if (info.title.empty()) {
         info.title = "STORM 3DS " + ver;
     }
@@ -268,6 +272,9 @@ std::optional<UpdateChecker::ReleaseInfo> ParseGitHubRelease(const nlohmann::jso
             return JsonString(asset, "browser_download_url");
         });
     }
+    info.github_download_url = info.download_url;
+    info.github_release_url = info.release_url;
+    info.github_asset_size = info.asset_size;
     return info;
 }
 
@@ -289,6 +296,10 @@ std::optional<UpdateChecker::ReleaseInfo> ParseSgwRelease(const nlohmann::json& 
     info.title = JsonString(rel, "title");
     if (info.title.empty()) {
         info.title = JsonString(rel, "name");
+    }
+    if (!info.title.empty() && (info.title[0] == 'v' || info.title[0] == 'V') &&
+        info.title.size() > 1 && std::isdigit(static_cast<unsigned char>(info.title[1]))) {
+        info.title.erase(0, 1);
     }
     if (info.title.empty()) {
         info.title = "STORM 3DS " + ver;
@@ -319,6 +330,9 @@ std::optional<UpdateChecker::ReleaseInfo> ParseSgwRelease(const nlohmann::json& 
             return dl;
         });
     }
+    info.sgw_download_url = info.download_url;
+    info.sgw_release_url = info.release_url;
+    info.sgw_asset_size = info.asset_size;
     return info;
 }
 
@@ -352,8 +366,10 @@ bool IsBetterCandidate(const UpdateChecker::ReleaseInfo& candidate,
 
 } // namespace
 
-std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(bool include_prereleases) {
-    std::optional<UpdateChecker::ReleaseInfo> best;
+std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(
+    bool include_prereleases, const std::string& preferred_source) {
+    std::optional<UpdateChecker::ReleaseInfo> gh_best;
+    std::optional<UpdateChecker::ReleaseInfo> sgw_best;
     try {
         const std::string gh_path = include_prereleases
                                         ? "/repos/ReiKatari/STORM_3DS/releases?per_page=10"
@@ -362,13 +378,13 @@ std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(bool i
             const auto parsed = nlohmann::json::parse(*response);
             if (include_prereleases && parsed.is_array()) {
                 for (const auto& item : parsed) {
-                    if (auto info = ParseGitHubRelease(item); info && IsBetterCandidate(*info, best)) {
-                        best = *info;
+                    if (auto info = ParseGitHubRelease(item); info && IsBetterCandidate(*info, gh_best)) {
+                        gh_best = *info;
                     }
                 }
             } else if (parsed.is_object()) {
-                if (auto info = ParseGitHubRelease(parsed); info && IsBetterCandidate(*info, best)) {
-                    best = *info;
+                if (auto info = ParseGitHubRelease(parsed); info && IsBetterCandidate(*info, gh_best)) {
+                    gh_best = *info;
                 }
             }
         }
@@ -405,8 +421,8 @@ std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(bool i
                         continue;
                     }
                     if (auto info = ParseSgwRelease(rel, base_host);
-                        info && IsBetterCandidate(*info, best)) {
-                        best = *info;
+                        info && IsBetterCandidate(*info, sgw_best)) {
+                        sgw_best = *info;
                     }
                 }
                 sgw_succeeded = true;
@@ -424,5 +440,44 @@ std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(bool i
     } catch (const std::exception& ex) {
         LOG_ERROR(Frontend, "Update check error: {}", ex.what());
     }
-    return best;
+
+    if (!gh_best && !sgw_best) {
+        return {};
+    }
+    if (!gh_best) {
+        return sgw_best;
+    }
+    if (!sgw_best) {
+        return gh_best;
+    }
+
+    const auto gh_ver = ParseReleaseSemVer(gh_best->version);
+    const auto sgw_ver = ParseReleaseSemVer(sgw_best->version);
+    if (gh_ver > sgw_ver) {
+        return gh_best;
+    }
+    if (sgw_ver > gh_ver) {
+        return sgw_best;
+    }
+
+    // Both sources have the same latest version: merge URLs and pick preferred primary source
+    const bool prefer_github = (preferred_source == "github");
+    UpdateChecker::ReleaseInfo merged = prefer_github ? *gh_best : *sgw_best;
+    merged.github_download_url = gh_best->github_download_url;
+    merged.github_release_url = gh_best->github_release_url;
+    merged.github_asset_size = gh_best->github_asset_size;
+    merged.sgw_download_url = sgw_best->sgw_download_url;
+    merged.sgw_release_url = sgw_best->sgw_release_url;
+    merged.sgw_asset_size = sgw_best->sgw_asset_size;
+    if (merged.changelog_md.empty()) {
+        merged.changelog_md = prefer_github ? sgw_best->changelog_md : gh_best->changelog_md;
+    }
+    if (merged.download_url.empty()) {
+        const auto& fallback = prefer_github ? *sgw_best : *gh_best;
+        merged.download_url = fallback.download_url;
+        merged.release_url = fallback.release_url;
+        merged.source_name = fallback.source_name;
+        merged.asset_size = fallback.asset_size;
+    }
+    return merged;
 }

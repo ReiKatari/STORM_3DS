@@ -927,8 +927,22 @@ bool RendererOpenGL::TryPresent(int timeout_ms, bool is_secondary) {
     // glDeleteSync(frame.render_sync);
     // frame.render_sync = 0;
 
-    if (!librashader.ApplyOpenGL(frame->color.handle, frame->width, frame->height, 0,
-                                 layout.width, layout.height)) {
+    const bool use_libra = librashader.ApplyOpenGL(frame->color.handle, frame->width, frame->height,
+                                                   0, layout.width, layout.height);
+    bool post_rendered = use_libra;
+    if (!post_rendered) {
+        const auto fsr_mode = Settings::values.fsr_mode.GetValue();
+        if (fsr_mode != Settings::FsrMode::Off) {
+            post_rendered = fsr_upscaler.Apply(
+                frame->color.handle, frame->width, frame->height, 0, layout.width, layout.height,
+                fsr_mode, Settings::GetEffectiveFsrSharpness(), Settings::GetFsrTemporalWeight());
+        } else {
+            fsr_upscaler.Reset();
+        }
+    } else {
+        fsr_upscaler.Reset();
+    }
+    if (!post_rendered) {
         glBindFramebuffer(GL_READ_FRAMEBUFFER, frame->present.handle);
         glBlitFramebuffer(0, 0, frame->width, frame->height, 0, 0, layout.width, layout.height,
                           GL_COLOR_BUFFER_BIT, GL_LINEAR);

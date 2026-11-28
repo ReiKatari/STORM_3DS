@@ -284,6 +284,7 @@ private slots:
     void OnMenuLoadFile();
     void OnMenuSetUpSystemFiles();
     void OnMenuInstallCIA();
+    void OnMenuSgwStore();
     void OnMenuConnectArticBase();
     void OnMenuBootHomeMenu(u32 region);
     void OnUpdateProgress(std::size_t written, std::size_t total);

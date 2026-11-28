@@ -1,6 +1,8 @@
 package com.storm3ds.emulator.github
 
+import androidx.core.net.toUri
 import com.storm3ds.emulator.domain.model.Version
+import com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption
 import com.storm3ds.emulator.github.dtos.AssetDto
 import com.storm3ds.emulator.github.dtos.ReleaseDto
 import kotlin.time.Instant
@@ -94,5 +96,64 @@ object GitHubReleaseSelector {
     private fun parsePublishedAt(release: ReleaseDto): Instant? {
         return (release.publishedAt ?: release.createdAt)
             ?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    }
+
+    fun collectSourcesForVersion(
+        releases: List<ReleaseDto>,
+        targetVersion: Version,
+        preferLegacyApk: Boolean,
+        preferredSource: UpdateDownloadSource,
+    ): List<UpdateSourceOption> {
+        var sgwOption: UpdateSourceOption? = null
+        var ghOption: UpdateSourceOption? = null
+
+        for (release in releases) {
+            if (!belongsToConfiguredRepository(release) || release.draft) continue
+            val cleanTag = release.tagName.trim().removePrefix("v").removePrefix("V")
+            val version = Version.parseOrNull(cleanTag) ?: Version.parseOrNull(release.tagName) ?: continue
+            if (version != targetVersion) continue
+
+            val matchingAssets = release.assets.filter(::isProductionApk)
+            val asset = matchingAssets.firstOrNull { isLegacyApk(it) == preferLegacyApk }
+                ?: matchingAssets.firstOrNull()
+                ?: continue
+
+            val isSgw = release.htmlUrl.contains("stormgamesworld.ru", ignoreCase = true) ||
+                release.htmlUrl.contains("storm-games.world", ignoreCase = true) ||
+                asset.url.contains("stormgamesworld.ru", ignoreCase = true) ||
+                asset.url.contains("storm-games.world", ignoreCase = true)
+
+            if (isSgw && sgwOption == null) {
+                sgwOption = UpdateSourceOption(
+                    source = UpdateDownloadSource.STORM_GAMES_WORLD,
+                    label = UpdateDownloadSource.STORM_GAMES_WORLD.displayName,
+                    downloadUri = asset.url.toUri(),
+                    releaseUrl = release.htmlUrl,
+                    binarySize = asset.size,
+                )
+            } else if (!isSgw && ghOption == null) {
+                ghOption = UpdateSourceOption(
+                    source = UpdateDownloadSource.GITHUB,
+                    label = UpdateDownloadSource.GITHUB.displayName,
+                    downloadUri = asset.url.toUri(),
+                    releaseUrl = release.htmlUrl,
+                    binarySize = asset.size,
+                )
+            }
+        }
+
+        val ordered = mutableListOf<UpdateSourceOption>()
+        when (preferredSource) {
+            UpdateDownloadSource.GITHUB -> {
+                ghOption?.let { ordered.add(it) }
+                sgwOption?.let { ordered.add(it) }
+            }
+            UpdateDownloadSource.STORM_GAMES_WORLD,
+            UpdateDownloadSource.AUTO -> {
+                sgwOption?.let { ordered.add(it) }
+                ghOption?.let { ordered.add(it) }
+            }
+        }
+        return ordered
     }
 }

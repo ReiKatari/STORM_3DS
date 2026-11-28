@@ -10,7 +10,13 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -109,6 +115,9 @@ fun RomBrowserScreen(
     scanningStatus: RomScanningStatus,
     confirmedAchievementHashes: Set<String>,
     isRaAuthenticated: Boolean,
+    sgwUpdatesByUri: Map<String, com.storm3ds.emulator.sgw.SgwGameUpdateInfo> = emptyMap(),
+    onOpenSgwStore: () -> Unit = {},
+    onOpenSgwUpdates: () -> Unit = {},
     onFolderClick: (RomBrowserEntry.Folder) -> Unit,
     onRomClick: (Rom) -> Unit,
     onQuickResumeRom: (Rom) -> Unit = onRomClick,
@@ -331,6 +340,7 @@ fun RomBrowserScreen(
                     isSearchActive = state.isSearchActive,
                     searchQuery = searchQuery,
                     viewMode = state.viewMode,
+                    sgwUpdateCount = sgwUpdatesByUri.size,
                     onSearchQueryChanged = onSearchQueryChanged,
                     onToggleViewMode = onToggleViewMode,
                     onBootFirmwareDs = onBootFirmwareDs,
@@ -340,6 +350,13 @@ fun RomBrowserScreen(
                     onRandomRom = onRandomRom,
                     onRefresh = handleRefreshWithScrollReset,
                     onCheckUpdates = onCheckUpdates,
+                    onOpenSgwStore = {
+                        if (sgwUpdatesByUri.isNotEmpty()) {
+                            onOpenSgwUpdates()
+                        } else {
+                            onOpenSgwStore()
+                        }
+                    },
                     onOpenSettings = onOpenSettings,
                     onOpenPlayerStats = onOpenPlayerStats,
                     onReportProblem = onReportProblem,
@@ -351,6 +368,46 @@ fun RomBrowserScreen(
                         backgroundColor = colors.surface2,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+
+                var sgwBannerDismissed by remember(sgwUpdatesByUri.size) { mutableStateOf(false) }
+                if (sgwUpdatesByUri.isNotEmpty() && !sgwBannerDismissed) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.green.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                            .clickable(onClick = onOpenSgwUpdates)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sgw_library_updates_banner, sgwUpdatesByUri.size),
+                            color = colors.text,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.sgw_library_updates_open),
+                            color = colors.green,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "X",
+                            color = colors.text3,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .clickable { sgwBannerDismissed = true }
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                        )
+                    }
                 }
 
                 BreadcrumbBar(
@@ -478,6 +535,8 @@ fun RomBrowserScreen(
                                                     boxArtByUri = boxArtByUri,
                                                     confirmedAchievementHashes = confirmedAchievementHashes,
                                                     isRaAuthenticated = isRaAuthenticated,
+                                                    sgwUpdatesByUri = sgwUpdatesByUri,
+                                                    onOpenSgwUpdates = onOpenSgwUpdates,
                                                     showAlphabetBar = showAlphabetBar,
                                                     showContinueShelf = false,
                                                     showSectionHeader = false,
@@ -504,6 +563,8 @@ fun RomBrowserScreen(
                                                     allowConfiguration = allowConfiguration,
                                                     confirmedAchievementHashes = confirmedAchievementHashes,
                                                     isRaAuthenticated = isRaAuthenticated,
+                                                    sgwUpdatesByUri = sgwUpdatesByUri,
+                                                    onOpenSgwUpdates = onOpenSgwUpdates,
                                                     showAlphabetBar = showAlphabetBar,
                                                     showContinueShelf = false,
                                                     showSectionHeader = false,
@@ -612,6 +673,8 @@ fun RomBrowserScreen(
                                             boxArtByUri = boxArtByUri,
                                             confirmedAchievementHashes = confirmedAchievementHashes,
                                             isRaAuthenticated = isRaAuthenticated,
+                                            sgwUpdatesByUri = sgwUpdatesByUri,
+                                            onOpenSgwUpdates = onOpenSgwUpdates,
                                             showAlphabetBar = showAlphabetBar,
                                             showContinueShelf = false,
                                             showSectionHeader = false,
@@ -638,6 +701,8 @@ fun RomBrowserScreen(
                                             allowConfiguration = allowConfiguration,
                                             confirmedAchievementHashes = confirmedAchievementHashes,
                                             isRaAuthenticated = isRaAuthenticated,
+                                            sgwUpdatesByUri = sgwUpdatesByUri,
+                                            onOpenSgwUpdates = onOpenSgwUpdates,
                                             showAlphabetBar = showAlphabetBar,
                                             showContinueShelf = false,
                                             showSectionHeader = false,
@@ -761,6 +826,8 @@ private fun GridContent(
     boxArtByUri: Map<String, String>,
     confirmedAchievementHashes: Set<String>,
     isRaAuthenticated: Boolean,
+    sgwUpdatesByUri: Map<String, com.storm3ds.emulator.sgw.SgwGameUpdateInfo> = emptyMap(),
+    onOpenSgwUpdates: () -> Unit = {},
     showAlphabetBar: Boolean,
     showContinueShelf: Boolean,
     showSectionHeader: Boolean,
@@ -861,7 +928,9 @@ private fun GridContent(
                     coverUrl = coverByHash[entry.rom.retroAchievementsHash],
                     boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
                     boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
-                    showAchievementBadge = isRaAuthenticated && ((entry.rom.retroAchievementsHash in confirmedAchievementHashes) || entry.rom.retroAchievementsHash.isNotBlank()),
+                    showAchievementBadge = isRaAuthenticated && entry.rom.retroAchievementsHash.isNotBlank() && (entry.rom.retroAchievementsHash in confirmedAchievementHashes),
+                    updateBadgeVersion = sgwUpdatesByUri[entry.rom.uri.toString()]?.latestVersion,
+                    onUpdateClick = onOpenSgwUpdates,
                     onClick = { onRomClick(entry.rom) },
                     onLongPress = {
                         onRomLongPress(entry.rom)
@@ -888,6 +957,8 @@ private fun ListContent(
     allowConfiguration: Boolean,
     confirmedAchievementHashes: Set<String>,
     isRaAuthenticated: Boolean,
+    sgwUpdatesByUri: Map<String, com.storm3ds.emulator.sgw.SgwGameUpdateInfo> = emptyMap(),
+    onOpenSgwUpdates: () -> Unit = {},
     showAlphabetBar: Boolean,
     showContinueShelf: Boolean,
     showSectionHeader: Boolean,
@@ -982,7 +1053,9 @@ private fun ListContent(
                             boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
                             boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
                             allowConfiguration = allowConfiguration,
-                            showAchievementBadge = isRaAuthenticated && ((entry.rom.retroAchievementsHash in confirmedAchievementHashes) || entry.rom.retroAchievementsHash.isNotBlank()),
+                            showAchievementBadge = isRaAuthenticated && entry.rom.retroAchievementsHash.isNotBlank() && (entry.rom.retroAchievementsHash in confirmedAchievementHashes),
+                            updateBadgeVersion = sgwUpdatesByUri[entry.rom.uri.toString()]?.latestVersion,
+                            onUpdateClick = onOpenSgwUpdates,
                             onClick = { onRomClick(entry.rom) },
                             onLongPress = {
                                 onRomLongPress(entry.rom)

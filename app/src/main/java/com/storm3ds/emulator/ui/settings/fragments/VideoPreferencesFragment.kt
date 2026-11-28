@@ -161,6 +161,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
         updateInternalResolutionSummary(internalResolutionPreference)
+        setupFsrPreferences()
 
         findPreference<Preference>("video_quick_profile")?.apply {
             isEnabled = !launchedInGame
@@ -2669,6 +2670,21 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<ListPreference>("3ds_antialiasing")?.value = "0"
         findPreference<ListPreference>("video_texture_filter")?.value = "0" 
         findPreference<androidx.preference.TwoStatePreference>("video_async_shader_compilation")?.isChecked = true
+        findPreference<ListPreference>("video_fsr_mode")?.let {
+            it.value = "0"
+            updateListPreferenceSummary(it)
+        }
+        findPreference<ListPreference>("video_fsr_quality_preset")?.let {
+            it.value = "1"
+            updateListPreferenceSummary(it)
+            it.isEnabled = false
+        }
+        findPreference<androidx.preference.SeekBarPreference>("video_fsr_sharpness")?.let {
+            it.value = 50
+            it.isEnabled = false
+        }
+        findPreference<androidx.preference.TwoStatePreference>("video_frame_generation")?.isChecked = false
+        pushFsrSettingsToNative()
 
         val rendererPref = findPreference<ListPreference>("video_renderer")
         if (rendererPref != null && ::shaderRootPreference.isInitialized && ::shaderPresetPreference.isInitialized) {
@@ -2684,6 +2700,111 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         refreshConditionalVideoVisibility()
 
         Toast.makeText(requireContext(), R.string.v780_video_reset_enhancements_success, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun presetSharpnessValue(preset: String): Int = when (preset) {
+        "0" -> 25
+        "1" -> 50
+        "2" -> 65
+        "3" -> 80
+        else -> 50
+    }
+
+    private fun pushFsrSettingsToNative() {
+        val prefs = preferenceManager.sharedPreferences ?: return
+        val fsrMode = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
+        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+        val frameGen = prefs.getBoolean("video_frame_generation", false)
+        runCatching {
+            com.storm3ds.emulator.NativeCoreLoader.load()
+            com.storm3ds.emulator.nativebridge.NativeLibrary.setFsrSettingsNative(
+                fsrMode,
+                fsrQuality,
+                fsrSharpness,
+                frameGen,
+            )
+        }
+    }
+
+    private fun setupFsrPreferences() {
+        val fsrModePref = findPreference<ListPreference>("video_fsr_mode")
+        val fsrQualityPref = findPreference<ListPreference>("video_fsr_quality_preset")
+        val fsrSharpnessPref = findPreference<androidx.preference.SeekBarPreference>("video_fsr_sharpness")
+        val frameGenPref = findPreference<SwitchPreference>("video_frame_generation")
+
+        fun syncFsrControls(modeVal: String?) {
+            val active = (modeVal ?: "0") != "0"
+            fsrQualityPref?.isEnabled = active
+            fsrSharpnessPref?.isEnabled = active
+            if (fsrQualityPref != null) {
+                updateListPreferenceSummary(fsrQualityPref)
+            }
+        }
+
+        fsrModePref?.let { pref ->
+            updateListPreferenceSummary(pref)
+            syncFsrControls(pref.value)
+            pref.setOnPreferenceChangeListener { _, newValue ->
+                val v = newValue as? String ?: "0"
+                pref.value = v
+                updateListPreferenceSummary(pref)
+                syncFsrControls(v)
+                if (v != "0") {
+                    val filterPref = findPreference<ListPreference>("video_filtering")
+                    if (filterPref?.value == "retroarch") {
+                        filterPref.value = "linear"
+                        updateListPreferenceSummary(filterPref)
+                        preferenceManager.sharedPreferences?.edit()?.putString("video_filtering", "linear")?.apply()
+                        runCatching {
+                            com.storm3ds.emulator.NativeCoreLoader.load()
+                            com.storm3ds.emulator.MelonEmulator.releaseOpenGlRetroArchFilter()
+                        }
+                        refreshShaderPreferenceVisibility()
+                    }
+                }
+                pushFsrSettingsToNative()
+                false
+            }
+        }
+
+        fsrQualityPref?.let { pref ->
+            updateListPreferenceSummary(pref)
+            pref.setOnPreferenceChangeListener { _, newValue ->
+                val v = newValue as? String ?: "1"
+                pref.value = v
+                updateListPreferenceSummary(pref)
+                if (v != "4") {
+                    val targetSharp = presetSharpnessValue(v)
+                    fsrSharpnessPref?.value = targetSharp
+                    preferenceManager.sharedPreferences?.edit()?.putInt("video_fsr_sharpness", targetSharp)?.apply()
+                }
+                pushFsrSettingsToNative()
+                false
+            }
+        }
+
+        fsrSharpnessPref?.setOnPreferenceChangeListener { _, newValue ->
+            val v = (newValue as? Int ?: 50).coerceIn(0, 100)
+            fsrSharpnessPref.value = v
+            preferenceManager.sharedPreferences?.edit()?.putInt("video_fsr_sharpness", v)?.apply()
+            fsrQualityPref?.let { qPref ->
+                if (qPref.value != "4") {
+                    qPref.value = "4"
+                    updateListPreferenceSummary(qPref)
+                }
+            }
+            pushFsrSettingsToNative()
+            false
+        }
+
+        frameGenPref?.setOnPreferenceChangeListener { _, newValue ->
+            val enabled = newValue as? Boolean ?: false
+            frameGenPref.isChecked = enabled
+            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_frame_generation", enabled)?.apply()
+            pushFsrSettingsToNative()
+            false
+        }
     }
 
     private fun showVideoQuickProfileDialog() {

@@ -517,6 +517,15 @@ class RomListActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    internal fun openSgwStore(initialFilter: String? = null) {
+        val intent = Intent(this, com.storm3ds.emulator.sgw.SgwStoreActivity::class.java).apply {
+            if (!initialFilter.isNullOrBlank()) {
+                putExtra(com.storm3ds.emulator.sgw.SgwStoreActivity.EXTRA_INITIAL_FILTER, initialFilter)
+            }
+        }
+        startActivity(intent)
+    }
+
     internal fun openPlayerStats() {
         val intent = Intent(this, com.storm3ds.emulator.ui.stats.PlayerStatsActivity::class.java)
         startActivity(intent)
@@ -571,7 +580,17 @@ class RomListActivity : AppCompatActivity() {
             publishedEpochMillis = update.updateDate.toEpochMilliseconds(),
             sourceReleaseUrl = update.sourceReleaseUrl,
             downloadUrl = update.downloadUri.toString(),
+            availableSources = update.availableSources,
             onUpdateNow = { startUpdateDownload(update) },
+            onSelectSourceUpdate = { chosen ->
+                startUpdateDownload(
+                    update.copy(
+                        downloadUri = chosen.downloadUri,
+                        binarySize = chosen.binarySize,
+                        sourceReleaseUrl = chosen.releaseUrl,
+                    ),
+                )
+            },
             onRemindLater = {},
             onSkipVersion = { updatesViewModel.skipUpdate(update) },
         )

@@ -100,6 +100,8 @@ struct Values {
                                                       Settings::Keys::check_for_update_on_start};
     Settings::Setting<int> update_check_channel{UpdateCheckChannels::STABLE,
                                                 Settings::Keys::update_check_channel};
+    Settings::Setting<std::string> update_download_source{"auto",
+                                                          Settings::Keys::update_download_source};
 #endif
 
     Settings::Setting<std::string> inserted_cartridge{"", Settings::Keys::inserted_cartridge};
