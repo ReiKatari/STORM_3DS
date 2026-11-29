@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -63,8 +64,8 @@ fun RomListRow(
     boxArtLoading: Boolean = false,
     allowConfiguration: Boolean,
     showAchievementBadge: Boolean,
-    updateBadgeVersion: String? = null,
-    onUpdateClick: (() -> Unit)? = null,
+    sgwUpdateReason: com.storm3ds.emulator.sgw.SgwUpdateReason? = null,
+    onSgwUpdateClick: (() -> Unit)? = null,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     onConfigClick: () -> Unit,
@@ -245,25 +246,7 @@ fun RomListRow(
                 text = romPlatformLabel(rom),
                 fontSize = 8.sp,
             )
-            if (!updateBadgeVersion.isNullOrBlank()) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(colors.green.copy(alpha = 0.22f))
-                        .border(0.7.dp, colors.green.copy(alpha = 0.75f), RoundedCornerShape(3.dp))
-                        .clickable(enabled = onUpdateClick != null) { onUpdateClick?.invoke() }
-                        .padding(horizontal = 4.dp, vertical = 1.5.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.sgw_rom_update_badge),
-                        color = colors.green,
-                        fontSize = 7.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                    )
-                }
-            }
-            val hours = formatHoursLabel(rom.totalPlayTime)
+            val hours = formatHoursLabel(context, rom.totalPlayTime)
             if (hours.isNotEmpty()) {
                 Text(
                     text = hours,
@@ -277,6 +260,30 @@ fun RomListRow(
         }
 
         // 4. Column 4: Config Action
+        if (sgwUpdateReason != null) {
+            val badgeText = stringResource(
+                if (sgwUpdateReason == com.storm3ds.emulator.sgw.SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE)
+                    R.string.sgw_badge_rus
+                else
+                    R.string.sgw_badge_update
+            )
+            Box(
+                modifier = Modifier
+                    .padding(end = 6.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(colors.green)
+                    .clickable(enabled = onSgwUpdateClick != null) { onSgwUpdateClick?.invoke() }
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+            ) {
+                Text(
+                    text = badgeText,
+                    color = MaterialTheme.colors.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                )
+            }
+        }
+
         if (allowConfiguration) {
             IconButton(
                 onClick = onConfigClick,
@@ -368,7 +375,7 @@ private fun buildSubtitle(rom: Rom, context: android.content.Context): String {
         parts += context.getString(R.string.rom_last_played_format, rel)
     }
     if (rom.totalPlayTime != Duration.ZERO) {
-        parts += context.getString(R.string.rom_total_play_time_format, formatPlayTime(rom.totalPlayTime))
+        parts += context.getString(R.string.rom_total_play_time_format, formatPlayTime(context, rom.totalPlayTime))
     }
     if (parts.isEmpty()) {
         parts += rom.fileName

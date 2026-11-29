@@ -1,5 +1,6 @@
 package com.storm3ds.emulator.sgw
 
+import android.net.Uri
 import kotlinx.serialization.Serializable
 
 enum class SgwPlatform(val platformId: Int, val label: String) {
@@ -7,6 +8,11 @@ enum class SgwPlatform(val platformId: Int, val label: String) {
     NEW_THREEDS(519, "New Nintendo 3DS");
 
     companion object {
+        fun fromPlatformId(id: Int): SgwPlatform = when (id) {
+            519 -> NEW_THREEDS
+            else -> THREEDS
+        }
+
         fun fromPlatformIdOrName(platformId: Int, platformName: String?): SgwPlatform? {
             return when (platformId) {
                 180 -> THREEDS
@@ -24,6 +30,36 @@ enum class SgwPlatform(val platformId: Int, val label: String) {
             }
         }
     }
+}
+
+enum class SgwSourceKind {
+    MAIN_CATALOG,
+    TRANSLATION,
+}
+
+enum class SgwEntryInstallStatus {
+    NOT_INSTALLED,
+    INSTALLED,
+    UPDATE_AVAILABLE,
+}
+
+enum class SgwUpdateReason {
+    NEWER_VERSION,
+    RUSSIAN_TRANSLATION_AVAILABLE,
+    TRANSLATION_UPDATE,
+}
+
+enum class SgwUpdateKind {
+    CATALOG_VERSION,
+    TRANSLATION_UPDATE,
+    TRANSLATION_AVAILABLE,
+}
+
+enum class SgwCatalogFilter {
+    THREEDS,
+    NEW_THREEDS,
+    TRANSLATIONS,
+    UPDATES,
 }
 
 @Serializable
@@ -45,6 +81,9 @@ data class SgwTranslationGameRef(
     val cover: String? = null,
     val platformId: Int = 0,
     val platformName: String? = null,
+    val version: String? = null,
+    val gameVersion: String? = null,
+    val regions: List<String> = emptyList(),
 )
 
 @Serializable
@@ -58,6 +97,7 @@ data class SgwTranslationRelease(
     val gameVersion: String = "",
     val translationType: String = "",
     val progress: String = "",
+    val progressPercent: Int? = null,
     val author: String = "",
     val title: String = "",
     val changelog: String = "",
@@ -65,6 +105,8 @@ data class SgwTranslationRelease(
     val fileName: String = "",
     val fileSize: String = "",
     val fileSizeBytes: Long = 0L,
+    val md5: String? = null,
+    val crc: String? = null,
     val downloads: Int = 0,
     val isCurrent: Boolean = true,
     val isDeleted: Boolean = false,
@@ -80,6 +122,7 @@ data class SgwCatalogGame(
     val correctTitle2: String? = null,
     val finalTitle: String? = null,
     val version: String? = null,
+    val gameVersion: String? = null,
     val codeName: String? = null,
     val cover: String? = null,
     val size: String? = null,
@@ -101,38 +144,49 @@ data class SgwCatalogGame(
     val translator: String? = null,
     val translationVersion: String? = null,
     val isStormTeam: Boolean = false,
+    val md5: String? = null,
+    val crc: String? = null,
+    val fileName: String? = null,
 )
 
 data class SgwStoreItem(
     val key: String,
     val gameId: Int,
     val title: String,
-    val rawTitle: String,
+    val rawTitle: String = title,
+    val normalizedTitle: String = SgwVersionComparator.normalizeGameTitle(title),
     val platform: SgwPlatform,
-    val platformName: String,
-    val isNew3ds: Boolean,
-    val version: String,
+    val platformName: String = platform.label,
+    val isNew3ds: Boolean = platform == SgwPlatform.NEW_THREEDS,
+    val version: String = "",
+    val gameVersion: String? = version.takeIf { it.isNotBlank() },
     val codeName: String = "",
-    val sizeLabel: String,
+    val sizeLabel: String = "",
     val fileSizeBytes: Long = 0L,
-    val coverUrl: String?,
-    val regions: List<String>,
-    val textLangs: List<String>,
-    val hasRetroAchievements: Boolean,
-    val serialId: String,
-    val downloads: Int,
-    val isRecommended: Boolean,
-    val catalogGame: SgwCatalogGame?,
+    val coverUrl: String? = null,
+    val regions: List<String> = emptyList(),
+    val textLangs: List<String> = emptyList(),
+    val hasRetroAchievements: Boolean = false,
+    val serialId: String = "",
+    val downloads: Int = 0,
+    val isRecommended: Boolean = false,
+    val catalogGame: SgwCatalogGame? = null,
     val translations: List<SgwTranslationRelease> = emptyList(),
+    val sourceKind: SgwSourceKind = SgwSourceKind.MAIN_CATALOG,
     val isStandaloneTranslation: Boolean = false,
-    val isTranslationRus: Boolean = false,
+    val hasTranslation: Boolean = false,
+    val isTranslationRus: Boolean = hasTranslation,
     val translator: String = "",
+    val translationReleaseId: Int? = null,
     val translationVersion: String = "",
     val translationType: String = "",
-    val translationProgress: String = "",
+    val translationProgress: Int? = null,
     val translationNotes: String = "",
     val isStormTeam: Boolean = false,
     val downloadUrls: List<String> = emptyList(),
+    val md5: String? = null,
+    val crc: String? = null,
+    val fileName: String? = null,
 ) {
     val latestTranslation: SgwTranslationRelease?
         get() = translations.maxWithOrNull(
@@ -143,13 +197,13 @@ data class SgwStoreItem(
         )
 
     val effectiveVersion: String
-        get() = translationVersion.takeIf { it.isNotBlank() }
-            ?: latestTranslation?.version?.takeIf { it.isNotBlank() }?.let { SgwVersionComparator.cleanVersionString(it) }
-            ?: version
+        get() = translationVersion.let(SgwApiClient::stripVersionPrefix).takeIf { it.isNotBlank() }
+            ?: latestTranslation?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
+            ?: SgwApiClient.stripVersionPrefix(version)
 
     val effectiveTranslationVersion: String
-        get() = translationVersion.takeIf { it.isNotBlank() }
-            ?: latestTranslation?.version?.takeIf { it.isNotBlank() }?.let { SgwVersionComparator.cleanVersionString(it) }
+        get() = translationVersion.let(SgwApiClient::stripVersionPrefix).takeIf { it.isNotBlank() }
+            ?: latestTranslation?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
             ?: ""
 
     val effectiveTranslator: String
@@ -158,7 +212,7 @@ data class SgwStoreItem(
             ?: ""
 
     val hasRussian: Boolean
-        get() = isTranslationRus || translations.isNotEmpty() || translator.isNotBlank() ||
+        get() = hasTranslation || isTranslationRus || translations.isNotEmpty() || translator.isNotBlank() ||
             textLangs.any { it.contains("RUS", ignoreCase = true) || it.contains("РУС", ignoreCase = true) }
 
     val canDownload: Boolean
@@ -168,24 +222,29 @@ data class SgwStoreItem(
 }
 
 @Serializable
-data class SgwInstalledRecord(
+data class SgwInstalledEntry(
     val romUri: String,
     val fileName: String,
     val gameId: Int = 0,
     val translationReleaseId: Int = 0,
-    val installedVersion: String = "",
+    val platformId: Int = SgwPlatform.THREEDS.platformId,
+    val version: String = "",
+    val translationVersion: String? = null,
+    val regions: List<String> = emptyList(),
+    val isTranslated: Boolean = false,
+    val md5: String? = null,
+    val crc: String? = null,
+    val serialId: String? = null,
+    val title: String? = null,
     val installedTranslationBuild: Int = 0,
-    val platformName: String = "",
-    val isRussian: Boolean = false,
     val fileSizeBytes: Long = 0L,
     val installedAtEpochMs: Long = 0L,
-)
-
-enum class SgwUpdateKind {
-    CATALOG_VERSION,
-    TRANSLATION_UPDATE,
-    TRANSLATION_AVAILABLE,
+) {
+    val platform: SgwPlatform
+        get() = SgwPlatform.fromPlatformId(platformId)
 }
+
+typealias SgwInstalledRecord = SgwInstalledEntry
 
 data class SgwDownloadSourceChoice(
     val id: String,
@@ -200,12 +259,19 @@ data class SgwGameUpdateInfo(
     val romUri: String,
     val romName: String,
     val storeItem: SgwStoreItem,
-    val currentVersion: String,
+    val currentVersion: String?,
     val latestVersion: String,
-    val updateKind: SgwUpdateKind,
+    val reason: SgwUpdateReason,
     val changelog: String = "",
     val downloadChoices: List<SgwDownloadSourceChoice> = emptyList(),
-)
+) {
+    val updateKind: SgwUpdateKind
+        get() = when (reason) {
+            SgwUpdateReason.NEWER_VERSION -> SgwUpdateKind.CATALOG_VERSION
+            SgwUpdateReason.TRANSLATION_UPDATE -> SgwUpdateKind.TRANSLATION_UPDATE
+            SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE -> SgwUpdateKind.TRANSLATION_AVAILABLE
+        }
+}
 
 data class SgwDownloadProgress(
     val itemKey: String,
@@ -217,3 +283,13 @@ data class SgwDownloadProgress(
     val percent: Int
         get() = if (totalBytes > 0L) ((bytesDownloaded * 100L) / totalBytes).toInt().coerceIn(0, 100) else -1
 }
+
+data class SgwReplaceResult(
+    val success: Boolean,
+    val newRomUri: Uri? = null,
+    val newFileName: String? = null,
+    val migratedSavesCount: Int = 0,
+    val migratedStatesCount: Int = 0,
+    val errorMessage: String? = null,
+    val httpStatusCode: Int? = null,
+)

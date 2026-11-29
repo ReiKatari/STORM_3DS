@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.storm3ds.emulator.R
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.ui.theme.WatermelonColors
@@ -98,8 +100,8 @@ fun RomGridCard(
     boxArtUrl: String? = null,
     boxArtLoading: Boolean = false,
     showAchievementBadge: Boolean,
-    updateBadgeVersion: String? = null,
-    onUpdateClick: (() -> Unit)? = null,
+    sgwUpdateReason: com.storm3ds.emulator.sgw.SgwUpdateReason? = null,
+    onSgwUpdateClick: (() -> Unit)? = null,
     onClick: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
@@ -238,16 +240,45 @@ fun RomGridCard(
             }
         }
 
-        if (rom.isFavorite) {
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = null,
-                tint = WatermelonColors.favoriteStar,
+        if (rom.isFavorite || sgwUpdateReason != null) {
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 6.dp, end = 7.dp)
-                    .size(13.dp),
-            )
+                    .padding(7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (sgwUpdateReason != null) {
+                    val badgeText = stringResource(
+                        if (sgwUpdateReason == com.storm3ds.emulator.sgw.SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE)
+                            R.string.sgw_badge_rus
+                        else
+                            R.string.sgw_badge_update
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(colors.green)
+                            .clickable(enabled = onSgwUpdateClick != null) { onSgwUpdateClick?.invoke() }
+                            .padding(horizontal = 5.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            text = badgeText,
+                            color = MaterialTheme.colors.onPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 9.sp,
+                        )
+                    }
+                }
+                if (rom.isFavorite) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = WatermelonColors.favoriteStar,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
         }
 
         if (!artLoaded) {
@@ -267,7 +298,7 @@ fun RomGridCard(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val hours = formatHoursLabel(rom.totalPlayTime)
+                val hours = formatHoursLabel(LocalContext.current, rom.totalPlayTime)
                 if (hours.isNotEmpty()) {
                     Text(
                         text = hours,
@@ -285,26 +316,6 @@ fun RomGridCard(
                 raCoverUrl = coverUrl,
                 modifier = Modifier.align(Alignment.BottomStart).padding(7.dp),
             )
-        }
-
-        if (!updateBadgeVersion.isNullOrBlank()) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(6.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(colors.green.copy(alpha = 0.92f))
-                    .clickable(enabled = onUpdateClick != null) { onUpdateClick?.invoke() }
-                    .padding(horizontal = 5.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.sgw_rom_update_badge),
-                    color = Color(0xFF071018),
-                    fontSize = 8.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
-                )
-            }
         }
 
         if (isFocused) {

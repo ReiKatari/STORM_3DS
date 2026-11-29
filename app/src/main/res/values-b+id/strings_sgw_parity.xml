@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_downloading_status">Mengunduh ROM</string>
+    <string name="sgw_empty_catalog">Katalog kosong atau offline</string>
+    <string name="sgw_err_file_missing_on_server">Berkas tidak ditemukan atau sementara tidak tersedia di server (HTTP 404)</string>
+    <string name="sgw_meta_codename">Nama kode</string>
+    <string name="sgw_meta_notes_hide">Sembunyikan catatan terjemahan</string>
+    <string name="sgw_meta_notes_show">Tampilkan catatan terjemahan</string>
+    <string name="sgw_meta_region">Wilayah</string>
+    <string name="sgw_meta_size">Ukuran berkas</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translation_version">Versi terjemahan</string>
+    <string name="sgw_meta_translator">Penerjemah</string>
+    <string name="sgw_meta_version">Versi</string>
+    <string name="sgw_no_updates_found">Semua game sudah versi terbaru</string>
+    <string name="sgw_operation_failed">Gagal mengunduh: %1$s (ROM asli aman)</string>
+    <string name="sgw_operation_success">Tersimpan %1$s (%2$d simpanan, %3$d state dipindah)</string>
+    <string name="sgw_reason_new_version">Versi ROM lebih baru tersedia</string>
+    <string name="sgw_reason_rus_available">Terjemahan bahasa Rusia tersedia</string>
+    <string name="sgw_reason_trans_update">Pembaruan terjemahan tersedia</string>
+    <string name="sgw_search_hint">Cari di katalog...</string>
+    <string name="sgw_status_installed">Terpasang</string>
+    <string name="sgw_trans_type_full">Terjemahan Penuh</string>
+    <string name="sgw_trans_type_subtitles">Subtitel</string>
+    <string name="sgw_trans_type_text_and_textures">Teks dan Tekstur</string>
+    <string name="sgw_trans_type_text_and_voice">Teks dan Suara</string>
+    <string name="sgw_trans_type_text_only">Teks</string>
+    <string name="sgw_trans_type_voice">Suara</string>
+    <string name="sgw_update_replace_action">Perbarui</string>
+    <string name="sgw_updating_migrating_status">Memperbarui ROM dan memindahkan simpanan</string>
+    <string name="sgw_store_title">STORM GAMES WORLD</string>
+    <string name="sgw_store_subtitle">Katalog 3DS dan New 3DS serta terjemahan</string>
+    <string name="sgw_tab_translations">Terjemahan</string>
+    <string name="sgw_tab_updates">Pembaruan (%1$d)</string>
+    <string name="sgw_download_action">Unduh</string>
+</resources>

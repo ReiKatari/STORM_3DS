@@ -176,9 +176,51 @@ fun RegionBadge(
 
 fun formatHoursLabel(duration: Duration): String {
     if (duration == Duration.ZERO) return ""
-    val hours = duration.inWholeHours
-    val minutes = duration.inWholeMinutes % 60
-    return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
+    val hours = duration.inWholeHours.toInt()
+    val minutes = (duration.inWholeMinutes % 60).toInt()
+    return when (java.util.Locale.getDefault().language) {
+        "ru" -> when {
+            hours > 0 -> "$hours ч $minutes мин"
+            minutes > 0 -> "$minutes мин"
+            else -> "<1 мин"
+        }
+        "de" -> when {
+            hours > 0 -> "$hours Std. $minutes Min."
+            minutes > 0 -> "$minutes Min."
+            else -> "<1 Min."
+        }
+        "id" -> when {
+            hours > 0 -> "${hours}j ${minutes}m"
+            minutes > 0 -> "${minutes}m"
+            else -> "<1m"
+        }
+        "ja" -> when {
+            hours > 0 -> "${hours}時間 ${minutes}分"
+            minutes > 0 -> "${minutes}分"
+            else -> "<1分"
+        }
+        "zh" -> when {
+            hours > 0 -> "${hours}小时 ${minutes}分钟"
+            minutes > 0 -> "${minutes}分钟"
+            else -> "<1分钟"
+        }
+        else -> when {
+            hours > 0 -> "${hours}h ${minutes}m"
+            minutes > 0 -> "${minutes}m"
+            else -> "<1m"
+        }
+    }
+}
+
+fun formatHoursLabel(context: Context, duration: Duration): String {
+    if (duration == Duration.ZERO) return ""
+    val hours = duration.inWholeHours.toInt()
+    val minutes = (duration.inWholeMinutes % 60).toInt()
+    return when {
+        hours > 0 -> context.getString(com.storm3ds.emulator.R.string.feature_stats_time_hm, hours, minutes)
+        minutes > 0 -> context.getString(com.storm3ds.emulator.R.string.feature_stats_time_m, minutes)
+        else -> context.getString(com.storm3ds.emulator.R.string.feature_stats_time_less_than_min)
+    }
 }
 
 fun romIconRequest(context: Context, rom: Rom): ImageRequest {

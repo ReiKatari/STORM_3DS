@@ -854,4 +854,10 @@
         <item>STORM GAMES WORLD</item>
         <item>GitHub</item>
     </string-array>
+
+    <string-array name="app_orientation_values" translatable="false">
+        <item>auto</item>
+        <item>portrait</item>
+        <item>landscape</item>
+    </string-array>
 </resources>

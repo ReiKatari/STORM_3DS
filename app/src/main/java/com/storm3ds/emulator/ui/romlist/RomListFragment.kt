@@ -139,11 +139,13 @@ class RomListFragment : Fragment() {
                         confirmedAchievementHashes = confirmedAchievementHashes,
                         isRaAuthenticated = isRaAuthenticated,
                         sgwUpdatesByUri = sgwUpdatesByUri,
-                        onOpenSgwStore = { (activity as? RomListActivity)?.openSgwStore() },
-                        onOpenSgwUpdates = {
-                            (activity as? RomListActivity)?.openSgwStore(
-                                com.storm3ds.emulator.sgw.SgwCatalogFilter.UPDATES.name,
-                            )
+                        onOpenSgwStore = { openUpdatesTab ->
+                            val initialFilter = if (openUpdatesTab) {
+                                com.storm3ds.emulator.sgw.SgwCatalogFilter.UPDATES.name
+                            } else {
+                                null
+                            }
+                            (activity as? RomListActivity)?.openSgwStore(initialFilter)
                         },
                         onFolderClick = {},
                         onRomClick = { rom ->

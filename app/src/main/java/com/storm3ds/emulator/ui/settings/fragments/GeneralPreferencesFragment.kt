@@ -74,6 +74,9 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
                             val ctx = context ?: return@withContext
+                            com.storm3ds.emulator.ui.theme.AppOrientationManager.applyAll(
+                                com.storm3ds.emulator.ui.theme.AppOrientationManager.getOrientation(ctx)
+                            )
                             AlertDialog.Builder(ctx)
                                 .setMessage(R.string.settings_restore_success)
                                 .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -169,6 +172,19 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                     accPref.value = com.storm3ds.emulator.ui.theme.AppThemeManager.DEFAULT_ACCENT_KEY
                 }
                 activity?.recreate()
+                true
+            }
+        }
+
+        val appOrientationPreference = findPreference<ListPreference>(
+            com.storm3ds.emulator.ui.theme.AppOrientationManager.PREF_KEY
+        )
+        if (appOrientationPreference != null) {
+            helper.bindPreferenceSummaryToValue(appOrientationPreference)
+            appOrientationPreference.setOnPreferenceChangeListener { _, newValue ->
+                com.storm3ds.emulator.ui.theme.AppOrientationManager.applyAll(
+                    com.storm3ds.emulator.domain.model.AppOrientation.fromPrefValue(newValue?.toString())
+                )
                 true
             }
         }
@@ -572,6 +588,9 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
                 if (!isAdded) return@withContext
                 val ctx = context ?: return@withContext
                 result.onSuccess { count ->
+                    com.storm3ds.emulator.ui.theme.AppOrientationManager.applyAll(
+                        com.storm3ds.emulator.ui.theme.AppOrientationManager.getOrientation(ctx)
+                    )
                     AlertDialog.Builder(ctx)
                         .setTitle(R.string.v780_settings_maintenance_title)
                         .setMessage(getString(R.string.v780_settings_import_success, count))
@@ -636,6 +655,9 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         }
         editor.putBoolean("enable_storm_compiler", true)
         editor.apply()
+        com.storm3ds.emulator.ui.theme.AppOrientationManager.applyAll(
+            com.storm3ds.emulator.ui.theme.AppOrientationManager.getOrientation(requireContext())
+        )
 
         Toast.makeText(requireContext(), getString(R.string.v780_settings_reset_defaults_title), Toast.LENGTH_SHORT).show()
         activity?.recreate()

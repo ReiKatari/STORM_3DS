@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_downloading_status">ROM ダウンロード中</string>
+    <string name="sgw_empty_catalog">カタログが空またはオフラインです</string>
+    <string name="sgw_err_file_missing_on_server">サーバー上にファイルが存在しないか、一時的に利用できません (HTTP 404)</string>
+    <string name="sgw_meta_codename">コードネーム</string>
+    <string name="sgw_meta_notes_hide">翻訳メモを隠す</string>
+    <string name="sgw_meta_notes_show">翻訳メモを表示</string>
+    <string name="sgw_meta_region">リージョン</string>
+    <string name="sgw_meta_size">ファイルサイズ</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translation_version">翻訳バージョン</string>
+    <string name="sgw_meta_translator">翻訳者</string>
+    <string name="sgw_meta_version">バージョン</string>
+    <string name="sgw_no_updates_found">すべてのゲームは最新です</string>
+    <string name="sgw_operation_failed">失敗: %1$s (元の ROM は保持されています)</string>
+    <string name="sgw_operation_success">%1$s を保存しました (セーブ %2$d件、ステート %3$d件を移行)</string>
+    <string name="sgw_reason_new_version">新しい ROM バージョンが利用可能</string>
+    <string name="sgw_reason_rus_available">ロシア語翻訳が利用可能</string>
+    <string name="sgw_reason_trans_update">翻訳の更新が利用可能</string>
+    <string name="sgw_search_hint">カタログを検索...</string>
+    <string name="sgw_status_installed">インストール済み</string>
+    <string name="sgw_trans_type_full">完全翻訳</string>
+    <string name="sgw_trans_type_subtitles">字幕</string>
+    <string name="sgw_trans_type_text_and_textures">テキストとテクスチャ</string>
+    <string name="sgw_trans_type_text_and_voice">テキストと音声</string>
+    <string name="sgw_trans_type_text_only">テキスト</string>
+    <string name="sgw_trans_type_voice">音声</string>
+    <string name="sgw_update_replace_action">更新</string>
+    <string name="sgw_updating_migrating_status">ROM 更新とセーブ移行中</string>
+    <string name="sgw_store_title">STORM GAMES WORLD</string>
+    <string name="sgw_store_subtitle">3DS・New 3DS カタログおよび翻訳</string>
+    <string name="sgw_tab_translations">翻訳</string>
+    <string name="sgw_tab_updates">更新 (%1$d)</string>
+    <string name="sgw_download_action">取得</string>
+</resources>

@@ -1,11 +1,15 @@
 package com.storm3ds.emulator.sgw
 
 import android.content.Context
+import android.net.Uri
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.storm3ds.emulator.R
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.domain.repositories.RomsRepository
 import com.storm3ds.emulator.domain.repositories.SettingsRepository
+import com.storm3ds.emulator.ui.romlist.boxart.BoxArtRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -14,17 +18,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.OkHttpClient
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
-
-enum class SgwCatalogFilter {
-    THREEDS,
-    NEW_THREEDS,
-    TRANSLATIONS,
-    UPDATES,
-}
 
 data class SgwStoreUiState(
     val isLoading: Boolean = true,
@@ -32,16 +36,17 @@ data class SgwStoreUiState(
     val searchQuery: String = "",
     val filter: SgwCatalogFilter = SgwCatalogFilter.THREEDS,
     val items: List<SgwStoreItem> = emptyList(),
+    val updates: List<SgwGameUpdateInfo> = emptyList(),
     val threeDsCount: Int = 0,
     val newThreeDsCount: Int = 0,
     val translationsCount: Int = 0,
     val updatesCount: Int = 0,
-    val matchedLocalRomByItemKey: Map<String, Rom> = emptyMap(),
-    val updatesByItemKey: Map<String, SgwGameUpdateInfo> = emptyMap(),
-    val installedRecordByItemKey: Map<String, SgwInstalledRecord> = emptyMap(),
+    val entryStatusByKey: Map<String, SgwEntryInstallStatus> = emptyMap(),
+    val updateByItemKey: Map<String, SgwGameUpdateInfo> = emptyMap(),
     val activeDownload: SgwDownloadProgress? = null,
-    val lastStatusMessage: String? = null,
-    val lastStatusIsError: Boolean = false,
+    val isBusy: Boolean = false,
+    val highlightedRomUri: String? = null,
+    val lastReplaceResult: SgwReplaceResult? = null,
 )
 
 @HiltViewModel
@@ -49,7 +54,11 @@ class SgwStoreViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val romsRepository: RomsRepository,
     private val settingsRepository: SettingsRepository,
+    private val boxArtRepository: BoxArtRepository,
 ) : ViewModel() {
+
+    val imageHttpClient: OkHttpClient = SgwApiClient.imageHttpClient
+    val boxArtIndexReady: StateFlow<Boolean> = boxArtRepository.indexReady
 
     private val rawCatalog = MutableStateFlow<List<SgwStoreItem>>(emptyList())
     private val isLoading = MutableStateFlow(true)
@@ -57,13 +66,17 @@ class SgwStoreViewModel @Inject constructor(
     private val searchQuery = MutableStateFlow("")
     private val filter = MutableStateFlow(SgwCatalogFilter.THREEDS)
     private val activeDownload = MutableStateFlow<SgwDownloadProgress?>(null)
-    private val statusMessage = MutableStateFlow<Pair<String, Boolean>?>(null)
+    private val isBusy = MutableStateFlow(false)
+    private val highlightedRomUri = MutableStateFlow<String?>(null)
+    private val lastReplaceResult = MutableStateFlow<SgwReplaceResult?>(null)
 
-    private var downloadJob: Job? = null
-    @Volatile
-    private var downloadCancelled = false
+    private var activeJob: Job? = null
+    private val operationMutex = Mutex()
+    private val cancelRequested = AtomicBoolean(false)
     @Volatile
     private var userSelectedTab = false
+    @Volatile
+    private var latestRomsSnapshot: List<Rom> = emptyList()
 
     val uiState: StateFlow<SgwStoreUiState> = combine(
         rawCatalog,
@@ -72,8 +85,11 @@ class SgwStoreViewModel @Inject constructor(
         searchQuery,
         filter,
         romsRepository.getRoms(),
+        SgwInstalledIndexStore.metaFlow,
         activeDownload,
-        statusMessage,
+        isBusy,
+        highlightedRomUri,
+        lastReplaceResult,
     ) { values: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val catalog = values[0] as List<SgwStoreItem>
@@ -83,72 +99,48 @@ class SgwStoreViewModel @Inject constructor(
         val activeFilter = values[4] as SgwCatalogFilter
         @Suppress("UNCHECKED_CAST")
         val localRoms = values[5] as List<Rom>
-        val download = values[6] as SgwDownloadProgress?
         @Suppress("UNCHECKED_CAST")
-        val status = values[7] as Pair<String, Boolean>?
+        val installedMeta = values[6] as Map<String, SgwInstalledEntry>
+        val download = values[7] as SgwDownloadProgress?
+        val busy = values[8] as Boolean
+        val highlightUri = values[9] as String?
+        val replaceResult = values[10] as SgwReplaceResult?
 
-        val matchedLocalByKey = HashMap<String, Rom>()
-        val updatesByKey = HashMap<String, SgwGameUpdateInfo>()
-        val installedByKey = HashMap<String, SgwInstalledRecord>()
+        latestRomsSnapshot = localRoms
 
-        val updatesByRomUri = SgwGameUpdateChecker.findUpdatesForRoms(context, localRoms, catalog)
-        val updatesByGameId = updatesByRomUri.values.associateBy { it.storeItem.key }
+        val descriptors = SgwGameUpdateChecker.romsToDescriptors(localRoms, installedMeta)
+        val descriptorUpdates = SgwGameUpdateChecker.findUpdatesForDescriptors(descriptors, catalog)
+        val updatesByRomUri = SgwGameUpdateChecker.findUpdatesForRoms(context, localRoms, catalog, installedMeta)
+        val allUpdates = updatesByRomUri.values.toList()
+        val updateByKey = allUpdates.associateBy { it.storeItem.key }
 
-        val trackedAll = SgwInstalledIndexStore.getAll(context)
-        val trackedByGameId = trackedAll.filter { it.gameId > 0 }.associateBy { it.gameId }
-        val localByUri = localRoms.associateBy { it.uri.toString() }
-
-        for (item in catalog) {
-            val tracked = trackedByGameId[item.gameId]
-            if (tracked != null) {
-                installedByKey[item.key] = tracked
-                localByUri[tracked.romUri]?.let { matchedLocalByKey[item.key] = it }
-            }
-            val update = updatesByGameId[item.key]
-            if (update != null) {
-                updatesByKey[item.key] = update
-                localByUri[update.romUri]?.let { matchedLocalByKey[item.key] = it }
-            } else if (!matchedLocalByKey.containsKey(item.key)) {
-                val serialNorm = SgwGameUpdateChecker.normalizeSerial(item.serialId)
-                val matchedRom = localRoms.firstOrNull { rom ->
-                    if (rom.isDsiWareTitle) return@firstOrNull false
-                    val romSerial = SgwGameUpdateChecker.normalizeSerial(rom.gameCode)
-                    (serialNorm.length >= 6 && romSerial == serialNorm) ||
-                        SgwVersionComparator.titlesMatch(
-                            localTitle = rom.name,
-                            localFileName = rom.fileName,
-                            siteTitle = item.title,
-                            siteAltTitles = listOf(item.rawTitle),
-                        )
-                }
-                if (matchedRom != null) {
-                    matchedLocalByKey[item.key] = matchedRom
-                }
-            }
-        }
+        val catalogStatusPairs = SgwGameUpdateChecker.evaluateCatalogStatuses(
+            entries = catalog,
+            descriptors = descriptors,
+            updates = descriptorUpdates,
+        )
+        val entryStatusByKey = catalogStatusPairs.mapValues { it.value.first }
 
         val threeDsCount = catalog.count { !it.isNew3ds }
         val newThreeDsCount = catalog.count { it.isNew3ds }
-        val translationsCount = catalog.count { it.hasRussian }
-        val updatesCount = updatesByKey.size
+        val translationsCount = catalog.count { it.hasTranslation || it.hasRussian }
+        val updatesCount = allUpdates.size
 
         val normQuery = query.trim().lowercase()
-        val filteredItems = catalog.filter { item ->
-            val matchesFilter = when (activeFilter) {
-                SgwCatalogFilter.THREEDS -> !item.isNew3ds
-                SgwCatalogFilter.NEW_THREEDS -> item.isNew3ds
-                SgwCatalogFilter.TRANSLATIONS -> item.hasRussian
-                SgwCatalogFilter.UPDATES -> updatesByKey.containsKey(item.key)
+        val filteredItems = when (activeFilter) {
+            SgwCatalogFilter.THREEDS -> catalog.filter { !it.isNew3ds && (normQuery.isEmpty() || it.matchesQuery(normQuery)) }
+            SgwCatalogFilter.NEW_THREEDS -> catalog.filter { it.isNew3ds && (normQuery.isEmpty() || it.matchesQuery(normQuery)) }
+            SgwCatalogFilter.TRANSLATIONS -> catalog.filter { (it.hasTranslation || it.hasRussian) && (normQuery.isEmpty() || it.matchesQuery(normQuery)) }
+            SgwCatalogFilter.UPDATES -> emptyList()
+        }
+        val filteredUpdates = if (activeFilter == SgwCatalogFilter.UPDATES) {
+            allUpdates.filter { upd ->
+                normQuery.isEmpty() ||
+                    upd.romName.lowercase().contains(normQuery) ||
+                    upd.storeItem.matchesQuery(normQuery)
             }
-            if (!matchesFilter) return@filter false
-            if (normQuery.isEmpty()) return@filter true
-            item.title.lowercase().contains(normQuery) ||
-                item.rawTitle.lowercase().contains(normQuery) ||
-                item.codeName.lowercase().contains(normQuery) ||
-                item.serialId.lowercase().contains(normQuery) ||
-                item.effectiveTranslator.lowercase().contains(normQuery) ||
-                item.regions.any { it.lowercase().contains(normQuery) } ||
-                item.platformName.lowercase().contains(normQuery)
+        } else {
+            allUpdates
         }
 
         SgwStoreUiState(
@@ -157,22 +149,29 @@ class SgwStoreViewModel @Inject constructor(
             searchQuery = query,
             filter = activeFilter,
             items = filteredItems,
+            updates = filteredUpdates,
             threeDsCount = threeDsCount,
             newThreeDsCount = newThreeDsCount,
             translationsCount = translationsCount,
             updatesCount = updatesCount,
-            matchedLocalRomByItemKey = matchedLocalByKey,
-            updatesByItemKey = updatesByKey,
-            installedRecordByItemKey = installedByKey,
+            entryStatusByKey = entryStatusByKey,
+            updateByItemKey = updateByKey,
             activeDownload = download,
-            lastStatusMessage = status?.first,
-            lastStatusIsError = status?.second ?: false,
+            isBusy = busy || download != null,
+            highlightedRomUri = highlightUri,
+            lastReplaceResult = replaceResult,
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, SgwStoreUiState())
 
     init {
+        SgwInstalledIndexStore.getAll(context)
         refreshCatalog(forceRefresh = false)
+    }
+
+    suspend fun resolveCoverUrl(entry: SgwStoreItem): String? {
+        return entry.coverUrl?.takeIf { it.isNotBlank() }
+            ?: boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform.platformId, entry.regions)
     }
 
     fun refreshCatalog(forceRefresh: Boolean = true) {
@@ -209,8 +208,25 @@ class SgwStoreViewModel @Inject constructor(
         filter.value = newFilter
     }
 
+    fun setHighlightedRomUri(uri: String?) {
+        highlightedRomUri.value = uri
+    }
+
     fun clearStatusMessage() {
-        statusMessage.value = null
+        lastReplaceResult.value = null
+    }
+
+    fun downloadEntry(entry: SgwStoreItem) {
+        val choice = SgwGameUpdateChecker.buildDownloadChoices(entry).firstOrNull() ?: return
+        startInstallOrUpdate(entry, choice, replacingRom = null)
+    }
+
+    fun updateRom(updateInfo: SgwGameUpdateInfo) {
+        val choice = updateInfo.downloadChoices.firstOrNull()
+            ?: SgwGameUpdateChecker.buildDownloadChoices(updateInfo.storeItem).firstOrNull()
+            ?: return
+        val localRom = latestRomsSnapshot.firstOrNull { it.uri.toString() == updateInfo.romUri }
+        startInstallOrUpdate(updateInfo.storeItem, choice, replacingRom = localRom)
     }
 
     fun startInstallOrUpdate(
@@ -218,42 +234,85 @@ class SgwStoreViewModel @Inject constructor(
         choice: SgwDownloadSourceChoice,
         replacingRom: Rom?,
     ) {
-        if (downloadJob?.isActive == true) return
-        downloadCancelled = false
-        downloadJob = viewModelScope.launch {
-            val res = SgwRomInstaller.installOrUpdate(
-                context = context,
-                settingsRepository = settingsRepository,
-                romsRepository = romsRepository,
-                item = item,
-                choice = choice,
-                replacingRom = replacingRom,
-                isCancelled = { downloadCancelled },
-                onProgress = { prog -> activeDownload.value = prog },
-            )
-            activeDownload.value = null
-            res.onSuccess {
-                statusMessage.value = Pair(
-                    if (replacingRom != null) {
-                        "Обновлено с сохранением прогресса: ${item.title}"
-                    } else {
-                        "Установлено в библиотеку: ${item.title}"
-                    },
-                    false,
-                )
-            }.onFailure { err ->
-                if (!downloadCancelled) {
-                    statusMessage.value = Pair(err.message ?: "Ошибка загрузки", true)
+        if (isBusy.value || operationMutex.isLocked || activeJob?.isActive == true) return
+        cancelRequested.set(false)
+        activeJob = viewModelScope.launch {
+            operationMutex.withLock {
+                isBusy.value = true
+                try {
+                    val stageText = context.getString(
+                        if (replacingRom != null) R.string.sgw_updating_migrating_status else R.string.sgw_downloading_status,
+                    )
+                    activeDownload.value = SgwDownloadProgress(
+                        itemKey = item.key,
+                        title = item.title,
+                        bytesDownloaded = 0L,
+                        totalBytes = item.fileSizeBytes,
+                        stageLabel = stageText,
+                    )
+                    var lastProgressMs = 0L
+                    val result = SgwRomInstaller.installOrUpdate(
+                        context = context,
+                        settingsRepository = settingsRepository,
+                        romsRepository = romsRepository,
+                        item = item,
+                        choice = choice,
+                        replacingRom = replacingRom,
+                        boxArtRepository = boxArtRepository,
+                        isCancelled = { cancelRequested.get() },
+                        onProgress = { prog ->
+                            val now = SystemClock.elapsedRealtime()
+                            if ((prog.totalBytes > 0L && prog.bytesDownloaded >= prog.totalBytes) || now - lastProgressMs >= 100L) {
+                                lastProgressMs = now
+                                activeDownload.value = prog
+                            }
+                        },
+                    )
+                    activeDownload.value = null
+                    lastReplaceResult.value = result
+                    if (result.success) {
+                        awaitRefreshedRomList(result.newRomUri)
+                    }
+                } finally {
+                    activeDownload.value = null
+                    isBusy.value = false
                 }
             }
         }
     }
 
-    fun cancelActiveDownload() {
-        downloadCancelled = true
-        downloadJob?.cancel()
-        downloadJob = null
-        activeDownload.value = null
-        statusMessage.value = Pair("Загрузка отменена", false)
+    private suspend fun awaitRefreshedRomList(expectedUri: Uri?): List<Rom> {
+        if (expectedUri != null) {
+            val matched = withTimeoutOrNull(4_000L) {
+                romsRepository.getRoms().first { list ->
+                    list.any { it.uri == expectedUri }
+                }
+            }
+            if (matched != null) return matched
+        }
+        return romsRepository.getRoms().firstOrNull().orEmpty()
     }
+
+    fun cancelActiveDownload() {
+        cancelRequested.set(true)
+        activeJob?.cancel()
+        activeJob = null
+        activeDownload.value = null
+        isBusy.value = false
+    }
+
+    override fun onCleared() {
+        cancelRequested.set(true)
+        activeJob?.cancel()
+        super.onCleared()
+    }
+}
+
+private fun SgwStoreItem.matchesQuery(lowerQuery: String): Boolean {
+    return title.lowercase().contains(lowerQuery) ||
+        rawTitle.lowercase().contains(lowerQuery) ||
+        codeName.lowercase().contains(lowerQuery) ||
+        serialId.lowercase().contains(lowerQuery) ||
+        effectiveTranslator.lowercase().contains(lowerQuery) ||
+        regions.any { it.lowercase().contains(lowerQuery) }
 }

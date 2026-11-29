@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -111,7 +114,7 @@ fun WatermelonLibraryHeader(
     onRandomRom: () -> Unit = {},
     onRefresh: () -> Unit,
     onCheckUpdates: () -> Unit = {},
-    onOpenSgwStore: () -> Unit = {},
+    onOpenSgwStore: (openUpdatesTab: Boolean) -> Unit = {},
     onOpenSettings: () -> Unit,
     onOpenPlayerStats: () -> Unit = {},
     onReportProblem: () -> Unit = {},
@@ -134,7 +137,7 @@ fun WatermelonLibraryHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .padding(start = 14.dp, end = 4.dp),
+                .padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (searchOpen) {
@@ -226,8 +229,8 @@ fun WatermelonLibraryHeader(
 
                 Spacer(Modifier.weight(1f))
 
-                Box(modifier = Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = onOpenSgwStore, modifier = Modifier.size(36.dp)) {
+                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    IconButton(onClick = { onOpenSgwStore(sgwUpdateCount > 0) }, modifier = Modifier.size(40.dp)) {
                         Icon(
                             imageVector = Icons.Filled.CloudDownload,
                             contentDescription = stringResource(R.string.sgw_store_title),
@@ -239,7 +242,7 @@ fun WatermelonLibraryHeader(
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(top = 3.dp, end = 2.dp)
+                                .padding(top = 4.dp, end = 3.dp)
                                 .clip(androidx.compose.foundation.shape.CircleShape)
                                 .background(colors.red)
                                 .padding(horizontal = 4.dp, vertical = 0.5.dp),
@@ -253,10 +256,10 @@ fun WatermelonLibraryHeader(
                         }
                     }
                 }
-                IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.action_search_roms), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(40.dp)) {
                     Icon(
                         imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
                         contentDescription = stringResource(R.string.rom_view_toggle),
@@ -265,7 +268,7 @@ fun WatermelonLibraryHeader(
                     )
                 }
                 Box {
-                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(40.dp)) {
                         Icon(Icons.Filled.MoreVert, contentDescription = null, tint = colors.text2, modifier = Modifier.size(19.dp))
                     }
                     DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
@@ -287,7 +290,7 @@ fun WatermelonLibraryHeader(
                         DropdownMenuItem(onClick = { overflowOpen = false; onCheckUpdates() }) {
                             Text(stringResource(R.string.rom_list_check_updates))
                         }
-                        DropdownMenuItem(onClick = { overflowOpen = false; onOpenSgwStore() }) {
+                        DropdownMenuItem(onClick = { overflowOpen = false; onOpenSgwStore(false) }) {
                             Text(stringResource(R.string.sgw_store_menu_title))
                         }
                         DropdownMenuItem(onClick = { overflowOpen = false; onOpenPlayerStats() }) {
@@ -298,7 +301,7 @@ fun WatermelonLibraryHeader(
                         }
                     }
                 }
-                IconButton(onClick = onOpenSettings, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
                     Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.settings), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
             }
@@ -372,6 +375,7 @@ fun FilterChipsRow(
         RomFilter.RECENTLY_PLAYED to R.string.rom_filter_recently_played,
         RomFilter.UNPLAYED to R.string.rom_filter_unplayed,
         RomFilter.HAS_SAVES to R.string.rom_filter_has_saves,
+        RomFilter.WITH_RETRO_ACHIEVEMENTS to R.string.rom_filter_retro_achievements,
     )
     val accentColor = Color(com.storm3ds.emulator.ui.theme.AppThemeManager.getAccentColor())
     LazyRow(
@@ -1348,8 +1352,8 @@ fun AlphabetIndexBar(
             val ch = letters.getOrNull(letterIdx) ?: return
             if (ch != hoverChar) {
                 hoverChar = ch
-                if (ch == '#' || letterIdx <= 0) {
-                    onLetterTouched(0, '#')
+                if (ch == '#') {
+                    onLetterTouched(alphabetIndex['#'] ?: 0, '#')
                 } else {
                     alphabetIndex[ch]?.let { idx -> onLetterTouched(idx, ch) }
                 }
@@ -1357,12 +1361,21 @@ fun AlphabetIndexBar(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .width(28.dp)
             .fillMaxHeight(),
         contentAlignment = Alignment.CenterEnd,
     ) {
+        val slotHeightDp = (maxHeight.value / totalItems.coerceAtLeast(1)).coerceAtLeast(1f)
+        val letterFontSize = (slotHeightDp * 0.72f).coerceIn(5.5f, 8.5f).sp
+        val letterLineHeight = (slotHeightDp * 0.90f).coerceIn(6.5f, 11f).sp
+        val folderIconSize = (slotHeightDp * 0.85f).coerceIn(7f, 12f).dp
+        val isCompactHeight = maxHeight < 260.dp
+        val popupSize = if (isCompactHeight) 76.dp else 96.dp
+        val popupFontSize = if (isCompactHeight) 38.sp else 48.sp
+        val popupIconSize = if (isCompactHeight) 38.dp else 48.dp
+
         Box(
             modifier = Modifier
                 .width(28.dp)
@@ -1409,7 +1422,7 @@ fun AlphabetIndexBar(
                             imageVector = Icons.Filled.Folder,
                             contentDescription = null,
                             tint = if (highlighted) colors.green else colors.text3,
-                            modifier = Modifier.size(12.dp),
+                            modifier = Modifier.size(folderIconSize),
                         )
                     }
                 }
@@ -1439,11 +1452,13 @@ fun AlphabetIndexBar(
                                 scaleY = scale
                             },
                             fontFamily = WatermelonMono,
-                            fontSize = 8.5.sp,
-                            lineHeight = 11.sp,
+                            fontSize = letterFontSize,
+                            lineHeight = letterLineHeight,
+                            softWrap = false,
+                            maxLines = 1,
                             color = if (highlighted) colors.green else colors.text3,
                             fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -1454,7 +1469,8 @@ fun AlphabetIndexBar(
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(96.dp)
+                    .offset(x = (-54).dp)
+                    .requiredSize(popupSize)
                     .shadow(8.dp, CircleShape)
                     .clip(CircleShape)
                     .background(colors.red),
@@ -1465,7 +1481,7 @@ fun AlphabetIndexBar(
                         imageVector = Icons.Filled.Folder,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(popupIconSize),
                     )
                 } else {
                     hoverChar?.let { ch ->
@@ -1473,7 +1489,7 @@ fun AlphabetIndexBar(
                             text = ch.toString(),
                             color = Color.White,
                             fontFamily = SpaceGrotesk,
-                            fontSize = 48.sp,
+                            fontSize = popupFontSize,
                             fontWeight = FontWeight.Bold,
                         )
                     }
@@ -1483,13 +1499,6 @@ fun AlphabetIndexBar(
     }
 }
 
-internal fun formatPlayTime(duration: Duration): String {
-    if (duration == Duration.ZERO) return ""
-    val hours = duration.inWholeHours
-    val minutes = (duration.inWholeMinutes % 60)
-    return when {
-        hours >= 1 -> "${hours}h ${minutes}m"
-        minutes >= 1 -> "${minutes}m"
-        else -> "<1m"
-    }
+internal fun formatPlayTime(context: android.content.Context, duration: Duration): String {
+    return formatHoursLabel(context, duration)
 }

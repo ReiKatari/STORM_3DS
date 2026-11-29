@@ -6,16 +6,18 @@
 
 #include <atomic>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
 #include <QDialog>
+#include <QPixmap>
 
-class QComboBox;
 class QLabel;
 class QLineEdit;
 class QProgressBar;
 class QPushButton;
+class QTabBar;
 class QTableWidget;
 
 struct SgwQtStoreItem {
@@ -34,6 +36,7 @@ struct SgwQtStoreItem {
     std::string code_name;
     std::string serial_id;
     std::string size_label;
+    std::string cover_url;
     std::string translation_author;
     std::string translation_type;
     std::string translation_progress;
@@ -49,6 +52,7 @@ struct SgwQtStoreItem {
     // Local library matching state
     std::string matched_local_path;
     std::string matched_local_version;
+    bool is_installed = false;
     bool update_available = false;
     std::string update_label;
 };
@@ -65,6 +69,7 @@ signals:
 
 private slots:
     void OnSearchOrFilterChanged();
+    void OnTabChanged(int index);
     void OnRefreshClicked();
     void OnActionClicked();
     void OnCancelClicked();
@@ -74,11 +79,13 @@ private:
     void ApplyThemeStyling();
     void StartCatalogLoad();
     void PopulateTable();
+    void StartVisibleCoversLoad();
     void UpdateActionButtonState();
+    QString FormatTranslationType(const std::string& raw) const;
     std::string ResolveTargetDirectory(const SgwQtStoreItem& item);
 
     QLineEdit* search_edit = nullptr;
-    QComboBox* filter_combo = nullptr;
+    QTabBar* tab_bar = nullptr;
     QPushButton* refresh_btn = nullptr;
     QTableWidget* table = nullptr;
     QLabel* status_label = nullptr;
@@ -88,8 +95,13 @@ private:
 
     std::vector<SgwQtStoreItem> all_items;
     std::vector<int> visible_indices;
+    std::map<std::string, QPixmap> cover_pixmap_cache;
+
+    bool user_selected_tab = false;
+    bool updating_tabs = false;
 
     std::shared_ptr<std::atomic<bool>> dialog_closed = std::make_shared<std::atomic<bool>>(false);
     std::shared_ptr<std::atomic<bool>> download_cancelled = std::make_shared<std::atomic<bool>>(false);
+    std::shared_ptr<std::atomic<std::uint64_t>> cover_generation = std::make_shared<std::atomic<std::uint64_t>>(0);
     std::atomic<bool> is_downloading{false};
 };

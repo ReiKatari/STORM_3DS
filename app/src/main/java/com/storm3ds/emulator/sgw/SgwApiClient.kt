@@ -1,20 +1,25 @@
 package com.storm3ds.emulator.sgw
 
 import android.content.Context
+import com.google.gson.JsonParser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.net.URLDecoder
 import java.util.Locale
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class SgwHttpDownloadException(
     val httpStatusCode: Int?,
@@ -28,16 +33,27 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.13.0 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.14.0 (Android)"
     private const val CACHE_TTL_MS = 10 * 60_000L
 
     private val REGION_TOKEN_REGEX = Regex("""\[([A-Za-z]{2,4}(?:[,/][A-Za-z]{2,4})*)]""")
-    private val KNOWN_REGION_CODES = setOf("EU", "EUR", "US", "USA", "JP", "JPN", "WW", "AU", "KR", "TW", "RU", "RUS", "UK", "FR", "DE", "ES", "IT")
+    private val KNOWN_REGION_CODES = setOf(
+        "EU", "EUR", "US", "USA", "JP", "JPN", "WW", "AU", "AUS",
+        "KR", "TW", "CN", "RU", "RUS", "UK", "FR", "DE", "ES", "IT",
+    )
     private val SERIAL_3DS_REGEX = Regex("""\b((?:CTR|KTR)-[A-Z0-9]{1,2}-[A-Z0-9]{3,5})\b""", RegexOption.IGNORE_CASE)
     private val TITLE_ID_HEX_REGEX = Regex("""\b(0004[0-9A-Fa-f]{12})\b""")
-    private val DATE_ONLY_REGEX = Regex("""^\d{1,2}\.\d{1,2}\.\d{2,4}$""")
+    private val DATE_DD_MM_YYYY_REGEX = Regex("""\b\d{1,2}\.\d{1,2}\.\d{2,4}\b""")
+    private val LEADING_PEREVOD_REGEX = Regex(
+        """^\s*(?:Перевод|Озвучка|Локализация|Русификатор)\s*:\s*""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val HTML_LINE_BREAK_REGEX = Regex("""(?i)<\s*(?:br\s*/?|/p|/div|/li)\s*>""")
+    private val HTML_LIST_ITEM_REGEX = Regex("""(?i)<\s*li(?:\s[^>]*)?>""")
     private val HTML_TAG_REGEX = Regex("""<[^>]+>""")
-    private val DASH_SPLIT_REGEX = Regex("\\s*[-\\u2013\\u2014]\\s*")
+    private val NUMERIC_ENTITY_DEC_REGEX = Regex("""&#(\d+);""")
+    private val NUMERIC_ENTITY_HEX_REGEX = Regex("""&#[xX]([0-9A-Fa-f]+);""")
+    private val DASH_SPLIT_REGEX = Regex("""\s*[-\u2012\u2013\u2014\u2015]\s*""")
 
     private val httpClient: OkHttpClient by lazy {
         SgwSmartDns.createHttpClient(readTimeoutSeconds = 30L)
@@ -47,12 +63,251 @@ object SgwApiClient {
         SgwSmartDns.createHttpClient(readTimeoutSeconds = 90L)
     }
 
-    private data class ParsedModTranslation(
-        val translator: String = "",
-        val translationVersion: String = "",
+    val imageHttpClient: OkHttpClient by lazy {
+        SgwSmartDns.createHttpClient(readTimeoutSeconds = 20L)
+            .newBuilder()
+            .connectTimeout(12, TimeUnit.SECONDS)
+            .callTimeout(25, TimeUnit.SECONDS)
+            .build()
+    }
+
+    internal data class ParsedModTranslation(
+        val translator: String?,
+        val version: String?,
+        val rawInfo: String?,
         val isStormTeam: Boolean = false,
         val modNames: List<String> = emptyList(),
     )
+
+    internal data class ModEntryRaw(
+        val name: String = "",
+        val description: String = "",
+        val type: String = "",
+        val lang: String = "",
+    )
+
+    data class DownloadOutcome(
+        val success: Boolean,
+        val file: File? = null,
+        val suggestedFileName: String? = null,
+        val httpStatusCode: Int? = null,
+        val errorMessage: String? = null,
+    )
+
+    internal fun stripVersionPrefix(raw: String): String {
+        return raw.trim().replaceFirst(Regex("""^[vV]+\s*"""), "").trim()
+    }
+
+    internal fun stripHtmlTagsAndEntities(raw: String): String {
+        if (raw.isBlank()) return ""
+        var text = HTML_LINE_BREAK_REGEX.replace(raw, "\n")
+        text = HTML_LIST_ITEM_REGEX.replace(text, "- ")
+        text = HTML_TAG_REGEX.replace(text, "")
+        text = text
+            .replace("&nbsp;", " ", ignoreCase = true)
+            .replace("&amp;", "&", ignoreCase = true)
+            .replace("&lt;", "<", ignoreCase = true)
+            .replace("&gt;", ">", ignoreCase = true)
+            .replace("&quot;", "\"", ignoreCase = true)
+            .replace("&apos;", "'", ignoreCase = true)
+            .replace("&#39;", "'")
+            .replace("&ndash;", "-", ignoreCase = true)
+            .replace("&mdash;", "-", ignoreCase = true)
+        text = NUMERIC_ENTITY_DEC_REGEX.replace(text) { match ->
+            val code = match.groupValues[1].toIntOrNull()
+            if (code != null && code in 1..0x10FFFF) {
+                if (code in 0x2012..0x2015) "-" else String(Character.toChars(code))
+            } else {
+                match.value
+            }
+        }
+        text = NUMERIC_ENTITY_HEX_REGEX.replace(text) { match ->
+            val code = match.groupValues[1].toIntOrNull(16)
+            if (code != null && code in 1..0x10FFFF) {
+                if (code in 0x2012..0x2015) "-" else String(Character.toChars(code))
+            } else {
+                match.value
+            }
+        }
+        return text
+            .replace(Regex("""[\u2012\u2013\u2014\u2015]"""), "-")
+            .lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("\n")
+    }
+
+    internal fun parseModsTranslationInfo(modsArray: JSONArray?): ParsedModTranslation {
+        if (modsArray == null || modsArray.length() == 0) {
+            return ParsedModTranslation(null, null, null)
+        }
+        val entries = ArrayList<ModEntryRaw>(modsArray.length())
+        for (i in 0 until modsArray.length()) {
+            val modObj = modsArray.optJSONObject(i) ?: continue
+            entries.add(
+                ModEntryRaw(
+                    name = optCleanStringStatic(modObj, "name"),
+                    description = optCleanStringStatic(modObj, "description"),
+                    type = optCleanStringStatic(modObj, "type"),
+                    lang = optCleanStringStatic(modObj, "lang"),
+                ),
+            )
+        }
+        return parseModsTranslationInfo(entries)
+    }
+
+    internal fun parseModsTranslationInfo(modsJson: String?): ParsedModTranslation {
+        if (modsJson.isNullOrBlank()) return ParsedModTranslation(null, null, null)
+        val root = runCatching { JsonParser.parseString(modsJson) }.getOrNull()
+            ?: return ParsedModTranslation(null, null, null)
+        if (!root.isJsonArray) return ParsedModTranslation(null, null, null)
+        val arr = root.asJsonArray
+        val entries = ArrayList<ModEntryRaw>(arr.size())
+        for (el in arr) {
+            if (!el.isJsonObject) continue
+            val obj = el.asJsonObject
+            fun str(key: String): String {
+                val v = obj.get(key) ?: return ""
+                if (v.isJsonNull) return ""
+                val s = runCatching { v.asString.trim() }.getOrDefault("")
+                return if (s.equals("null", ignoreCase = true)) "" else s
+            }
+            entries.add(
+                ModEntryRaw(
+                    name = str("name"),
+                    description = str("description"),
+                    type = str("type"),
+                    lang = str("lang"),
+                ),
+            )
+        }
+        return parseModsTranslationInfo(entries)
+    }
+
+    internal fun parseModsTranslationInfo(entries: List<ModEntryRaw>): ParsedModTranslation {
+        if (entries.isEmpty()) {
+            return ParsedModTranslation(null, null, null)
+        }
+
+        val modNames = entries.mapNotNull { it.name.trim().takeIf { n -> n.isNotBlank() } }
+        var legacyStubInfo: String? = null
+
+        // Prefer STORM TEAM or explicit translation/voiceover mods first
+        val orderedEntries = entries.sortedByDescending { entry ->
+            when {
+                entry.description.contains("STORM", ignoreCase = true) -> 3
+                entry.description.contains("Перевод", ignoreCase = true) ||
+                    entry.description.contains("Озвучка", ignoreCase = true) -> 2
+                entry.name.contains("RUS", ignoreCase = true) ||
+                    entry.name.contains("MOD", ignoreCase = true) -> 1
+                else -> 0
+            }
+        }
+
+        for (entry in orderedEntries) {
+            val name = entry.name.trim()
+            val desc = entry.description.trim()
+            val type = entry.type.trim()
+            val lang = entry.lang.trim()
+
+            val nameRelevant = name.contains("RUS", ignoreCase = true) ||
+                name.contains("MOD", ignoreCase = true) ||
+                name.contains("Перевод", ignoreCase = true) ||
+                name.contains("Озвучка", ignoreCase = true)
+            val isLegacyRusStub = lang.equals("RUS", ignoreCase = true) ||
+                lang.equals("RU", ignoreCase = true)
+
+            if (!nameRelevant && desc.isBlank() && !isLegacyRusStub) {
+                continue
+            }
+
+            if (desc.isBlank()) {
+                if (isLegacyRusStub || nameRelevant) {
+                    val stubLabel = name.ifBlank {
+                        listOf(type, lang).filter { it.isNotBlank() }.joinToString(" ")
+                    }
+                    if (legacyStubInfo == null && stubLabel.isNotBlank()) {
+                        legacyStubInfo = stubLabel
+                    }
+                }
+                continue
+            }
+
+            val cleaned = LEADING_PEREVOD_REGEX.replace(desc, "").trim()
+            if (cleaned.isBlank()) continue
+
+            val splitMatch = DASH_SPLIT_REGEX.find(cleaned)
+            if (splitMatch != null) {
+                val translator = cleaned.substring(0, splitMatch.range.first).trim().takeIf { it.isNotBlank() }
+                val afterSep = cleaned.substring(splitMatch.range.last + 1).trim()
+                val openParenIdx = afterSep.indexOf('(')
+                val middleText = (if (openParenIdx >= 0) afterSep.substring(0, openParenIdx) else afterSep).trim()
+                val parenText = if (openParenIdx >= 0) {
+                    afterSep.substring(openParenIdx + 1).substringBefore(')').trim()
+                } else {
+                    ""
+                }
+
+                val version = when {
+                    DATE_DD_MM_YYYY_REGEX.containsMatchIn(middleText) -> {
+                        stripVersionPrefix(parenText).takeIf { it.isNotBlank() }
+                    }
+                    middleText.isNotBlank() -> {
+                        stripVersionPrefix(middleText).takeIf { it.isNotBlank() }
+                    }
+                    else -> {
+                        stripVersionPrefix(parenText).takeIf { it.isNotBlank() }
+                    }
+                }
+                val isStorm = (translator?.contains("STORM", ignoreCase = true) == true) ||
+                    desc.contains("STORM TEAM", ignoreCase = true)
+                return ParsedModTranslation(
+                    translator = translator,
+                    version = version,
+                    rawInfo = desc,
+                    isStormTeam = isStorm,
+                    modNames = modNames,
+                )
+            }
+
+            val openParenIdx = cleaned.indexOf('(')
+            if (openParenIdx >= 0) {
+                val translator = cleaned.substring(0, openParenIdx).trim().takeIf { it.isNotBlank() }
+                val parenText = cleaned.substring(openParenIdx + 1).substringBefore(')').trim()
+                val version = stripVersionPrefix(parenText).takeIf { it.isNotBlank() }
+                val isStorm = (translator?.contains("STORM", ignoreCase = true) == true) ||
+                    desc.contains("STORM TEAM", ignoreCase = true)
+                return ParsedModTranslation(
+                    translator = translator,
+                    version = version,
+                    rawInfo = desc,
+                    isStormTeam = isStorm,
+                    modNames = modNames,
+                )
+            }
+
+            val isStorm = cleaned.contains("STORM", ignoreCase = true)
+            return ParsedModTranslation(
+                translator = cleaned,
+                version = null,
+                rawInfo = desc,
+                isStormTeam = isStorm,
+                modNames = modNames,
+            )
+        }
+
+        if (legacyStubInfo != null) {
+            return ParsedModTranslation(
+                translator = null,
+                version = null,
+                rawInfo = legacyStubInfo,
+                isStormTeam = false,
+                modNames = modNames,
+            )
+        }
+
+        return ParsedModTranslation(null, null, null, false, modNames)
+    }
 
     suspend fun fetchStoreCatalog(
         context: Context,
@@ -82,7 +337,20 @@ object SgwApiClient {
                     path = "/api/translations?mode=games&platformId=${platform.platformId}&onlyTranslated=true",
                     forceRefresh = forceRefresh,
                 )
-                translations.addAll(parseTranslations(trJson, platform))
+                val parsed = parseTranslations(trJson, platform)
+                if (parsed.isNotEmpty()) {
+                    translations.addAll(parsed)
+                } else {
+                    val overviewJson = fetchWithCache(
+                        cacheFile = File(context.cacheDir, "sgw_3ds_tr_overview.json"),
+                        path = "/api/translations?mode=overview",
+                        forceRefresh = forceRefresh,
+                    )
+                    translations.addAll(
+                        parseTranslations(overviewJson, forcedPlatform = null)
+                            .filter { it.platformId == platform.platformId },
+                    )
+                }
             }
         }
 
@@ -148,14 +416,12 @@ object SgwApiClient {
             if (trimmed.isEmpty()) continue
             if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
                 out.add(trimmed)
-                // Also try alternate SGW mirror if URL points to a known SGW host
                 for (host in PRIMARY_HOSTS) {
                     val hostNoProto = host.removePrefix("https://").removePrefix("http://")
                     if (trimmed.contains(hostNoProto, ignoreCase = true)) {
                         for (mirrorHost in PRIMARY_HOSTS) {
                             if (!mirrorHost.equals(host, ignoreCase = true)) {
-                                val swapped = trimmed.replace(host, mirrorHost, ignoreCase = true)
-                                out.add(swapped)
+                                out.add(trimmed.replace(host, mirrorHost, ignoreCase = true))
                             }
                         }
                     }
@@ -169,158 +435,219 @@ object SgwApiClient {
         return out.toList()
     }
 
-    /**
-     * Streams a game ROM or translation archive to [destPartFile] with Range resume and multi-URL fallback.
-     * Returns Pair(serverSuggestedFileName, expectedTotalBytes).
-     */
-    suspend fun downloadFileWithResume(
-        relativeOrAbsoluteUrl: String,
-        destPartFile: File,
+    suspend fun downloadWithResume(
+        candidateUrls: List<String>,
+        partFile: File,
+        expectedSizeBytes: Long = 0L,
+        fallbackFileName: String? = null,
+        onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit,
         isCancelled: () -> Boolean,
-        onProgress: (bytesRead: Long, totalBytes: Long) -> Unit,
-    ): Pair<String?, Long> = downloadFileWithFallback(
-        candidateUrls = listOf(relativeOrAbsoluteUrl),
-        destPartFile = destPartFile,
-        isCancelled = isCancelled,
-        onProgress = onProgress,
-    )
+    ): DownloadOutcome = withContext(Dispatchers.IO) {
+        val urls = expandFallbackUrls(candidateUrls)
+        if (urls.isEmpty()) {
+            return@withContext DownloadOutcome(success = false, errorMessage = "No download URL available")
+        }
+
+        var lastError = "Download failed"
+        var lastStatus: Int? = null
+        var preferred404Message: String? = null
+        var all404 = true
+        val activeCall = AtomicReference<Call?>(null)
+        val completionHandle = currentCoroutineContext()[Job]?.invokeOnCompletion {
+            activeCall.get()?.cancel()
+        }
+
+        try {
+            for ((urlIndex, targetUrl) in urls.withIndex()) {
+                if (urlIndex > 0 && partFile.exists()) {
+                    partFile.delete()
+                }
+                var useRange = true
+                for (attempt in 0..1) {
+                    if (isCancelled() || !currentCoroutineContext().isActive) {
+                        activeCall.get()?.cancel()
+                        return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                    }
+
+                    var existingBytes = if (useRange && partFile.isFile) partFile.length() else 0L
+                    val reqBuilder = Request.Builder()
+                        .url(targetUrl)
+                        .header("User-Agent", USER_AGENT)
+                        .header("Accept", "*/*")
+                        .header("Accept-Encoding", "identity")
+                    if (existingBytes > 0L) {
+                        reqBuilder.header("Range", "bytes=$existingBytes-")
+                    }
+
+                    val call = downloadClient.newCall(reqBuilder.build())
+                    activeCall.set(call)
+                    if (isCancelled() || !currentCoroutineContext().isActive) {
+                        call.cancel()
+                        return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                    }
+
+                    var retryWithoutRange = false
+                    try {
+                        call.execute().use { response ->
+                            lastStatus = response.code
+                            if (response.code != 404) {
+                                all404 = false
+                            }
+                            if (response.code == 416) {
+                                partFile.delete()
+                                existingBytes = 0L
+                                if (useRange) {
+                                    useRange = false
+                                    retryWithoutRange = true
+                                    return@use
+                                }
+                                lastError = "HTTP 416"
+                                return@use
+                            }
+                            if (!response.isSuccessful && response.code != 206) {
+                                val errDetail = extractServerErrorMessage(response.body?.string())
+                                val formatted = if (!errDetail.isNullOrBlank()) {
+                                    "HTTP ${response.code}: $errDetail"
+                                } else {
+                                    "HTTP ${response.code}"
+                                }
+                                lastError = formatted
+                                if (response.code == 404 && !errDetail.isNullOrBlank() && preferred404Message == null) {
+                                    preferred404Message = formatted
+                                }
+                                return@use
+                            }
+
+                            val body = response.body ?: run {
+                                lastError = "Empty response body"
+                                return@use
+                            }
+
+                            val contentType = (response.header("Content-Type") ?: body.contentType()?.toString())
+                                .orEmpty()
+                                .lowercase(Locale.ROOT)
+                            if (contentType.contains("text/html") || contentType.contains("application/json")) {
+                                val errDetail = if (contentType.contains("application/json")) {
+                                    extractServerErrorMessage(runCatching { body.string() }.getOrNull())
+                                } else {
+                                    null
+                                }
+                                partFile.delete()
+                                lastError = errDetail ?: "Unexpected response type: $contentType"
+                                return@use
+                            }
+
+                            val appendMode = response.code == 206 && existingBytes > 0L
+                            if (!appendMode && existingBytes > 0L) {
+                                partFile.delete()
+                                existingBytes = 0L
+                            }
+
+                            val contentLength = body.contentLength()
+                            val totalBytes = when {
+                                appendMode -> parseTotalBytesFromContentRange(response.header("Content-Range"))
+                                    ?: if (contentLength > 0L) existingBytes + contentLength else expectedSizeBytes
+                                contentLength > 0L -> contentLength
+                                expectedSizeBytes > 0L -> expectedSizeBytes
+                                else -> -1L
+                            }
+                            val dispName = parseFileNameFromHeaders(
+                                xFilename = response.header("X-Filename"),
+                                contentDisposition = response.header("Content-Disposition"),
+                            )
+                                ?: fallbackFileName?.trim()?.takeIf { it.isNotBlank() }
+                                ?: inferFilenameFromUrl(response.request.url.toString())
+
+                            partFile.parentFile?.mkdirs()
+                            body.byteStream().use { input ->
+                                FileOutputStream(partFile, appendMode).use { output ->
+                                    val buf = ByteArray(64 * 1024)
+                                    var copied = existingBytes
+                                    onProgress(copied, totalBytes)
+                                    while (true) {
+                                        if (isCancelled() || !currentCoroutineContext().isActive) {
+                                            call.cancel()
+                                            throw CancellationException("Cancelled by user")
+                                        }
+                                        val read = input.read(buf)
+                                        if (read < 0) break
+                                        output.write(buf, 0, read)
+                                        copied += read
+                                        onProgress(copied, totalBytes)
+                                    }
+                                    output.flush()
+                                }
+                            }
+
+                            val finalLen = partFile.length()
+                            if (finalLen <= 0L) {
+                                lastError = "Downloaded file is empty"
+                                return@use
+                            }
+                            if (totalBytes > 0L && finalLen < totalBytes) {
+                                lastError = "Incomplete download ($finalLen / $totalBytes bytes)"
+                                return@use
+                            }
+
+                            return@withContext DownloadOutcome(
+                                success = true,
+                                file = partFile,
+                                suggestedFileName = dispName,
+                                httpStatusCode = response.code,
+                            )
+                        }
+                    } catch (e: CancellationException) {
+                        call.cancel()
+                        return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                    } catch (t: Throwable) {
+                        all404 = false
+                        lastError = t.message ?: t::class.java.simpleName
+                        if (isCancelled() || !currentCoroutineContext().isActive) {
+                            call.cancel()
+                            return@withContext DownloadOutcome(success = false, errorMessage = "Cancelled by user")
+                        }
+                    } finally {
+                        activeCall.compareAndSet(call, null)
+                    }
+
+                    if (!retryWithoutRange) break
+                }
+            }
+        } finally {
+            completionHandle?.dispose()
+        }
+
+        if (all404 && preferred404Message == null) {
+            return@withContext DownloadOutcome(
+                success = false,
+                httpStatusCode = 404,
+                errorMessage = "File is missing on server (HTTP 404)",
+            )
+        }
+
+        DownloadOutcome(
+            success = false,
+            httpStatusCode = lastStatus,
+            errorMessage = preferred404Message ?: lastError,
+        )
+    }
 
     suspend fun downloadFileWithFallback(
         candidateUrls: List<String>,
         destPartFile: File,
         isCancelled: () -> Boolean,
         onProgress: (bytesRead: Long, totalBytes: Long) -> Unit,
-    ): Pair<String?, Long> = withContext(Dispatchers.IO) {
-        destPartFile.parentFile?.mkdirs()
-        val expandedUrls = expandFallbackUrls(candidateUrls)
-        if (expandedUrls.isEmpty()) {
-            throw SgwHttpDownloadException(null, "Download URL list is empty")
+    ): Pair<String?, Long> {
+        val outcome = downloadWithResume(
+            candidateUrls = candidateUrls,
+            partFile = destPartFile,
+            onProgress = onProgress,
+            isCancelled = isCancelled,
+        )
+        if (!outcome.success) {
+            throw SgwHttpDownloadException(outcome.httpStatusCode, outcome.errorMessage ?: "Download failed")
         }
-
-        var lastStatusCode: Int? = null
-        var lastErrorMessage = "Download failed"
-        var preferred404Message: String? = null
-
-        for ((urlIndex, url) in expandedUrls.withIndex()) {
-            if (urlIndex > 0 && destPartFile.exists()) {
-                destPartFile.delete()
-            }
-            var useRange = true
-            for (attempt in 0..1) {
-                if (isCancelled() || !currentCoroutineContext().isActive) {
-                    throw CancellationException("Download cancelled")
-                }
-
-                val existingLen = if (useRange && destPartFile.isFile) destPartFile.length() else 0L
-                val reqBuilder = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", USER_AGENT)
-                    .header("Accept", "*/*")
-                if (existingLen > 0L) {
-                    reqBuilder.header("Range", "bytes=$existingLen-")
-                }
-
-                var retryWithoutRange = false
-                try {
-                    downloadClient.newCall(reqBuilder.build()).execute().use { response ->
-                        lastStatusCode = response.code
-                        if (response.code == 416) {
-                            destPartFile.delete()
-                            if (useRange) {
-                                useRange = false
-                                retryWithoutRange = true
-                                return@use
-                            }
-                            lastErrorMessage = "HTTP 416"
-                            return@use
-                        }
-
-                        if (!response.isSuccessful && response.code != 206) {
-                            val errDetail = extractServerErrorMessage(response.body?.string())
-                            val formatted = if (!errDetail.isNullOrBlank()) {
-                                "HTTP ${response.code}: $errDetail"
-                            } else {
-                                "HTTP ${response.code}"
-                            }
-                            lastErrorMessage = formatted
-                            if (response.code == 404 && !errDetail.isNullOrBlank() && preferred404Message == null) {
-                                preferred404Message = formatted
-                            }
-                            return@use
-                        }
-
-                        val body = response.body
-                        val contentType = (response.header("Content-Type") ?: body.contentType()?.toString())
-                            .orEmpty()
-                            .lowercase(Locale.ROOT)
-                        if (contentType.contains("text/html") || contentType.contains("application/json")) {
-                            val errDetail = if (contentType.contains("application/json")) {
-                                extractServerErrorMessage(runCatching { body.string() }.getOrNull())
-                            } else {
-                                null
-                            }
-                            if (destPartFile.exists()) destPartFile.delete()
-                            lastErrorMessage = errDetail ?: "Unexpected response type: $contentType"
-                            return@use
-                        }
-
-                        val isResuming = response.code == 206 && existingLen > 0L
-                        if (!isResuming && destPartFile.exists()) {
-                            destPartFile.delete()
-                        }
-
-                        val startOffset = if (isResuming) existingLen else 0L
-                        val contentLength = body.contentLength()
-                        val totalBytes = when {
-                            isResuming -> parseTotalBytesFromContentRange(response.header("Content-Range"))
-                                ?: if (contentLength > 0L) startOffset + contentLength else -1L
-                            contentLength > 0L -> contentLength
-                            else -> -1L
-                        }
-                        val suggestedName = parseContentDispositionFileName(response.header("Content-Disposition"))
-                            ?: inferFilenameFromUrl(response.request.url.toString())
-                        var currentBytes = startOffset
-                        onProgress(currentBytes, totalBytes)
-
-                        val buffer = ByteArray(64 * 1024)
-                        RandomAccessFile(destPartFile, "rw").use { raf ->
-                            raf.seek(startOffset)
-                            body.byteStream().use { input ->
-                                while (true) {
-                                    if (isCancelled() || !currentCoroutineContext().isActive) {
-                                        throw CancellationException("Download cancelled")
-                                    }
-                                    val read = input.read(buffer)
-                                    if (read < 0) break
-                                    raf.write(buffer, 0, read)
-                                    currentBytes += read
-                                    onProgress(currentBytes, totalBytes)
-                                }
-                            }
-                        }
-
-                        if (currentBytes <= 0L) {
-                            lastErrorMessage = "Downloaded file is empty"
-                            return@use
-                        }
-                        if (totalBytes > 0L && currentBytes < totalBytes) {
-                            lastErrorMessage = "Incomplete download ($currentBytes / $totalBytes bytes)"
-                            return@use
-                        }
-                        return@withContext Pair(suggestedName, currentBytes)
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (t: Throwable) {
-                    lastErrorMessage = t.message ?: t::class.java.simpleName
-                }
-
-                if (!retryWithoutRange) break
-            }
-        }
-
-        val finalMessage = preferred404Message ?: lastErrorMessage
-        throw SgwHttpDownloadException(lastStatusCode, finalMessage)
+        return outcome.suggestedFileName to destPartFile.length()
     }
 
     private fun fetchWithCache(cacheFile: File, path: String, forceRefresh: Boolean): String {
@@ -386,13 +713,28 @@ object SgwApiClient {
 
                 val finalTitle = obj.optCleanString("finalTitle")
                 val regions = parseRegions(obj, finalTitle)
-                val version = SgwVersionComparator.cleanVersionString(obj.optCleanString("version"))
+                val rawGameVersion = stripVersionPrefix(
+                    obj.optCleanString("gameVersion").ifBlank { obj.optCleanString("version") },
+                )
                 val codeName = extractCodeName(obj, finalTitle)
                 val serialId = extractSerialId(obj, finalTitle)
                 val modsInfo = parseModsTranslationInfo(obj.optJSONArray("mods"))
+                val apiTranslator = obj.optCleanString("translator")
+                    .ifBlank { obj.optCleanString("team") }
+                    .ifBlank { obj.optCleanString("author") }
+                    .takeIf { it.isNotBlank() }
+                val translator = apiTranslator ?: modsInfo.translator.orEmpty()
+                val transVer = stripVersionPrefix(obj.optCleanString("translationVersion"))
+                    .ifBlank { stripVersionPrefix(obj.optCleanString("rusVersion")) }
+                    .takeIf { it.isNotBlank() }
+                    ?: modsInfo.version.orEmpty()
                 val fileSizeBytes = obj.optLong("fileSizeBytes", 0L).takeIf { it > 0L }
                     ?: obj.optLong("fileSize", 0L).takeIf { it > 0L }
                     ?: obj.optLong("sizeBytes", 0L)
+                val fileName = obj.optCleanString("fileName")
+                    .ifBlank { obj.optCleanString("filename") }
+                    .ifBlank { obj.optCleanString("romFileName") }
+                    .takeIf { it.isNotBlank() }
 
                 add(
                     SgwCatalogGame(
@@ -401,9 +743,12 @@ object SgwApiClient {
                         correctTitle = obj.optNullableString("correctTitle"),
                         correctTitle2 = obj.optNullableString("correctTitle2"),
                         finalTitle = finalTitle.takeIf { it.isNotBlank() },
-                        version = version.takeIf { it.isNotBlank() },
+                        version = rawGameVersion.takeIf { it.isNotBlank() },
+                        gameVersion = rawGameVersion.takeIf { it.isNotBlank() },
                         codeName = codeName.takeIf { it.isNotBlank() },
-                        cover = obj.optNullableString("cover"),
+                        cover = obj.optNullableString("cover")
+                            ?: obj.optNullableString("coverUrl")
+                            ?: obj.optNullableString("boxArtUrl"),
                         size = obj.optNullableString("size"),
                         fileSizeBytes = fileSizeBytes,
                         downloads = obj.optInt("downloads", 0),
@@ -420,34 +765,42 @@ object SgwApiClient {
                         fileExists = obj.optBoolean("fileExists", false),
                         hasFile = obj.optBoolean("hasFile", false),
                         modNames = modsInfo.modNames,
-                        translator = modsInfo.translator.takeIf { it.isNotBlank() },
-                        translationVersion = modsInfo.translationVersion.takeIf { it.isNotBlank() },
-                        isStormTeam = modsInfo.isStormTeam,
+                        translator = translator.takeIf { it.isNotBlank() },
+                        translationVersion = transVer.takeIf { it.isNotBlank() },
+                        isStormTeam = modsInfo.isStormTeam || translator.contains("STORM", ignoreCase = true),
+                        md5 = obj.optCleanString("md5").ifBlank { obj.optCleanString("romMd5") }.takeIf { it.isNotBlank() },
+                        crc = obj.optCleanString("crc").ifBlank { obj.optCleanString("crc32") }.takeIf { it.isNotBlank() },
+                        fileName = fileName,
                     ),
                 )
             }
         }
     }
 
-    private fun parseTranslations(jsonText: String?, requestedPlatform: SgwPlatform): List<SgwTranslationRelease> {
+    private fun parseTranslations(jsonText: String?, forcedPlatform: SgwPlatform?): List<SgwTranslationRelease> {
         if (jsonText.isNullOrBlank()) return emptyList()
-        val gamesArr = extractArray(jsonText, "games", "items", "data")
+        val gamesArr = extractArray(jsonText, "translatedGames", "games", "items", "data")
         val releasesOut = mutableListOf<SgwTranslationRelease>()
 
         for (i in 0 until gamesArr.length()) {
             val g = gamesArr.optJSONObject(i) ?: continue
             val gameId = g.optInt("id", 0)
-            val platformId = g.optInt("platformId", requestedPlatform.platformId)
+            val platformId = g.optInt("platformId", forcedPlatform?.platformId ?: 0)
             val platformName = g.optJSONObject("platform")?.optCleanString("name")
                 ?.ifBlank { g.optCleanString("platformName") }
-                ?: requestedPlatform.label
-            val platform = SgwPlatform.fromPlatformIdOrName(platformId, platformName) ?: continue
+                ?: forcedPlatform?.label.orEmpty()
+            val platform = forcedPlatform ?: SgwPlatform.fromPlatformIdOrName(platformId, platformName) ?: continue
 
             val gameTitle = g.optCleanString("title")
                 .ifBlank { g.optCleanString("correctTitle") }
                 .ifBlank { g.optCleanString("correctTitle2") }
+                .ifBlank { g.optCleanString("name") }
                 .ifBlank { g.optCleanString("finalTitle") }
-            val gameFinalTitle = g.optCleanString("finalTitle")
+            val gameFinalTitle = g.optCleanString("finalTitle").ifBlank { gameTitle }
+            val gameRegions = parseRegions(g, gameFinalTitle)
+            val baseGameVersion = stripVersionPrefix(
+                g.optCleanString("gameVersion").ifBlank { g.optCleanString("version") },
+            )
             val gameRef = SgwTranslationGameRef(
                 id = gameId,
                 title = gameTitle,
@@ -456,9 +809,12 @@ object SgwApiClient {
                 finalTitle = gameFinalTitle.takeIf { it.isNotBlank() },
                 serialId = extractSerialId(g, gameFinalTitle).takeIf { it.isNotBlank() },
                 codeName = extractCodeName(g, gameFinalTitle).takeIf { it.isNotBlank() },
-                cover = g.optNullableString("cover"),
+                cover = g.optNullableString("cover") ?: g.optNullableString("coverUrl"),
                 platformId = platform.platformId,
                 platformName = platform.label,
+                version = baseGameVersion.takeIf { it.isNotBlank() },
+                gameVersion = baseGameVersion.takeIf { it.isNotBlank() },
+                regions = gameRegions,
             )
 
             val modsInfo = parseModsTranslationInfo(g.optJSONArray("mods"))
@@ -471,26 +827,41 @@ object SgwApiClient {
                     val relId = r.optInt("id", 0)
                     if (fileUrl.isBlank() && relId <= 0) continue
 
-                    val rawChangelog = listOf(
-                        r.optCleanString("changelog"),
-                        r.optCleanString("fixes"),
-                        r.optCleanString("notes"),
-                        r.optCleanString("description"),
-                    ).firstOrNull { it.isNotBlank() }.orEmpty()
+                    val changelog = stripHtmlTagsAndEntities(r.optCleanString("changelog"))
+                    val fixes = stripHtmlTagsAndEntities(r.optCleanString("fixes"))
+                    val combinedNotes = listOf(changelog, fixes)
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .joinToString("\n")
+                        .ifBlank {
+                            listOf(
+                                stripHtmlTagsAndEntities(r.optCleanString("notes")),
+                                stripHtmlTagsAndEntities(r.optCleanString("description")),
+                            ).firstOrNull { it.isNotBlank() }.orEmpty()
+                        }
 
-                    val progressRaw = when {
-                        r.isNull("progress") -> ""
-                        else -> r.opt("progress")?.toString()?.trim().orEmpty()
-                            .let { if (it.isNotEmpty() && !it.endsWith("%") && it.all(Char::isDigit)) "$it%" else it }
-                    }
+                    val progressPercent = parseProgressPercent(r)
+                    val progressRaw = progressPercent?.let { "$it%" }
+                        ?: r.optCleanString("progress")
 
                     val author = r.optCleanString("author")
                         .ifBlank { r.optCleanString("translator") }
                         .ifBlank { r.optCleanString("team") }
-                        .ifBlank { modsInfo.translator }
+                        .ifBlank { modsInfo.translator.orEmpty() }
 
-                    val ver = SgwVersionComparator.cleanVersionString(r.optCleanString("version"))
-                        .ifBlank { modsInfo.translationVersion }
+                    val ver = stripVersionPrefix(r.optCleanString("version"))
+                        .ifBlank { modsInfo.version.orEmpty() }
+                    val relGameVer = stripVersionPrefix(
+                        r.optCleanString("gameVersion").ifBlank { baseGameVersion },
+                    )
+                    val translationType = r.optCleanString("translationType")
+                        .ifBlank { r.optCleanString("type") }
+                    val relFileName = r.optCleanString("fileName")
+                        .ifBlank { r.optCleanString("filename") }
+                        .ifBlank { r.optCleanString("romFileName") }
+                    val sizeBytes = r.optLong("fileSizeBytes", 0L).takeIf { it > 0L }
+                        ?: r.optLong("fileSize", 0L).takeIf { it > 0L }
+                        ?: r.optLong("sizeBytes", 0L)
 
                     releasesOut.add(
                         SgwTranslationRelease(
@@ -500,19 +871,19 @@ object SgwApiClient {
                             platformName = platform.label,
                             version = ver,
                             internalBuild = r.optInt("internalBuild", 0),
-                            gameVersion = SgwVersionComparator.cleanVersionString(
-                                r.optCleanString("gameVersion").ifBlank { g.optCleanString("version") },
-                            ),
-                            translationType = formatTranslationType(r.optCleanString("translationType")),
+                            gameVersion = relGameVer,
+                            translationType = translationType,
                             progress = progressRaw,
+                            progressPercent = progressPercent,
                             author = author,
                             title = r.optCleanString("title").ifBlank { gameTitle },
-                            changelog = stripHtml(rawChangelog),
+                            changelog = combinedNotes,
                             fileUrl = fileUrl,
-                            fileName = r.optCleanString("fileName"),
+                            fileName = relFileName,
                             fileSize = r.optCleanString("fileSize").ifBlank { g.optCleanString("size") },
-                            fileSizeBytes = r.optLong("fileSizeBytes", 0L).takeIf { it > 0L }
-                                ?: r.optLong("sizeBytes", 0L),
+                            fileSizeBytes = sizeBytes,
+                            md5 = r.optCleanString("md5").ifBlank { r.optCleanString("romMd5") }.takeIf { it.isNotBlank() },
+                            crc = r.optCleanString("crc").ifBlank { r.optCleanString("crc32") }.takeIf { it.isNotBlank() },
                             downloads = r.optInt("downloads", 0),
                             isCurrent = r.optBoolean("isCurrent", true),
                             isDeleted = false,
@@ -524,6 +895,16 @@ object SgwApiClient {
             }
         }
         return releasesOut
+    }
+
+    private fun parseProgressPercent(o: JSONObject): Int? {
+        if (!o.has("progress") || o.isNull("progress")) return null
+        val raw = o.opt("progress")
+        return when (raw) {
+            is Number -> raw.toInt().takeIf { it in 0..100 }
+            is String -> raw.trim().removeSuffix("%").trim().toIntOrNull()?.takeIf { it in 0..100 }
+            else -> null
+        }
     }
 
     private fun buildMergedStoreItems(
@@ -556,15 +937,25 @@ object SgwApiClient {
                 translator.contains("STORM", ignoreCase = true) ||
                 bestTr?.author?.contains("STORM", ignoreCase = true) == true
             val resolvedTranslator = if (translator.isBlank() && isStormTeam) "STORM TEAM" else translator
-            val translationVersion = SgwVersionComparator.cleanVersionString(
+            val translationVersion = stripVersionPrefix(
                 bestTr?.version?.takeIf { it.isNotBlank() } ?: game.translationVersion.orEmpty(),
             )
-            val hasRus = game.textLangs.any { it.contains("RUS", ignoreCase = true) || it.contains("РУС", ignoreCase = true) } ||
+            val hasTrans = game.textLangs.any { it.contains("RUS", ignoreCase = true) || it.contains("РУС", ignoreCase = true) } ||
                 matchedTranslations.isNotEmpty() ||
                 resolvedTranslator.isNotBlank() ||
+                translationVersion.isNotBlank() ||
                 game.modNames.any { it.contains("RUS", ignoreCase = true) }
 
+            val baseGameVersion = stripVersionPrefix(
+                game.gameVersion?.takeIf { it.isNotBlank() }
+                    ?: game.version?.takeIf { it.isNotBlank() }
+                    ?: bestTr?.gameVersion.orEmpty(),
+            )
+
             val dlUrls = buildDownloadUrlList(gameId = game.id, translationRelease = bestTr, hasCatalogFile = hasCatalogDownload)
+            val resolvedFileName = bestTr?.fileName?.takeIf { it.isNotBlank() } ?: game.fileName
+            val resolvedMd5 = bestTr?.md5 ?: game.md5
+            val resolvedCrc = bestTr?.crc ?: game.crc
 
             items.add(
                 SgwStoreItem(
@@ -572,15 +963,14 @@ object SgwApiClient {
                     gameId = game.id,
                     title = game.title,
                     rawTitle = game.finalTitle?.takeIf { it.isNotBlank() } ?: game.title,
+                    normalizedTitle = SgwVersionComparator.normalizeGameTitle(game.title),
                     platform = platform,
                     platformName = platform.label,
                     isNew3ds = platform == SgwPlatform.NEW_THREEDS,
-                    version = SgwVersionComparator.cleanVersionString(game.version).ifBlank {
-                        SgwVersionComparator.cleanVersionString(bestTr?.gameVersion)
-                    },
+                    version = baseGameVersion,
+                    gameVersion = baseGameVersion.takeIf { it.isNotBlank() },
                     codeName = game.codeName.orEmpty(),
-                    sizeLabel = game.size?.takeIf { it.isNotBlank() }
-                        ?: bestTr?.fileSize.orEmpty(),
+                    sizeLabel = game.size?.takeIf { it.isNotBlank() } ?: bestTr?.fileSize.orEmpty(),
                     fileSizeBytes = bestTr?.fileSizeBytes?.takeIf { it > 0L } ?: game.fileSizeBytes,
                     coverUrl = resolveCoverUrl(game.cover),
                     regions = game.regions,
@@ -591,15 +981,21 @@ object SgwApiClient {
                     isRecommended = game.isRecommended,
                     catalogGame = game,
                     translations = matchedTranslations,
+                    sourceKind = SgwSourceKind.MAIN_CATALOG,
                     isStandaloneTranslation = !hasCatalogDownload && matchedTranslations.isNotEmpty(),
-                    isTranslationRus = hasRus,
+                    hasTranslation = hasTrans,
+                    isTranslationRus = hasTrans,
                     translator = resolvedTranslator,
+                    translationReleaseId = bestTr?.id?.takeIf { it > 0 },
                     translationVersion = translationVersion,
                     translationType = bestTr?.translationType.orEmpty(),
-                    translationProgress = bestTr?.progress.orEmpty(),
+                    translationProgress = bestTr?.progressPercent,
                     translationNotes = bestTr?.changelog.orEmpty(),
                     isStormTeam = isStormTeam,
                     downloadUrls = dlUrls,
+                    md5 = resolvedMd5,
+                    crc = resolvedCrc,
+                    fileName = resolvedFileName,
                 ),
             )
         }
@@ -628,6 +1024,10 @@ object SgwApiClient {
             val translator = best.author
             val isStormTeam = translator.contains("STORM", ignoreCase = true)
             val dlUrls = buildDownloadUrlList(gameId = best.gameId, translationRelease = best, hasCatalogFile = false)
+            val baseGameVersion = stripVersionPrefix(
+                best.gameVersion.ifBlank { gameRef?.gameVersion ?: gameRef?.version.orEmpty() },
+            )
+            val regions = gameRef?.regions?.takeIf { it.isNotEmpty() } ?: extractRegionsFromTitle(finalTitle)
 
             items.add(
                 SgwStoreItem(
@@ -635,15 +1035,17 @@ object SgwApiClient {
                     gameId = best.gameId,
                     title = title,
                     rawTitle = finalTitle,
+                    normalizedTitle = SgwVersionComparator.normalizeGameTitle(title),
                     platform = platform,
                     platformName = platform.label,
                     isNew3ds = platform == SgwPlatform.NEW_THREEDS,
-                    version = SgwVersionComparator.cleanVersionString(best.gameVersion),
+                    version = baseGameVersion,
+                    gameVersion = baseGameVersion.takeIf { it.isNotBlank() },
                     codeName = gameRef?.codeName.orEmpty(),
                     sizeLabel = best.fileSize,
                     fileSizeBytes = best.fileSizeBytes,
                     coverUrl = resolveCoverUrl(gameRef?.cover),
-                    regions = extractRegionsFromTitle(finalTitle),
+                    regions = regions,
                     textLangs = listOf("RUS"),
                     hasRetroAchievements = false,
                     serialId = gameRef?.serialId.orEmpty(),
@@ -651,22 +1053,28 @@ object SgwApiClient {
                     isRecommended = false,
                     catalogGame = null,
                     translations = relList,
+                    sourceKind = SgwSourceKind.TRANSLATION,
                     isStandaloneTranslation = true,
+                    hasTranslation = true,
                     isTranslationRus = true,
                     translator = translator,
-                    translationVersion = SgwVersionComparator.cleanVersionString(best.version),
+                    translationReleaseId = best.id.takeIf { it > 0 },
+                    translationVersion = stripVersionPrefix(best.version),
                     translationType = best.translationType,
-                    translationProgress = best.progress,
+                    translationProgress = best.progressPercent,
                     translationNotes = best.changelog,
                     isStormTeam = isStormTeam,
                     downloadUrls = dlUrls,
+                    md5 = best.md5,
+                    crc = best.crc,
+                    fileName = best.fileName.takeIf { it.isNotBlank() },
                 ),
             )
         }
 
         return items.sortedWith(
             compareByDescending<SgwStoreItem> { it.isRecommended }
-                .thenByDescending { it.hasRussian }
+                .thenByDescending { it.hasTranslation }
                 .thenByDescending { it.downloads }
                 .thenBy { it.title.lowercase(Locale.ROOT) },
         )
@@ -700,85 +1108,17 @@ object SgwApiClient {
         return urls.toList()
     }
 
-    private fun parseModsTranslationInfo(modsArr: JSONArray?): ParsedModTranslation {
-        if (modsArr == null || modsArr.length() == 0) return ParsedModTranslation()
-        val names = mutableListOf<String>()
-        var chosenDescription = ""
-
-        for (i in 0 until modsArr.length()) {
-            val m = modsArr.optJSONObject(i) ?: continue
-            val name = m.optCleanString("name")
-            val desc = m.optCleanString("description")
-            if (name.isNotBlank()) names.add(name)
-            if (desc.isBlank()) continue
-            val isPriorityMod = desc.contains("Перевод", ignoreCase = true) ||
-                desc.contains("STORM", ignoreCase = true) ||
-                name.contains("RUS", ignoreCase = true) ||
-                name.contains("MOD", ignoreCase = true)
-            if (chosenDescription.isBlank() || isPriorityMod) {
-                chosenDescription = desc
-                if (desc.contains("STORM", ignoreCase = true)) break
-            }
-        }
-
-        if (chosenDescription.isBlank()) {
-            return ParsedModTranslation(modNames = names)
-        }
-
-        var normalized = chosenDescription.trim()
-        normalized = normalized.replace(Regex("""^(?:перевод|локализация|русификатор)\s*:\s*""", RegexOption.IGNORE_CASE), "").trim()
-
-        val splitMatch = DASH_SPLIT_REGEX.find(normalized)
-        var translator = ""
-        var translationVersion = ""
-
-        if (splitMatch != null) {
-            translator = normalized.substring(0, splitMatch.range.first).trim()
-            val afterDash = normalized.substring(splitMatch.range.last + 1).trim()
-            val openParenIdx = afterDash.indexOf('(')
-            val beforeParen = (if (openParenIdx >= 0) afterDash.substring(0, openParenIdx) else afterDash).trim()
-            val inParen = if (openParenIdx >= 0) {
-                val closeIdx = afterDash.indexOf(')', openParenIdx + 1)
-                if (closeIdx > openParenIdx) afterDash.substring(openParenIdx + 1, closeIdx).trim() else ""
-            } else {
-                ""
-            }
-            translationVersion = when {
-                DATE_ONLY_REGEX.matches(beforeParen) && inParen.any(Char::isDigit) ->
-                    SgwVersionComparator.cleanVersionString(inParen)
-                beforeParen.isNotBlank() && !DATE_ONLY_REGEX.matches(beforeParen) ->
-                    SgwVersionComparator.cleanVersionString(beforeParen)
-                inParen.any(Char::isDigit) ->
-                    SgwVersionComparator.cleanVersionString(inParen)
-                else -> ""
-            }
-        } else {
-            val openParenIdx = normalized.indexOf('(')
-            if (openParenIdx > 0) {
-                translator = normalized.substring(0, openParenIdx).trim()
-                val closeIdx = normalized.indexOf(')', openParenIdx + 1)
-                val inParen = if (closeIdx > openParenIdx) normalized.substring(openParenIdx + 1, closeIdx).trim() else ""
-                if (inParen.any(Char::isDigit)) {
-                    translationVersion = SgwVersionComparator.cleanVersionString(inParen)
-                }
-            } else {
-                translator = normalized
-            }
-        }
-
-        val isStorm = translator.contains("STORM TEAM", ignoreCase = true) ||
-            chosenDescription.contains("STORM TEAM", ignoreCase = true)
-        return ParsedModTranslation(
-            translator = translator,
-            translationVersion = translationVersion,
-            isStormTeam = isStorm,
-            modNames = names,
-        )
-    }
-
     private fun parseRegions(obj: JSONObject, finalTitle: String): List<String> {
         val list = obj.optStringList("regions")
         if (list.isNotEmpty()) return list
+        val regionLabel = obj.optCleanString("regionLabel")
+        if (regionLabel.isNotBlank()) {
+            val split = regionLabel.split(Regex("""[,/|]+"""))
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
+            if (split.isNotEmpty()) return split
+        }
         return extractRegionsFromTitle(finalTitle)
     }
 
@@ -812,27 +1152,6 @@ object SgwApiClient {
         return SERIAL_3DS_REGEX.find(finalTitle)?.groupValues?.getOrNull(1)?.uppercase(Locale.ROOT).orEmpty()
     }
 
-    private fun formatTranslationType(raw: String): String {
-        return when (raw.trim().uppercase(Locale.ROOT)) {
-            "TEXT_AND_TEXTURES", "TEXT_TEXTURES" -> "Текст и текстуры"
-            "FULL" -> "Полный перевод"
-            "TEXT" -> "Текст"
-            "VOICE" -> "Озвучка"
-            else -> raw.trim()
-        }
-    }
-
-    private fun stripHtml(raw: String): String {
-        if (raw.isBlank()) return ""
-        return HTML_TAG_REGEX.replace(raw, " ")
-            .replace("&nbsp;", " ")
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace(Regex("""\s+"""), " ")
-            .trim()
-    }
-
     private fun extractServerErrorMessage(bodyText: String?): String? {
         if (bodyText.isNullOrBlank()) return null
         val trimmed = bodyText.trim()
@@ -856,20 +1175,48 @@ object SgwApiClient {
         return JSONArray()
     }
 
-    private fun parseContentDispositionFileName(header: String?): String? {
-        if (header.isNullOrBlank()) return null
-        val utf8Match = Regex("filename\\*=UTF-8''([^;]+)", RegexOption.IGNORE_CASE).find(header)
-        if (utf8Match != null) {
-            return runCatching { URLDecoder.decode(utf8Match.groupValues[1], "UTF-8") }.getOrNull()
+    internal fun parseFileNameFromHeaders(xFilename: String?, contentDisposition: String?): String? {
+        xFilename?.trim()?.takeIf { it.isNotBlank() }?.let { raw ->
+            val decoded = decodeHeaderFilename(raw)
+            if (decoded.isNotBlank()) return decoded
         }
-        val plainMatch = Regex("filename=\"?([^\";]+)\"?", RegexOption.IGNORE_CASE).find(header)
-        return plainMatch?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotBlank() }
+        return parseContentDispositionFilename(contentDisposition)
+    }
+
+    internal fun parseContentDispositionFilename(header: String?): String? {
+        if (header.isNullOrBlank()) return null
+        val extMatch = Regex("""filename\*\s*=\s*(?:[A-Za-z0-9_-]+)?''([^;\r\n]+)""", RegexOption.IGNORE_CASE).find(header)
+        if (extMatch != null) {
+            val decoded = decodeHeaderFilename(extMatch.groupValues[1])
+            if (decoded.isNotBlank()) return decoded
+        }
+        val quotedMatch = Regex("""filename\s*=\s*"([^"\r\n]+)"""", RegexOption.IGNORE_CASE).find(header)
+        if (quotedMatch != null) {
+            val decoded = decodeHeaderFilename(quotedMatch.groupValues[1])
+            if (decoded.isNotBlank()) return decoded
+        }
+        val plainMatch = Regex("""filename\s*=\s*([^;\r\n"]+)""", RegexOption.IGNORE_CASE).find(header)
+        if (plainMatch != null) {
+            val decoded = decodeHeaderFilename(plainMatch.groupValues[1])
+            if (decoded.isNotBlank()) return decoded
+        }
+        return null
+    }
+
+    private fun decodeHeaderFilename(raw: String): String {
+        val trimmed = raw.trim().trim('"')
+        val decoded = if ('%' in trimmed) {
+            runCatching { URLDecoder.decode(trimmed.replace("+", "%2B"), "UTF-8") }.getOrDefault(trimmed)
+        } else {
+            trimmed
+        }
+        return decoded.substringAfterLast('/').substringAfterLast('\\').trim()
     }
 
     private fun inferFilenameFromUrl(url: String): String? {
         val tail = url.substringBefore('?').substringAfterLast('/').trim()
         val ext = tail.substringAfterLast('.', "").lowercase(Locale.ROOT)
-        return if (ext in setOf("cci", "3ds", "cxi", "cia", "zcci", "z3ds", "3dsx", "zip", "7z", "rar")) tail else null
+        return if (ext in setOf("cci", "3ds", "cxi", "cia", "app", "zcci", "z3ds", "zcxi", "zcia", "3dsx", "zip", "7z", "rar")) tail else null
     }
 
     private fun parseTotalBytesFromContentRange(header: String?): Long? {
@@ -880,8 +1227,12 @@ object SgwApiClient {
     }
 
     private fun JSONObject.optCleanString(key: String, fallback: String = ""): String {
-        if (!has(key) || isNull(key)) return fallback
-        val value = optString(key, "").trim()
+        return optCleanStringStatic(this, key, fallback)
+    }
+
+    private fun optCleanStringStatic(obj: JSONObject, key: String, fallback: String = ""): String {
+        if (!obj.has(key) || obj.isNull(key)) return fallback
+        val value = obj.optString(key, "").trim()
         return if (value.isEmpty() || value.equals("null", ignoreCase = true)) fallback else value
     }
 

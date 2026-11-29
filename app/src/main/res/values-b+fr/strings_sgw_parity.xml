@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_downloading_status">Téléchargement ROM</string>
+    <string name="sgw_empty_catalog">Catalogue vide ou hors ligne</string>
+    <string name="sgw_err_file_missing_on_server">Le fichier est manquant ou temporairement indisponible sur le serveur (HTTP 404)</string>
+    <string name="sgw_meta_codename">Nom de code</string>
+    <string name="sgw_meta_notes_hide">Masquer les notes de traduction</string>
+    <string name="sgw_meta_notes_show">Afficher les notes de traduction</string>
+    <string name="sgw_meta_region">Région</string>
+    <string name="sgw_meta_size">Taille du fichier</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translation_version">Version de traduction</string>
+    <string name="sgw_meta_translator">Traducteur</string>
+    <string name="sgw_meta_version">Version</string>
+    <string name="sgw_no_updates_found">Tous vos jeux sont à jour</string>
+    <string name="sgw_operation_failed">Échec : %1$s (ROM d\'origine conservée)</string>
+    <string name="sgw_operation_success">%1$s enregistré (%2$d sauvegardes, %3$d états migrés)</string>
+    <string name="sgw_reason_new_version">Nouvelle version de ROM disponible</string>
+    <string name="sgw_reason_rus_available">Traduction russe disponible</string>
+    <string name="sgw_reason_trans_update">Mise à jour de traduction disponible</string>
+    <string name="sgw_search_hint">Rechercher dans le catalogue...</string>
+    <string name="sgw_status_installed">Installé</string>
+    <string name="sgw_trans_type_full">Traduction complète</string>
+    <string name="sgw_trans_type_subtitles">Sous-titres</string>
+    <string name="sgw_trans_type_text_and_textures">Texte et textures</string>
+    <string name="sgw_trans_type_text_and_voice">Texte et doublage</string>
+    <string name="sgw_trans_type_text_only">Texte</string>
+    <string name="sgw_trans_type_voice">Doublage</string>
+    <string name="sgw_update_replace_action">Mettre à jour</string>
+    <string name="sgw_updating_migrating_status">Mise à jour ROM et migration des sauvegardes</string>
+    <string name="sgw_store_title">STORM GAMES WORLD</string>
+    <string name="sgw_store_subtitle">Catalogue 3DS et New 3DS et traductions</string>
+    <string name="sgw_tab_translations">Traductions</string>
+    <string name="sgw_tab_updates">Mises à jour (%1$d)</string>
+    <string name="sgw_download_action">Télécharger</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_downloading_status">Скачивание ROM</string>
+    <string name="sgw_empty_catalog">Каталог пуст или нет подключения к сети</string>
+    <string name="sgw_err_file_missing_on_server">Файл отсутствует или временно недоступен на сервере (HTTP 404)</string>
+    <string name="sgw_meta_codename">Кодовое имя</string>
+    <string name="sgw_meta_notes_hide">Скрыть примечания к переводу</string>
+    <string name="sgw_meta_notes_show">Показать примечания к переводу</string>
+    <string name="sgw_meta_region">Регион</string>
+    <string name="sgw_meta_size">Размер файла</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translation_version">Версия перевода</string>
+    <string name="sgw_meta_translator">Переводчик</string>
+    <string name="sgw_meta_version">Версия</string>
+    <string name="sgw_no_updates_found">Обновлений для ваших игр не найдено</string>
+    <string name="sgw_operation_failed">Ошибка скачивания: %1$s (старый файл сохранён)</string>
+    <string name="sgw_operation_success">Установлен %1$s (перенесено сохранений: %2$d, быстрых: %3$d)</string>
+    <string name="sgw_reason_new_version">Доступна новая версия игры</string>
+    <string name="sgw_reason_rus_available">Доступна русская локализация</string>
+    <string name="sgw_reason_trans_update">Доступна новая версия перевода</string>
+    <string name="sgw_search_hint">Поиск игр и обновлений...</string>
+    <string name="sgw_status_installed">Установлена</string>
+    <string name="sgw_trans_type_full">Полный перевод</string>
+    <string name="sgw_trans_type_subtitles">Субтитры</string>
+    <string name="sgw_trans_type_text_and_textures">Текст и текстуры</string>
+    <string name="sgw_trans_type_text_and_voice">Текст и озвучка</string>
+    <string name="sgw_trans_type_text_only">Текст</string>
+    <string name="sgw_trans_type_voice">Озвучка</string>
+    <string name="sgw_update_replace_action">Обновить</string>
+    <string name="sgw_updating_migrating_status">Обновление ROM и перенос сохранений</string>
+</resources>

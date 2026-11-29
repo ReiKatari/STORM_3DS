@@ -448,6 +448,7 @@ class RomListViewModel @Inject constructor(
             RomFilter.RECENTLY_PLAYED,
             RomFilter.UNPLAYED,
             RomFilter.HAS_SAVES,
+            RomFilter.WITH_RETRO_ACHIEVEMENTS,
         )
         val idx = order.indexOf(_filter.value).coerceAtLeast(0)
         val next = if (forward) (idx + 1) % order.size else (idx - 1 + order.size) % order.size
@@ -631,6 +632,7 @@ class RomListViewModel @Inject constructor(
             }
             val key = when {
                 asciiUpper in 'A'..'Z' -> asciiUpper
+                asciiUpper in '0'..'9' -> asciiUpper
                 asciiUpper.isLetter() -> asciiUpper
                 else -> '#'
             }

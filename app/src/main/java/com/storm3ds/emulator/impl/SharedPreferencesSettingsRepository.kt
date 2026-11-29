@@ -33,6 +33,7 @@ import com.storm3ds.emulator.common.retroarch.RetroArchShaderRootResolver
 import com.storm3ds.emulator.domain.model.RetroArchShaderSource
 import com.storm3ds.emulator.impl.vulkan.VulkanCompatibilityDatabase
 import com.storm3ds.emulator.common.uridelegates.UriHandler
+import com.storm3ds.emulator.domain.model.AppOrientation
 import com.storm3ds.emulator.domain.model.AudioBitrate
 import com.storm3ds.emulator.domain.model.AudioInterpolation
 import com.storm3ds.emulator.domain.model.AudioLatency
@@ -626,6 +627,15 @@ class SharedPreferencesSettingsRepository(
 
     override fun getTheme(): Theme {
         return getEnumPreference("theme", Theme.DARK)
+    }
+
+    override fun getAppOrientation(): AppOrientation {
+        return AppOrientation.fromPrefValue(
+            preferences.getString(
+                com.storm3ds.emulator.ui.theme.AppOrientationManager.PREF_KEY,
+                AppOrientation.AUTO.prefValue,
+            )
+        )
     }
 
     override fun getFastForwardSpeedMultiplier(): Float {
@@ -2402,6 +2412,12 @@ class SharedPreferencesSettingsRepository(
     override fun observeTheme(): Flow<Theme> {
         return getOrCreatePreferenceSharedFlow("theme") {
             getTheme()
+        }
+    }
+
+    override fun observeAppOrientation(): Flow<AppOrientation> {
+        return getOrCreatePreferenceSharedFlow(com.storm3ds.emulator.ui.theme.AppOrientationManager.PREF_KEY) {
+            getAppOrientation()
         }
     }
 

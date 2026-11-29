@@ -20,22 +20,30 @@ class SgwStoreActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val initialFilterName = intent?.getStringExtra(EXTRA_INITIAL_FILTER)
-        if (initialFilterName == SgwCatalogFilter.UPDATES.name) {
-            viewModel.setFilter(SgwCatalogFilter.UPDATES, fromUser = true)
+        val initialFilter = SgwCatalogFilter.entries.firstOrNull { it.name == initialFilterName }
+        if (initialFilter != null) {
+            viewModel.setFilter(initialFilter, fromUser = true)
+        }
+        val highlightUri = intent?.getStringExtra(EXTRA_HIGHLIGHT_ROM_URI)
+        if (!highlightUri.isNullOrBlank()) {
+            viewModel.setHighlightedRomUri(highlightUri)
         }
 
         setContent {
             MelonTheme {
                 val state by viewModel.uiState.collectAsState()
+                val boxArtIndexReady by viewModel.boxArtIndexReady.collectAsState()
                 SgwStoreScreen(
                     state = state,
+                    boxArtIndexReady = boxArtIndexReady,
+                    imageHttpClient = viewModel.imageHttpClient,
+                    resolveCoverUrl = viewModel::resolveCoverUrl,
                     onBack = { finish() },
                     onRefresh = { viewModel.refreshCatalog(forceRefresh = true) },
                     onSearchQueryChanged = { viewModel.setSearchQuery(it) },
                     onFilterChanged = { viewModel.setFilter(it, fromUser = true) },
-                    onInstallOrUpdate = { item, choice, replacing ->
-                        viewModel.startInstallOrUpdate(item, choice, replacing)
-                    },
+                    onDownloadEntry = { viewModel.downloadEntry(it) },
+                    onUpdateRom = { viewModel.updateRom(it) },
                     onCancelDownload = { viewModel.cancelActiveDownload() },
                     onDismissStatus = { viewModel.clearStatusMessage() },
                 )
@@ -45,5 +53,6 @@ class SgwStoreActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_INITIAL_FILTER = "extra_sgw_initial_filter"
+        const val EXTRA_HIGHLIGHT_ROM_URI = "extra_sgw_highlight_rom_uri"
     }
 }

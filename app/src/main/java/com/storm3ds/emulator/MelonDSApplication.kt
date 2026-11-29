@@ -22,6 +22,7 @@ import com.storm3ds.emulator.common.uridelegates.UriHandler
 import com.storm3ds.emulator.domain.repositories.SettingsRepository
 import com.storm3ds.emulator.ui.common.views.ButtonThemeManager
 import com.storm3ds.emulator.ui.romlist.RomDisplayNameManager
+import com.storm3ds.emulator.ui.theme.AppOrientationManager
 import com.storm3ds.emulator.ui.theme.AppThemeManager
 import com.storm3ds.emulator.impl.AppLogFileRecorder
 import com.storm3ds.emulator.impl.SettingsBackupManager
@@ -286,6 +287,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
         installCrashHandler()
         runCatching { ButtonThemeManager.init(this) }
         runCatching { AppThemeManager.init(this) }
+        runCatching { AppOrientationManager.registerLifecycleCallbacks(this) }
         runCatching { createNotificationChannels() }
         runCatching { applyTheme() }
         migrationScope.launch(Dispatchers.IO) {

@@ -8353,16 +8353,20 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Поиск игр Nintendo 3DS и New Nintendo 3DS...</translation>
         </message>
         <message>
-            <source>All Platforms</source>
-            <translation>Все платформы</translation>
+            <source>Nintendo 3DS</source>
+            <translation>Nintendo 3DS</translation>
         </message>
         <message>
-            <source>Russian Translations (RUS)</source>
-            <translation>Переводы RUS</translation>
+            <source>New Nintendo 3DS</source>
+            <translation>New Nintendo 3DS</translation>
         </message>
         <message>
-            <source>Available Updates</source>
-            <translation>Доступные обновления</translation>
+            <source>Translations</source>
+            <translation>Переводы</translation>
+        </message>
+        <message>
+            <source>Updates (%1)</source>
+            <translation>Обновления (%1)</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -8375,10 +8379,6 @@ If you wish to clean up the files which were left in the old data location, you 
         <message>
             <source>Platform</source>
             <translation>Платформа</translation>
-        </message>
-        <message>
-            <source>Language</source>
-            <translation>Язык</translation>
         </message>
         <message>
             <source>Region</source>
@@ -8401,6 +8401,34 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Версия перевода</translation>
         </message>
         <message>
+            <source>Translation Type</source>
+            <translation>Тип перевода</translation>
+        </message>
+        <message>
+            <source>Text and Textures</source>
+            <translation>Текст и текстуры</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Текст</translation>
+        </message>
+        <message>
+            <source>Text and Voice</source>
+            <translation>Текст и озвучка</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Озвучка</translation>
+        </message>
+        <message>
+            <source>Full Translation</source>
+            <translation>Полный перевод</translation>
+        </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Субтитры</translation>
+        </message>
+        <message>
             <source>Version</source>
             <translation>Версия</translation>
         </message>
@@ -8417,6 +8445,14 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Загрузка каталога STORM GAMES WORLD...</translation>
         </message>
         <message>
+            <source>Failed to connect to STORM GAMES WORLD</source>
+            <translation>Не удалось подключиться к STORM GAMES WORLD</translation>
+        </message>
+        <message>
+            <source>Failed to parse catalog response</source>
+            <translation>Не удалось разобрать ответ каталога</translation>
+        </message>
+        <message>
             <source>Download</source>
             <translation>Скачать</translation>
         </message>
@@ -8425,12 +8461,8 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Отмена</translation>
         </message>
         <message>
-            <source>RUS</source>
-            <translation>RUS</translation>
-        </message>
-        <message>
-            <source>ENG / INT</source>
-            <translation>ENG / INT</translation>
+            <source>Update</source>
+            <translation>Обновление</translation>
         </message>
         <message>
             <source>Update: %1</source>
@@ -8438,7 +8470,7 @@ If you wish to clean up the files which were left in the old data location, you 
         </message>
         <message>
             <source>Installed</source>
-            <translation>Установлено</translation>
+            <translation>Установлена</translation>
         </message>
         <message>
             <source>Available</source>
@@ -8475,6 +8507,26 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
         <message>
             <source>Preparing download for %1...</source>
             <translation>Подготовка загрузки %1...</translation>
+        </message>
+        <message>
+            <source>Download cancelled</source>
+            <translation>Загрузка отменена</translation>
+        </message>
+        <message>
+            <source>No playable 3DS ROM found inside downloaded package</source>
+            <translation>В загруженном архиве не найден поддерживаемый образ Nintendo 3DS</translation>
+        </message>
+        <message>
+            <source>File verification failed after copy</source>
+            <translation>Проверка файла после копирования не пройдена</translation>
+        </message>
+        <message>
+            <source>Installed successfully</source>
+            <translation>Успешно установлено</translation>
+        </message>
+        <message>
+            <source>Unexpected installation error</source>
+            <translation>Непредвиденная ошибка установки</translation>
         </message>
     </context>
 </TS>

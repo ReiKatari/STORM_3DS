@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sgw_downloading_status">Downloading ROM</string>
+    <string name="sgw_empty_catalog">Catalog list is empty or offline</string>
+    <string name="sgw_err_file_missing_on_server">File is missing or temporarily unavailable on server (HTTP 404)</string>
+    <string name="sgw_meta_codename">Code name</string>
+    <string name="sgw_meta_notes_hide">Hide translation notes</string>
+    <string name="sgw_meta_notes_show">Show translation notes</string>
+    <string name="sgw_meta_region">Region</string>
+    <string name="sgw_meta_size">File size</string>
+    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_translation_version">Translation version</string>
+    <string name="sgw_meta_translator">Translator</string>
+    <string name="sgw_meta_version">Version</string>
+    <string name="sgw_no_updates_found">All installed games are up to date</string>
+    <string name="sgw_operation_failed">Download failed: %1$s (original ROM kept safe)</string>
+    <string name="sgw_operation_success">Saved %1$s (migrated %2$d saves, %3$d states)</string>
+    <string name="sgw_reason_new_version">Newer ROM version available</string>
+    <string name="sgw_reason_rus_available">Russian translation available</string>
+    <string name="sgw_reason_trans_update">Translation update available</string>
+    <string name="sgw_search_hint">Search catalog or updates...</string>
+    <string name="sgw_status_installed">Installed</string>
+    <string name="sgw_trans_type_full">Full Translation</string>
+    <string name="sgw_trans_type_subtitles">Subtitles</string>
+    <string name="sgw_trans_type_text_and_textures">Text and Textures</string>
+    <string name="sgw_trans_type_text_and_voice">Text and Voice</string>
+    <string name="sgw_trans_type_text_only">Text</string>
+    <string name="sgw_trans_type_voice">Voice</string>
+    <string name="sgw_update_replace_action">Update</string>
+    <string name="sgw_updating_migrating_status">Updating ROM and migrating saves</string>
+</resources>
