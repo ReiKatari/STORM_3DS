@@ -13,12 +13,16 @@
 #include <QDialog>
 #include <QPixmap>
 
+class QComboBox;
+class QFormLayout;
+class QFrame;
 class QLabel;
 class QLineEdit;
+class QListWidget;
 class QProgressBar;
 class QPushButton;
+class QSplitter;
 class QTabBar;
-class QTableWidget;
 
 struct SgwQtStoreItem {
     std::string key;
@@ -37,9 +41,22 @@ struct SgwQtStoreItem {
     std::string serial_id;
     std::string size_label;
     std::string cover_url;
+    std::string developer;
+    std::string publisher;
+    std::string franchise;
+    std::string release_date;
+    std::string genres;
+    std::string players_count;
+    std::string description;
+    std::string text_langs;
+    std::string voice_langs;
+    std::string updated_at;
+    double average_rating = 0.0;
     std::string translation_author;
     std::string translation_type;
     std::string translation_progress;
+    int translation_progress_pct = -1;
+    std::string translation_notes;
     std::string translation_url;
     std::string translation_file_name;
     bool has_catalog_file = false;
@@ -78,16 +95,32 @@ private slots:
 private:
     void ApplyThemeStyling();
     void StartCatalogLoad();
-    void PopulateTable();
+    void PopulateCatalogList();
     void StartVisibleCoversLoad();
+    void UpdateDetailPane();
     void UpdateActionButtonState();
     QString FormatTranslationType(const std::string& raw) const;
     std::string ResolveTargetDirectory(const SgwQtStoreItem& item);
 
+    QLabel* header_count_label = nullptr;
     QLineEdit* search_edit = nullptr;
+    QComboBox* filter_combo = nullptr;
     QTabBar* tab_bar = nullptr;
     QPushButton* refresh_btn = nullptr;
-    QTableWidget* table = nullptr;
+    QSplitter* main_splitter = nullptr;
+    QListWidget* list_widget = nullptr;
+
+    QLabel* detail_cover_label = nullptr;
+    QLabel* detail_title_label = nullptr;
+    QLabel* detail_badges_label = nullptr;
+    QFormLayout* detail_meta_form = nullptr;
+    QFrame* detail_trans_frame = nullptr;
+    QFormLayout* detail_trans_form = nullptr;
+    QProgressBar* detail_trans_progress = nullptr;
+    QLabel* detail_notes_label = nullptr;
+    QFrame* detail_desc_frame = nullptr;
+    QLabel* detail_desc_label = nullptr;
+
     QLabel* status_label = nullptr;
     QProgressBar* progress_bar = nullptr;
     QPushButton* action_btn = nullptr;

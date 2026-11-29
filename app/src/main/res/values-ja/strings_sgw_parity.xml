@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="sgw_downloading_status">ROM ダウンロード中</string>
     <string name="sgw_empty_catalog">カタログが空またはオフラインです</string>
@@ -33,4 +33,23 @@
     <string name="sgw_tab_translations">翻訳</string>
     <string name="sgw_tab_updates">更新 (%1$d)</string>
     <string name="sgw_download_action">取得</string>
+    <string name="sgw_tab_translations_count">翻訳 (%1$d)</string>
+    <string name="sgw_quick_all">すべて</string>
+    <string name="sgw_quick_installed">インストール済み</string>
+    <string name="sgw_quick_updates">アップデート</string>
+    <string name="sgw_quick_russian">ロシア語</string>
+    <string name="sgw_quick_ra">RetroAchievements</string>
+    <string name="sgw_badge_recommended">おすすめ</string>
+    <string name="sgw_meta_developer">開発元</string>
+    <string name="sgw_meta_publisher">発売元</string>
+    <string name="sgw_meta_release_date">発売日</string>
+    <string name="sgw_meta_genres">ジャンル</string>
+    <string name="sgw_meta_players">プレイ人数</string>
+    <string name="sgw_meta_languages">言語</string>
+    <string name="sgw_meta_voice">音声</string>
+    <string name="sgw_meta_downloads">ダウンロード数</string>
+    <string name="sgw_meta_rating">評価</string>
+    <string name="sgw_meta_progress">進捗</string>
+    <string name="sgw_meta_details_show">説明とメモを表示</string>
+    <string name="sgw_meta_details_hide">説明とメモを隠す</string>
 </resources>

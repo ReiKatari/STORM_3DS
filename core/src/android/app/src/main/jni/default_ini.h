@@ -175,6 +175,12 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # 0 (default): Off, 1: On
 )") DECLARE_KEY(use_limit_frames_ahead_of_gpu) BOOST_HANA_STRING(R"(
 
+# AMD FSR 1 / FSR 3 upscaling and frame generation
+)") DECLARE_KEY(fsr_mode) BOOST_HANA_STRING(R"(
+)") DECLARE_KEY(fsr_quality_preset) BOOST_HANA_STRING(R"(
+)") DECLARE_KEY(fsr_sharpness) BOOST_HANA_STRING(R"(
+)") DECLARE_KEY(frame_generation_enabled) BOOST_HANA_STRING(R"(
+
 # Skips display of duplicated frames in 30 fps games
 # 0: Off, 1 (default): On
 )") DECLARE_KEY(use_skip_duplicate_frames) BOOST_HANA_STRING(R"(
@@ -610,6 +616,9 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # Which update channel should be used by the update checker
 # 0 (default): Stable, 1: Prerelease
 )") DECLARE_KEY(update_check_channel) BOOST_HANA_STRING(R"(
+
+# Preferred update download source
+)") DECLARE_KEY(update_download_source) BOOST_HANA_STRING(R"(
 
 [Debugging]
 # Record frame time data, can be found in the log directory. Boolean value

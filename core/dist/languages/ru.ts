@@ -8345,156 +8345,40 @@ If you wish to clean up the files which were left in the old data location, you 
     <context>
         <name>SgwStoreDialog</name>
         <message>
-            <source>STORM GAMES WORLD - Nintendo 3DS &amp; New 3DS</source>
-            <translation>STORM GAMES WORLD - Каталог Nintendo 3DS и New 3DS</translation>
-        </message>
-        <message>
-            <source>Search Nintendo 3DS and New Nintendo 3DS games...</source>
-            <translation>Поиск игр Nintendo 3DS и New Nintendo 3DS...</translation>
-        </message>
-        <message>
-            <source>Nintendo 3DS</source>
-            <translation>Nintendo 3DS</translation>
-        </message>
-        <message>
-            <source>New Nintendo 3DS</source>
-            <translation>New Nintendo 3DS</translation>
-        </message>
-        <message>
-            <source>Translations</source>
-            <translation>Переводы</translation>
-        </message>
-        <message>
-            <source>Updates (%1)</source>
-            <translation>Обновления (%1)</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>Обновить</translation>
-        </message>
-        <message>
-            <source>Title</source>
-            <translation>Название</translation>
-        </message>
-        <message>
-            <source>Platform</source>
-            <translation>Платформа</translation>
-        </message>
-        <message>
-            <source>Region</source>
-            <translation>Регион</translation>
-        </message>
-        <message>
-            <source>Code Name</source>
-            <translation>Кодовое имя</translation>
-        </message>
-        <message>
-            <source>Title ID</source>
-            <translation>Title ID</translation>
-        </message>
-        <message>
-            <source>Translator</source>
-            <translation>Переводчик</translation>
-        </message>
-        <message>
-            <source>Translation Version</source>
-            <translation>Версия перевода</translation>
-        </message>
-        <message>
-            <source>Translation Type</source>
-            <translation>Тип перевода</translation>
-        </message>
-        <message>
-            <source>Text and Textures</source>
-            <translation>Текст и текстуры</translation>
-        </message>
-        <message>
-            <source>Text</source>
-            <translation>Текст</translation>
-        </message>
-        <message>
-            <source>Text and Voice</source>
-            <translation>Текст и озвучка</translation>
-        </message>
-        <message>
-            <source>Voice</source>
-            <translation>Озвучка</translation>
-        </message>
-        <message>
-            <source>Full Translation</source>
-            <translation>Полный перевод</translation>
-        </message>
-        <message>
-            <source>Subtitles</source>
-            <translation>Субтитры</translation>
-        </message>
-        <message>
-            <source>Version</source>
-            <translation>Версия</translation>
-        </message>
-        <message>
-            <source>Size</source>
-            <translation>Размер</translation>
-        </message>
-        <message>
-            <source>Library Status</source>
-            <translation>Статус в библиотеке</translation>
-        </message>
-        <message>
-            <source>Loading catalog from STORM GAMES WORLD...</source>
-            <translation>Загрузка каталога STORM GAMES WORLD...</translation>
-        </message>
-        <message>
-            <source>Failed to connect to STORM GAMES WORLD</source>
-            <translation>Не удалось подключиться к STORM GAMES WORLD</translation>
-        </message>
-        <message>
-            <source>Failed to parse catalog response</source>
-            <translation>Не удалось разобрать ответ каталога</translation>
-        </message>
-        <message>
-            <source>Download</source>
-            <translation>Скачать</translation>
+            <source>All</source>
+            <translation>Все</translation>
         </message>
         <message>
             <source>Cancel</source>
             <translation>Отмена</translation>
         </message>
         <message>
-            <source>Update</source>
-            <translation>Обновление</translation>
-        </message>
-        <message>
-            <source>Update: %1</source>
-            <translation>Обновление: %1</translation>
-        </message>
-        <message>
-            <source>Installed</source>
-            <translation>Установлена</translation>
-        </message>
-        <message>
-            <source>Available</source>
-            <translation>Доступно</translation>
-        </message>
-        <message>
-            <source>Loaded %1 games (%2 updates found)</source>
-            <translation>Загружено игр: %1 (найдено обновлений: %2)</translation>
-        </message>
-        <message>
-            <source>Update &amp; Replace</source>
-            <translation>Обновить с заменой</translation>
-        </message>
-        <message>
-            <source>Download &amp; Install</source>
-            <translation>Скачать и установить</translation>
-        </message>
-        <message>
-            <source>Select Folder for Nintendo 3DS Games</source>
-            <translation>Выберите папку для игр Nintendo 3DS</translation>
+            <source>Code Name</source>
+            <translation>Кодовое имя</translation>
         </message>
         <message>
             <source>Confirm Game Update</source>
             <translation>Подтверждение обновления игры</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Описание</translation>
+        </message>
+        <message>
+            <source>Developer</source>
+            <translation>Разработчик</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Скачать</translation>
+        </message>
+        <message>
+            <source>Download and Install</source>
+            <translation>Скачать и установить</translation>
+        </message>
+        <message>
+            <source>Download cancelled</source>
+            <translation>Загрузка отменена</translation>
         </message>
         <message>
             <source>Download update for %1?
@@ -8505,28 +8389,216 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
 Старый файл (%2) будет удален ТОЛЬКО после проверки нового файла на диске. Все сохранения и быстрые сохранения Nintendo 3DS будут сохранены.</translation>
         </message>
         <message>
-            <source>Preparing download for %1...</source>
-            <translation>Подготовка загрузки %1...</translation>
+            <source>Downloads</source>
+            <translation>Скачиваний</translation>
         </message>
         <message>
-            <source>Download cancelled</source>
-            <translation>Загрузка отменена</translation>
+            <source>Failed to connect to STORM GAMES WORLD</source>
+            <translation>Не удалось подключиться к STORM GAMES WORLD</translation>
         </message>
         <message>
-            <source>No playable 3DS ROM found inside downloaded package</source>
-            <translation>В загруженном архиве не найден поддерживаемый образ Nintendo 3DS</translation>
+            <source>Failed to parse catalog response</source>
+            <translation>Не удалось разобрать ответ каталога</translation>
         </message>
         <message>
             <source>File verification failed after copy</source>
             <translation>Проверка файла после копирования не пройдена</translation>
         </message>
         <message>
+            <source>Franchise</source>
+            <translation>Серия</translation>
+        </message>
+        <message>
+            <source>Full Translation</source>
+            <translation>Полный перевод</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Жанры</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Установлена</translation>
+        </message>
+        <message>
             <source>Installed successfully</source>
             <translation>Успешно установлено</translation>
         </message>
         <message>
+            <source>Loaded %1 games (%2 updates found)</source>
+            <translation>Загружено игр: %1 (найдено обновлений: %2)</translation>
+        </message>
+        <message>
+            <source>Loading catalog from STORM GAMES WORLD...</source>
+            <translation>Загрузка каталога STORM GAMES WORLD...</translation>
+        </message>
+        <message>
+            <source>Local File</source>
+            <translation>Локальный файл</translation>
+        </message>
+        <message>
+            <source>New Nintendo 3DS (%1)</source>
+            <translation>New Nintendo 3DS (%1)</translation>
+        </message>
+        <message>
+            <source>Nintendo 3DS &amp; New 3DS Catalog and Translations</source>
+            <translation>Каталог игр и переводов Nintendo 3DS и New 3DS</translation>
+        </message>
+        <message>
+            <source>Nintendo 3DS (%1)</source>
+            <translation>Nintendo 3DS (%1)</translation>
+        </message>
+        <message>
+            <source>No playable 3DS ROM found inside downloaded package</source>
+            <translation>В загруженном архиве не найден поддерживаемый образ Nintendo 3DS</translation>
+        </message>
+        <message>
+            <source>Platform</source>
+            <translation>Платформа</translation>
+        </message>
+        <message>
+            <source>Players</source>
+            <translation>Игроков</translation>
+        </message>
+        <message>
+            <source>Preparing download for %1...</source>
+            <translation>Подготовка загрузки %1...</translation>
+        </message>
+        <message>
+            <source>Publisher</source>
+            <translation>Издатель</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Рейтинг</translation>
+        </message>
+        <message>
+            <source>Recommended</source>
+            <translation>Рекомендуем</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Обновить</translation>
+        </message>
+        <message>
+            <source>Region</source>
+            <translation>Регион</translation>
+        </message>
+        <message>
+            <source>Release Date</source>
+            <translation>Дата выхода</translation>
+        </message>
+        <message>
+            <source>Russian</source>
+            <translation>Русский</translation>
+        </message>
+        <message>
+            <source>STORM GAMES WORLD - Nintendo 3DS &amp; New 3DS</source>
+            <translation>STORM GAMES WORLD - Каталог Nintendo 3DS и New 3DS</translation>
+        </message>
+        <message>
+            <source>Search Nintendo 3DS and New Nintendo 3DS games...</source>
+            <translation>Поиск игр Nintendo 3DS и New Nintendo 3DS...</translation>
+        </message>
+        <message>
+            <source>Select Folder for Nintendo 3DS Games</source>
+            <translation>Выберите папку для игр Nintendo 3DS</translation>
+        </message>
+        <message>
+            <source>Select a game from the catalog</source>
+            <translation>Выберите игру из каталога</translation>
+        </message>
+        <message>
+            <source>Shown: %1 / %2</source>
+            <translation>Показано: %1 / %2</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>Размер</translation>
+        </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Субтитры</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Текст</translation>
+        </message>
+        <message>
+            <source>Text Languages</source>
+            <translation>Языки текста</translation>
+        </message>
+        <message>
+            <source>Text and Textures</source>
+            <translation>Текст и текстуры</translation>
+        </message>
+        <message>
+            <source>Text and Voice</source>
+            <translation>Текст и озвучка</translation>
+        </message>
+        <message>
+            <source>Title ID</source>
+            <translation>Title ID</translation>
+        </message>
+        <message>
+            <source>Translation Progress: %1%</source>
+            <translation>Прогресс перевода: %1%</translation>
+        </message>
+        <message>
+            <source>Translation Type</source>
+            <translation>Тип перевода</translation>
+        </message>
+        <message>
+            <source>Translation Version</source>
+            <translation>Версия перевода</translation>
+        </message>
+        <message>
+            <source>Translations (%1)</source>
+            <translation>Переводы (%1)</translation>
+        </message>
+        <message>
+            <source>Translator</source>
+            <translation>Переводчик</translation>
+        </message>
+        <message>
             <source>Unexpected installation error</source>
             <translation>Непредвиденная ошибка установки</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>Обновление</translation>
+        </message>
+        <message>
+            <source>Update Available</source>
+            <translation>Доступно обновление</translation>
+        </message>
+        <message>
+            <source>Update and Replace</source>
+            <translation>Обновить с заменой</translation>
+        </message>
+        <message>
+            <source>Update: %1</source>
+            <translation>Обновление: %1</translation>
+        </message>
+        <message>
+            <source>Updated</source>
+            <translation>Обновлено</translation>
+        </message>
+        <message>
+            <source>Updates (%1)</source>
+            <translation>Обновления (%1)</translation>
+        </message>
+        <message>
+            <source>Version</source>
+            <translation>Версия</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Озвучка</translation>
+        </message>
+        <message>
+            <source>Voiceover</source>
+            <translation>Озвучка</translation>
         </message>
     </context>
 </TS>

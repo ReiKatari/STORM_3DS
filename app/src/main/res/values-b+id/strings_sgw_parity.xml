@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="sgw_downloading_status">Mengunduh ROM</string>
     <string name="sgw_empty_catalog">Katalog kosong atau offline</string>
@@ -33,4 +33,23 @@
     <string name="sgw_tab_translations">Terjemahan</string>
     <string name="sgw_tab_updates">Pembaruan (%1$d)</string>
     <string name="sgw_download_action">Unduh</string>
+    <string name="sgw_tab_translations_count">Terjemahan (%1$d)</string>
+    <string name="sgw_quick_all">Semua</string>
+    <string name="sgw_quick_installed">Terpasang</string>
+    <string name="sgw_quick_updates">Pembaruan</string>
+    <string name="sgw_quick_russian">Rusia</string>
+    <string name="sgw_quick_ra">RetroAchievements</string>
+    <string name="sgw_badge_recommended">Direkomendasikan</string>
+    <string name="sgw_meta_developer">Pengembang</string>
+    <string name="sgw_meta_publisher">Penerbit</string>
+    <string name="sgw_meta_release_date">Tanggal rilis</string>
+    <string name="sgw_meta_genres">Genre</string>
+    <string name="sgw_meta_players">Pemain</string>
+    <string name="sgw_meta_languages">Bahasa</string>
+    <string name="sgw_meta_voice">Sulih suara</string>
+    <string name="sgw_meta_downloads">Unduhan</string>
+    <string name="sgw_meta_rating">Peringkat</string>
+    <string name="sgw_meta_progress">Progres</string>
+    <string name="sgw_meta_details_show">Tampilkan deskripsi dan catatan</string>
+    <string name="sgw_meta_details_hide">Sembunyikan deskripsi dan catatan</string>
 </resources>

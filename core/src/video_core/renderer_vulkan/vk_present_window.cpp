@@ -588,15 +588,22 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
     if (!libra_rendered) {
         const vk::Device device = instance.GetDevice();
         if (fg_fence_pending) {
+            bool fg_ready = false;
             for (int attempt = 0; attempt < 20; ++attempt) {
                 const vk::Result r = device.waitForFences(fg_fence, true, 50'000'000ULL);
-                if (r == vk::Result::eSuccess ||
-                    (r != vk::Result::eTimeout && r != vk::Result::eErrorInitializationFailed) ||
+                if (r == vk::Result::eSuccess) {
+                    fg_ready = true;
+                    break;
+                }
+                if ((r != vk::Result::eTimeout && r != vk::Result::eErrorInitializationFailed) ||
                     shutting_down.load()) {
+                    fg_ready = (r != vk::Result::eTimeout && r != vk::Result::eErrorInitializationFailed);
                     break;
                 }
             }
-            fg_fence_pending = false;
+            if (fg_ready) {
+                fg_fence_pending = false;
+            }
         }
 
         vk::Image present_src_image = frame->image;
@@ -666,7 +673,7 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
         }
         const bool fg_setting = !use_libra && Settings::values.frame_generation_enabled.GetValue() &&
                                 blit_supported && !shutting_down.load() && !low_refresh_rate &&
-                                swapchain.GetImageCount() >= 3u;
+                                !fg_fence_pending && swapchain.GetImageCount() >= 3u;
         const bool use_fg = fg_setting && (fg_cooldown_frames == 0);
         if (use_fg) {
             if (!fsr3_frame_gen) {

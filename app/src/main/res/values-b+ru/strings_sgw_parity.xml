@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="sgw_downloading_status">Скачивание ROM</string>
     <string name="sgw_empty_catalog">Каталог пуст или нет подключения к сети</string>
@@ -28,4 +28,23 @@
     <string name="sgw_trans_type_voice">Озвучка</string>
     <string name="sgw_update_replace_action">Обновить</string>
     <string name="sgw_updating_migrating_status">Обновление ROM и перенос сохранений</string>
+    <string name="sgw_tab_translations_count">Переводы (%1$d)</string>
+    <string name="sgw_quick_all">Все</string>
+    <string name="sgw_quick_installed">Установлена</string>
+    <string name="sgw_quick_updates">Обновление</string>
+    <string name="sgw_quick_russian">Русский</string>
+    <string name="sgw_quick_ra">RetroAchievements</string>
+    <string name="sgw_badge_recommended">Рекомендуем</string>
+    <string name="sgw_meta_developer">Разработчик</string>
+    <string name="sgw_meta_publisher">Издатель</string>
+    <string name="sgw_meta_release_date">Дата выхода</string>
+    <string name="sgw_meta_genres">Жанры</string>
+    <string name="sgw_meta_players">Игроков</string>
+    <string name="sgw_meta_languages">Языки текста</string>
+    <string name="sgw_meta_voice">Озвучка</string>
+    <string name="sgw_meta_downloads">Скачиваний</string>
+    <string name="sgw_meta_rating">Рейтинг</string>
+    <string name="sgw_meta_progress">Прогресс</string>
+    <string name="sgw_meta_details_show">Показать описание и примечания</string>
+    <string name="sgw_meta_details_hide">Скрыть описание и примечания</string>
 </resources>

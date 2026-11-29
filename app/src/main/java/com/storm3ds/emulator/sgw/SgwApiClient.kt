@@ -33,7 +33,7 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.14.0 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.14.1 (Android)"
     private const val CACHE_TTL_MS = 10 * 60_000L
 
     private val REGION_TOKEN_REGEX = Regex("""\[([A-Za-z]{2,4}(?:[,/][A-Za-z]{2,4})*)]""")
@@ -409,6 +409,12 @@ object SgwApiClient {
         return resolveAbsoluteUrl(trimmed)
     }
 
+    fun expandCoverUrls(cover: String?): List<String> {
+        val trimmed = cover?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.equals("null", ignoreCase = true)) return emptyList()
+        return expandFallbackUrls(listOf(trimmed))
+    }
+
     fun expandFallbackUrls(candidateRelativeOrAbsoluteUrls: List<String>): List<String> {
         val out = LinkedHashSet<String>()
         for (raw in candidateRelativeOrAbsoluteUrls) {
@@ -757,6 +763,13 @@ object SgwApiClient {
                         platformName = platform.label,
                         developer = obj.optNullableString("developer"),
                         publisher = obj.optNullableString("publisher"),
+                        franchise = obj.optNullableString("franchise"),
+                        releaseDate = formatReleaseDate(obj.optCleanString("releaseDate")),
+                        genres = obj.optNamedOrStringList("genres"),
+                        playersCount = obj.optNullableString("playersCount"),
+                        description = stripHtmlTagsAndEntities(obj.optCleanString("description")).takeIf { it.isNotBlank() },
+                        averageRating = obj.optDouble("averageRating", 0.0).takeIf { !it.isNaN() && it > 0.0 },
+                        updatedAt = formatReleaseDate(obj.optCleanString("updatedAt")),
                         regions = regions,
                         textLangs = obj.optStringList("textLangs"),
                         voiceLangs = obj.optStringList("voiceLangs"),
@@ -815,6 +828,16 @@ object SgwApiClient {
                 version = baseGameVersion.takeIf { it.isNotBlank() },
                 gameVersion = baseGameVersion.takeIf { it.isNotBlank() },
                 regions = gameRegions,
+                developer = g.optNullableString("developer"),
+                publisher = g.optNullableString("publisher"),
+                franchise = g.optNullableString("franchise"),
+                releaseDate = formatReleaseDate(g.optCleanString("releaseDate")),
+                genres = g.optNamedOrStringList("genres"),
+                playersCount = g.optNullableString("playersCount"),
+                description = stripHtmlTagsAndEntities(g.optCleanString("description")).takeIf { it.isNotBlank() },
+                textLangs = g.optStringList("textLangs"),
+                voiceLangs = g.optStringList("voiceLangs"),
+                retroachievements = g.optBoolean("retroachievements", false),
             )
 
             val modsInfo = parseModsTranslationInfo(g.optJSONArray("mods"))
@@ -973,8 +996,18 @@ object SgwApiClient {
                     sizeLabel = game.size?.takeIf { it.isNotBlank() } ?: bestTr?.fileSize.orEmpty(),
                     fileSizeBytes = bestTr?.fileSizeBytes?.takeIf { it > 0L } ?: game.fileSizeBytes,
                     coverUrl = resolveCoverUrl(game.cover),
+                    developer = game.developer.orEmpty(),
+                    publisher = game.publisher.orEmpty(),
+                    franchise = game.franchise.orEmpty(),
+                    releaseDate = game.releaseDate.orEmpty(),
+                    genres = game.genres,
+                    playersCount = game.playersCount.orEmpty(),
+                    description = game.description.orEmpty(),
+                    averageRating = game.averageRating,
+                    updatedAt = game.updatedAt.orEmpty().ifBlank { formatReleaseDate(bestTr?.updatedAt.orEmpty()).orEmpty() },
                     regions = game.regions,
                     textLangs = game.textLangs,
+                    voiceLangs = game.voiceLangs,
                     hasRetroAchievements = game.retroachievements,
                     serialId = game.serialId.orEmpty(),
                     downloads = game.downloads + matchedTranslations.sumOf { it.downloads },
@@ -1045,9 +1078,18 @@ object SgwApiClient {
                     sizeLabel = best.fileSize,
                     fileSizeBytes = best.fileSizeBytes,
                     coverUrl = resolveCoverUrl(gameRef?.cover),
+                    developer = gameRef?.developer.orEmpty(),
+                    publisher = gameRef?.publisher.orEmpty(),
+                    franchise = gameRef?.franchise.orEmpty(),
+                    releaseDate = gameRef?.releaseDate.orEmpty(),
+                    genres = gameRef?.genres.orEmpty(),
+                    playersCount = gameRef?.playersCount.orEmpty(),
+                    description = gameRef?.description.orEmpty(),
+                    updatedAt = formatReleaseDate(best.updatedAt).orEmpty(),
                     regions = regions,
-                    textLangs = listOf("RUS"),
-                    hasRetroAchievements = false,
+                    textLangs = gameRef?.textLangs?.takeIf { it.isNotEmpty() } ?: listOf("RUS"),
+                    voiceLangs = gameRef?.voiceLangs.orEmpty(),
+                    hasRetroAchievements = gameRef?.retroachievements == true,
                     serialId = gameRef?.serialId.orEmpty(),
                     downloads = relList.sumOf { it.downloads },
                     isRecommended = false,
@@ -1248,5 +1290,27 @@ object SgwApiClient {
                 if (item.isNotEmpty() && !item.equals("null", ignoreCase = true)) add(item)
             }
         }
+    }
+
+    private fun JSONObject.optNamedOrStringList(key: String): List<String> {
+        val arr = optJSONArray(key) ?: return emptyList()
+        return buildList(arr.length()) {
+            for (i in 0 until arr.length()) {
+                val raw = arr.opt(i)
+                val label = when (raw) {
+                    is JSONObject -> raw.optCleanString("name").ifBlank { raw.optCleanString("title") }
+                    is String -> raw.trim()
+                    else -> ""
+                }
+                if (label.isNotEmpty() && !label.equals("null", ignoreCase = true)) add(label)
+            }
+        }.distinct()
+    }
+
+    private fun formatReleaseDate(raw: String): String? {
+        val cleaned = raw.trim()
+        if (cleaned.isEmpty() || cleaned.equals("null", ignoreCase = true)) return null
+        val tIdx = cleaned.indexOf('T')
+        return if (tIdx >= 10) cleaned.substring(0, 10) else cleaned
     }
 }

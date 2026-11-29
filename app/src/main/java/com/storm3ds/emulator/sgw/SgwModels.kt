@@ -62,6 +62,14 @@ enum class SgwCatalogFilter {
     UPDATES,
 }
 
+enum class SgwQuickFilter {
+    ALL,
+    INSTALLED,
+    UPDATES,
+    RUSSIAN,
+    RETROACHIEVEMENTS,
+}
+
 @Serializable
 data class SgwDownloadVariant(
     val format: String = "",
@@ -84,6 +92,16 @@ data class SgwTranslationGameRef(
     val version: String? = null,
     val gameVersion: String? = null,
     val regions: List<String> = emptyList(),
+    val developer: String? = null,
+    val publisher: String? = null,
+    val franchise: String? = null,
+    val releaseDate: String? = null,
+    val genres: List<String> = emptyList(),
+    val playersCount: String? = null,
+    val description: String? = null,
+    val textLangs: List<String> = emptyList(),
+    val voiceLangs: List<String> = emptyList(),
+    val retroachievements: Boolean = false,
 )
 
 @Serializable
@@ -133,6 +151,13 @@ data class SgwCatalogGame(
     val platformName: String = "",
     val developer: String? = null,
     val publisher: String? = null,
+    val franchise: String? = null,
+    val releaseDate: String? = null,
+    val genres: List<String> = emptyList(),
+    val playersCount: String? = null,
+    val description: String? = null,
+    val averageRating: Double? = null,
+    val updatedAt: String? = null,
     val regions: List<String> = emptyList(),
     val textLangs: List<String> = emptyList(),
     val voiceLangs: List<String> = emptyList(),
@@ -164,8 +189,18 @@ data class SgwStoreItem(
     val sizeLabel: String = "",
     val fileSizeBytes: Long = 0L,
     val coverUrl: String? = null,
+    val developer: String = "",
+    val publisher: String = "",
+    val franchise: String = "",
+    val releaseDate: String = "",
+    val genres: List<String> = emptyList(),
+    val playersCount: String = "",
+    val description: String = "",
+    val averageRating: Double? = null,
+    val updatedAt: String = "",
     val regions: List<String> = emptyList(),
     val textLangs: List<String> = emptyList(),
+    val voiceLangs: List<String> = emptyList(),
     val hasRetroAchievements: Boolean = false,
     val serialId: String = "",
     val downloads: Int = 0,

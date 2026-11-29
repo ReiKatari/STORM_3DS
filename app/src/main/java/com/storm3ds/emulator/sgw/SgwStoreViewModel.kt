@@ -35,6 +35,7 @@ data class SgwStoreUiState(
     val errorMessage: String? = null,
     val searchQuery: String = "",
     val filter: SgwCatalogFilter = SgwCatalogFilter.THREEDS,
+    val quickFilter: SgwQuickFilter = SgwQuickFilter.ALL,
     val items: List<SgwStoreItem> = emptyList(),
     val updates: List<SgwGameUpdateInfo> = emptyList(),
     val threeDsCount: Int = 0,
@@ -65,6 +66,7 @@ class SgwStoreViewModel @Inject constructor(
     private val errorMessage = MutableStateFlow<String?>(null)
     private val searchQuery = MutableStateFlow("")
     private val filter = MutableStateFlow(SgwCatalogFilter.THREEDS)
+    private val quickFilter = MutableStateFlow(SgwQuickFilter.ALL)
     private val activeDownload = MutableStateFlow<SgwDownloadProgress?>(null)
     private val isBusy = MutableStateFlow(false)
     private val highlightedRomUri = MutableStateFlow<String?>(null)
@@ -90,6 +92,7 @@ class SgwStoreViewModel @Inject constructor(
         isBusy,
         highlightedRomUri,
         lastReplaceResult,
+        quickFilter,
     ) { values: Array<Any?> ->
         @Suppress("UNCHECKED_CAST")
         val catalog = values[0] as List<SgwStoreItem>
@@ -105,6 +108,7 @@ class SgwStoreViewModel @Inject constructor(
         val busy = values[8] as Boolean
         val highlightUri = values[9] as String?
         val replaceResult = values[10] as SgwReplaceResult?
+        val activeQuickFilter = values[11] as SgwQuickFilter
 
         latestRomsSnapshot = localRoms
 
@@ -127,17 +131,35 @@ class SgwStoreViewModel @Inject constructor(
         val updatesCount = allUpdates.size
 
         val normQuery = query.trim().lowercase()
+        val quickMatches: (SgwStoreItem) -> Boolean = { item ->
+            val st = entryStatusByKey[item.key] ?: SgwEntryInstallStatus.NOT_INSTALLED
+            when (activeQuickFilter) {
+                SgwQuickFilter.ALL -> true
+                SgwQuickFilter.INSTALLED -> st == SgwEntryInstallStatus.INSTALLED
+                SgwQuickFilter.UPDATES -> st == SgwEntryInstallStatus.UPDATE_AVAILABLE
+                SgwQuickFilter.RUSSIAN -> item.hasTranslation || item.hasRussian
+                SgwQuickFilter.RETROACHIEVEMENTS -> item.hasRetroAchievements
+            }
+        }
         val filteredItems = when (activeFilter) {
-            SgwCatalogFilter.THREEDS -> catalog.filter { !it.isNew3ds && (normQuery.isEmpty() || it.matchesQuery(normQuery)) }
-            SgwCatalogFilter.NEW_THREEDS -> catalog.filter { it.isNew3ds && (normQuery.isEmpty() || it.matchesQuery(normQuery)) }
-            SgwCatalogFilter.TRANSLATIONS -> catalog.filter { (it.hasTranslation || it.hasRussian) && (normQuery.isEmpty() || it.matchesQuery(normQuery)) }
+            SgwCatalogFilter.THREEDS -> catalog.filter {
+                !it.isNew3ds && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
+            SgwCatalogFilter.NEW_THREEDS -> catalog.filter {
+                it.isNew3ds && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
+            SgwCatalogFilter.TRANSLATIONS -> catalog.filter {
+                (it.hasTranslation || it.hasRussian) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
             SgwCatalogFilter.UPDATES -> emptyList()
         }
         val filteredUpdates = if (activeFilter == SgwCatalogFilter.UPDATES) {
             allUpdates.filter { upd ->
-                normQuery.isEmpty() ||
-                    upd.romName.lowercase().contains(normQuery) ||
-                    upd.storeItem.matchesQuery(normQuery)
+                quickMatches(upd.storeItem) && (
+                    normQuery.isEmpty() ||
+                        upd.romName.lowercase().contains(normQuery) ||
+                        upd.storeItem.matchesQuery(normQuery)
+                )
             }
         } else {
             allUpdates
@@ -148,6 +170,7 @@ class SgwStoreViewModel @Inject constructor(
             errorMessage = error,
             searchQuery = query,
             filter = activeFilter,
+            quickFilter = activeQuickFilter,
             items = filteredItems,
             updates = filteredUpdates,
             threeDsCount = threeDsCount,
@@ -170,8 +193,21 @@ class SgwStoreViewModel @Inject constructor(
     }
 
     suspend fun resolveCoverUrl(entry: SgwStoreItem): String? {
-        return entry.coverUrl?.takeIf { it.isNotBlank() }
-            ?: boxArtRepository.resolveCoverUrlForSgw(entry.title, entry.platform.platformId, entry.regions)
+        return resolveCoverCandidates(entry).firstOrNull()
+    }
+
+    suspend fun resolveCoverCandidates(entry: SgwStoreItem): List<String> {
+        return boxArtRepository.resolveCoverCandidatesForSgw(
+            title = entry.title,
+            platformId = entry.platform.platformId,
+            regions = entry.regions,
+            serialId = entry.serialId,
+            apiCoverUrl = entry.coverUrl,
+        )
+    }
+
+    fun selectQuickFilter(newQuickFilter: SgwQuickFilter) {
+        quickFilter.value = newQuickFilter
     }
 
     fun refreshCatalog(forceRefresh: Boolean = true) {
@@ -313,6 +349,9 @@ private fun SgwStoreItem.matchesQuery(lowerQuery: String): Boolean {
         rawTitle.lowercase().contains(lowerQuery) ||
         codeName.lowercase().contains(lowerQuery) ||
         serialId.lowercase().contains(lowerQuery) ||
+        developer.lowercase().contains(lowerQuery) ||
+        publisher.lowercase().contains(lowerQuery) ||
+        genres.any { it.lowercase().contains(lowerQuery) } ||
         effectiveTranslator.lowercase().contains(lowerQuery) ||
         regions.any { it.lowercase().contains(lowerQuery) }
 }

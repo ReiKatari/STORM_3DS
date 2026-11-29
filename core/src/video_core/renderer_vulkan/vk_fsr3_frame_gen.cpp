@@ -243,12 +243,25 @@ void Fsr3FrameGen::EnsureImages(vk::Extent2D extent) {
     if (target_extent == extent && curr_frame.image && interp_frame.image) {
         return;
     }
+    try {
+        instance.GetDevice().waitIdle();
+    } catch (...) {
+    }
     DestroyImages();
     target_extent = extent;
     flow_extent = vk::Extent2D{
         std::max(1u, (extent.width + 3u) / 4u),
         std::max(1u, (extent.height + 3u) / 4u),
     };
+
+    const vk::FormatProperties mv_props =
+        instance.GetPhysicalDevice().getFormatProperties(vk::Format::eR16G16Sfloat);
+    if (!(mv_props.optimalTilingFeatures & vk::FormatFeatureFlagBits::eStorageImage)) {
+        LOG_WARNING(Render_Vulkan,
+                    "FSR 3 FrameGen disabled: eR16G16Sfloat lacks optimal storage image support");
+        resources_failed = true;
+        return;
+    }
 
     const vk::Device device = instance.GetDevice();
     const VmaAllocator allocator = instance.GetAllocator();

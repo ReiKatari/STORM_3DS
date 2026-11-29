@@ -286,11 +286,16 @@ else()
     set(LANGUAGES)
 endif()
 
+set(SGW_BOXARTS_QRC ${CMAKE_CURRENT_BINARY_DIR}/sgw_boxarts.qrc)
+file(WRITE ${SGW_BOXARTS_QRC} "<RCC><qresource prefix=\"/sgw\">\n<file alias=\"named_boxarts_3ds_index.txt\">${PROJECT_SOURCE_DIR}/dist/named_boxarts_3ds_index.txt</file>\n</qresource></RCC>\n")
+qt_add_resources(SGW_BOXARTS ${SGW_BOXARTS_QRC})
+
 target_sources(citra_qt
     PRIVATE
         ${COMPAT_LIST}
         ${ICONS}
         ${LANGUAGES}
+        ${SGW_BOXARTS}
         ${THEMES}
 )
 

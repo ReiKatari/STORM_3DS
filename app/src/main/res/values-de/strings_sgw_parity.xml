@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="sgw_downloading_status">ROM wird heruntergeladen</string>
     <string name="sgw_empty_catalog">Katalog leer oder offline</string>
@@ -33,4 +33,23 @@
     <string name="sgw_tab_translations">Übersetzungen</string>
     <string name="sgw_tab_updates">Updates (%1$d)</string>
     <string name="sgw_download_action">Laden</string>
+    <string name="sgw_tab_translations_count">Übersetzungen (%1$d)</string>
+    <string name="sgw_quick_all">Alle</string>
+    <string name="sgw_quick_installed">Installiert</string>
+    <string name="sgw_quick_updates">Update</string>
+    <string name="sgw_quick_russian">Russisch</string>
+    <string name="sgw_quick_ra">RetroAchievements</string>
+    <string name="sgw_badge_recommended">Empfohlen</string>
+    <string name="sgw_meta_developer">Entwickler</string>
+    <string name="sgw_meta_publisher">Publisher</string>
+    <string name="sgw_meta_release_date">Erscheinungsdatum</string>
+    <string name="sgw_meta_genres">Genres</string>
+    <string name="sgw_meta_players">Spieler</string>
+    <string name="sgw_meta_languages">Sprachen</string>
+    <string name="sgw_meta_voice">Sprachausgabe</string>
+    <string name="sgw_meta_downloads">Downloads</string>
+    <string name="sgw_meta_rating">Bewertung</string>
+    <string name="sgw_meta_progress">Fortschritt</string>
+    <string name="sgw_meta_details_show">Beschreibung und Hinweise anzeigen</string>
+    <string name="sgw_meta_details_hide">Beschreibung und Hinweise ausblenden</string>
 </resources>

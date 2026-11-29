@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="sgw_downloading_status">正在下载 ROM</string>
     <string name="sgw_empty_catalog">目录为空或未联网</string>
@@ -33,4 +33,23 @@
     <string name="sgw_tab_translations">翻译</string>
     <string name="sgw_tab_updates">更新 (%1$d)</string>
     <string name="sgw_download_action">下载</string>
+    <string name="sgw_tab_translations_count">汉化翻译 (%1$d)</string>
+    <string name="sgw_quick_all">全部</string>
+    <string name="sgw_quick_installed">已安装</string>
+    <string name="sgw_quick_updates">有更新</string>
+    <string name="sgw_quick_russian">俄语</string>
+    <string name="sgw_quick_ra">RetroAchievements</string>
+    <string name="sgw_badge_recommended">推荐</string>
+    <string name="sgw_meta_developer">开发商</string>
+    <string name="sgw_meta_publisher">发行商</string>
+    <string name="sgw_meta_release_date">发售日期</string>
+    <string name="sgw_meta_genres">类型</string>
+    <string name="sgw_meta_players">玩家数</string>
+    <string name="sgw_meta_languages">文本语言</string>
+    <string name="sgw_meta_voice">语音</string>
+    <string name="sgw_meta_downloads">下载次数</string>
+    <string name="sgw_meta_rating">评分</string>
+    <string name="sgw_meta_progress">进度</string>
+    <string name="sgw_meta_details_show">显示简介与说明</string>
+    <string name="sgw_meta_details_hide">隐藏简介与说明</string>
 </resources>

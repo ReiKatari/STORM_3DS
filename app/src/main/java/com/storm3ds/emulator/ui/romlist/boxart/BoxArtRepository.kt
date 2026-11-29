@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import com.storm3ds.emulator.common.network.SharedOkHttpClient
 import com.storm3ds.emulator.domain.model.rom.Rom
+import com.storm3ds.emulator.sgw.SgwApiClient
 import com.storm3ds.emulator.sgw.SgwPlatform
 import com.storm3ds.emulator.sgw.SgwVersionComparator
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -29,6 +30,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URLDecoder
+import java.net.URLEncoder
 import java.text.Normalizer
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -44,11 +46,14 @@ class BoxArtRepository @Inject constructor(
 ) {
     companion object {
         private const val TAG = "BoxArtRepository"
-        private const val BASE_URL_3DS = "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%203DS/Named_Boxarts/"
-        private const val BASE_URL_NEW_3DS = "https://thumbnails.libretro.com/Nintendo%20-%20New%20Nintendo%203DS/Named_Boxarts/"
+        private const val CDN_BASE_URL_3DS = "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Nintendo_3DS@master/Named_Boxarts/"
+        private const val RAW_BASE_URL_3DS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/"
+        private const val GITHUB_TREE_API_3DS = "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_3DS/git/trees/master?recursive=1"
+        private const val BUNDLED_INDEX_ASSET = "named_boxarts_3ds_index.txt"
         private const val INDEX_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
         private const val NO_MATCH = "-"
         private const val INDEX_RETRY_BACKOFF_MS = 10L * 60 * 1000
+        private val GAME_TDB_PRODUCT_REGEX = Regex("""(?:CTR|KTR)-[A-Z0-9]-([A-Z0-9]{4})\b""", RegexOption.IGNORE_CASE)
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -60,12 +65,12 @@ class BoxArtRepository @Inject constructor(
             File(context.filesDir, "boxart").apply { mkdirs() }
         }
     }
-    private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v3.txt") }
+    private val indexFile: File by lazy { File(cacheDir, "named_boxarts_index_v4.txt") }
     private val matchesFile: File by lazy { File(cacheDir, "matches_v3.json") }
 
     private val mutex = Mutex()
     private val memoryCache = ConcurrentHashMap<String, String>()
-    private val sgwCoverCache = ConcurrentHashMap<String, String>()
+    private val sgwCoverCache = ConcurrentHashMap<String, List<String>>()
     private val indexLock = Any()
     @Volatile private var indexEntries: List<IndexEntry>? = null
     private val exactIndexMap = HashMap<String, IndexEntry>()
@@ -97,6 +102,7 @@ class BoxArtRepository @Inject constructor(
 
     private data class IndexEntry(
         val fullUrl: String,
+        val rawFallbackUrl: String,
         val normalized: String,
         val tokens: Set<String>,
         val regionTag: String = "",
@@ -402,13 +408,31 @@ class BoxArtRepository @Inject constructor(
 
         if (indexFile.isFile) {
             val raw = runCatching { indexFile.readText() }.getOrNull()
-            if (raw != null) {
+            if (raw != null && raw.contains('\t')) {
                 val entries = parseIndex(raw)
-                indexEntries = entries
-                if (System.currentTimeMillis() - indexFile.lastModified() >= INDEX_MAX_AGE_MS) {
-                    scheduleIndexDownload()
+                if (entries.size >= 500) {
+                    indexEntries = entries
+                    if (System.currentTimeMillis() - indexFile.lastModified() >= INDEX_MAX_AGE_MS) {
+                        scheduleIndexDownload()
+                    }
+                    return entries
                 }
-                return entries
+            }
+        }
+
+        val bundledRaw = runCatching {
+            context.assets.open(BUNDLED_INDEX_ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }.getOrNull()
+        if (!bundledRaw.isNullOrBlank()) {
+            val bundledEntries = parseIndex(bundledRaw)
+            if (bundledEntries.isNotEmpty()) {
+                runCatching {
+                    indexFile.parentFile?.mkdirs()
+                    indexFile.writeText(bundledRaw, Charsets.UTF_8)
+                }
+                indexEntries = bundledEntries
+                scheduleIndexDownload()
+                return bundledEntries
             }
         }
 
@@ -461,7 +485,8 @@ class BoxArtRepository @Inject constructor(
                     "3DS" to line
                 }
                 val isNew3ds = prefix == "NEW_3DS" || prefix == "DSI"
-                val baseUrl = if (isNew3ds) BASE_URL_NEW_3DS else BASE_URL_3DS
+                val cdnBaseUrl = CDN_BASE_URL_3DS
+                val rawBaseUrl = RAW_BASE_URL_3DS
                 val decoded = runCatching { URLDecoder.decode(encoded, "UTF-8") }.getOrDefault(encoded)
                 val regionScore = when {
                     decoded.contains("(USA, Europe", ignoreCase = true) -> 6
@@ -491,7 +516,8 @@ class BoxArtRepository @Inject constructor(
                 val normalized = normalize(cleanName)
                 if (normalized.isNotBlank()) {
                     val entry = IndexEntry(
-                        fullUrl = baseUrl + encoded,
+                        fullUrl = cdnBaseUrl + encoded,
+                        rawFallbackUrl = rawBaseUrl + encoded,
                         normalized = normalized,
                         tokens = normalized.split(' ').filter { it.isNotEmpty() }.toSet(),
                         regionTag = regionTag,
@@ -519,31 +545,43 @@ class BoxArtRepository @Inject constructor(
         return entries
     }
 
-    private fun downloadIndex(): String? {
-        return runCatching {
-            val ctrLines = downloadRepoIndex(BASE_URL_3DS, "3DS")
-            val ktrLines = downloadRepoIndex(BASE_URL_NEW_3DS, "NEW_3DS")
-            if (ctrLines.size < 500 && ktrLines.size < 5) return null
-            (ctrLines + ktrLines).joinToString("\n").takeIf { it.isNotBlank() }
-        }.getOrNull()
+    private fun encodeLibretroFilename(fileName: String): String {
+        return URLEncoder.encode(fileName, "UTF-8")
+            .replace("+", "%20")
+            .replace("%28", "(")
+            .replace("%29", ")")
+            .replace("%2C", ",")
+            .replace("%27", "'")
+            .replace("%21", "!")
+            .replace("%7E", "~")
     }
 
-    private fun downloadRepoIndex(baseUrl: String, prefix: String): List<String> {
+    private fun downloadIndex(): String? {
         return runCatching {
             val request = Request.Builder()
-                .url(baseUrl)
-                .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+                .url(GITHUB_TREE_API_3DS)
+                .header("User-Agent", "Mozilla/5.0 STORM_3DS/1.14.1")
+                .header("Accept", "application/vnd.github+json")
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body
-                if (!response.isSuccessful || body == null) return@runCatching emptyList()
-                val html = body.string()
-                Regex("href=\"([^\"]+\\.png)\"").findAll(html)
-                    .map { "$prefix\t${it.groupValues[1]}" }
-                    .filter { !it.contains("/..") }
-                    .toList()
+                if (!response.isSuccessful || body == null) return@runCatching null
+                val json = JSONObject(body.string())
+                val tree = json.optJSONArray("tree") ?: return@runCatching null
+                val ctrLines = ArrayList<String>(tree.length())
+                for (i in 0 until tree.length()) {
+                    val item = tree.optJSONObject(i) ?: continue
+                    val path = item.optString("path")
+                    if (!path.startsWith("Named_Boxarts/") || !path.endsWith(".png", ignoreCase = true)) continue
+                    val fileName = path.removePrefix("Named_Boxarts/")
+                    if (fileName.isBlank() || '/' in fileName) continue
+                    ctrLines.add("3DS\t${encodeLibretroFilename(fileName)}")
+                }
+                if (ctrLines.size < 500) return@runCatching null
+                ctrLines.sort()
+                ctrLines.joinToString("\n")
             }
-        }.getOrElse { emptyList() }
+        }.getOrNull()
     }
 
     private fun findBestMatch(
@@ -594,44 +632,112 @@ class BoxArtRepository @Inject constructor(
         title: String,
         platformId: Int,
         regions: List<String>,
-    ): String? = withContext(Dispatchers.IO) {
-        if (title.isBlank()) return@withContext null
+        serialId: String? = null,
+        apiCoverUrl: String? = null,
+    ): String? = resolveCoverCandidatesForSgw(
+        title = title,
+        platformId = platformId,
+        regions = regions,
+        serialId = serialId,
+        apiCoverUrl = apiCoverUrl,
+    ).firstOrNull()
+
+    suspend fun resolveCoverCandidatesForSgw(
+        title: String,
+        platformId: Int,
+        regions: List<String>,
+        serialId: String? = null,
+        apiCoverUrl: String? = null,
+    ): List<String> = withContext(Dispatchers.IO) {
+        val candidates = LinkedHashSet<String>()
+        SgwApiClient.expandCoverUrls(apiCoverUrl).forEach { candidates.add(it) }
+        buildGameTdbCandidates(serialId, regions).forEach { candidates.add(it) }
 
         val preferredRegions = mapSgwRegionsToLibretro(regions)
         val baseNorm = normalizeSgwCoverTitle(title)
-        if (baseNorm.isBlank()) return@withContext null
-
-        val cacheKey = "$platformId|${preferredRegions.joinToString(",")}|$baseNorm"
-        sgwCoverCache[cacheKey]?.let { cached ->
-            return@withContext if (cached == NO_MATCH) null else cached
-        }
-
-        val entries = indexEntries ?: loadIndex() ?: return@withContext null
-        val wantNew3ds = platformId == SgwPlatform.NEW_THREEDS.platformId
-
-        val titleVariants = buildSgwTitleVariants(title)
-        val exactMatch = run {
-            var chosen: IndexEntry? = null
-            for (variant in titleVariants) {
-                for (norm in listOf(normalize(variant), normalizeSgwCoverTitle(variant)).distinct()) {
-                    if (norm.isBlank()) continue
-                    val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
-                    if (!bucket.isNullOrEmpty()) {
-                        chosen = pickBestSgwEntry(bucket, wantNew3ds, preferredRegions)
-                        if (chosen != null) break
+        if (title.isNotBlank() && baseNorm.isNotBlank()) {
+            val cacheKey = "$platformId|${preferredRegions.joinToString(",")}|$baseNorm"
+            val cachedLibretro = sgwCoverCache[cacheKey]
+            val libretroUrls = if (cachedLibretro != null) {
+                cachedLibretro
+            } else {
+                val entries = indexEntries ?: loadIndex()
+                if (entries != null) {
+                    val wantNew3ds = platformId == SgwPlatform.NEW_THREEDS.platformId
+                    val titleVariants = buildSgwTitleVariants(title)
+                    val exactMatch = run {
+                        var chosen: IndexEntry? = null
+                        for (variant in titleVariants) {
+                            for (norm in listOf(normalize(variant), normalizeSgwCoverTitle(variant)).distinct()) {
+                                if (norm.isBlank()) continue
+                                val bucket = synchronized(indexLock) { exactIndexMultiMap[norm] }
+                                if (!bucket.isNullOrEmpty()) {
+                                    chosen = pickBestSgwEntry(bucket, wantNew3ds, preferredRegions)
+                                    if (chosen != null) break
+                                }
+                            }
+                            if (chosen != null) break
+                        }
+                        chosen
                     }
+                    val resolved = exactMatch ?: findBestSgwFuzzyMatch(titleVariants, entries, wantNew3ds, preferredRegions)
+                    val resolvedList = if (resolved != null) {
+                        listOf(resolved.fullUrl, resolved.rawFallbackUrl).distinct()
+                    } else {
+                        emptyList()
+                    }
+                    if (entries.size >= 500) {
+                        sgwCoverCache[cacheKey] = resolvedList
+                    }
+                    resolvedList
+                } else {
+                    emptyList()
                 }
-                if (chosen != null) break
             }
-            chosen
+            candidates.addAll(libretroUrls)
         }
+        candidates.toList()
+    }
 
-        val resolved = exactMatch ?: findBestSgwFuzzyMatch(titleVariants, entries, wantNew3ds, preferredRegions)
-        val url = resolved?.fullUrl
-        if (entries.size >= 500) {
-            sgwCoverCache[cacheKey] = url ?: NO_MATCH
+    private fun extractGameTdbProductCode(serialId: String?): String? {
+        val trimmed = serialId?.trim()?.uppercase(Locale.ROOT).orEmpty()
+        if (trimmed.isEmpty()) return null
+        GAME_TDB_PRODUCT_REGEX.find(trimmed)?.groupValues?.getOrNull(1)?.let { return it }
+        if (trimmed.length == 4 && trimmed.all { it in 'A'..'Z' || it in '0'..'9' }) {
+            return trimmed
         }
-        url
+        return null
+    }
+
+    private fun buildGameTdbCandidates(serialId: String?, regions: List<String>): List<String> {
+        val code4 = extractGameTdbProductCode(serialId) ?: return emptyList()
+        val langs = LinkedHashSet<String>()
+        for (raw in regions) {
+            when (raw.trim().uppercase(Locale.ROOT)) {
+                "US", "USA" -> langs.add("US")
+                "EU", "EUR", "EUROPE", "UK", "AU", "AUS", "WW", "WORLD" -> langs.add("EN")
+                "JP", "JPN", "JAPAN" -> langs.add("JA")
+                "RU", "RUS", "RUSSIA" -> {
+                    langs.add("RU")
+                    langs.add("EN")
+                }
+                "DE", "DEU", "GER", "GERMANY" -> langs.add("DE")
+                "FR", "FRA", "FRANCE" -> langs.add("FR")
+                "ES", "ESP", "SPAIN" -> langs.add("ES")
+                "IT", "ITA", "ITALY" -> langs.add("IT")
+                "KR", "KOR", "KOREA" -> langs.add("KO")
+                "CN", "CHN", "CHINA", "TW" -> langs.add("ZH")
+            }
+        }
+        if (langs.isEmpty()) {
+            langs.add("EN")
+            langs.add("US")
+            langs.add("JA")
+        } else {
+            langs.add("EN")
+            langs.add("US")
+        }
+        return langs.map { lang -> "https://art.gametdb.com/3ds/coverM/$lang/$code4.jpg" }
     }
 
     private fun mapSgwRegionsToLibretro(regions: List<String>): List<String> {

@@ -419,6 +419,10 @@ void FsrUpscaler::EnsureImages(vk::Extent2D extent, vk::Format new_format) {
     if (target_extent == extent && format == new_format && easu_slot.image && output_slot.image) {
         return;
     }
+    try {
+        instance.GetDevice().waitIdle();
+    } catch (...) {
+    }
     DestroyImages();
     format = new_format;
     target_extent = extent;

@@ -168,6 +168,16 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 )") DECLARE_KEY(librashader_preset_path) BOOST_HANA_STRING(R"(
 )") DECLARE_KEY(librashader_parameters) BOOST_HANA_STRING(R"(
 
+# AMD FSR 1 / FSR 3 upscaling and frame generation
+# fsr_mode: 0 (default): Off, 1: FSR 1 (EASU+RCAS), 2: FSR 3 (Temporal+RCAS)
+)") DECLARE_KEY(fsr_mode) BOOST_HANA_STRING(R"(
+# fsr_quality_preset: 0: Ultra Quality, 1 (default): Quality, 2: Balanced, 3: Performance, 4: Native
+)") DECLARE_KEY(fsr_quality_preset) BOOST_HANA_STRING(R"(
+# fsr_sharpness: 0..100 (default 50)
+)") DECLARE_KEY(fsr_sharpness) BOOST_HANA_STRING(R"(
+# frame_generation_enabled: 0 (default): Off, 1: On
+)") DECLARE_KEY(frame_generation_enabled) BOOST_HANA_STRING(R"(
+
 # Whether to use hardware shaders to emulate 3DS shaders
 # 0: Software, 1 (default): Hardware
 )") DECLARE_KEY(use_hw_shader) BOOST_HANA_STRING(R"(
@@ -632,6 +642,9 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # Which update channel should be used by the update checker
 # 0 (default): Stable, 1: Prerelease
 )") DECLARE_KEY(update_check_channel) BOOST_HANA_STRING(R"(
+
+# Which update download source is preferred (default: auto)
+)") DECLARE_KEY(update_download_source) BOOST_HANA_STRING(R"(
 
 [Debugging]
 # Record frame time data, can be found in the log directory. Boolean value
