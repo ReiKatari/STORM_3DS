@@ -3,9 +3,11 @@
 
 //? #version 450
 
+#ifndef GL_ES
 out gl_PerVertex {
     vec4 gl_Position;
 };
+#endif
 
 layout(location = 0) out vec2 texcoord;
 

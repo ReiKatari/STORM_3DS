@@ -771,6 +771,8 @@ struct QtInstalledRecord {
     std::string platform_name;
     bool is_translated = false;
     bool is_rus = false;
+    std::string translator;
+    bool is_storm_team = false;
 };
 
 std::vector<QtInstalledRecord> LoadInstalledIndex() {
@@ -814,6 +816,12 @@ std::vector<QtInstalledRecord> LoadInstalledIndex() {
             rec.is_rus = obj.value("is_rus", false);
             rec.is_translated = obj.value("is_translated", rec.is_rus);
             rec.is_rus = rec.is_rus || rec.is_translated;
+            rec.translator = obj.value("translator", "");
+            const std::string lower_tr = ToLowerAscii(rec.translator);
+            rec.is_storm_team = obj.value("is_storm_team", false) ||
+                                lower_tr.find("storm team") != std::string::npos ||
+                                lower_tr.find("storm_team") != std::string::npos ||
+                                lower_tr.find("storm-team") != std::string::npos;
             if (!rec.path.empty()) {
                 res.push_back(std::move(rec));
             }
@@ -838,6 +846,8 @@ void SaveInstalledIndex(const std::vector<QtInstalledRecord>& records) {
                 {"platform_name", r.platform_name},
                 {"is_translated", r.is_translated},
                 {"is_rus", r.is_rus},
+                {"translator", r.translator},
+                {"is_storm_team", r.is_storm_team},
             });
         }
         std::ofstream out(Utf8ToPath(IndexFilePath()), std::ios::binary | std::ios::trunc);
@@ -869,6 +879,7 @@ struct LocalRomEntry {
     bool has_new_3ds_hint = false;
     bool has_old_3ds_hint = false;
     bool is_rus = false;
+    bool is_storm_team = false;
 };
 
 std::vector<LocalRomEntry> ScanLocalRoms() {
@@ -912,6 +923,10 @@ std::vector<LocalRomEntry> ScanLocalRoms() {
             rom.serial_id = ExtractSerialIdString(nlohmann::json{}, rom.filename);
 
             const std::string lower_fn = ToLowerAscii(rom.filename);
+            rom.is_storm_team = lower_fn.find("storm team") != std::string::npos ||
+                                lower_fn.find("storm_team") != std::string::npos ||
+                                lower_fn.find("storm-team") != std::string::npos ||
+                                lower_fn.find("stormteam") != std::string::npos;
             rom.has_new_3ds_hint = lower_fn.find("new nintendo 3ds") != std::string::npos ||
                                    lower_fn.find("new 3ds") != std::string::npos ||
                                    rom.code_name.rfind("KTR-", 0) == 0;
@@ -2819,6 +2834,30 @@ void SgwStoreDialog::StartCatalogLoad() {
                     }
 
                     const bool local_is_translated = rec ? (rec->is_translated || rec->is_rus) : rom.is_rus;
+                    const std::string local_translator = rec ? rec->translator : std::string{};
+                    const bool local_is_storm_team =
+                        local_is_translated && ((rec && rec->is_storm_team) || rom.is_storm_team);
+                    const bool local_track_known =
+                        local_is_storm_team || (rec && !rec->translator.empty());
+                    auto track_matches = [&](const SgwQtStoreItem& item) -> bool {
+                        if (!local_is_translated) {
+                            return !item.has_rus;
+                        }
+                        if (!item.has_rus) {
+                            return false;
+                        }
+                        if (local_is_storm_team) {
+                            return item.is_storm_team;
+                        }
+                        if (local_track_known) {
+                            if (item.is_storm_team) {
+                                return false;
+                            }
+                            return item.translation_author.empty() ||
+                                   ToLowerAscii(item.translation_author) == ToLowerAscii(local_translator);
+                        }
+                        return true;
+                    };
                     const std::string local_tr_ver = [&]() {
                         if (rec && !rec->translation_version.empty()) {
                             return CleanVersion(rec->translation_version);
@@ -2896,6 +2935,10 @@ void SgwStoreDialog::StartCatalogLoad() {
                             continue;
                         }
 
+                        if (!track_matches(item)) {
+                            continue;
+                        }
+
                         int score = 0;
                         if (indexed_rel_match) score += 10000;
                         if (indexed_game_match) score += 5000;
@@ -2936,9 +2979,8 @@ void SgwStoreDialog::StartCatalogLoad() {
                     const bool has_remote_tr =
                         !item.translation_url.empty() || item.translation_release_id > 0 || !item.translation_version.empty();
 
-                    // Case 1: Translation update (e.g. 1.4 -> 1.5)
-                    if (has_remote_tr &&
-                        (local_is_translated || (rec && rec->translation_release_id > 0))) {
+                    // Case 1: Translation update within matching track (e.g. STORM TEAM 1.3 -> STORM TEAM 1.4)
+                    if (local_is_translated && has_remote_tr && track_matches(item)) {
                         const bool newer_by_build =
                             item.translation_build > 0 && local_build > 0 && item.translation_build > local_build;
                         const bool newer_by_ver =
@@ -2965,8 +3007,9 @@ void SgwStoreDialog::StartCatalogLoad() {
                         }
                     }
 
-                    // Case 2: Base catalog version update
-                    if (!item.catalog_version.empty() && !local_base_ver.empty() &&
+                    // Case 2: Base catalog version update (Original -> Original only)
+                    if (!local_is_translated && !item.has_rus &&
+                        !item.catalog_version.empty() && !local_base_ver.empty() &&
                         CompareVersions(item.catalog_version, local_base_ver) > 0) {
                         item.update_available = true;
                         item.is_installed = false;
@@ -2974,18 +3017,9 @@ void SgwStoreDialog::StartCatalogLoad() {
                         continue;
                     }
 
-                    // Case 3: ENG local ROM vs RUS translation available on site
-                    if (!local_is_translated && (!item.translation_url.empty() || item.translation_release_id > 0)) {
-                        item.update_available = true;
-                        item.is_installed = false;
-                        item.update_label = (local_base_ver.empty() ? "ENG" : local_base_ver) + " -> RUS" +
-                                            (!item.translation_version.empty() ? (" " + item.translation_version) : "");
-                        continue;
-                    }
-
-                    // Case 4: Strict installed check
+                    // Case 3: Strict installed check (same track & same or newer local version)
                     bool installed_ok = false;
-                    if (rec && rec->game_id == item.game_id &&
+                    if (track_matches(item) && rec && rec->game_id == item.game_id &&
                         (item.translation_release_id == 0 || rec->translation_release_id == item.translation_release_id) &&
                         regions_compatible(local_regions, meta.regions)) {
                         const std::string& target_ver =
@@ -2996,7 +3030,7 @@ void SgwStoreDialog::StartCatalogLoad() {
                             CompareVersions(target_ver, local_eff_ver) <= 0) {
                             installed_ok = true;
                         }
-                    } else if (local_is_translated == item.has_rus &&
+                    } else if (track_matches(item) &&
                                regions_compatible(local_regions, meta.regions)) {
                         const std::string& target_ver =
                             item.has_rus
@@ -3727,6 +3761,8 @@ void SgwStoreDialog::OnActionClicked() {
                                     .platform_name = item.platform_name,
                                     .is_translated = is_tr,
                                     .is_rus = is_tr,
+                                    .translator = is_tr ? item.translation_author : std::string{},
+                                    .is_storm_team = is_tr && item.is_storm_team,
                                 },
                                 item.matched_local_path);
                             success = true;

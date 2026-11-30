@@ -2,10 +2,12 @@ package com.storm3ds.emulator.sgw
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
 import com.storm3ds.emulator.ui.theme.AppThemeManager
 import com.storm3ds.emulator.ui.theme.MelonTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,6 +20,7 @@ class SgwStoreActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.applyEdgeToEdgeTheme(this)
         super.onCreate(savedInstanceState)
+        window.applyImmersiveFullscreen()
 
         val initialFilterName = intent?.getStringExtra(EXTRA_INITIAL_FILTER)
         val initialFilter = SgwCatalogFilter.entries.firstOrNull { it.name == initialFilterName }
@@ -31,6 +34,7 @@ class SgwStoreActivity : ComponentActivity() {
 
         setContent {
             MelonTheme {
+                BackHandler { finish() }
                 val state by viewModel.uiState.collectAsState()
                 val boxArtIndexReady by viewModel.boxArtIndexReady.collectAsState()
                 SgwStoreScreen(
@@ -49,6 +53,18 @@ class SgwStoreActivity : ComponentActivity() {
                     onDismissStatus = { viewModel.clearStatusMessage() },
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 

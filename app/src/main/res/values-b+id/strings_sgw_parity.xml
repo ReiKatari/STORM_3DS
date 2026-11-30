@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sgw_downloading_status">Mengunduh ROM</string>
     <string name="sgw_empty_catalog">Katalog kosong atau offline</string>
@@ -52,4 +52,31 @@
     <string name="sgw_meta_progress">Progres</string>
     <string name="sgw_meta_details_show">Tampilkan deskripsi dan catatan</string>
     <string name="sgw_meta_details_hide">Sembunyikan deskripsi dan catatan</string>
+    <string name="sgw_filter_all">Semua</string>
+    <string name="sgw_filter_translations">Terjemahan</string>
+    <string name="sgw_filter_installed">Terpasang</string>
+    <string name="sgw_filter_all_regions">Semua wilayah</string>
+    <string name="sgw_filter_reset">Reset</string>
+    <string name="sgw_sort_dialog_title">Urutkan katalog</string>
+    <string name="sgw_sort_title_asc">Nama A-Z</string>
+    <string name="sgw_sort_title_desc">Nama Z-A</string>
+    <string name="sgw_sort_translations_first">Terjemahan dahulu</string>
+    <string name="sgw_sort_installed_first">Terpasang dahulu</string>
+    <string name="sgw_sort_size_desc">Terbesar dahulu</string>
+    <string name="sgw_sort_size_asc">Terkecil dahulu</string>
+    <string name="sgw_shown_count_fmt">Ditampilkan: %1$d dari %2$d</string>
+    <string name="sgw_copy_id">Salin</string>
+    <string name="sgw_copied">Disalin</string>
+    <string name="sgw_select_game_hint">Pilih game untuk melihat detail dan mengunduh</string>
+    <string name="sgw_details_description_title">Deskripsi dan detail rilis</string>
+    <string name="sgw_downloading_short">Mengunduh...</string>
+    <string name="sgw_save_preserve_hint">File lama akan dihapus dan data simpanan akan dipertahankan secara otomatis</string>
+    <string name="sgw_translation_ver_short">Terj. %1$s</string>
+    <string name="sgw_banner_updates_available">%1$d pembaruan game tersedia di STORM GAMES WORLD</string>
+    <string name="sgw_banner_open_updates">Buka</string>
+    <string name="sgw_filter_storm_team">STORM TEAM</string>
+    <string name="sgw_catalog_count_summary">Total: %1$d (3DS: %2$d, N3DS: %3$d)</string>
+    <string name="rom_details_overview_tab">Ringkasan</string>
+    <string name="ui_rom_hdr_netplay_label">Jaringan</string>
+    <string name="ui_rom_hdr_saves_label">Simpanan</string>
 </resources>

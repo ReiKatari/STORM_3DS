@@ -180,9 +180,8 @@ object SgwGameUpdateChecker {
             }
             if (candidates.isEmpty()) continue
 
-            val localTranslated = (meta?.isTranslated == true) ||
-                SgwVersionComparator.hasTranslationMarker(desc.fileName) ||
-                SgwVersionComparator.hasTranslationMarker(desc.name)
+            val track = resolveLocalTrack(desc)
+            val localTranslated = track.translated
 
             val localVer = if (localTranslated) {
                 meta?.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
@@ -198,9 +197,17 @@ object SgwGameUpdateChecker {
             val localRegions = (meta?.regions?.mapNotNull(SgwVersionComparator::normalizeRegionTag)?.toSet().orEmpty())
                 .ifEmpty { SgwVersionComparator.extractRegionsFromRom(desc.gameCode, desc.fileName, localDisplay) }
 
-            val transAll = candidates.filter { it.hasTranslation || it.latestTranslation != null }
+            val transAll = if (localTranslated) {
+                candidates.filter { (it.hasTranslation || it.latestTranslation != null) && matchesTranslationTrack(track, it) }
+            } else {
+                emptyList()
+            }
             val transCandidates = filterRegionCompatibleIfAvailable(transAll, localRegions)
-            val mainAll = candidates.filter { !it.hasTranslation && (it.catalogGame != null || it.downloadUrls.isNotEmpty()) }
+            val mainAll = if (!localTranslated) {
+                candidates.filter { !it.hasTranslation && (it.catalogGame != null || it.downloadUrls.isNotEmpty()) }
+            } else {
+                emptyList()
+            }
             val mainCandidates = mainAll.filter { entry ->
                 val entryRegions = entry.regions.mapNotNull(SgwVersionComparator::normalizeRegionTag).toSet()
                 localRegions.isEmpty() || entryRegions.isEmpty() || localRegions.any { it in entryRegions }
@@ -209,7 +216,7 @@ object SgwGameUpdateChecker {
             val transMatch = pickBestMatchingEntry(transCandidates, desc, localRegions)
             val mainMatch = pickBestMatchingEntry(mainCandidates, desc, localRegions)
 
-            val match = selectBestCandidate(desc, localVer, localTranslated, mainMatch, transMatch)
+            val match = selectBestCandidate(desc, localVer, track, mainMatch, transMatch)
             if (match != null) {
                 updates.add(match)
             }
@@ -307,29 +314,76 @@ object SgwGameUpdateChecker {
         return false
     }
 
+    private data class LocalTrack(
+        val translated: Boolean,
+        val isStormTeam: Boolean,
+        val knownTranslator: String,
+        val trackKnown: Boolean,
+    )
+
+    private fun resolveLocalTrack(desc: LocalRomDescriptor): LocalTrack {
+        val meta = desc.installedMeta
+        val translated = (meta?.isTranslated == true) ||
+            SgwVersionComparator.hasTranslationMarker(desc.fileName) ||
+            SgwVersionComparator.hasTranslationMarker(desc.name)
+        if (!translated) {
+            return LocalTrack(translated = false, isStormTeam = false, knownTranslator = "", trackKnown = true)
+        }
+        val metaTranslator = meta?.translator?.trim().orEmpty()
+        val isStormTeam = (meta?.isStormTeam == true) ||
+            SgwVersionComparator.hasStormTeamMarker(metaTranslator) ||
+            SgwVersionComparator.hasStormTeamMarker(desc.fileName) ||
+            SgwVersionComparator.hasStormTeamMarker(desc.name)
+        val trackKnown = isStormTeam || (meta != null && metaTranslator.isNotBlank())
+        return LocalTrack(
+            translated = true,
+            isStormTeam = isStormTeam,
+            knownTranslator = metaTranslator,
+            trackKnown = trackKnown,
+        )
+    }
+
+    private fun matchesTranslationTrack(track: LocalTrack, entry: SgwStoreItem): Boolean {
+        if (!track.translated) return !entry.hasTranslation
+        if (!entry.hasTranslation) return false
+        if (track.isStormTeam) return entry.isStormTeam
+        if (track.trackKnown) {
+            if (entry.isStormTeam) return false
+            val remoteTranslator = entry.effectiveTranslator
+            return remoteTranslator.isBlank() || remoteTranslator.equals(track.knownTranslator, ignoreCase = true)
+        }
+        return true
+    }
+
     private fun selectBestCandidate(
         desc: LocalRomDescriptor,
         localVer: String?,
-        localTranslated: Boolean,
+        track: LocalTrack,
         mainMatch: SgwStoreItem?,
         transMatch: SgwStoreItem?,
     ): DescriptorUpdateMatch? {
         val localBuild = desc.installedMeta?.installedTranslationBuild
             ?: SgwVersionComparator.extractBuildNumber(desc.fileName)
 
-        if (transMatch != null && !matchesLocalHashOrMeta(desc, transMatch)) {
-            val remoteTransVer = SgwVersionComparator.effectiveVersion(transMatch)
-            if (!localTranslated) {
-                return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.RUSSIAN_TRANSLATION_AVAILABLE, localVer)
+        // Strict track isolation: translated ROMs update ONLY within matching translation track;
+        // original ROMs update ONLY within non-translated original catalog entries.
+        if (track.translated) {
+            if (transMatch != null &&
+                matchesTranslationTrack(track, transMatch) &&
+                !matchesLocalHashOrMeta(desc, transMatch)
+            ) {
+                val remoteTransVer = SgwVersionComparator.effectiveVersion(transMatch)
+                val latestTr = transMatch.latestTranslation
+                val newerByBuild = latestTr != null && latestTr.internalBuild > 0 && localBuild > 0 &&
+                    latestTr.internalBuild > localBuild && !SgwVersionComparator.isRemoteNewer(remoteTransVer, localVer)
+                if (SgwVersionComparator.isRemoteNewer(localVer, remoteTransVer) || newerByBuild) {
+                    return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
+                }
             }
-            val latestTr = transMatch.latestTranslation
-            val newerByBuild = latestTr != null && latestTr.internalBuild > 0 && localBuild > 0 &&
-                latestTr.internalBuild > localBuild && !SgwVersionComparator.isRemoteNewer(remoteTransVer, localVer)
-            if (SgwVersionComparator.isRemoteNewer(localVer, remoteTransVer) || newerByBuild) {
-                return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
-            }
+            return null
         }
-        if (mainMatch != null && !matchesLocalHashOrMeta(desc, mainMatch)) {
+
+        if (mainMatch != null && !mainMatch.hasTranslation && !matchesLocalHashOrMeta(desc, mainMatch)) {
             val remoteMainVer = SgwApiClient.stripVersionPrefix(mainMatch.version)
             if (SgwVersionComparator.isRemoteNewer(localVer, remoteMainVer)) {
                 return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
@@ -436,9 +490,11 @@ object SgwGameUpdateChecker {
         val localDisplay = desc.customName?.takeIf { it.isNotBlank() } ?: desc.name
         val meta = desc.installedMeta
 
-        val localTranslated = (meta?.isTranslated == true) ||
-            SgwVersionComparator.hasTranslationMarker(desc.fileName) ||
-            SgwVersionComparator.hasTranslationMarker(desc.name)
+        val track = resolveLocalTrack(desc)
+        val localTranslated = track.translated
+        if (!matchesTranslationTrack(track, entry)) {
+            return -1
+        }
 
         val localVer = if (localTranslated) {
             meta?.translationVersion?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }

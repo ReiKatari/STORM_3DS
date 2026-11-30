@@ -2,6 +2,7 @@ package com.storm3ds.emulator.nativebridge.applets
 
 import android.text.InputFilter
 import android.text.Spanned
+import android.view.ContextThemeWrapper
 import android.widget.EditText
 import android.widget.Toast
 import androidx.annotation.Keep
@@ -26,7 +27,8 @@ object SoftwareKeyboard {
             synchronized(finishLock) { finishLock.notifyAll() }
             return
         }
-        val editText = EditText(activity).apply {
+        val themedContext = ContextThemeWrapper(activity, R.style.AppTheme)
+        val editText = EditText(themedContext).apply {
             hint = config.hintText ?: ""
             isSingleLine = !config.multilineMode
             val filters = mutableListOf<InputFilter>(Filter())
@@ -39,7 +41,7 @@ object SoftwareKeyboard {
         val okLabel = btns.lastOrNull()?.takeIf { it.isNotBlank() } ?: activity.getString(android.R.string.ok)
         val cancelLabel = btns.firstOrNull()?.takeIf { it.isNotBlank() } ?: activity.getString(android.R.string.cancel)
 
-        val builder = MaterialAlertDialogBuilder(activity)
+        val builder = MaterialAlertDialogBuilder(themedContext)
             .setTitle(R.string.software_keyboard)
             .setView(editText)
             .setPositiveButton(okLabel, null)

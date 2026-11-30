@@ -79,6 +79,7 @@ class RomListActivity : AppCompatActivity() {
     private var pendingUpdateApkPath: String? = null
     private var romBrowserDpadDownGate: (() -> Boolean)? = null
     private var hasPromptedStoragePermissionThisSession = false
+    private var hasPromptedNotificationPermissionThisSession = false
     private val externalInfoController by lazy { com.storm3ds.emulator.ui.common.ExternalInfoDisplayController(this) }
     private val highlightedRom = kotlinx.coroutines.flow.MutableStateFlow<Rom?>(null)
 
@@ -817,7 +818,8 @@ class RomListActivity : AppCompatActivity() {
                 }
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (!hasPromptedNotificationPermissionThisSession && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            hasPromptedNotificationPermissionThisSession = true
             val notifGranted = androidx.core.content.ContextCompat.checkSelfPermission(
                 this,
                 android.Manifest.permission.POST_NOTIFICATIONS

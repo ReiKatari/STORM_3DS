@@ -8339,7 +8339,7 @@ If you wish to clean up the files which were left in the old data location, you 
         <name>GMainWindow</name>
         <message>
             <source>STORM GAMES WORLD...</source>
-            <translation>Каталог STORM GAMES WORLD...</translation>
+            <translation>STORM GAMES WORLD...</translation>
         </message>
     </context>
     <context>
@@ -8494,7 +8494,7 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
         </message>
         <message>
             <source>STORM GAMES WORLD - Nintendo 3DS &amp; New 3DS</source>
-            <translation>STORM GAMES WORLD - Каталог Nintendo 3DS и New 3DS</translation>
+            <translation>STORM GAMES WORLD - Nintendo 3DS и New 3DS</translation>
         </message>
         <message>
             <source>Search Nintendo 3DS and New Nintendo 3DS games...</source>

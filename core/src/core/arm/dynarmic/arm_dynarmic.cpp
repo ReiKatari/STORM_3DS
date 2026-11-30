@@ -467,7 +467,7 @@ std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
                     Dynarmic::OptimizationFlag::Unsafe_UnfuseFMA |
                     Dynarmic::OptimizationFlag::Unsafe_ReducedErrorFP |
                     Dynarmic::OptimizationFlag::Unsafe_InaccurateNaN;
-        if (jit_mode >= 2) {
+        if (jit_mode == 2) {
             opts |= Dynarmic::OptimizationFlag::Unsafe_IgnoreStandardFPCRValue;
         }
         config.unsafe_optimizations = true;

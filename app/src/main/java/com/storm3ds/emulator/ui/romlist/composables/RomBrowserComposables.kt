@@ -23,10 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -268,7 +265,7 @@ fun WatermelonLibraryHeader(
                     )
                 }
                 Box {
-                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Filled.MoreVert, contentDescription = null, tint = colors.text2, modifier = Modifier.size(19.dp))
                     }
                     DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
@@ -291,7 +288,7 @@ fun WatermelonLibraryHeader(
                             Text(stringResource(R.string.rom_list_check_updates))
                         }
                         DropdownMenuItem(onClick = { overflowOpen = false; onOpenSgwStore(false) }) {
-                            Text(stringResource(R.string.sgw_store_menu_title))
+                            Text(stringResource(R.string.sgw_store_title))
                         }
                         DropdownMenuItem(onClick = { overflowOpen = false; onOpenPlayerStats() }) {
                             Text(stringResource(R.string.feature_stats_menu_title))
@@ -1352,8 +1349,8 @@ fun AlphabetIndexBar(
             val ch = letters.getOrNull(letterIdx) ?: return
             if (ch != hoverChar) {
                 hoverChar = ch
-                if (ch == '#') {
-                    onLetterTouched(alphabetIndex['#'] ?: 0, '#')
+                if (ch == '#' || letterIdx <= 0) {
+                    onLetterTouched(0, '#')
                 } else {
                     alphabetIndex[ch]?.let { idx -> onLetterTouched(idx, ch) }
                 }
@@ -1361,21 +1358,12 @@ fun AlphabetIndexBar(
         }
     }
 
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .width(28.dp)
             .fillMaxHeight(),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        val slotHeightDp = (maxHeight.value / totalItems.coerceAtLeast(1)).coerceAtLeast(1f)
-        val letterFontSize = (slotHeightDp * 0.72f).coerceIn(5.5f, 8.5f).sp
-        val letterLineHeight = (slotHeightDp * 0.90f).coerceIn(6.5f, 11f).sp
-        val folderIconSize = (slotHeightDp * 0.85f).coerceIn(7f, 12f).dp
-        val isCompactHeight = maxHeight < 260.dp
-        val popupSize = if (isCompactHeight) 76.dp else 96.dp
-        val popupFontSize = if (isCompactHeight) 38.sp else 48.sp
-        val popupIconSize = if (isCompactHeight) 38.dp else 48.dp
-
         Box(
             modifier = Modifier
                 .width(28.dp)
@@ -1422,7 +1410,7 @@ fun AlphabetIndexBar(
                             imageVector = Icons.Filled.Folder,
                             contentDescription = null,
                             tint = if (highlighted) colors.green else colors.text3,
-                            modifier = Modifier.size(folderIconSize),
+                            modifier = Modifier.size(12.dp),
                         )
                     }
                 }
@@ -1452,10 +1440,8 @@ fun AlphabetIndexBar(
                                 scaleY = scale
                             },
                             fontFamily = WatermelonMono,
-                            fontSize = letterFontSize,
-                            lineHeight = letterLineHeight,
-                            softWrap = false,
-                            maxLines = 1,
+                            fontSize = 8.5.sp,
+                            lineHeight = 11.sp,
                             color = if (highlighted) colors.green else colors.text3,
                             fontWeight = if (highlighted) FontWeight.Bold else FontWeight.SemiBold,
                             textAlign = TextAlign.Center,
@@ -1469,8 +1455,7 @@ fun AlphabetIndexBar(
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .offset(x = (-54).dp)
-                    .requiredSize(popupSize)
+                    .size(96.dp)
                     .shadow(8.dp, CircleShape)
                     .clip(CircleShape)
                     .background(colors.red),
@@ -1481,7 +1466,7 @@ fun AlphabetIndexBar(
                         imageVector = Icons.Filled.Folder,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(popupIconSize),
+                        modifier = Modifier.size(48.dp),
                     )
                 } else {
                     hoverChar?.let { ch ->
@@ -1489,7 +1474,7 @@ fun AlphabetIndexBar(
                             text = ch.toString(),
                             color = Color.White,
                             fontFamily = SpaceGrotesk,
-                            fontSize = popupFontSize,
+                            fontSize = 48.sp,
                             fontWeight = FontWeight.Bold,
                         )
                     }

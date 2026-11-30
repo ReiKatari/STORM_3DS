@@ -5,15 +5,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.Surface
@@ -24,21 +27,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import kotlinx.coroutines.launch
 import com.storm3ds.emulator.domain.model.rom.Rom
+import com.storm3ds.emulator.ui.common.UnifiedBackButton
+import com.storm3ds.emulator.ui.common.WatermelonRowSeparator
 import com.storm3ds.emulator.ui.romdetails.model.OfflineAchievementsUiState
 import com.storm3ds.emulator.ui.romdetails.model.RomConfigUiState
 import com.storm3ds.emulator.ui.romdetails.model.RomConfigUpdateEvent
 import com.storm3ds.emulator.ui.romdetails.model.RomDetailsTab
 import com.storm3ds.emulator.ui.romdetails.model.RomRetroAchievementsUiState
 import com.storm3ds.emulator.ui.theme.watermelon
+import kotlinx.coroutines.launch
 import me.magnum.rcheevosapi.model.RAAchievement
 
 @Composable
@@ -64,10 +69,10 @@ fun RomDetailsScreen(
 ) {
     val colors = watermelon
     val pagerState = rememberPagerState(
-        initialPage = RomDetailsTab.CONFIG.tabIndex,
+        initialPage = RomDetailsTab.OVERVIEW.tabIndex,
         pageCount = { RomDetailsTab.entries.size },
     )
-    androidx.compose.runtime.LaunchedEffect(pagerState.currentPage) {
+    LaunchedEffect(pagerState.currentPage) {
         if (pagerState.currentPage != RomDetailsTab.RETRO_ACHIEVEMENTS.tabIndex) {
             onAchievementFocused(null)
         }
@@ -112,115 +117,121 @@ fun RomDetailsScreen(
         false
     }
 
-    val pagerContent: @Composable (contentPadding: PaddingValues) -> Unit = { contentPadding ->
-        HorizontalPager(
-            modifier = Modifier.fillMaxSize(),
-            state = pagerState,
-            userScrollEnabled = false,
-        ) {
-            val pageFocusRequester = pageFocusRequesters[it]
-            when (it) {
-                RomDetailsTab.CONFIG.tabIndex -> {
-                    RomConfigUi(
-                        modifier = Modifier.fillMaxSize().focusRequester(pageFocusRequester),
-                        contentPadding = contentPadding,
-                        rom = rom,
-                        romConfigUiState = romConfigUiState,
-                        onConfigUpdate = onRomConfigUpdate,
-                        onCustomInputConfigEdited = onCustomInputConfigEdited,
-                        onSettingFocused = { title, value -> onSettingFocused(title, value) },
-                    )
-                }
-                RomDetailsTab.CHEATS.tabIndex -> {
-                    RomCheatsUi(
-                        rom = rom,
-                        modifier = Modifier.fillMaxSize().focusRequester(pageFocusRequester),
-                    )
-                }
-                RomDetailsTab.RETRO_ACHIEVEMENTS.tabIndex -> {
-                    RomRetroAchievementsUi(
-                        modifier = Modifier.fillMaxSize().focusRequester(pageFocusRequester),
-                        contentPadding = contentPadding,
-                        retroAchievementsUiState = retroAchievementsUiState,
-                        offlineAchievementsUiState = offlineAchievementsUiState,
-                        onLogin = onRetroAchievementsLogin,
-                        onRetryLoad = onRetroAchievementsRetryLoad,
-                        onViewAchievement = onViewAchievement,
-                        onSyncOfflineNow = onOfflineSyncNow,
-                        onAchievementFocused = { onAchievementFocused(it) },
-                    )
-                }
-                RomDetailsTab.OFFLINE_ACHIEVEMENTS.tabIndex -> {
-                    RomOfflineAchievementsUi(
-                        modifier = Modifier.fillMaxSize().focusRequester(pageFocusRequester),
-                        contentPadding = contentPadding,
-                        offlineAchievementsUiState = offlineAchievementsUiState,
-                        onSyncOfflineNow = onOfflineSyncNow,
-                    )
-                }
-            }
-        }
-    }
+    val currentTab = RomDetailsTab.entries[pagerState.currentPage]
 
     Surface(color = colors.bg, modifier = Modifier.fillMaxSize().then(keyHandlingModifier)) {
-        if (isLandscape) {
-            Row(Modifier.fillMaxSize().systemBarsPadding()) {
-                RomHeroSidePanel(
-                    rom = rom,
-                    boxArtUrl = boxArtUrl,
-                    raCoverUrl = raCoverUrl,
-                    initialFocusRequester = focusRequester,
-                    onLaunchRom = { onLaunchRom(rom) },
-                    onNavigateBack = onNavigateBack,
-                    onSendSaveFile = onSendSaveFile,
-                    onImportSaveFile = onImportSaveFile,
-                )
-                Column(Modifier.fillMaxSize().background(colors.bg)) {
-                    RomDetailsTabRow(
-                        currentTab = RomDetailsTab.entries[pagerState.currentPage],
-                        onTabClicked = navigateToTab,
-                    )
-                    androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
-                        pagerContent(PaddingValues())
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Compact Header Strip matching SettingsActivity top statusBar + displayCutout insets
+            RomDetailsCompactTopBar(
+                rom = rom,
+                boxArtUrl = boxArtUrl,
+                raCoverUrl = raCoverUrl,
+                showQuickLaunch = currentTab != RomDetailsTab.OVERVIEW,
+                onLaunchRom = { onLaunchRom(rom) },
+                modifier = Modifier
+                    .background(colors.bg)
+                    .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top))
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            )
+
+            // Tab Strip (Overview | Config | Cheats | Achievements | Offline)
+            RomDetailsTabRow(
+                currentTab = currentTab,
+                onTabClicked = navigateToTab,
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+            )
+
+            // Full-Screen Pager Body
+            HorizontalPager(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+                state = pagerState,
+                userScrollEnabled = false,
+            ) { pageIndex ->
+                val pageFocusRequester = pageFocusRequesters[pageIndex]
+                when (pageIndex) {
+                    RomDetailsTab.OVERVIEW.tabIndex -> {
+                        RomOverviewTab(
+                            rom = rom,
+                            boxArtUrl = boxArtUrl,
+                            raCoverUrl = raCoverUrl,
+                            isLandscape = isLandscape,
+                            initialFocusRequester = focusRequester,
+                            onLaunchRom = { onLaunchRom(rom) },
+                            onSendSaveFile = onSendSaveFile,
+                            onImportSaveFile = onImportSaveFile,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .focusRequester(pageFocusRequester),
+                        )
                     }
-                    androidx.compose.foundation.layout.Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp, bottom = 12.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        com.storm3ds.emulator.ui.common.UnifiedBackButton(onClick = onNavigateBack)
+                    RomDetailsTab.CONFIG.tabIndex -> {
+                        RomConfigUi(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .focusRequester(pageFocusRequester),
+                            contentPadding = PaddingValues(bottom = 12.dp),
+                            rom = rom,
+                            romConfigUiState = romConfigUiState,
+                            onConfigUpdate = onRomConfigUpdate,
+                            onCustomInputConfigEdited = onCustomInputConfigEdited,
+                            onSettingFocused = { title, value -> onSettingFocused(title, value) },
+                        )
+                    }
+                    RomDetailsTab.CHEATS.tabIndex -> {
+                        RomCheatsUi(
+                            rom = rom,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .focusRequester(pageFocusRequester),
+                        )
+                    }
+                    RomDetailsTab.RETRO_ACHIEVEMENTS.tabIndex -> {
+                        RomRetroAchievementsUi(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .focusRequester(pageFocusRequester),
+                            contentPadding = PaddingValues(bottom = 12.dp),
+                            retroAchievementsUiState = retroAchievementsUiState,
+                            offlineAchievementsUiState = offlineAchievementsUiState,
+                            onLogin = onRetroAchievementsLogin,
+                            onRetryLoad = onRetroAchievementsRetryLoad,
+                            onViewAchievement = onViewAchievement,
+                            onSyncOfflineNow = onOfflineSyncNow,
+                            onAchievementFocused = { onAchievementFocused(it) },
+                        )
+                    }
+                    RomDetailsTab.OFFLINE_ACHIEVEMENTS.tabIndex -> {
+                        RomOfflineAchievementsUi(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .focusRequester(pageFocusRequester),
+                            contentPadding = PaddingValues(bottom = 12.dp),
+                            offlineAchievementsUiState = offlineAchievementsUiState,
+                            onSyncOfflineNow = onOfflineSyncNow,
+                        )
                     }
                 }
             }
-        } else {
-            Column(Modifier.fillMaxSize()) {
-                RomHeroVertical(
-                    rom = rom,
-                    boxArtUrl = boxArtUrl,
-                    raCoverUrl = raCoverUrl,
-                    initialFocusRequester = focusRequester,
-                    onLaunchRom = { onLaunchRom(rom) },
-                    onNavigateBack = onNavigateBack,
-                    onSendSaveFile = onSendSaveFile,
-                    onImportSaveFile = onImportSaveFile,
-                    modifier = Modifier.systemBarsPadding(),
-                )
-                RomDetailsTabRow(
-                    currentTab = RomDetailsTab.entries[pagerState.currentPage],
-                    onTabClicked = navigateToTab,
-                )
-                androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
-                    pagerContent(PaddingValues())
-                }
+
+            // Unified Bottom-Centered Circular Back Button Footer
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.bg)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .navigationBarsPadding(),
+            ) {
+                WatermelonRowSeparator()
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp, bottom = 16.dp)
-                        .navigationBarsPadding(),
+                        .padding(top = 10.dp, bottom = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    com.storm3ds.emulator.ui.common.UnifiedBackButton(onClick = onNavigateBack)
+                    UnifiedBackButton(onClick = onNavigateBack)
                 }
             }
         }

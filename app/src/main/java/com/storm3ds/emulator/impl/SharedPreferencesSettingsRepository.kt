@@ -1011,6 +1011,7 @@ class SharedPreferencesSettingsRepository(
         if (renderer == VideoRenderer.VULKAN) {
             GameCompatibilityManager.clearDeviceVulkanUnavailable(context)
         }
+        GameCompatibilityManager.clearAllSafeProfiles(context)
         preferences.edit {
             putString("video_renderer", renderer.name.lowercase())
         }
@@ -2441,10 +2442,16 @@ class SharedPreferencesSettingsRepository(
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         preferenceSharedFlows[key]?.tryEmit(Unit)
         when (key) {
+            "video_renderer",
+            "video_internal_resolution",
+            "video_filtering" -> {
+                GameCompatibilityManager.clearAllSafeProfiles(context)
+            }
             "video_vulkan_driver_mode",
             "video_vulkan_selected_driver_id",
             "video_vulkan_custom_drivers" -> {
                 GameCompatibilityManager.clearDeviceVulkanUnavailable(context)
+                GameCompatibilityManager.clearAllSafeProfiles(context)
                 preferenceSharedFlows["video_renderer"]?.tryEmit(Unit)
             }
             // Resolve through VulkanCompatibilityDatabase so a per-game profile keeps precedence.
@@ -2522,7 +2529,7 @@ class SharedPreferencesSettingsRepository(
         }
         val aiEnabled = preferences.getBoolean("video_ai_upscale_enabled", false) && !preferences.contains("video_filtering")
         val requestedFiltering = if (safeProfile?.safeVisuals == true) {
-            VideoFiltering.NONE
+            VideoFiltering.LINEAR
         } else {
             romConfig.videoFiltering ?: if (aiEnabled) {
                 VideoFiltering.AI_UPSCALE
@@ -2552,10 +2559,10 @@ class SharedPreferencesSettingsRepository(
             EmptyRetroArchShaderConfiguration
         }
         val effectiveFiltering = when {
-            safeProfile?.safeVisuals == true -> VideoFiltering.NONE
+            safeProfile?.safeVisuals == true -> VideoFiltering.LINEAR
             !requestedFiltering.isSupportedByRenderer(renderer) -> VideoFiltering.NONE
             requestedFiltering == VideoFiltering.RETROARCH &&
-                retroArchShader.presetPath.isNullOrBlank() -> if (aiEnabled) VideoFiltering.AI_UPSCALE else VideoFiltering.NONE
+                retroArchShader.presetPath.isNullOrBlank() -> if (aiEnabled) VideoFiltering.AI_UPSCALE else VideoFiltering.LINEAR
             else -> requestedFiltering
         }
         val threadedRendering = resolveThreadedRendering(

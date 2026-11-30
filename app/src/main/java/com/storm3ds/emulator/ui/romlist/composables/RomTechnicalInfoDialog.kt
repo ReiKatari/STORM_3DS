@@ -119,8 +119,7 @@ fun RomTechnicalInfoDialog(
     }
     val platformStr = "Nintendo 3DS"
 
-    val isRu = remember { java.util.Locale.getDefault().language.startsWith("ru") }
-    val playTimeStr = remember(rom.totalPlayTime) {
+    val playTimeStr = remember(rom.totalPlayTime, context) {
         val hours = rom.totalPlayTime.inWholeHours
         val minutes = (rom.totalPlayTime.inWholeMinutes % 60)
         val seconds = (rom.totalPlayTime.inWholeSeconds % 60)

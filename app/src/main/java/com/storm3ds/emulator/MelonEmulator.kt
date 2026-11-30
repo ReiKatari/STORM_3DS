@@ -236,6 +236,7 @@ object MelonEmulator {
         val preloadTex = prefs.getBoolean("video_preload_textures_enabled", false)
 
         NativeLibrary.addDefaultSetting(SettingKeys.graphics_api(), if (useVulkan) "2" else "1")
+        NativeLibrary.addDefaultSetting(SettingKeys.use_gles(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_hw_shader(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_shader_jit(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_disk_shader_cache(), "1")

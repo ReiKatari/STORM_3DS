@@ -135,10 +135,17 @@ class SgwStoreViewModel @Inject constructor(
             val st = entryStatusByKey[item.key] ?: SgwEntryInstallStatus.NOT_INSTALLED
             when (activeQuickFilter) {
                 SgwQuickFilter.ALL -> true
-                SgwQuickFilter.INSTALLED -> st == SgwEntryInstallStatus.INSTALLED
-                SgwQuickFilter.UPDATES -> st == SgwEntryInstallStatus.UPDATE_AVAILABLE
-                SgwQuickFilter.RUSSIAN -> item.hasTranslation || item.hasRussian
-                SgwQuickFilter.RETROACHIEVEMENTS -> item.hasRetroAchievements
+                SgwQuickFilter.STORM_TEAM -> item.isStormTeam
+                SgwQuickFilter.TRANSLATIONS -> item.hasTranslation || item.hasRussian
+                SgwQuickFilter.INSTALLED ->
+                    st == SgwEntryInstallStatus.INSTALLED || st == SgwEntryInstallStatus.UPDATE_AVAILABLE
+            }
+        }
+        val quickMatchesForUpdates: (SgwStoreItem) -> Boolean = { item ->
+            when (activeQuickFilter) {
+                SgwQuickFilter.ALL, SgwQuickFilter.INSTALLED -> true
+                SgwQuickFilter.STORM_TEAM -> item.isStormTeam
+                SgwQuickFilter.TRANSLATIONS -> item.hasTranslation || item.hasRussian
             }
         }
         val filteredItems = when (activeFilter) {
@@ -155,11 +162,11 @@ class SgwStoreViewModel @Inject constructor(
         }
         val filteredUpdates = if (activeFilter == SgwCatalogFilter.UPDATES) {
             allUpdates.filter { upd ->
-                quickMatches(upd.storeItem) && (
+                quickMatchesForUpdates(upd.storeItem) && (
                     normQuery.isEmpty() ||
                         upd.romName.lowercase().contains(normQuery) ||
                         upd.storeItem.matchesQuery(normQuery)
-                )
+                    )
             }
         } else {
             allUpdates

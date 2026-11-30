@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sgw_downloading_status">ROM ダウンロード中</string>
     <string name="sgw_empty_catalog">カタログが空またはオフラインです</string>
@@ -52,4 +52,31 @@
     <string name="sgw_meta_progress">進捗</string>
     <string name="sgw_meta_details_show">説明とメモを表示</string>
     <string name="sgw_meta_details_hide">説明とメモを隠す</string>
+    <string name="sgw_filter_all">すべて</string>
+    <string name="sgw_filter_translations">翻訳版</string>
+    <string name="sgw_filter_installed">インストール済み</string>
+    <string name="sgw_filter_all_regions">全リージョン</string>
+    <string name="sgw_filter_reset">リセット</string>
+    <string name="sgw_sort_dialog_title">カタログの並び替え</string>
+    <string name="sgw_sort_title_asc">名前 A-Z</string>
+    <string name="sgw_sort_title_desc">名前 Z-A</string>
+    <string name="sgw_sort_translations_first">翻訳版を優先</string>
+    <string name="sgw_sort_installed_first">インストール済みを優先</string>
+    <string name="sgw_sort_size_desc">容量が大きい順</string>
+    <string name="sgw_sort_size_asc">容量が小さい順</string>
+    <string name="sgw_shown_count_fmt">表示: %1$d / %2$d</string>
+    <string name="sgw_copy_id">コピー</string>
+    <string name="sgw_copied">コピー完了</string>
+    <string name="sgw_select_game_hint">詳細の表示とダウンロードにはゲームを選択してください</string>
+    <string name="sgw_details_description_title">説明とリリース内容</string>
+    <string name="sgw_downloading_short">読み込み中...</string>
+    <string name="sgw_save_preserve_hint">古いファイルは削除され、セーブデータは自動的に引き継がれます</string>
+    <string name="sgw_translation_ver_short">翻訳 %1$s</string>
+    <string name="sgw_banner_updates_available">STORM GAMES WORLD に %1$d 件のゲーム更新があります</string>
+    <string name="sgw_banner_open_updates">開く</string>
+    <string name="sgw_filter_storm_team">STORM TEAM</string>
+    <string name="sgw_catalog_count_summary">合計: %1$d (3DS: %2$d, N3DS: %3$d)</string>
+    <string name="rom_details_overview_tab">概要</string>
+    <string name="ui_rom_hdr_netplay_label">通信</string>
+    <string name="ui_rom_hdr_saves_label">セーブ</string>
 </resources>

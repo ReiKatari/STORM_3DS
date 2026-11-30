@@ -514,7 +514,9 @@ SDMC: %7$s</string>
     <string name="update_dialog_choose_source">Download Source</string>
     <string name="sgw_store_title">STORM GAMES WORLD</string>
     <string name="sgw_store_subtitle">Nintendo 3DS &amp; New 3DS Catalog and Translations</string>
-    <string name="sgw_store_menu_title">Games &amp; Translations Catalog</string>
+    <string name="sgw_store_menu_title">STORM GAMES WORLD</string>
+    <string name="sgw_banner_updates_available">Game updates available from STORM GAMES WORLD: %1$d</string>
+    <string name="sgw_banner_open_updates">Open</string>
     <string name="sgw_store_search_hint">Search 3DS and New 3DS games...</string>
     <string name="sgw_filter_all">All</string>
     <string name="sgw_filter_3ds">Nintendo 3DS</string>

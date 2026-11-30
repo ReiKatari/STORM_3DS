@@ -88,6 +88,12 @@ object SgwVersionComparator {
         return TRANSLATION_TAG_REGEX.containsMatchIn(rawName) || CYRILLIC_REGEX.containsMatchIn(rawName)
     }
 
+    fun hasStormTeamMarker(rawName: String?): Boolean {
+        if (rawName.isNullOrBlank()) return false
+        val lower = rawName.lowercase(Locale.ROOT)
+        return "storm team" in lower || "storm_team" in lower || "storm-team" in lower || "stormteam" in lower
+    }
+
     fun hasRussianHint(fileName: String, title: String = ""): Boolean {
         return hasTranslationMarker(fileName) || hasTranslationMarker(title)
     }

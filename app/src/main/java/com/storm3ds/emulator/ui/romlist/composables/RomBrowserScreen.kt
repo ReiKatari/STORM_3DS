@@ -63,8 +63,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -108,6 +110,7 @@ import com.storm3ds.emulator.domain.model.SortingMode
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.ui.romlist.RomBrowserEntry
 import com.storm3ds.emulator.ui.romlist.RomBrowserUiState
+import com.storm3ds.emulator.ui.romlist.RomDisplayNameManager
 import com.storm3ds.emulator.ui.theme.watermelon
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -404,7 +407,7 @@ fun RomBrowserScreen(
                 onLetterTouched = { idx, letter ->
                     if (userRefreshPending) return@AlphabetIndexBar
                     coroutineScope.launch {
-                        if (letter == '#') {
+                        if (letter == '#' || idx <= 0) {
                             userHasScrolledManually = false
                             pinToTop = true
                             snapToTop()
@@ -475,14 +478,14 @@ fun RomBrowserScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = stringResource(R.string.sgw_library_updates_banner, sgwUpdatesByUri.size),
+                                text = stringResource(R.string.sgw_banner_updates_available, sgwUpdatesByUri.size),
                                 color = colors.text,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),
                             )
                             Text(
-                                text = stringResource(R.string.sgw_library_updates_open),
+                                text = stringResource(R.string.sgw_banner_open_updates),
                                 color = colors.green,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
@@ -890,6 +893,7 @@ private fun GridContent(
         }
     }
     val anyCoversEnabled = isScraperEnabled || isGameTdb2dEnabled || isGameTdb3dEnabled || isRaCoversEnabled
+    val displayNameMode by RomDisplayNameManager.modeFlow.collectAsState()
 
     RomListOverscrollProvider {
         LazyVerticalGrid(
@@ -942,26 +946,28 @@ private fun GridContent(
                 LaunchedEffect(entry.rom.uri) {
                     onRomVisible(entry.rom)
                 }
-                RomGridCard(
-                    rom = entry.rom,
-                    coverUrl = coverByHash[entry.rom.retroAchievementsHash],
-                    boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
-                    boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
-                    showAchievementBadge = isRaAuthenticated && entry.rom.retroAchievementsHash.isNotBlank() && (entry.rom.retroAchievementsHash in confirmedAchievementHashes),
-                    sgwUpdateReason = sgwUpdatesByUri[entry.rom.uri.toString()]?.reason,
-                    onSgwUpdateClick = onSgwUpdateClick,
-                    onClick = { onRomClick(entry.rom) },
-                    onLongPress = {
-                        onRomLongPress(entry.rom)
-                    },
-                    modifier = rememberRomBrowserItemFocusModifier(
-                        index = entryIndex,
-                        focusKey = "rom:${entry.rom.uri}",
-                        itemFocusRequesters = itemFocusRequesters,
-                        focusedEntryIndex = focusedEntryIndex,
-                        onFocusedEntryIndexChanged = onFocusedEntryIndexChanged,
-                    ).cancelDpadDownIf(entryIndex >= firstRomEntryIndexInLastGridRow),
-                )
+                key(displayNameMode) {
+                    RomGridCard(
+                        rom = entry.rom,
+                        coverUrl = coverByHash[entry.rom.retroAchievementsHash],
+                        boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                        boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
+                        showAchievementBadge = isRaAuthenticated && entry.rom.retroAchievementsHash.isNotBlank() && (entry.rom.retroAchievementsHash in confirmedAchievementHashes),
+                        sgwUpdateReason = sgwUpdatesByUri[entry.rom.uri.toString()]?.reason,
+                        onSgwUpdateClick = onSgwUpdateClick,
+                        onClick = { onRomClick(entry.rom) },
+                        onLongPress = {
+                            onRomLongPress(entry.rom)
+                        },
+                        modifier = rememberRomBrowserItemFocusModifier(
+                            index = entryIndex,
+                            focusKey = "rom:${entry.rom.uri}",
+                            itemFocusRequesters = itemFocusRequesters,
+                            focusedEntryIndex = focusedEntryIndex,
+                            onFocusedEntryIndexChanged = onFocusedEntryIndexChanged,
+                        ).cancelDpadDownIf(entryIndex >= firstRomEntryIndexInLastGridRow),
+                    )
+                }
             }
         }
     }
@@ -1018,6 +1024,7 @@ private fun ListContent(
         }
     }
     val anyCoversEnabled = isScraperEnabled || isGameTdb2dEnabled || isGameTdb3dEnabled || isRaCoversEnabled
+    val displayNameMode by RomDisplayNameManager.modeFlow.collectAsState()
 
     RomListOverscrollProvider {
         LazyColumn(
@@ -1066,28 +1073,30 @@ private fun ListContent(
                         LaunchedEffect(entry.rom.uri) {
                             onRomVisible(entry.rom)
                         }
-                        RomListRow(
-                            rom = entry.rom,
-                            coverUrl = coverByHash[entry.rom.retroAchievementsHash],
-                            boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
-                            boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
-                            allowConfiguration = allowConfiguration,
-                            showAchievementBadge = isRaAuthenticated && entry.rom.retroAchievementsHash.isNotBlank() && (entry.rom.retroAchievementsHash in confirmedAchievementHashes),
-                            sgwUpdateReason = sgwUpdatesByUri[entry.rom.uri.toString()]?.reason,
-                            onSgwUpdateClick = onSgwUpdateClick,
-                            onClick = { onRomClick(entry.rom) },
-                            onLongPress = {
-                                onRomLongPress(entry.rom)
-                            },
-                            onConfigClick = { onRomConfigClick(entry.rom) },
-                            modifier = rememberRomBrowserItemFocusModifier(
-                                index = index,
-                                focusKey = entry.focusKey(),
-                                itemFocusRequesters = itemFocusRequesters,
-                                focusedEntryIndex = focusedEntryIndex,
-                                onFocusedEntryIndexChanged = onFocusedEntryIndexChanged,
-                            ).cancelDpadDownIf(index == state.entries.lastIndex),
-                        )
+                        key(displayNameMode) {
+                            RomListRow(
+                                rom = entry.rom,
+                                coverUrl = coverByHash[entry.rom.retroAchievementsHash],
+                                boxArtUrl = boxArtByUri[entry.rom.uri.toString()]?.takeIf { it.isNotEmpty() },
+                                boxArtLoading = anyCoversEnabled && (boxArtByUri[entry.rom.uri.toString()] == null),
+                                allowConfiguration = allowConfiguration,
+                                showAchievementBadge = isRaAuthenticated && entry.rom.retroAchievementsHash.isNotBlank() && (entry.rom.retroAchievementsHash in confirmedAchievementHashes),
+                                sgwUpdateReason = sgwUpdatesByUri[entry.rom.uri.toString()]?.reason,
+                                onSgwUpdateClick = onSgwUpdateClick,
+                                onClick = { onRomClick(entry.rom) },
+                                onLongPress = {
+                                    onRomLongPress(entry.rom)
+                                },
+                                onConfigClick = { onRomConfigClick(entry.rom) },
+                                modifier = rememberRomBrowserItemFocusModifier(
+                                    index = index,
+                                    focusKey = entry.focusKey(),
+                                    itemFocusRequesters = itemFocusRequesters,
+                                    focusedEntryIndex = focusedEntryIndex,
+                                    onFocusedEntryIndexChanged = onFocusedEntryIndexChanged,
+                                ).cancelDpadDownIf(index == state.entries.lastIndex),
+                            )
+                        }
                     }
                 }
             }

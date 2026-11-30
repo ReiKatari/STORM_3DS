@@ -943,63 +943,14 @@ static bool ProbeVulkanGpuInfo(std::string& out_json, bool& out_supported) {
 }
 #endif
 
+static bool ProbeVulkanGpuInfo(std::string& out_json, bool& out_supported);
+
 void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& custom_driver_dir,
                          const std::string& custom_driver_name,
                          const std::string& file_redirect_dir) {
 #ifdef ENABLE_VULKAN
-    std::lock_guard<std::mutex> lock(s_gpu_info_mutex);
-    s_has_cached_gpu_info = false;
-    s_cached_gpu_info_json.clear();
-    s_cached_vulkan_supported = false;
-
-    vulkan_library.reset();
-    void* handle{};
-    bool loaded_custom = false;
-
-    if (!custom_driver_name.empty()) {
-        if (ContainsCaseInsensitive(custom_driver_name, "panvk") ||
-            ContainsCaseInsensitive(custom_driver_name, "panfrost")) {
-            setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 0);
-            setenv("MESA_NO_ERROR", "1", 0);
-        }
-
-        handle = OpenDriverWithAndroidSurface(custom_driver_dir, custom_driver_name);
-        if (handle) {
-            LOG_INFO(Frontend, "Loaded custom Vulkan driver with native Android surface: {}",
-                     custom_driver_name);
-            loaded_custom = true;
-        }
+    const auto open_system_driver = [&]() -> void* {
 #if defined(STORM_ENABLE_ADRENOTOOLS) && CITRA_ARCH(arm64)
-        if (!handle) {
-            const char* file_redirect_dir_{};
-            int feature_flags{};
-            if (Settings::values.renderer_debug && !file_redirect_dir.empty()) {
-                feature_flags |= ADRENOTOOLS_DRIVER_FILE_REDIRECT;
-                file_redirect_dir_ = file_redirect_dir.c_str();
-            }
-            const char* tmp_lib_dir =
-                (android_get_device_api_level() < 29 && !file_redirect_dir.empty())
-                    ? file_redirect_dir.c_str()
-                    : nullptr;
-            handle = adrenotools_open_libvulkan(
-                RTLD_NOW, feature_flags | ADRENOTOOLS_DRIVER_CUSTOM, tmp_lib_dir,
-                hook_lib_dir.c_str(), custom_driver_dir.c_str(), custom_driver_name.c_str(),
-                file_redirect_dir_, nullptr);
-            if (handle) {
-                LOG_INFO(Frontend, "Loaded custom Vulkan driver via adrenotools: {}",
-                         custom_driver_name);
-                loaded_custom = true;
-            }
-        }
-#endif
-        if (!handle) {
-            LOG_WARNING(Frontend, "Failed to load custom Vulkan driver {}, falling back to system",
-                        custom_driver_name);
-        }
-    }
-
-#if defined(STORM_ENABLE_ADRENOTOOLS) && CITRA_ARCH(arm64)
-    if (!handle) {
         const char* file_redirect_dir_{};
         int feature_flags{};
         if (Settings::values.renderer_debug && !file_redirect_dir.empty()) {
@@ -1010,15 +961,104 @@ void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& cus
             (android_get_device_api_level() < 29 && !file_redirect_dir.empty())
                 ? file_redirect_dir.c_str()
                 : nullptr;
-        handle = adrenotools_open_libvulkan(RTLD_NOW, feature_flags, tmp_lib_dir,
-                                            hook_lib_dir.c_str(), nullptr, nullptr,
-                                            file_redirect_dir_, nullptr);
-    }
+        return adrenotools_open_libvulkan(RTLD_NOW, feature_flags, tmp_lib_dir,
+                                          hook_lib_dir.c_str(), nullptr, nullptr,
+                                          file_redirect_dir_, nullptr);
+#else
+        return nullptr;
 #endif
+    };
 
-    s_using_custom_driver.store(loaded_custom, std::memory_order_relaxed);
-    if (handle != nullptr) {
-        vulkan_library = std::make_shared<Common::DynamicLibrary>(handle);
+    bool loaded_custom = false;
+    {
+        std::lock_guard<std::mutex> lock(s_gpu_info_mutex);
+        s_has_cached_gpu_info = false;
+        s_cached_gpu_info_json.clear();
+        s_cached_vulkan_supported = false;
+
+        vulkan_library.reset();
+        void* handle{};
+
+        if (!custom_driver_name.empty()) {
+            const bool is_panvk = ContainsCaseInsensitive(custom_driver_name, "panvk") ||
+                                ContainsCaseInsensitive(custom_driver_name, "panfrost");
+            if (is_panvk) {
+                setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 0);
+                setenv("MESA_NO_ERROR", "1", 0);
+                handle = OpenDriverWithAndroidSurface(custom_driver_dir, custom_driver_name);
+                if (handle) {
+                    LOG_INFO(Frontend,
+                             "Loaded PanVK/Panfrost driver with native Android surface: {}",
+                             custom_driver_name);
+                    loaded_custom = true;
+                }
+            }
+#if defined(STORM_ENABLE_ADRENOTOOLS) && CITRA_ARCH(arm64)
+            if (!handle) {
+                const char* file_redirect_dir_{};
+                int feature_flags{};
+                if (Settings::values.renderer_debug && !file_redirect_dir.empty()) {
+                    feature_flags |= ADRENOTOOLS_DRIVER_FILE_REDIRECT;
+                    file_redirect_dir_ = file_redirect_dir.c_str();
+                }
+                const char* tmp_lib_dir =
+                    (android_get_device_api_level() < 29 && !file_redirect_dir.empty())
+                        ? file_redirect_dir.c_str()
+                        : nullptr;
+                handle = adrenotools_open_libvulkan(
+                    RTLD_NOW, feature_flags | ADRENOTOOLS_DRIVER_CUSTOM, tmp_lib_dir,
+                    hook_lib_dir.c_str(), custom_driver_dir.c_str(), custom_driver_name.c_str(),
+                    file_redirect_dir_, nullptr);
+                if (handle) {
+                    LOG_INFO(Frontend, "Loaded custom Vulkan driver via adrenotools: {}",
+                             custom_driver_name);
+                    loaded_custom = true;
+                }
+            }
+#endif
+            if (!handle && !is_panvk) {
+                handle = OpenDriverWithAndroidSurface(custom_driver_dir, custom_driver_name);
+                if (handle) {
+                    LOG_INFO(Frontend, "Loaded custom Vulkan driver with native Android surface: {}",
+                             custom_driver_name);
+                    loaded_custom = true;
+                }
+            }
+            if (!handle) {
+                LOG_WARNING(Frontend,
+                            "Failed to load custom Vulkan driver {}, falling back to system",
+                            custom_driver_name);
+            }
+        }
+
+        if (!handle) {
+            handle = open_system_driver();
+        }
+
+        s_using_custom_driver.store(loaded_custom, std::memory_order_relaxed);
+        if (handle != nullptr) {
+            vulkan_library = std::make_shared<Common::DynamicLibrary>(handle);
+        }
+    }
+
+    if (loaded_custom) {
+        std::string probe_json;
+        bool probe_ok = false;
+        ProbeVulkanGpuInfo(probe_json, probe_ok);
+        if (!probe_ok) {
+            LOG_WARNING(Frontend,
+                        "Custom Vulkan driver {} failed device probe; falling back to system driver",
+                        custom_driver_name);
+            std::lock_guard<std::mutex> lock(s_gpu_info_mutex);
+            s_has_cached_gpu_info = false;
+            s_cached_gpu_info_json.clear();
+            s_cached_vulkan_supported = false;
+            vulkan_library.reset();
+            s_using_custom_driver.store(false, std::memory_order_relaxed);
+            if (void* sys_handle = open_system_driver(); sys_handle != nullptr) {
+                vulkan_library = std::make_shared<Common::DynamicLibrary>(sys_handle);
+            }
+        }
     }
 #endif
 }

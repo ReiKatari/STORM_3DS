@@ -1,8 +1,10 @@
 package com.storm3ds.emulator.nativebridge.applets
 
+import android.view.ContextThemeWrapper
 import android.widget.ArrayAdapter
 import androidx.annotation.Keep
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.storm3ds.emulator.R
 import com.storm3ds.emulator.nativebridge.NativeLibrary
 import java.io.Serializable
 
@@ -20,10 +22,11 @@ object MiiSelector {
             return
         }
         val items = arrayOf("Standard Mii") + config.miiNames
-        val adapter = ArrayAdapter(activity, android.R.layout.select_dialog_singlechoice, items)
+        val themedContext = ContextThemeWrapper(activity, R.style.AppTheme)
+        val adapter = ArrayAdapter(themedContext, android.R.layout.select_dialog_singlechoice, items)
         var selectedIdx = config.initiallySelectedMiiIndex.toInt().coerceIn(0, items.lastIndex)
         data = MiiSelectorData(0L, selectedIdx)
-        val builder = MaterialAlertDialogBuilder(activity)
+        val builder = MaterialAlertDialogBuilder(themedContext)
             .setTitle(config.title?.takeIf { it.isNotBlank() } ?: "Select Mii")
             .setSingleChoiceItems(adapter, selectedIdx) { _, which ->
                 selectedIdx = which.coerceIn(0, items.lastIndex)

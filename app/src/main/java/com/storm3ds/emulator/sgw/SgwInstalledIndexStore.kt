@@ -201,6 +201,8 @@ object SgwInstalledIndexStore {
             }
             put("regions", regionsArray)
             put("isTranslated", entry.isTranslated)
+            if (entry.translator.isNotBlank()) put("translator", entry.translator)
+            if (entry.isStormTeam) put("isStormTeam", true)
             if (!entry.md5.isNullOrBlank()) put("md5", entry.md5)
             if (!entry.crc.isNullOrBlank()) put("crc", entry.crc)
             if (!entry.serialId.isNullOrBlank()) put("serialId", entry.serialId)
@@ -257,6 +259,10 @@ object SgwInstalledIndexStore {
             emptyList()
         }
 
+        val parsedTranslator = obj.optString("translator", "").trim()
+        val parsedStormTeam = obj.optBoolean("isStormTeam", false) ||
+            SgwVersionComparator.hasStormTeamMarker(parsedTranslator)
+
         return SgwInstalledEntry(
             romUri = romUri,
             fileName = fileName,
@@ -267,6 +273,8 @@ object SgwInstalledIndexStore {
             translationVersion = translationVersion,
             regions = regions,
             isTranslated = isTranslated,
+            translator = parsedTranslator,
+            isStormTeam = parsedStormTeam,
             md5 = obj.optString("md5", "").trim().takeIf { it.isNotBlank() },
             crc = obj.optString("crc", "").trim().takeIf { it.isNotBlank() },
             serialId = obj.optString("serialId", "").trim().takeIf { it.isNotBlank() },

@@ -101,7 +101,8 @@ class SgwVersionMatcherTest {
 
         assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, statuses[euEntry.key]?.first)
         assertEquals(SgwEntryInstallStatus.INSTALLED, statuses[usEntry.key]?.first)
-        assertEquals(SgwEntryInstallStatus.UPDATE_AVAILABLE, statuses[usRusEntry.key]?.first)
+        // Original 1.0 ROMs must never be offered a translation (1.4) as an update
+        assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, statuses[usRusEntry.key]?.first)
         assertEquals(1, statuses.values.count { it.first == SgwEntryInstallStatus.INSTALLED })
     }
 

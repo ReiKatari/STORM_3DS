@@ -99,6 +99,10 @@ FsrUpscaler::FsrUpscaler(const Instance& instance_, vk::Format format_)
     : instance{instance_}, format{format_} {}
 
 FsrUpscaler::~FsrUpscaler() {
+    try {
+        instance.GetDevice().waitIdle();
+    } catch (...) {
+    }
     DestroyImages();
     DestroyStaticResources();
 }
@@ -107,6 +111,21 @@ void FsrUpscaler::ResetHistory() {
     has_history = false;
     history_index = 0;
     history_initialized = {false, false};
+    if (descriptor_pool && !easu_desc_sets.empty()) {
+        const vk::Device device = instance.GetDevice();
+        try {
+            device.waitIdle();
+        } catch (...) {
+        }
+        std::vector<vk::DescriptorSet> to_free;
+        to_free.reserve(easu_desc_sets.size());
+        for (const auto& [_, ds] : easu_desc_sets) {
+            to_free.push_back(ds);
+        }
+        device.freeDescriptorSets(descriptor_pool, to_free);
+        easu_desc_sets.clear();
+        easu_desc_set = nullptr;
+    }
 }
 
 void FsrUpscaler::DestroyStaticResources() {
@@ -265,11 +284,33 @@ bool FsrUpscaler::EnsurePipelines() {
             .colorAttachmentCount = 1,
             .pColorAttachments = &color_ref,
         };
+        const std::array<vk::SubpassDependency, 2> dependencies{{
+            {
+                .srcSubpass = VK_SUBPASS_EXTERNAL,
+                .dstSubpass = 0,
+                .srcStageMask = vk::PipelineStageFlagBits::eFragmentShader,
+                .dstStageMask = vk::PipelineStageFlagBits::eColorAttachmentOutput,
+                .srcAccessMask = vk::AccessFlagBits::eShaderRead,
+                .dstAccessMask = vk::AccessFlagBits::eColorAttachmentWrite,
+                .dependencyFlags = vk::DependencyFlagBits::eByRegion,
+            },
+            {
+                .srcSubpass = 0,
+                .dstSubpass = VK_SUBPASS_EXTERNAL,
+                .srcStageMask = vk::PipelineStageFlagBits::eColorAttachmentOutput,
+                .dstStageMask = vk::PipelineStageFlagBits::eFragmentShader,
+                .srcAccessMask = vk::AccessFlagBits::eColorAttachmentWrite,
+                .dstAccessMask = vk::AccessFlagBits::eShaderRead,
+                .dependencyFlags = vk::DependencyFlagBits::eByRegion,
+            },
+        }};
         render_pass = device.createRenderPass(vk::RenderPassCreateInfo{
             .attachmentCount = 1,
             .pAttachments = &color_att,
             .subpassCount = 1,
             .pSubpasses = &subpass,
+            .dependencyCount = static_cast<u32>(dependencies.size()),
+            .pDependencies = dependencies.data(),
         });
 
         const vk::DescriptorSetLayoutBinding single_binding{

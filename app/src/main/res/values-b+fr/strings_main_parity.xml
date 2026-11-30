@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sgw_badge_update">MAJ</string>
+    <string name="sgw_badge_update">Mise à jour</string>
     <string name="sgw_badge_rus">RUS</string>
 </resources>

@@ -297,7 +297,13 @@ object NativeLibrary {
     @JvmStatic
     fun onCoreError(error: CoreError?, details: String): Boolean {
         val activity = sEmulationActivity.get() ?: return false
+        if (activity.isFinishing || activity.isDestroyed) return false
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) {
+                coreErrorAlertResult = false
+                synchronized(coreErrorAlertLock) { coreErrorAlertLock.notifyAll() }
+                return@runOnUiThread
+            }
             val themedContext = ContextThemeWrapper(activity, R.style.AppTheme)
             val builder = MaterialAlertDialogBuilder(themedContext)
                 .setTitle(activity.getString(error?.stringRes ?: R.string.fatal_error))
@@ -343,8 +349,14 @@ object NativeLibrary {
     @JvmStatic
     fun displayAlertMsg(title: String, message: String, yesNo: Boolean): Boolean {
         val activity = sEmulationActivity.get() ?: return false
+        if (activity.isFinishing || activity.isDestroyed) return false
         var result = false
         activity.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) {
+                alertResult = false
+                synchronized(alertLock) { alertLock.notifyAll() }
+                return@runOnUiThread
+            }
             val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(activity, R.style.AppTheme))
                 .setTitle(title)
                 .setMessage(message)
@@ -383,6 +395,7 @@ object NativeLibrary {
         }
         onCoreExitRequested?.invoke(err)
         activity?.runOnUiThread {
+            if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
             MaterialAlertDialogBuilder(ContextThemeWrapper(activity, R.style.AppTheme))
                 .setTitle(R.string.loader_error_generic_title)
                 .setMessage(activity.getString(err.stringRes))

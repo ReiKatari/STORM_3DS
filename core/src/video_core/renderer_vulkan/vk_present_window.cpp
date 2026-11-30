@@ -448,6 +448,7 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
 #endif
         std::scoped_lock submit_lock{scheduler.submit_mutex};
         graphics_queue.waitIdle();
+        fg_fence_pending = false;
         if (surface) {
             swapchain.Create(frame->width, frame->height, surface, low_refresh_rate);
         }
@@ -740,7 +741,8 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
                 static constexpr std::array<vk::PipelineStageFlags, 2> fg_wait_stages = {
                     vk::PipelineStageFlagBits::eTransfer |
                         vk::PipelineStageFlagBits::eColorAttachmentOutput,
-                    vk::PipelineStageFlagBits::eAllGraphics,
+                    vk::PipelineStageFlagBits::eAllGraphics |
+                        vk::PipelineStageFlagBits::eComputeShader,
                 };
                 const std::array fg_wait_sems = {swapchain.GetImageAcquiredSemaphore(),
                                                  frame->render_ready};
@@ -775,6 +777,28 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
                 while (!swapchain.AcquireNextImage()) {
                     recreate_swapchain();
                     if (shutting_down.load()) {
+                        if (fg_fence_pending && fg_fence) {
+                            for (int attempt = 0; attempt < 20; ++attempt) {
+                                const vk::Result r =
+                                    device.waitForFences(fg_fence, true, 50'000'000ULL);
+                                if (r == vk::Result::eSuccess) {
+                                    break;
+                                }
+                                if (r != vk::Result::eTimeout &&
+                                    r != vk::Result::eErrorInitializationFailed) {
+                                    break;
+                                }
+                            }
+                            fg_fence_pending = false;
+                        }
+                        {
+                            std::scoped_lock submit_lock{scheduler.submit_mutex,
+                                                         recreate_surface_mutex};
+                            try {
+                                graphics_queue.waitIdle();
+                            } catch (...) {
+                            }
+                        }
                         return;
                     }
                 }
@@ -956,7 +980,7 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
     cmdbuf.end();
 
     static constexpr std::array<vk::PipelineStageFlags, 2> wait_stage_masks = {
-        vk::PipelineStageFlagBits::eColorAttachmentOutput,
+        vk::PipelineStageFlagBits::eColorAttachmentOutput | vk::PipelineStageFlagBits::eTransfer,
         vk::PipelineStageFlagBits::eAllGraphics,
     };
 

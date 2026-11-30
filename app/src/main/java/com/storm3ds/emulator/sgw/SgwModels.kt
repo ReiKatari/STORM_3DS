@@ -64,10 +64,9 @@ enum class SgwCatalogFilter {
 
 enum class SgwQuickFilter {
     ALL,
+    STORM_TEAM,
+    TRANSLATIONS,
     INSTALLED,
-    UPDATES,
-    RUSSIAN,
-    RETROACHIEVEMENTS,
 }
 
 @Serializable
@@ -267,6 +266,8 @@ data class SgwInstalledEntry(
     val translationVersion: String? = null,
     val regions: List<String> = emptyList(),
     val isTranslated: Boolean = false,
+    val translator: String = "",
+    val isStormTeam: Boolean = false,
     val md5: String? = null,
     val crc: String? = null,
     val serialId: String? = null,

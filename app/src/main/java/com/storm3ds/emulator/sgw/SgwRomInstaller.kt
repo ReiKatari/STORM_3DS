@@ -809,6 +809,15 @@ object SgwRomInstaller {
         val transVer = choice.translationRelease?.version?.let(SgwApiClient::stripVersionPrefix)?.takeIf { it.isNotBlank() }
             ?: item.translationVersion.let(SgwApiClient::stripVersionPrefix).takeIf { it.isNotBlank() }
         val isTranslated = choice.translationRelease != null || item.hasTranslation
+        val resolvedTranslator = if (isTranslated) {
+            choice.translationRelease?.author?.takeIf { it.isNotBlank() } ?: item.effectiveTranslator
+        } else {
+            ""
+        }
+        val resolvedStormTeam = isTranslated && (
+            SgwVersionComparator.hasStormTeamMarker(resolvedTranslator) ||
+                (choice.translationRelease == null && item.isStormTeam)
+            )
         return SgwInstalledEntry(
             romUri = romUri,
             fileName = fileName,
@@ -819,6 +828,8 @@ object SgwRomInstaller {
             translationVersion = transVer,
             regions = item.regions,
             isTranslated = isTranslated,
+            translator = resolvedTranslator,
+            isStormTeam = resolvedStormTeam,
             md5 = choice.translationRelease?.md5 ?: item.md5,
             crc = choice.translationRelease?.crc ?: item.crc,
             serialId = item.serialId.takeIf { it.isNotBlank() },

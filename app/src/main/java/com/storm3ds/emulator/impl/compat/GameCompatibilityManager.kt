@@ -7,6 +7,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.storm3ds.emulator.BuildConfig
 import com.storm3ds.emulator.MelonDSAndroidInterface
 import com.storm3ds.emulator.domain.model.VideoRenderer
 import org.json.JSONObject
@@ -14,6 +15,9 @@ import java.util.concurrent.ConcurrentHashMap
 
 object GameCompatibilityManager {
     private const val PREFS_NAME = "storm_game_compat_guard_v9"
+    private const val KEY_APP_VERSION_CODE = "compat_app_version_code"
+    private const val KEY_COMPAT_SCHEMA_VERSION = "compat_schema_version"
+    private const val COMPAT_SCHEMA_VERSION = 2
     private const val KEY_LAST_MARKER_GAME_KEY = "last_launch_marker_key"
     private const val KEY_MARKER_PREFIX = "launch_marker_"
     private const val KEY_PROFILE_PREFIX = "safe_profile_"
@@ -56,7 +60,28 @@ object GameCompatibilityManager {
     @Volatile
     private var vulkanUnavailableLoaded: Boolean = false
     @Volatile
+    private var versionChecked: Boolean = false
+    @Volatile
     private var pendingCapabilityFallback: Pair<VideoRenderer, VideoRenderer>? = null
+
+    private fun ensureVersionFresh(context: Context) {
+        if (versionChecked) return
+        synchronized(this) {
+            if (versionChecked) return
+            val appCtx = context.applicationContext
+            val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val savedCode = prefs.getInt(KEY_APP_VERSION_CODE, -1)
+            val savedSchema = prefs.getInt(KEY_COMPAT_SCHEMA_VERSION, -1)
+            if (savedCode != BuildConfig.VERSION_CODE || savedSchema != COMPAT_SCHEMA_VERSION) {
+                clearAllSafeProfiles(appCtx)
+                prefs.edit {
+                    putInt(KEY_APP_VERSION_CODE, BuildConfig.VERSION_CODE)
+                    putInt(KEY_COMPAT_SCHEMA_VERSION, COMPAT_SCHEMA_VERSION)
+                }
+            }
+            versionChecked = true
+        }
+    }
 
     fun resolveGameKey(
         gameCode: String?,
@@ -233,6 +258,7 @@ object GameCompatibilityManager {
         jitEnabled: Boolean,
         resolutionScaling: Int,
     ) {
+        ensureVersionFresh(context)
         val key = resolveGameKey(gameCode, romName, fileName) ?: return
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val prevCrashCount = prefs.getString("$KEY_MARKER_PREFIX$key", null)
@@ -310,6 +336,7 @@ object GameCompatibilityManager {
         fileName: String?,
         openGlSupported: Boolean = isOpenGlEs32Supported(context),
     ): SafeCompatibilityProfile? {
+        ensureVersionFresh(context)
         val key = resolveGameKey(gameCode, romName, fileName) ?: return null
         val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
@@ -442,6 +469,7 @@ object GameCompatibilityManager {
         romName: String?,
         fileName: String?,
     ): SafeCompatibilityProfile? {
+        ensureVersionFresh(context)
         val key = resolveGameKey(gameCode, romName, fileName) ?: return null
         if (emptyProfileKeys.contains(key)) {
             return null
