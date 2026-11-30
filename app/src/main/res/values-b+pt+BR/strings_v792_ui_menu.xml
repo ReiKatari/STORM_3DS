@@ -58,7 +58,7 @@
     <string name="v794_video_quick_profile_title">Perfis gráficos rápidos</string>
     <string name="v794_video_quick_profile_summary">Perfis rápidos para aparelhos fracos, desempenho, equilibrado e ultra 3DS</string>
     <string name="v794_video_preset_performance">Desempenho (1x, Pipeline rápido)</string>
-    <string name="v794_video_preset_balanced">Equilibrado (2x, Filtragem linear)</string>
+    <string name="v794_video_preset_balanced">Equilibrado (2x, Filtro Quilez)</string>
     <string name="v794_video_preset_ultra">Qualidade ultra (4x, shaders precisos)</string>
     <string name="v794_video_preset_applied">Perfil gráfico aplicado: %s</string>
     <string name="v794_cat_general_pause_menu">Menu de pausa e ferramentas</string>

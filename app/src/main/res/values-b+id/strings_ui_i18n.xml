@@ -43,7 +43,7 @@
     <string name="ui_ctx_restore_sav_sub">Pulihkan .sav dari berkas eksternal</string>
     <string name="ui_ctx_set_cover_sub">Atur gambar sampul kustom</string>
     <string name="ui_ctx_share_sav_sub">Bagikan atau cadangkan berkas .sav</string>
-    <string name="ui_ctx_specs_sub">GameCode, CRC, ukuran, dan jalur</string>
+    <string name="ui_ctx_specs_sub">Title ID, format, ukuran, dan lokasi</string>
     <string name="ui_hdr_audio">Aliran audio dan pengaturan mikrofon</string>
     <string name="ui_hdr_default">Opsi dan konfigurasi</string>
     <string name="ui_hdr_input">Gamepad, pemetaan tombol, dan sentuh</string>
@@ -175,8 +175,8 @@
     <string name="ui_rom_cheats_title_plain">CHEAT GATEWAY / 3DS</string>
     <string name="ui_rom_cheats_update_db_btn">Perbarui Basis Data Cheat</string>
     <string name="ui_rom_cheats_updating">Memperbarui...</string>
-    <string name="ui_rom_hdr_code_copied_fmt">GameCode %1$s disalin!</string>
-    <string name="ui_rom_hdr_copy_code">Salin GameCode</string>
+    <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s disalin!</string>
+    <string name="ui_rom_hdr_copy_code">Salin Title ID</string>
     <string name="ui_rom_hdr_cover_btn">Sampul</string>
     <string name="ui_rom_hdr_format">FORMAT</string>
     <string name="ui_rom_hdr_platform">PLATFORM</string>

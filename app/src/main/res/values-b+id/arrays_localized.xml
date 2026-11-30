@@ -88,10 +88,10 @@
         <item>🕊️ Dewi / Malaikat Palutena (Kristal Suci)</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>Akurat (Aman)</item>
-        <item>Cepat (Disarankan)</item>
-        <item>Turbo (Perangkat Lama/Lemah)</item>
-        <item>Auto-Adaptif (sesuai perangkat dan baterai)</item>
+        <item>Akurat (aman)</item>
+        <item>Cepat (seimbang)</item>
+        <item>Turbo (perangkat lemah &amp; lama)</item>
+        <item>Kompilator STORM (Maksimal - direkomendasikan)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Cepat / Disarankan)</item>

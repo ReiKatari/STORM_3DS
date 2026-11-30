@@ -1219,9 +1219,9 @@ Les importer dans STORM 3DS ?</string>
     <string name="cheats_download_online">Télécharger la base de codes de triche</string>
     <string name="cheats_download_online_summary">Télécharger la dernière base de données de triche (usrcheat.dat) depuis les dépôts en ligne</string>
     <string name="cheats_download_success">Base de données de triche mise à jour avec succès</string>
-    <string name="video_ai_upscale_title">AI-Upscale 2D Sprites (Anime4K / NPU)</string>
+    <string name="video_ai_upscale_title">Mise à l\'échelle IA des sprites 2D (Anime4K / NPU)</string>
     <string name="video_ai_upscale_summary">Mise à l\'échelle neuronale en temps réel et lissage des contours pour les sprites 2D et les polices</string>
-    <string name="video_ai_upscale_scale_title">AI Upscale Resolution</string>
+    <string name="video_ai_upscale_scale_title">Résolution de mise à l\'échelle IA</string>
     <string name="video_hd_textures_title">HD Texture Packs Loader</string>
     <string name="video_hd_textures_summary">Charger automatiquement les textures HD/4K personnalisées depuis textures/&lt;GameID&gt;/</string>
     <string name="input_gyro_aiming_title">Visée gyroscopique</string>
@@ -1232,7 +1232,7 @@ Les importer dans STORM 3DS ?</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
     <string name="video_console_skin_summary">Coque réaliste Nintendo 3DS / New 3DS XL / 2DS avec témoins LED</string>
     <string name="video_console_skin_type_title">Console Model et Color</string>
-    <string name="video_oled_battery_saver_title">Smart OLED Battery Saver</string>
+    <string name="video_oled_battery_saver_title">Économie d\'énergie OLED intelligente</string>
     <string name="video_oled_battery_saver_summary">Utilise un fond noir pur et désactive l\'habillage de la console pour économiser la batterie sur les écrans OLED</string>
     <string name="decrypt_rom_title">ROM chiffrée</string>
     <string name="decrypt_rom_description">Cette ROM DSi utilise le chiffrement Modcrypt. Déchiffrez-la pour permettre la lecture directe.</string>

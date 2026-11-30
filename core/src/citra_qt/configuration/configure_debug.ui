@@ -279,7 +279,7 @@
            </item>
            <item>
             <property name="text">
-             <string>Turbo (Weak Devices)</string>
+             <string>Turbo (Weak &amp; Old Devices)</string>
             </property>
            </item>
            <item>

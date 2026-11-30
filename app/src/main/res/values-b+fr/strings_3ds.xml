@@ -267,8 +267,8 @@
     <string name="home_menu_3ds_open_setup">Clés et configuration 3DS</string>
     <string name="pref_3ds_jit_mode_title">Profil du compilateur STORM</string>
     <string name="pref_3ds_low_end_preset_title">Optimiser pour appareils anciens ou faibles</string>
-    <string name="pref_3ds_low_end_preset_summary">Active Turbo ARM11 JIT, horloge processeur 75%, résolution 1x, saut d\'images doublons, œil droit désactivé, hack FMV et audio HLE pour un FPS maximal</string>
-    <string name="pref_3ds_low_end_preset_applied">Mode appareils modestes ACTIVE (1x, Hyper JIT, filtre lineaire)</string>
+    <string name="pref_3ds_low_end_preset_summary">Active échelle 1x, Compilateur STORM (100% CPU), filtrage linéaire, saut de rendu œil droit, slow-draw et images doublons</string>
+    <string name="pref_3ds_low_end_preset_applied">Mode appareils modestes ACTIVÉ (1x, Compilateur STORM, filtrage linéaire)</string>
     <string name="pref_3ds_profile_nand_cat">Profil 3DS, fichiers système et réseau</string>
     <string name="pref_3ds_system_profile_title">Profil système Nintendo 3DS</string>
     <string name="pref_3ds_system_profile_summary">Pseudo 3DS, anniversaire, pièces de jeu (0-300), adresse MAC et ID console</string>
@@ -297,7 +297,7 @@ SDMC : %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">Chemin actif : %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">Ignorer les images en double</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Réduit la charge du GPU dans les jeux 3DS à 30 FPS sur appareils lents</string>
-    <string name="v794_video_preset_weak_devices">Appareils anciens et modestes (Turbo JIT, 1x)</string>
+    <string name="v794_video_preset_weak_devices">Appareils anciens et modestes (Compilateur STORM, 1x)</string>
     <string name="input_group_face_dpad">Boutons d\'action et croix directionnelle</string>
     <string name="input_group_shoulders_system">Gâchettes et boutons système 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad et C-Stick</string>
@@ -479,8 +479,8 @@ SDMC : %7$s</string>
     <string name="netplay_3ds_streetpass_title">Sans-fil local et StreetPass (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">Boîtes CECD actives: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">Enregistré %1$s dans le dossier utilisateur</string>
-        <string name="pref_3ds_low_end_preset_summary_on">ACTIVE : echelle 1x, Hyper JIT (100% CPU), filtre lineaire du texte, sans rendu oeil droit</string>
-    <string name="pref_3ds_low_end_preset_summary_off">DESACTIVE : appuyez pour activer le mode rapide (1x, Hyper JIT, filtre lineaire)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">ACTIVÉ : échelle 1x, Compilateur STORM (100% CPU), filtrage linéaire, saut œil droit, slow-draw et images doublons</string>
+    <string name="pref_3ds_low_end_preset_summary_off">DÉSACTIVÉ : appuyez pour activer le mode rapide (1x, Compilateur STORM, filtrage linéaire)</string>
     <string name="pref_3ds_low_end_preset_disabled">Mode appareils modestes DESACTIVE, reglages precedents restaures</string>
     <string name="layout_custom_touch_title">Reglage manuel des ecrans</string>
     <string name="layout_custom_touch_summary">Deplacez et redimensionnez les deux ecrans 3DS librement au doigt</string>

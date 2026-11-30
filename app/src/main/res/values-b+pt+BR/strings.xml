@@ -1240,9 +1240,9 @@ Importá-los para o STORM 3DS?</string>
     <string name="cheats_download_online">Baixar banco de dados de trapaças</string>
     <string name="cheats_download_online_summary">Baixar o banco de dados de trapaças mais recente (usrcheat.dat) dos repositórios online</string>
     <string name="cheats_download_success">Banco de dados de trapaças atualizado com sucesso</string>
-    <string name="video_ai_upscale_title">AI-Upscale 2D Sprites (Anime4K / NPU)</string>
+    <string name="video_ai_upscale_title">Upscaling por IA de sprites 2D (Anime4K / NPU)</string>
     <string name="video_ai_upscale_summary">Escalonamento por rede neural em tempo real e suavização de bordas para sprites 2D e fontes</string>
-    <string name="video_ai_upscale_scale_title">AI Upscale Resolution</string>
+    <string name="video_ai_upscale_scale_title">Resolução de upscaling IA</string>
     <string name="video_hd_textures_title">HD Texture Packs Loader</string>
     <string name="video_hd_textures_summary">Carregar automaticamente texturas HD/4K personalizadas de textures/&lt;GameID&gt;/</string>
     <string name="input_gyro_aiming_title">Mira por giroscópio</string>
@@ -1274,7 +1274,7 @@ Importá-los para o STORM 3DS?</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
     <string name="video_console_skin_summary">Carcaça realista do Nintendo 3DS / New 3DS XL / 2DS com LEDs de status</string>
     <string name="video_console_skin_type_title">Modelo e cor do console</string>
-    <string name="video_oled_battery_saver_title">Smart OLED Battery Saver</string>
+    <string name="video_oled_battery_saver_title">Economia inteligente de bateria OLED</string>
     <string name="video_oled_battery_saver_summary">Usa um fundo preto puro e desativa a skin do console para economizar bateria em telas OLED</string>
     <string name="decrypt_rom_title">ROM criptografada</string>
     <string name="decrypt_rom_description">Esta ROM de DSi usa criptografia Modcrypt. Descriptografe-a para permitir a reprodução direta.</string>
@@ -1497,7 +1497,7 @@ Importá-los para o STORM 3DS?</string>
     <string name="video_ds_lcd_grid_ds_lite">DS Lite pixel matrix</string>
     <string name="video_ds_lcd_grid_dsi_xl">DSi XL RGB subpixel LCD</string>
     <string name="video_low_battery_saver_title" formatted="false">Economia automática de bateria (&lt; 20%)</string>
-    <string name="video_low_battery_saver_summary" formatted="false">Automatically lower resolution scale to 1x-2x and disable SSAO when battery drops below 20%</string>
+    <string name="video_low_battery_saver_summary" formatted="false">Reduz automaticamente a resolução para 1x-2x e desativa SSAO quando a bateria cai abaixo de 20%</string>
     <string name="video_low_battery_activated_toast" formatted="false">Low battery (&lt; 20%): resolution scaled down and SSAO paused</string>
     <string name="video_low_battery_restored_toast">Power restored: graphics settings resumed</string>
     <string name="mic_vu_meter_title">Teste de nível do microfone</string>

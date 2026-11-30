@@ -171,7 +171,7 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # AMD FSR 1 / FSR 3 upscaling and frame generation
 # fsr_mode: 0 (default): Off, 1: FSR 1 (EASU+RCAS), 2: FSR 3 (Temporal+RCAS)
 )") DECLARE_KEY(fsr_mode) BOOST_HANA_STRING(R"(
-# fsr_quality_preset: 0: Ultra Quality, 1 (default): Quality, 2: Balanced, 3: Performance, 4: Native
+# fsr_quality_preset: 0: Ultra Quality, 1 (default): Quality, 2: Balanced, 3: Performance, 4: Custom
 )") DECLARE_KEY(fsr_quality_preset) BOOST_HANA_STRING(R"(
 # fsr_sharpness: 0..100 (default 50)
 )") DECLARE_KEY(fsr_sharpness) BOOST_HANA_STRING(R"(

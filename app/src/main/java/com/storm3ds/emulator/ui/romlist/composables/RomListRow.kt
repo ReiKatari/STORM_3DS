@@ -51,7 +51,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.domain.model.rom.Rom
+import com.storm3ds.emulator.domain.model.rom.RomModTagExtractor
 import com.storm3ds.emulator.ui.common.StormColorPill
+import com.storm3ds.emulator.ui.common.StormCoverModPill
 import com.storm3ds.emulator.ui.common.StormCoverPlatformPill
 import com.storm3ds.emulator.ui.common.rememberStormPillPalette
 import com.storm3ds.emulator.ui.common.resolveRomVersionLabel
@@ -137,13 +139,16 @@ fun RomListRow(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-        // 1. Column 1: Box Art with fixed-position badges (STORM DS / STORM SWITCH cover badge layout)
+        // 1. Column 1: Box Art with fixed-position badges (STORM DS cover badge layout)
         val pills = rememberStormPillPalette()
         val platformText = romPlatformLabel(rom)
         val isSecondaryPlatform = platformText != "3DS"
+        val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
+            RomModTagExtractor.primaryModTag(rom)
+        }
         Box(
             modifier = Modifier
-                .width(54.dp)
+                .width(64.dp)
                 .aspectRatio(DsBoxArtAspectRatio)
                 .clip(RoundedCornerShape(7.dp)),
         ) {
@@ -179,26 +184,18 @@ fun RomListRow(
                     )
                 }
             }
-            if (showAchievementBadge) {
-                Box(
+            if (modLabel != null) {
+                StormCoverModPill(
+                    text = modLabel,
+                    compact = true,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(2.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(Color.Black.copy(alpha = 0.70f))
-                        .padding(horizontal = 2.5.dp, vertical = 1.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.EmojiEvents,
-                        contentDescription = null,
-                        tint = WatermelonColors.gold,
-                        modifier = Modifier.size(9.5.dp),
-                    )
-                }
+                        .align(Alignment.BottomStart)
+                        .padding(start = 2.dp, end = 2.dp, bottom = 2.dp),
+                )
             }
         }
 
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(10.dp))
 
         // 2. Column 2: Title (up to 3 lines) & Developer/Subtitle
         Column(modifier = Modifier.weight(1f)) {
@@ -228,7 +225,7 @@ fun RomListRow(
             }
         }
 
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
 
         // 3. Column 3: STORM DS Color-Coded Pills (Version + RA, Region, Playtime)
         val regionBadge = resolveRomRegionBadge(rom)

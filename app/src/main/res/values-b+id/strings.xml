@@ -1290,9 +1290,9 @@ Impor ke STORM 3DS?</string>
     <string name="cheats_download_online">Unduh basis data cheat</string>
     <string name="cheats_download_online_summary">Unduh basis data cheat terbaru (usrcheat.dat) dari repositori online</string>
     <string name="cheats_download_success">Basis data cheat berhasil diperbarui</string>
-    <string name="video_ai_upscale_title">AI-Upscale 2D Sprites (Anime4K / NPU)</string>
+    <string name="video_ai_upscale_title">Peningkatan skala AI sprite 2D (Anime4K / NPU)</string>
     <string name="video_ai_upscale_summary">Penskalaan jaringan saraf waktu nyata dan penghalusan tepi untuk sprite 2D dan font</string>
-    <string name="video_ai_upscale_scale_title">AI Upscale Resolution</string>
+    <string name="video_ai_upscale_scale_title">Resolusi peningkatan skala AI</string>
     <string name="video_hd_textures_title">HD Texture Packs Loader</string>
     <string name="video_hd_textures_summary">Muat otomatis tekstur HD/4K kustom dari textures/&lt;GameID&gt;/</string>
     <string name="input_gyro_aiming_title">Bidik giroskop</string>
@@ -1324,7 +1324,7 @@ Impor ke STORM 3DS?</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
     <string name="video_console_skin_summary">Casing autentik Nintendo 3DS / New 3DS XL / 2DS dengan indikator LED</string>
     <string name="video_console_skin_type_title">Model dan warna konsol</string>
-    <string name="video_oled_battery_saver_title">Smart OLED Battery Saver</string>
+    <string name="video_oled_battery_saver_title">Penghemat baterai OLED pintar</string>
     <string name="video_oled_battery_saver_summary">Menggunakan latar belakang hitam murni dan menonaktifkan skin konsol untuk menghemat daya pada layar OLED</string>
     <string name="decrypt_rom_title">ROM terenkripsi</string>
     <string name="decrypt_rom_description">ROM DSi ini menggunakan enkripsi Modcrypt. Dekripsi untuk mengaktifkan pemutaran langsung.</string>
@@ -1534,7 +1534,7 @@ Impor ke STORM 3DS?</string>
     <string name="video_ds_lcd_grid_ds_lite">DS Lite pixel matrix</string>
     <string name="video_ds_lcd_grid_dsi_xl">DSi XL RGB subpixel LCD</string>
     <string name="video_low_battery_saver_title" formatted="false">Hemat daya otomatis baterai lemah (&lt; 20%)</string>
-    <string name="video_low_battery_saver_summary" formatted="false">Automatically lower resolution scale to 1x-2x and disable SSAO when battery drops below 20%</string>
+    <string name="video_low_battery_saver_summary" formatted="false">Menurunkan skala resolusi ke 1x-2x dan menonaktifkan SSAO secara otomatis saat baterai di bawah 20%</string>
     <string name="video_low_battery_activated_toast" formatted="false">Low battery (&lt; 20%): resolution scaled down and SSAO paused</string>
     <string name="video_low_battery_restored_toast">Power restored: graphics settings resumed</string>
     <string name="mic_vu_meter_title">Uji level mikrofon langsung</string>

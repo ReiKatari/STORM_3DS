@@ -119,9 +119,9 @@
     </string-array>
     <string-array name="jit_perf_mode_options">
         <item>Preciso (seguro)</item>
-        <item>Rápido (recomendado)</item>
-        <item>Turbo (aparelhos fracos/antigos)</item>
-        <item>Auto-adaptativo (por dispositivo e bateria)</item>
+        <item>Rápido (equilibrado)</item>
+        <item>Turbo (aparelhos fracos e antigos)</item>
+        <item>Compilador STORM (Máximo - recomendado)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Rápido / Recomendado)</item>

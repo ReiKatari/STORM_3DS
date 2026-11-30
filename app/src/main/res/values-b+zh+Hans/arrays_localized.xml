@@ -68,10 +68,10 @@
         <item>🕊️ 女神 / 天使帕露蒂娜（神圣清澈）</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>精确模式 (安全)</item>
-        <item>快速模式 (推荐)</item>
-        <item>极速模式 (适合老旧/低配设备)</item>
-        <item>自适应 (根据设备与电量)</item>
+        <item>精确 (安全)</item>
+        <item>快速 (平衡)</item>
+        <item>极速 (老旧与低配设备)</item>
+        <item>STORM 编译器 (最高性能 - 推荐)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (快速 / 推荐)</item>

@@ -448,22 +448,22 @@
          <widget class="QComboBox" name="fsr_quality_combobox">
           <item>
            <property name="text">
-            <string>Ultra Quality</string>
+            <string>Ultra Quality (25% sharpness)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Quality</string>
+            <string>Quality (50% sharpness)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Balanced</string>
+            <string>Balanced (65% sharpness)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Performance</string>
+            <string>Performance (80% sharpness)</string>
            </property>
           </item>
           <item>
@@ -480,7 +480,7 @@
         <item>
          <widget class="QLabel" name="fsr_sharpness_label">
           <property name="text">
-           <string>FSR RCAS Sharpness</string>
+           <string>FSR RCAS Sharpness (%)</string>
           </property>
          </widget>
         </item>
@@ -518,7 +518,7 @@
          <string>Optical-flow intermediate frame interpolation for 120 Hz monitors (adds ~16.7 ms input latency)</string>
         </property>
         <property name="text">
-         <string>Frame Generation (60 -&gt; 120 FPS, +16.7 ms latency)</string>
+         <string>Frame Generation (60 -&gt; 120 FPS)</string>
         </property>
        </widget>
       </item>

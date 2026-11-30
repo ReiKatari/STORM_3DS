@@ -132,6 +132,7 @@ fun RomBrowserScreen(
     onRomLongPress: (Rom) -> Unit,
     onRomConfigClick: (Rom) -> Unit,
     onFilterSelected: (RomFilter) -> Unit,
+    onModFilterSelected: (com.storm3ds.emulator.domain.model.RomModFilter) -> Unit = {},
     onSortSelected: (SortingMode) -> Unit,
     onNavigateUp: () -> Unit,
     onRefresh: () -> Unit,
@@ -309,14 +310,18 @@ fun RomBrowserScreen(
     val showAlphabetBar = (state.alphabetIndex.isNotEmpty() || hasFolders) && state.sortingMode == SortingMode.ALPHABETICALLY
 
     val isAtLibraryTop = state.isAtVirtualRoot || !state.canNavigateUp
-    val showContinueShelf = isAtLibraryTop && !state.isSearchActive && state.filter == RomFilter.ALL && state.continuePlaying.isNotEmpty()
+    val showContinueShelf = isAtLibraryTop &&
+        !state.isSearchActive &&
+        state.filter == RomFilter.ALL &&
+        state.modFilter == com.storm3ds.emulator.domain.model.RomModFilter.NONE &&
+        state.continuePlaying.isNotEmpty()
     val showSectionHeader = !state.isSearchActive
 
     val gridLeadingItems = if (hasFolders) 1 else 0
     val listLeadingItems = 0
 
     // Changing filter, folder, search or sorting always starts again from the first game.
-    LaunchedEffect(state.filter, state.breadcrumbs, state.isSearchActive, state.sortingMode, state.sortingOrder) {
+    LaunchedEffect(state.filter, state.modFilter, state.breadcrumbs, state.isSearchActive, state.sortingMode, state.sortingOrder) {
         focusedEntryIndex = -1
         userHasScrolledManually = false
         pinToTop = true
@@ -455,14 +460,6 @@ fun RomBrowserScreen(
                     onReportProblem = onReportProblem,
                 )
 
-                if (scanningStatus == RomScanningStatus.SCANNING) {
-                    LinearProgressIndicator(
-                        color = colors.green,
-                        backgroundColor = colors.surface2,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
                 if (!state.isSearchActive && sgwUpdatesByUri.isNotEmpty()) {
                     var sgwBannerDismissed by rememberSaveable(sgwUpdatesByUri.size) { mutableStateOf(false) }
                     if (!sgwBannerDismissed) {
@@ -504,6 +501,14 @@ fun RomBrowserScreen(
                             }
                         }
                     }
+                }
+
+                if (scanningStatus == RomScanningStatus.SCANNING) {
+                    LinearProgressIndicator(
+                        color = colors.green,
+                        backgroundColor = colors.surface2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
 
                 BreadcrumbBar(
@@ -580,8 +585,17 @@ fun RomBrowserScreen(
                         ) {
                             FilterChipsRow(
                                 selected = state.filter,
+                                hasActiveModFilter = state.modFilter != com.storm3ds.emulator.domain.model.RomModFilter.NONE,
                                 onFilterSelected = onFilterSelected,
                             )
+                            if (state.availableModOptions.isNotEmpty()) {
+                                ModFilterChipsRow(
+                                    selected = state.modFilter,
+                                    totalModCount = state.totalModRomsCount,
+                                    options = state.availableModOptions,
+                                    onModFilterSelected = onModFilterSelected,
+                                )
+                            }
                             if (showSectionHeader) {
                                 val romsCount = state.entries.drop(folderCount).size
                                 LibrarySectionHeader(
@@ -606,7 +620,7 @@ fun RomBrowserScreen(
                             ) {
                                 if (state.entries.isEmpty()) {
                                     Column(modifier = Modifier.fillMaxSize()) {
-                                        EmptyState(filter = state.filter, isScanning = isEffectivelyRefreshing)
+                                        EmptyState(filter = state.filter, modFilter = state.modFilter, isScanning = isEffectivelyRefreshing)
                                     }
                                 } else {
                                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -703,8 +717,17 @@ fun RomBrowserScreen(
                     ) {
                         FilterChipsRow(
                             selected = state.filter,
+                            hasActiveModFilter = state.modFilter != com.storm3ds.emulator.domain.model.RomModFilter.NONE,
                             onFilterSelected = onFilterSelected,
                         )
+                        if (state.availableModOptions.isNotEmpty()) {
+                            ModFilterChipsRow(
+                                selected = state.modFilter,
+                                totalModCount = state.totalModRomsCount,
+                                options = state.availableModOptions,
+                                onModFilterSelected = onModFilterSelected,
+                            )
+                        }
                         if (showContinueShelf) {
                             ContinuePlayingShelf(
                                 roms = state.continuePlaying,
@@ -745,7 +768,7 @@ fun RomBrowserScreen(
                     ) {
                         if (state.entries.isEmpty() && !showContinueShelf) {
                             Column(modifier = Modifier.fillMaxSize()) {
-                                EmptyState(filter = state.filter, isScanning = isEffectivelyRefreshing)
+                                EmptyState(filter = state.filter, modFilter = state.modFilter, isScanning = isEffectivelyRefreshing)
                             }
                         } else {
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -1253,7 +1276,11 @@ private fun letterForIndex(alphabetIndex: Map<Char, Int>, currentIndex: Int): Ch
 }
 
 @Composable
-private fun EmptyState(filter: RomFilter, isScanning: Boolean = false) {
+private fun EmptyState(
+    filter: RomFilter,
+    modFilter: com.storm3ds.emulator.domain.model.RomModFilter = com.storm3ds.emulator.domain.model.RomModFilter.NONE,
+    isScanning: Boolean = false,
+) {
     val colors = watermelon
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         if (isScanning) {
@@ -1261,16 +1288,21 @@ private fun EmptyState(filter: RomFilter, isScanning: Boolean = false) {
                 color = colors.red,
             )
         } else {
-            val msg = when (filter) {
-                RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
-                RomFilter.WITH_RETRO_ACHIEVEMENTS -> stringResource(R.string.rom_filter_retro_achievements_empty)
-                RomFilter.DS_ONLY,
-                RomFilter.DSI_ENHANCED_ONLY,
-                RomFilter.DSIWARE_ONLY,
-                RomFilter.ALL -> stringResource(R.string.no_roms_found)
-                RomFilter.RECENTLY_PLAYED,
-                RomFilter.UNPLAYED,
-                RomFilter.HAS_SAVES -> stringResource(R.string.no_roms_found)
+            val msg = if (modFilter != com.storm3ds.emulator.domain.model.RomModFilter.NONE) {
+                stringResource(R.string.rom_filter_mod_empty)
+            } else {
+                when (filter) {
+                    RomFilter.ALL -> stringResource(R.string.no_roms_found)
+                    RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
+                    RomFilter.THREEDS_ONLY -> stringResource(R.string.rom_filter_3ds_empty)
+                    RomFilter.NEW_THREEDS_ONLY -> stringResource(R.string.rom_filter_new_3ds_empty)
+                    RomFilter.CIA_ONLY -> stringResource(R.string.rom_filter_cia_empty)
+                    RomFilter.HOMEBREW_ONLY -> stringResource(R.string.rom_filter_homebrew_empty)
+                    RomFilter.WITH_RETRO_ACHIEVEMENTS -> stringResource(R.string.rom_filter_retro_achievements_empty)
+                    RomFilter.RECENTLY_PLAYED,
+                    RomFilter.UNPLAYED,
+                    RomFilter.HAS_SAVES -> stringResource(R.string.no_roms_found)
+                }
             }
             Text(
                 text = msg,

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rom_filter_mods_all">Todos os MODs</string>
+    <string name="rom_filter_mod_empty">Nenhum jogo encontrado para o filtro MOD selecionado.</string>
+    <string name="rom_filter_3ds">Nintendo 3DS</string>
+    <string name="rom_filter_new_3ds">New Nintendo 3DS</string>
+    <string name="rom_filter_cia">3DS CIA</string>
+    <string name="rom_filter_homebrew">3DS HB</string>
+    <string name="rom_filter_3ds_empty">Nenhum jogo de Nintendo 3DS encontrado</string>
+    <string name="rom_filter_new_3ds_empty">Nenhum jogo de New Nintendo 3DS encontrado</string>
+    <string name="rom_filter_cia_empty">Nenhum pacote 3DS CIA encontrado</string>
+    <string name="rom_filter_homebrew_empty">Nenhum aplicativo 3DS Homebrew encontrado</string>
+</resources>

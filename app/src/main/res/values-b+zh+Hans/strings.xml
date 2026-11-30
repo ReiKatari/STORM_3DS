@@ -1282,9 +1282,9 @@
     <string name="cheats_download_online">在线下载金手指数据库</string>
     <string name="cheats_download_online_summary">从在线仓库自动下载最新的金手指数据库 (usrcheat.dat)</string>
     <string name="cheats_download_success">金手指数据库更新成功</string>
-    <string name="video_ai_upscale_title">AI-Upscale 2D Sprites (Anime4K / NPU)</string>
+    <string name="video_ai_upscale_title">2D 精灵 AI 超分辨率 (Anime4K / NPU)</string>
     <string name="video_ai_upscale_summary">针对 2D 精灵与字体的实时神经网络超分辨率放大与边缘平滑</string>
-    <string name="video_ai_upscale_scale_title">AI Upscale Resolution</string>
+    <string name="video_ai_upscale_scale_title">AI 超分辨率倍率</string>
     <string name="video_hd_textures_title">HD Texture Packs Loader</string>
     <string name="video_hd_textures_summary">自动从 textures/&lt;GameID&gt;/ 加载自定义 HD/4K 纹理包</string>
     <string name="input_gyro_aiming_title">陀螺仪瞄准</string>
@@ -1295,7 +1295,7 @@
     <string name="video_console_skin_title">3D Animated Console Skin</string>
     <string name="video_console_skin_summary">逼真的 Nintendo 3DS / New 3DS XL / 2DS 机身边框与状态指示灯</string>
     <string name="video_console_skin_type_title">掌机型号与外观颜色</string>
-    <string name="video_oled_battery_saver_title">Smart OLED Battery Saver</string>
+    <string name="video_oled_battery_saver_title">智能 OLED 省电模式</string>
     <string name="video_oled_battery_saver_summary">使用纯黑背景并禁用掌机外观边框，以在 OLED 屏幕上节省电量</string>
     <string name="decrypt_rom_title">ROM 已加密</string>
     <string name="decrypt_rom_description">此 DSi ROM 使用了 Modcrypt 加密。请将其解密以启用直接游玩。</string>

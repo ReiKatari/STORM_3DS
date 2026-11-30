@@ -87,9 +87,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.Coil
 import coil.ImageLoader
 import coil.compose.AsyncImage
+import coil.request.CachePolicy
 import coil.request.ImageRequest
+import coil.size.Precision
 import com.storm3ds.emulator.BuildConfig
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.ui.common.StormColorPill
@@ -171,13 +174,14 @@ fun SgwStoreScreen(
     val context = LocalContext.current
 
     val sgwImageLoader = remember(context, imageHttpClient) {
-        ImageLoader.Builder(context)
+        Coil.imageLoader(context).newBuilder()
             .apply {
                 if (imageHttpClient != null) {
                     okHttpClient(imageHttpClient)
                 }
             }
-            .crossfade(true)
+            .allowRgb565(true)
+            .crossfade(120)
             .build()
     }
 
@@ -273,6 +277,22 @@ fun SgwStoreScreen(
                     val status = state.entryStatusByKey[item.key] ?: SgwEntryInstallStatus.NOT_INSTALLED
                     SgwSelectedItem.Catalog(item, status, state.updateByItemKey[item.key])
                 }
+        }
+    }
+
+    LaunchedEffect(sortedCatalogItems, boxArtIndexReady) {
+        for (entry in sortedCatalogItems.take(12)) {
+            val topUrl = resolveCoverCandidates(entry).firstOrNull() ?: continue
+            sgwImageLoader.enqueue(
+                ImageRequest.Builder(context)
+                    .data(topUrl)
+                    .size(256, 256)
+                    .precision(Precision.INEXACT)
+                    .allowRgb565(true)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .build(),
+            )
         }
     }
 
@@ -1067,7 +1087,9 @@ private fun SgwGameCard(
     val cleanVersion = (entry.gameVersion ?: entry.version)
         .let(SgwApiClient::stripVersionPrefix)
         .ifBlank { "1.0" }
-    val cleanTransVer = entry.effectiveTranslationVersion.let(SgwApiClient::stripVersionPrefix)
+    val rawTransVer = entry.effectiveTranslationVersion.let(SgwApiClient::stripVersionPrefix)
+    val isTranslatedEntry = entry.hasTranslation || entry.hasRussian || entry.isStormTeam
+    val cleanTransVer = if (rawTransVer.isNotBlank()) rawTransVer else if (isTranslatedEntry) "1.0" else ""
     val localVerClean = updateCandidate?.currentVersion?.let(SgwApiClient::stripVersionPrefix)?.ifBlank { null }
     val remoteVerClean = entry.effectiveVersion.ifBlank { "1.0" }
 
@@ -1385,7 +1407,9 @@ private fun SgwSelectedDetailsCard(
     val cleanVersion = (entry.gameVersion ?: entry.version)
         .let(SgwApiClient::stripVersionPrefix)
         .ifBlank { "1.0" }
-    val cleanTransVer = entry.effectiveTranslationVersion.let(SgwApiClient::stripVersionPrefix)
+    val rawTransVer = entry.effectiveTranslationVersion.let(SgwApiClient::stripVersionPrefix)
+    val isTranslatedEntry = entry.hasTranslation || entry.hasRussian || entry.isStormTeam
+    val cleanTransVer = if (rawTransVer.isNotBlank()) rawTransVer else if (isTranslatedEntry) "1.0" else ""
     val copyTarget = entry.serialId.takeIf { it.isNotBlank() }
         ?: entry.codeName.takeIf { it.isNotBlank() }
 
@@ -1966,16 +1990,12 @@ private fun SgwEntryCoverBox(
     var candidateIndex by remember(entry.gameId, entry.platform, entry.coverUrl, entry.regions, entry.serialId) {
         mutableIntStateOf(0)
     }
-    var imageLoaded by remember(entry.gameId, entry.platform, entry.coverUrl, entry.regions, entry.serialId) {
-        mutableStateOf(false)
-    }
 
     LaunchedEffect(entry.gameId, entry.platform, entry.coverUrl, entry.regions, entry.serialId, boxArtIndexReady) {
         val resolved = resolveCoverCandidates(entry).filter { it.isNotBlank() }.distinct()
         if (resolved != candidates && resolved.isNotEmpty()) {
             candidates = resolved
             candidateIndex = 0
-            imageLoaded = false
         }
     }
 
@@ -2004,14 +2024,17 @@ private fun SgwEntryCoverBox(
                     .data(activeUrl)
                     .addHeader("User-Agent", "Mozilla/5.0 STORM_3DS/${BuildConfig.VERSION_NAME}")
                     .addHeader("Accept", "image/*,*/*")
-                    .crossfade(true)
+                    .size(256, 256)
+                    .precision(Precision.INEXACT)
+                    .allowRgb565(true)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .crossfade(120)
                     .build(),
                 imageLoader = imageLoader,
                 contentDescription = entry.title,
                 contentScale = ContentScale.Crop,
-                onSuccess = { imageLoaded = true },
                 onError = {
-                    imageLoaded = false
                     if (candidateIndex + 1 < candidates.size) {
                         candidateIndex += 1
                     }

@@ -218,8 +218,8 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
     <string name="ui_rom_hdr_platform">PLATFORM</string>
     <string name="ui_rom_hdr_format">FORMAT</string>
     <string name="ui_rom_hdr_save_status">SAVE STATUS</string>
-    <string name="ui_rom_hdr_code_copied_fmt">GameCode %1$s copied!</string>
-    <string name="ui_rom_hdr_copy_code">Copy GameCode</string>
+    <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s copied!</string>
+    <string name="ui_rom_hdr_copy_code">Copy Title ID</string>
     <string name="ui_rom_hdr_view_cover">View Cover</string>
     <string name="ui_rom_hdr_cover_btn">Cover</string>
     <string name="ui_ra_pending_count_fmt">⏳ Pending upload: %1$d</string>
@@ -253,7 +253,7 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
     <string name="ui_ctx_set_cover_sub">Set custom cover image</string>
     <string name="ui_ctx_reset_cover_sub">Reset to default cover</string>
     <string name="ui_ctx_group_export">Technical Specs &amp; Export</string>
-    <string name="ui_ctx_specs_sub">GameCode, CRC, size and path</string>
+    <string name="ui_ctx_specs_sub">Title ID, format, size and path</string>
     <string name="ui_tech_hms_hm_fmt">%1$dh %2$dm</string>
     <string name="ui_tech_hms_ms_fmt">%1$dm %2$ds</string>
     <string name="ui_tech_hms_s_fmt">%1$ds</string>

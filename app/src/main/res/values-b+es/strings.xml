@@ -1259,9 +1259,9 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="cheats_download_online">Descargar base de datos de trucos</string>
     <string name="cheats_download_online_summary">Descargar la última base de datos de trucos (usrcheat.dat) desde repositorios en línea</string>
     <string name="cheats_download_success">Base de datos de trucos actualizada correctamente</string>
-    <string name="video_ai_upscale_title">AI-Upscale 2D Sprites (Anime4K / NPU)</string>
+    <string name="video_ai_upscale_title">Escalado IA de sprites 2D (Anime4K / NPU)</string>
     <string name="video_ai_upscale_summary">Escalado por red neuronal en tiempo real y suavizado de bordes para sprites 2D y fuentes</string>
-    <string name="video_ai_upscale_scale_title">AI Upscale Resolution</string>
+    <string name="video_ai_upscale_scale_title">Resolución de escalado IA</string>
     <string name="video_hd_textures_title">HD Texture Packs Loader</string>
     <string name="video_hd_textures_summary">Cargar automáticamente texturas HD/4K personalizadas desde textures/&lt;GameID&gt;/</string>
     <string name="input_gyro_aiming_title">Apuntado con giroscopio</string>
@@ -1293,7 +1293,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
     <string name="video_console_skin_summary">Carcasa auténtica de Nintendo 3DS / New 3DS XL / 2DS con indicadores LED</string>
     <string name="video_console_skin_type_title">Modelo y color de consola</string>
-    <string name="video_oled_battery_saver_title">Smart OLED Battery Saver</string>
+    <string name="video_oled_battery_saver_title">Ahorro inteligente OLED</string>
     <string name="video_oled_battery_saver_summary">Usa un fondo negro puro y desactiva la carcasa de la consola para ahorrar batería en pantallas OLED</string>
     <string name="decrypt_rom_title">ROM cifrada</string>
     <string name="decrypt_rom_description">Esta ROM de DSi usa cifrado Modcrypt. Descífrala para habilitar la reproducción directa.</string>
@@ -1516,7 +1516,7 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="video_ds_lcd_grid_ds_lite">DS Lite pixel matrix</string>
     <string name="video_ds_lcd_grid_dsi_xl">DSi XL RGB subpixel LCD</string>
     <string name="video_low_battery_saver_title" formatted="false">Ahorro automático con batería baja (&lt; 20%)</string>
-    <string name="video_low_battery_saver_summary" formatted="false">Automatically lower resolution scale to 1x-2x and disable SSAO when battery drops below 20%</string>
+    <string name="video_low_battery_saver_summary" formatted="false">Reduce automáticamente la escala a 1x-2x y desactiva SSAO cuando la batería cae por debajo del 20%</string>
     <string name="video_low_battery_activated_toast" formatted="false">Low battery (&lt; 20%): resolution scaled down and SSAO paused</string>
     <string name="video_low_battery_restored_toast">Power restored: graphics settings resumed</string>
     <string name="mic_vu_meter_title">Prueba de nivel de micrófono</string>

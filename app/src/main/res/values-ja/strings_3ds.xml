@@ -267,8 +267,8 @@
     <string name="home_menu_3ds_open_setup">3DSキーと設定</string>
     <string name="pref_3ds_jit_mode_title">STORM コンパイラ最適化プロファイル</string>
     <string name="pref_3ds_low_end_preset_title">低スペック・旧型端末向けに最適化</string>
-    <string name="pref_3ds_low_end_preset_summary">Turbo ARM11 JIT、CPUクロック75%、1x解像度、重複フレームスキップ、右目描画無効、FMVハック、HLE音声を有効化しFPSを最大化します</string>
-    <string name="pref_3ds_low_end_preset_applied">低スペック端末高速モードをオンにしました (1x, Hyper JIT, Linear)</string>
+    <string name="pref_3ds_low_end_preset_summary">1x解像度、STORM コンパイラ (CPU 100%)、リニア補間、右目・低速描画・重複フレームスキップを有効化します</string>
+    <string name="pref_3ds_low_end_preset_applied">低スペック端末高速モードをオンにしました (1x, STORM コンパイラ, リニア)</string>
     <string name="pref_3ds_profile_nand_cat">3DSプロフィール・システムファイル・通信</string>
     <string name="pref_3ds_system_profile_title">Nintendo 3DS システムプロフィール</string>
     <string name="pref_3ds_system_profile_summary">3DSユーザー名、誕生日、ゲームコイン(0-300)、MACアドレスと本体ID</string>
@@ -297,7 +297,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">現在のパス: %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">重複フレームをスキップ</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">30 FPSタイトルでGPUの描画負荷を軽減し、低スペック端末での動作を安定させます</string>
-    <string name="v794_video_preset_weak_devices">低スペック・旧型端末 (Turbo JIT, 1x)</string>
+    <string name="v794_video_preset_weak_devices">低スペック・旧型端末 (STORM コンパイラ, 1x)</string>
     <string name="input_group_face_dpad">アクションボタンと十字キー</string>
     <string name="input_group_shoulders_system">ショルダーと3DSシステムボタン</string>
     <string name="input_3ds_analog_sticks_title">スライドパッドとCスティック</string>
@@ -479,8 +479,8 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_streetpass_title">ローカル通信 &amp; すれちがい通信 (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">有効なCECDメールボックス数: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">ユーザーディレクトリに %1$s を保存しました</string>
-        <string name="pref_3ds_low_end_preset_summary_on">オン: 1x解像度・Hyper JIT (CPU 100%)・リニア文字補間・右目と低速描画をスキップ</string>
-    <string name="pref_3ds_low_end_preset_summary_off">オフ: タップして高速モードを有効化 (1x・Hyper JIT・リニア補間)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">オン: 1x解像度・STORM コンパイラ (CPU 100%)・リニア補間・右目と低速描画/重複フレームをスキップ</string>
+    <string name="pref_3ds_low_end_preset_summary_off">オフ: タップして高速モードを有効化 (1x・STORM コンパイラ・リニア補間)</string>
     <string name="pref_3ds_low_end_preset_disabled">低スペック端末高速モードをオフにし、元の設定に戻しました</string>
     <string name="layout_custom_touch_title">画面の手動調整 (指操作)</string>
     <string name="layout_custom_touch_summary">上下2画面の位置と大きさを指でドラッグ・拡大縮小して自由に調整します</string>

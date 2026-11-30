@@ -267,8 +267,8 @@
     <string name="home_menu_3ds_open_setup">3DS-Schlüssel &amp; Setup</string>
     <string name="pref_3ds_jit_mode_title">STORM-Compiler-Optimierungsprofil</string>
     <string name="pref_3ds_low_end_preset_title">Für schwache &amp; ältere Geräte optimieren</string>
-    <string name="pref_3ds_low_end_preset_summary">Aktiviert Turbo ARM11 JIT, 75% CPU-Takt, 1x Auflösung, Frame-Skip, Rechtes-Auge-Skip, FMV-Hack &amp; HLE-Audio für maximale FPS</string>
-    <string name="pref_3ds_low_end_preset_applied">Modus fuer schwache Geraete AKTIVIERT (1x, Hyper-JIT, Linear)</string>
+    <string name="pref_3ds_low_end_preset_summary">Aktiviert 1x Auflösung, STORM-Compiler (100% CPU), lineare Filterung sowie Skip für rechtes Auge, Slow-Draw &amp; doppelte Frames</string>
+    <string name="pref_3ds_low_end_preset_applied">Modus für schwache Geräte AKTIVIERT (1x, STORM-Compiler, Linear)</string>
     <string name="pref_3ds_profile_nand_cat">3DS-Profil, Systemdateien &amp; Online</string>
     <string name="pref_3ds_system_profile_title">Nintendo 3DS-Systemprofil</string>
     <string name="pref_3ds_system_profile_summary">3DS-Nutzername, Geburtstag, Spielmünzen (0-300), MAC-Adresse &amp; Konsolen-ID</string>
@@ -297,7 +297,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">Aktiver Pfad: %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">Doppelte Bilder überspringen</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Reduziert die GPU-Last bei 30-FPS-Spielen auf schwächeren Geräten</string>
-    <string name="v794_video_preset_weak_devices">Schwache &amp; alte Geräte (Turbo JIT, 1x)</string>
+    <string name="v794_video_preset_weak_devices">Schwache &amp; alte Geräte (STORM-Compiler, 1x)</string>
     <string name="input_group_face_dpad">Aktionstasten &amp; Steuerkreuz</string>
     <string name="input_group_shoulders_system">Schultertasten &amp; 3DS-Systemtasten</string>
     <string name="input_3ds_analog_sticks_title">Schiebepad &amp; C-Stick</string>
@@ -479,8 +479,8 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_streetpass_title">Lokales WLAN &amp; StreetPass (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">Aktive CECD-Postfächer: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">%1$s im Benutzerordner gespeichert</string>
-        <string name="pref_3ds_low_end_preset_summary_on">AKTIVIERT: 1x Aufloesung, Hyper-JIT (100% CPU), lineare Textfilterung, Rechtes-Auge- &amp; Slow-Draw-Skip</string>
-    <string name="pref_3ds_low_end_preset_summary_off">DEAKTIVIERT: tippen fuer Leistungsmodus (1x, Hyper-JIT, linearer Filter, 2D-Optimierung)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">AKTIVIERT: 1x Auflösung, STORM-Compiler (100% CPU), lineare Filterung, Skip für rechtes Auge, Slow-Draw &amp; Duplikate</string>
+    <string name="pref_3ds_low_end_preset_summary_off">DEAKTIVIERT: tippen für Leistungsmodus (1x, STORM-Compiler, lineare Filterung)</string>
     <string name="pref_3ds_low_end_preset_disabled">Modus fuer schwache Geraete DEAKTIVIERT, vorherige Werte wiederhergestellt</string>
     <string name="layout_custom_touch_title">Manuelle Bildschirmanpassung</string>
     <string name="layout_custom_touch_summary">Beide 3DS-Bildschirme direkt per Finger verschieben und stufenlos skalieren</string>

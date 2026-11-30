@@ -32,11 +32,13 @@ import com.storm3ds.emulator.common.DirectoryAccessValidator
 import com.storm3ds.emulator.common.Permission
 import com.storm3ds.emulator.common.UriPermissionManager
 import com.storm3ds.emulator.domain.model.RomFilter
+import com.storm3ds.emulator.domain.model.RomModFilter
 import com.storm3ds.emulator.domain.model.RomViewMode
 import com.storm3ds.emulator.domain.model.SortingMode
 import com.storm3ds.emulator.domain.model.SortingOrder
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.domain.model.rom.RomDirectoryScanStatus
+import com.storm3ds.emulator.domain.model.rom.RomModTagExtractor
 import com.storm3ds.emulator.domain.repositories.RetroAchievementsRepository
 import com.storm3ds.emulator.domain.repositories.RomsRepository
 import com.storm3ds.emulator.domain.repositories.SettingsRepository
@@ -168,6 +170,7 @@ class RomListViewModel @Inject constructor(
     private val _sortingMode = MutableStateFlow(settingsRepository.getRomSortingMode())
     private val _sortingOrder = MutableStateFlow(settingsRepository.getRomSortingOrder())
     private val _filter = MutableStateFlow(RomFilter.ALL)
+    private val _modFilter = MutableStateFlow<RomModFilter>(RomModFilter.NONE)
 
     val viewMode: StateFlow<RomViewMode> = settingsRepository.observeRomViewMode()
         .stateIn(viewModelScope, SharingStarted.Eagerly, settingsRepository.getRomViewMode())
@@ -283,7 +286,12 @@ class RomListViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            romsRepository.getRoms().collect { romList ->
+            combine(
+                romsRepository.getRoms(),
+                RomDisplayNameManager.modeFlow,
+            ) { romList, _ ->
+                romList
+            }.collect { romList ->
                 val romsWithDocIds = withContext(Dispatchers.Default) {
                     romList.map { rom ->
                         val parentDocId = rom.parentTreeUri?.let { uri ->
@@ -314,7 +322,8 @@ class RomListViewModel @Inject constructor(
             romsWithParents,
             _sortingMode,
             _sortingOrder,
-        ) { roms, mode, order ->
+            RomDisplayNameManager.modeFlow,
+        ) { roms, mode, order, _ ->
             withContext(Dispatchers.Default) {
                 Triple(sortRoms(roms, mode, order), mode, order)
             }
@@ -336,6 +345,7 @@ class RomListViewModel @Inject constructor(
                 _romsWithSavesUris,
                 QuickResumeStore.quickSaveTimestampsFlow,
                 confirmedAchievementHashes,
+                _modFilter,
             ) { values: Array<Any?> ->
                 @Suppress("UNCHECKED_CAST")
                 val sortedTriple = values[0] as Triple<List<RomWithParent>, SortingMode, SortingOrder>
@@ -354,6 +364,7 @@ class RomListViewModel @Inject constructor(
                     sortingMode = sortedTriple.second,
                     sortingOrder = values[5] as SortingOrder,
                     filter = values[3] as RomFilter,
+                    modFilter = values[9] as RomModFilter,
                     viewMode = values[4] as RomViewMode,
                     romsWithSavesUris = romsWithSaves,
                     quickSaveTimestamps = quickSaveTimestamps,
@@ -439,20 +450,28 @@ class RomListViewModel @Inject constructor(
 
     fun setFilter(filter: RomFilter) {
         _filter.value = filter
+        if (filter == RomFilter.ALL) {
+            _modFilter.value = RomModFilter.NONE
+        }
+    }
+
+    fun toggleModFilter(modFilter: RomModFilter) {
+        _modFilter.value = if (_modFilter.value == modFilter) {
+            RomModFilter.NONE
+        } else {
+            modFilter
+        }
     }
 
     fun cycleFilter(forward: Boolean) {
-        val order = arrayOf(
-            RomFilter.ALL,
-            RomFilter.FAVORITES,
-            RomFilter.RECENTLY_PLAYED,
-            RomFilter.UNPLAYED,
-            RomFilter.HAS_SAVES,
-            RomFilter.WITH_RETRO_ACHIEVEMENTS,
-        )
+        val order = RomFilter.entries.toTypedArray()
         val idx = order.indexOf(_filter.value).coerceAtLeast(0)
         val next = if (forward) (idx + 1) % order.size else (idx - 1 + order.size) % order.size
-        _filter.value = order[next]
+        val nextFilter = order[next]
+        _filter.value = nextFilter
+        if (nextFilter == RomFilter.ALL) {
+            _modFilter.value = RomModFilter.NONE
+        }
     }
 
     fun toggleViewMode() {
@@ -491,6 +510,7 @@ class RomListViewModel @Inject constructor(
         sortingMode: SortingMode,
         sortingOrder: SortingOrder,
         filter: RomFilter,
+        modFilter: RomModFilter,
         viewMode: RomViewMode,
         romsWithSavesUris: Set<String>,
         quickSaveTimestamps: Map<String, Long>,
@@ -506,6 +526,30 @@ class RomListViewModel @Inject constructor(
         }
         val quickResumeHasSave = quickResumeTimestamp != null && quickResumeTimestamp > 0L
 
+        val modTagsByRomIdx = ArrayList<List<String>>(sortedRoms.size)
+        val modCounts = LinkedHashMap<String, Int>()
+        var totalModRomsCount = 0
+        for (item in sortedRoms) {
+            val tags = RomModTagExtractor.extractModTags(item.rom)
+            modTagsByRomIdx.add(tags)
+            if (tags.isNotEmpty()) {
+                totalModRomsCount++
+                for (tag in tags) {
+                    modCounts[tag] = (modCounts[tag] ?: 0) + 1
+                }
+            }
+        }
+        val availableModOptions = RomModTagExtractor.sortModFilterOptions(modCounts)
+        val effectiveModFilter = if (
+            modFilter is RomModFilter.SPECIFIC &&
+            sortedRoms.isNotEmpty() &&
+            availableModOptions.none { it.tag.equals(modFilter.tag, ignoreCase = true) }
+        ) {
+            RomModFilter.NONE
+        } else {
+            modFilter
+        }
+
         if (roots.isEmpty()) {
             return@withContext RomBrowserUiState(
                 entries = emptyList(),
@@ -516,6 +560,9 @@ class RomListViewModel @Inject constructor(
                 searchQuery = query,
                 viewMode = viewMode,
                 filter = filter,
+                modFilter = effectiveModFilter,
+                availableModOptions = availableModOptions,
+                totalModRomsCount = totalModRomsCount,
                 sortingMode = sortingMode,
                 sortingOrder = sortingOrder,
                 continuePlaying = continuePlaying,
@@ -526,7 +573,10 @@ class RomListViewModel @Inject constructor(
         }
 
         if (query.isNotEmpty()) {
-            val filtered = filterRoms(sortedRoms, query).filter { matchesFilter(it.rom, filter, romsWithSavesUris, knownRaHashes) }
+            val filtered = filterRoms(sortedRoms, query).filter { item ->
+                matchesFilter(item.rom, filter, romsWithSavesUris, knownRaHashes) &&
+                    RomModTagExtractor.matchesModFilter(RomModTagExtractor.extractModTags(item.rom), effectiveModFilter)
+            }
             val romEntries = filtered.map { RomBrowserEntry.RomItem(it.rom) }
             return@withContext RomBrowserUiState(
                 entries = romEntries,
@@ -537,6 +587,9 @@ class RomListViewModel @Inject constructor(
                 searchQuery = query,
                 viewMode = viewMode,
                 filter = filter,
+                modFilter = effectiveModFilter,
+                availableModOptions = availableModOptions,
+                totalModRomsCount = totalModRomsCount,
                 sortingMode = sortingMode,
                 sortingOrder = sortingOrder,
                 continuePlaying = continuePlaying,
@@ -546,9 +599,15 @@ class RomListViewModel @Inject constructor(
             )
         }
 
-        val entries = sortedRoms
-            .filter { matchesFilter(it.rom, filter, romsWithSavesUris, knownRaHashes) }
-            .map { RomBrowserEntry.RomItem(it.rom) }
+        val entries = ArrayList<RomBrowserEntry>(sortedRoms.size)
+        sortedRoms.forEachIndexed { idx, item ->
+            val tags = modTagsByRomIdx[idx]
+            if (matchesFilter(item.rom, filter, romsWithSavesUris, knownRaHashes) &&
+                RomModTagExtractor.matchesModFilter(tags, effectiveModFilter)
+            ) {
+                entries.add(RomBrowserEntry.RomItem(item.rom))
+            }
+        }
 
         RomBrowserUiState(
             entries = entries,
@@ -559,6 +618,9 @@ class RomListViewModel @Inject constructor(
             searchQuery = query,
             viewMode = viewMode,
             filter = filter,
+            modFilter = effectiveModFilter,
+            availableModOptions = availableModOptions,
+            totalModRomsCount = totalModRomsCount,
             sortingMode = sortingMode,
             sortingOrder = sortingOrder,
             continuePlaying = continuePlaying,
@@ -599,12 +661,14 @@ class RomListViewModel @Inject constructor(
         if (!isRomAllowedByDsiStorage(rom)) {
             return false
         }
+        val label = com.storm3ds.emulator.ui.romlist.composables.romPlatformLabel(rom)
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.DS_ONLY -> !rom.isDsiWareTitle && !rom.isInstalledDsiWareShortcut && !rom.isDsiEnhanced
-            RomFilter.DSI_ENHANCED_ONLY -> rom.isDsiEnhanced
-            RomFilter.DSIWARE_ONLY -> rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut
+            RomFilter.THREEDS_ONLY -> label == "3DS"
+            RomFilter.NEW_THREEDS_ONLY -> label == "N3DS"
+            RomFilter.CIA_ONLY -> label == "3DS CIA"
+            RomFilter.HOMEBREW_ONLY -> label == "3DS HB"
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotBlank() && (rom.retroAchievementsHash in knownRaHashes)
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null
             RomFilter.UNPLAYED -> rom.lastPlayed == null && rom.totalPlayTime.inWholeSeconds <= 0L

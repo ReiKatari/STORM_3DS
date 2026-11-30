@@ -267,8 +267,8 @@
     <string name="home_menu_3ds_open_setup">Kunci &amp; Pengaturan 3DS</string>
     <string name="pref_3ds_jit_mode_title">Profil Kompiler STORM</string>
     <string name="pref_3ds_low_end_preset_title">Optimalkan untuk Perangkat Lama &amp; Lemah</string>
-    <string name="pref_3ds_low_end_preset_summary">Mengaktifkan Turbo ARM11 JIT, clock CPU 75%, resolusi 1x, lewati frame ganda, nonaktifkan mata kanan, hack FMV &amp; audio HLE untuk FPS maksimal</string>
-    <string name="pref_3ds_low_end_preset_applied">Mode perangkat ringan AKTIF (1x, Hyper JIT, filter linear)</string>
+    <string name="pref_3ds_low_end_preset_summary">Mengaktifkan skala 1x, Kompilator STORM (100% CPU), filter linear, lewati mata kanan, slow-draw, dan bingkai ganda untuk perangkat lemah</string>
+    <string name="pref_3ds_low_end_preset_applied">Mode perangkat lemah AKTIF (1x, Kompilator STORM, filter linear)</string>
     <string name="pref_3ds_profile_nand_cat">Profil 3DS, Berkas Sistem &amp; Jaringan</string>
     <string name="pref_3ds_system_profile_title">Profil Sistem Nintendo 3DS</string>
     <string name="pref_3ds_system_profile_summary">Nama 3DS, tanggal lahir, Play Coins (0-300), alamat MAC &amp; ID Konsol</string>
@@ -297,7 +297,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">Jalur aktif: %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">Lewati Frame Duplikat</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Mengurangi beban GPU di game 3DS 30 FPS pada perangkat lebih lambat</string>
-    <string name="v794_video_preset_weak_devices">Perangkat Lama &amp; Lemah (Turbo JIT, 1x)</string>
+    <string name="v794_video_preset_weak_devices">Perangkat Lemah &amp; Lama (Kompilator STORM, 1x)</string>
     <string name="input_group_face_dpad">Tombol Aksi &amp; D-Pad</string>
     <string name="input_group_shoulders_system">Tombol Bahu &amp; Sistem 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad &amp; C-Stick</string>
@@ -479,8 +479,8 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_streetpass_title">Nirkabel Lokal &amp; StreetPass (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">Kotak surat CECD aktif: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">Tersimpan %1$s di direktori pengguna</string>
-        <string name="pref_3ds_low_end_preset_summary_on">AKTIF: skala 1x, Hyper JIT (CPU 100%), filter teks linear, lewati mata kanan &amp; slow-draw</string>
-    <string name="pref_3ds_low_end_preset_summary_off">NONAKTIF: ketuk untuk mengaktifkan mode cepat (1x, Hyper JIT, filter linear)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">AKTIF: skala 1x, Kompilator STORM (100% CPU), filter linear, lewati mata kanan, slow-draw &amp; bingkai ganda</string>
+    <string name="pref_3ds_low_end_preset_summary_off">NONAKTIF: ketuk untuk mengaktifkan mode cepat (1x, Kompilator STORM, filter linear)</string>
     <string name="pref_3ds_low_end_preset_disabled">Mode perangkat ringan NONAKTIF, setelan sebelumnya dipulihkan</string>
     <string name="layout_custom_touch_title">Atur Layar Manual (Jari)</string>
     <string name="layout_custom_touch_summary">Geser dan ubah ukuran kedua layar 3DS secara bebas langsung dengan jari</string>

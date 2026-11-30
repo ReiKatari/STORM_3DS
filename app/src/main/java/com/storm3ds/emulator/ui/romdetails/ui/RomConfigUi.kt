@@ -709,7 +709,7 @@ private fun Content(
             val texFilterLabels = stringArrayResource(R.array.texture_filter_options)
             fun texFilterName(idx: Int): String = texFilterLabels.getOrNull(idx) ?: idx.toString()
             ConfigRow(
-                title = stringResource(R.string.pref_3ds_tex_filter_title),
+                title = stringResource(R.string.pref_3ds_texture_filter_title),
                 value = romConfig.textureFilter?.let { texFilterName(it) }
                     ?: useGlobalWithValue(texFilterName(romConfig.globalTextureFilter)),
                 showDivider = true,
@@ -720,7 +720,7 @@ private fun Content(
                         listOf(null, 0, 1, 2, 3, 4, 5)
                     }
                     textureFilterDialogState.show(
-                        title = context.getString(R.string.pref_3ds_tex_filter_title),
+                        title = context.getString(R.string.pref_3ds_texture_filter_title),
                         items = items,
                         labelOf = { it?.let(::texFilterName) ?: useGlobalWithValue(texFilterName(romConfig.globalTextureFilter)) },
                         selected = romConfig.textureFilter,

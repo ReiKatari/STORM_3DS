@@ -218,8 +218,8 @@
     <string name="ui_rom_hdr_platform">ПЛАТФОРМА</string>
     <string name="ui_rom_hdr_format">ФОРМАТ</string>
     <string name="ui_rom_hdr_save_status">СТАТУС .SAV</string>
-    <string name="ui_rom_hdr_code_copied_fmt">GameCode %1$s скопирован!</string>
-    <string name="ui_rom_hdr_copy_code">Скопировать GameCode</string>
+    <string name="ui_rom_hdr_code_copied_fmt">Идентификатор игры %1$s скопирован!</string>
+    <string name="ui_rom_hdr_copy_code">Скопировать ID игры</string>
     <string name="ui_rom_hdr_view_cover">Открыть обложку</string>
     <string name="ui_rom_hdr_cover_btn">Обложка</string>
     <string name="ui_ra_pending_count_fmt">⏳ Ожидают отправки: %1$d</string>
@@ -253,7 +253,7 @@
     <string name="ui_ctx_set_cover_sub">Установить свою обложку</string>
     <string name="ui_ctx_reset_cover_sub">Вернуть стандартную обложку</string>
     <string name="ui_ctx_group_export">Технический паспорт и экспорт</string>
-    <string name="ui_ctx_specs_sub">GameCode, CRC, размер и путь</string>
+    <string name="ui_ctx_specs_sub">Идентификатор игры, формат, размер и путь</string>
     <string name="ui_tech_hms_hm_fmt">%1$dч %2$dм</string>
     <string name="ui_tech_hms_ms_fmt">%1$dм %2$dс</string>
     <string name="ui_tech_hms_s_fmt">%1$dс</string>

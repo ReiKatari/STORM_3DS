@@ -43,7 +43,7 @@
     <string name="ui_ctx_restore_sav_sub">.sav aus externer Datei wiederherstellen</string>
     <string name="ui_ctx_set_cover_sub">Eigenes Cover-Bild festlegen</string>
     <string name="ui_ctx_share_sav_sub">.sav-Datei teilen oder sichern</string>
-    <string name="ui_ctx_specs_sub">GameCode, CRC, Größe und Pfad</string>
+    <string name="ui_ctx_specs_sub">Title ID, Format, Größe und Pfad</string>
     <string name="ui_hdr_audio">Audiostreams und Mikrofoneinstellungen</string>
     <string name="ui_hdr_default">Optionen und Konfiguration</string>
     <string name="ui_hdr_input">Gamepads, Tastenbelegung und Touch</string>
@@ -175,8 +175,8 @@
     <string name="ui_rom_cheats_title_plain">GATEWAY / 3DS CHEATS</string>
     <string name="ui_rom_cheats_update_db_btn">Cheat-Datenbank aktualisieren</string>
     <string name="ui_rom_cheats_updating">Aktualisiere...</string>
-    <string name="ui_rom_hdr_code_copied_fmt">GameCode %1$s kopiert!</string>
-    <string name="ui_rom_hdr_copy_code">GameCode kopieren</string>
+    <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s kopiert!</string>
+    <string name="ui_rom_hdr_copy_code">Title ID kopieren</string>
     <string name="ui_rom_hdr_cover_btn">Cover</string>
     <string name="ui_rom_hdr_format">FORMAT</string>
     <string name="ui_rom_hdr_platform">PLATTFORM</string>

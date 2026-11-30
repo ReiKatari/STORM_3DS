@@ -82,11 +82,24 @@ fun romGradient(title: String): Brush {
     return Brush.linearGradient(colors = listOf(start, end))
 }
 
+fun isNew3dsRom(rom: Rom): Boolean {
+    if (rom.config.isNew3ds == true) return true
+    val candidates = listOf(rom.fileName, rom.name)
+    return candidates.any { raw ->
+        raw.contains("New Nintendo 3DS", ignoreCase = true) ||
+            raw.contains("New 3DS", ignoreCase = true) ||
+            raw.contains("[N3DS]", ignoreCase = true) ||
+            raw.contains("(N3DS)", ignoreCase = true) ||
+            raw.contains("KTR-", ignoreCase = true)
+    }
+}
+
 fun romPlatformLabel(rom: Rom): String {
     val ext = rom.fileName.substringAfterLast('.', "").lowercase()
     return when {
         ext in setOf("cia", "zcia", "bcia") -> "3DS CIA"
         ext in setOf("3dsx", "elf", "axf", "z3dsx") -> "3DS HB"
+        isNew3dsRom(rom) -> "N3DS"
         else -> "3DS"
     }
 }

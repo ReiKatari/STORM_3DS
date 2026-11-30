@@ -4601,6 +4601,36 @@ class EmulatorActivity : AppCompatActivity() {
                     hasValidRetroArchShaderRoot = menuState.hasValidRetroArchShaderRoot,
                 )
             })
+            if (renderer != VideoRenderer.SOFTWARE) {
+                val fsrModeVal = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+                val fsrModeEntries = resources.getStringArray(R.array.video_fsr_mode_options)
+                val fsrModeLabel = fsrModeEntries.getOrNull(fsrModeVal) ?: getString(R.string.off)
+                add(romSettingsMenuLabel(getString(R.string.pref_3ds_fsr_mode_title), fsrModeLabel) to {
+                    showFsrModeChoiceOverlay()
+                })
+                if (fsrModeVal != 0) {
+                    val fsrQualityVal = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
+                    val fsrQualityEntries = resources.getStringArray(R.array.video_fsr_quality_options)
+                    val fsrQualityLabel = fsrQualityEntries.getOrNull(fsrQualityVal) ?: ""
+                    add(romSettingsMenuLabel(getString(R.string.pref_3ds_fsr_quality_title), fsrQualityLabel) to {
+                        showFsrQualityChoiceOverlay()
+                    })
+                    val fsrSharpnessVal = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+                    add(romSettingsMenuLabel(getString(R.string.pref_3ds_fsr_sharpness_title), "$fsrSharpnessVal%") to {
+                        showFsrSharpnessChoiceOverlay()
+                    })
+                }
+                if (renderer == VideoRenderer.VULKAN) {
+                    val frameGenEnabled = prefs.getBoolean("video_frame_generation", false)
+                    val frameGenLabel = getString(if (frameGenEnabled) R.string.on else R.string.off)
+                    add(romSettingsMenuLabel(getString(R.string.pref_3ds_frame_gen_title), frameGenLabel) to {
+                        val nextEnabled = !prefs.getBoolean("video_frame_generation", false)
+                        prefs.edit().putBoolean("video_frame_generation", nextEnabled).apply()
+                        pushFsrSettingsToNativeFromMenu(prefs)
+                        handler.post { refreshRomSettingsMenuIfOpen() }
+                    })
+                }
+            }
             if (menuState.showRetroArchSettings) {
                 add(romSettingsMenuLabel(getString(R.string.video_retroarch_shader_preset_title), menuState.retroArchPresetPathValue) to {
                     showRomRetroArchPresetPathDialog(
@@ -4742,6 +4772,107 @@ class EmulatorActivity : AppCompatActivity() {
                     baseInternalResolutionScale = scale
                     viewModel.updateRuntimeResolutionScaling(scale)
                     setupResolutionHud()
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            ),
+        )
+    }
+
+    private fun pushFsrSettingsToNativeFromMenu(prefs: android.content.SharedPreferences) {
+        val fsrMode = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
+        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+        val frameGen = prefs.getBoolean("video_frame_generation", false)
+        runCatching {
+            com.storm3ds.emulator.NativeCoreLoader.load()
+            com.storm3ds.emulator.nativebridge.NativeLibrary.setFsrSettingsNative(
+                fsrMode,
+                fsrQuality,
+                fsrSharpness,
+                frameGen,
+            )
+        }
+    }
+
+    private fun showFsrModeChoiceOverlay() {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val values = resources.getStringArray(R.array.video_fsr_mode_values)
+        val entries = resources.getStringArray(R.array.video_fsr_mode_options).toList()
+        val current = prefs.getString("video_fsr_mode", "0") ?: "0"
+        val currentIdx = values.indexOf(current).let { if (it < 0) 0 else it }
+        pushConsoleOverlay(
+            ConsoleOverlayNode.Choice(
+                title = getString(R.string.pref_3ds_fsr_mode_title),
+                labels = entries,
+                selectedIndex = currentIdx,
+                onSelect = { which ->
+                    val chosen = values.getOrElse(which) { "0" }
+                    val editor = prefs.edit().putString("video_fsr_mode", chosen)
+                    if (chosen != "0" && prefs.getString("video_filtering", "linear") == "retroarch") {
+                        editor.putString("video_filtering", "linear")
+                        runCatching {
+                            com.storm3ds.emulator.NativeCoreLoader.load()
+                            MelonEmulator.releaseOpenGlRetroArchFilter()
+                        }
+                    }
+                    editor.apply()
+                    pushFsrSettingsToNativeFromMenu(prefs)
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            ),
+        )
+    }
+
+    private fun showFsrQualityChoiceOverlay() {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val values = resources.getStringArray(R.array.video_fsr_quality_values)
+        val entries = resources.getStringArray(R.array.video_fsr_quality_options).toList()
+        val current = prefs.getString("video_fsr_quality_preset", "1") ?: "1"
+        val currentIdx = values.indexOf(current).let { if (it < 0) 1 else it }
+        pushConsoleOverlay(
+            ConsoleOverlayNode.Choice(
+                title = getString(R.string.pref_3ds_fsr_quality_title),
+                labels = entries,
+                selectedIndex = currentIdx,
+                onSelect = { which ->
+                    val chosen = values.getOrElse(which) { "1" }
+                    val editor = prefs.edit().putString("video_fsr_quality_preset", chosen)
+                    val presetSharp = when (chosen) {
+                        "0" -> 25
+                        "1" -> 50
+                        "2" -> 65
+                        "3" -> 80
+                        else -> null
+                    }
+                    if (presetSharp != null) {
+                        editor.putInt("video_fsr_sharpness", presetSharp)
+                    }
+                    editor.apply()
+                    pushFsrSettingsToNativeFromMenu(prefs)
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            ),
+        )
+    }
+
+    private fun showFsrSharpnessChoiceOverlay() {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val levels = listOf(0, 15, 25, 35, 50, 65, 80, 90, 100)
+        val labels = levels.map { "$it%" }
+        val current = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+        val currentIdx = levels.indices.minByOrNull { kotlin.math.abs(levels[it] - current) } ?: 4
+        pushConsoleOverlay(
+            ConsoleOverlayNode.Choice(
+                title = getString(R.string.pref_3ds_fsr_sharpness_title),
+                labels = labels,
+                selectedIndex = currentIdx,
+                onSelect = { which ->
+                    val chosen = levels.getOrElse(which) { 50 }
+                    prefs.edit()
+                        .putInt("video_fsr_sharpness", chosen)
+                        .putString("video_fsr_quality_preset", "4")
+                        .apply()
+                    pushFsrSettingsToNativeFromMenu(prefs)
                     handler.post { refreshRomSettingsMenuIfOpen() }
                 },
             ),

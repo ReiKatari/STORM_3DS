@@ -198,7 +198,30 @@ class SettingsSearchIndex(private val context: Context) {
         val q = normalize(query.trim())
         if (q.isEmpty()) return emptyList()
 
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val renderer = (prefs.getString("video_renderer", "opengl") ?: "opengl").lowercase(Locale.ROOT)
+        val isSoftware = renderer == "software"
+        val isVulkan = renderer == "vulkan"
+        val fsrMode = prefs.getString("video_fsr_mode", "0") ?: "0"
+        val hiddenKeys = HashSet<String>().apply {
+            if (isSoftware) {
+                add("video_fsr_mode")
+                add("video_fsr_quality_preset")
+                add("video_fsr_sharpness")
+                add("video_frame_generation")
+            } else {
+                if (fsrMode == "0") {
+                    add("video_fsr_quality_preset")
+                    add("video_fsr_sharpness")
+                }
+                if (!isVulkan) {
+                    add("video_frame_generation")
+                }
+            }
+        }
+
         return getIndex().filter { item ->
+            if (item.key in hiddenKeys) return@filter false
             normalize(item.title).contains(q) ||
                 (item.summary != null && normalize(item.summary).contains(q)) ||
                 normalize(item.sectionTitle).contains(q) ||

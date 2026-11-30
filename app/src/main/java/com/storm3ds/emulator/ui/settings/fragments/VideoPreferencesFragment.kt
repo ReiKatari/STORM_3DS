@@ -1483,6 +1483,28 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<Preference>("video_hacks_category")?.isVisible = false
         findPreference<Preference>("video_ai_upscale_enabled")?.isVisible = false
         findPreference<Preference>("video_ai_upscale_scale")?.isVisible = false
+
+        val isSoftware = currentRenderer == VideoRenderer.SOFTWARE
+        val isVulkan = currentRenderer == VideoRenderer.VULKAN
+        val fsrModeVal = findPreference<ListPreference>("video_fsr_mode")?.value ?: "0"
+        val fsrActive = !isSoftware && fsrModeVal != "0"
+        findPreference<Preference>("pref_cat_fsr_frame_gen")?.isVisible = !isSoftware
+        findPreference<Preference>("video_fsr_mode")?.apply {
+            isVisible = !isSoftware
+            isEnabled = !isSoftware
+        }
+        findPreference<Preference>("video_fsr_quality_preset")?.apply {
+            isVisible = !isSoftware
+            isEnabled = fsrActive
+        }
+        findPreference<Preference>("video_fsr_sharpness")?.apply {
+            isVisible = !isSoftware
+            isEnabled = fsrActive
+        }
+        findPreference<Preference>("video_frame_generation")?.apply {
+            isVisible = isVulkan
+            isEnabled = isVulkan
+        }
     }
 
     private fun updateFilteringPreferences(
@@ -2764,6 +2786,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     }
                 }
                 pushFsrSettingsToNative()
+                refreshConditionalVideoVisibility()
                 false
             }
         }

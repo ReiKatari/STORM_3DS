@@ -43,7 +43,7 @@
     <string name="ui_ctx_restore_sav_sub">外部ファイルから .sav を復元</string>
     <string name="ui_ctx_set_cover_sub">カスタムカバー画像を設定</string>
     <string name="ui_ctx_share_sav_sub">.sav ファイルを共有またはバックアップ</string>
-    <string name="ui_ctx_specs_sub">GameCode、CRC、サイズ、パス</string>
+    <string name="ui_ctx_specs_sub">Title ID、形式、サイズ、パス</string>
     <string name="ui_hdr_audio">音声ストリームとマイク設定</string>
     <string name="ui_hdr_default">オプションと設定</string>
     <string name="ui_hdr_input">ゲームパッド、キー割り当て、タッチ操作</string>
@@ -175,8 +175,8 @@
     <string name="ui_rom_cheats_title_plain">GATEWAY / 3DS チート</string>
     <string name="ui_rom_cheats_update_db_btn">チートデータベースを更新</string>
     <string name="ui_rom_cheats_updating">更新中...</string>
-    <string name="ui_rom_hdr_code_copied_fmt">GameCode %1$s をコピーしました！</string>
-    <string name="ui_rom_hdr_copy_code">GameCode をコピー</string>
+    <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s をコピーしました！</string>
+    <string name="ui_rom_hdr_copy_code">Title ID をコピー</string>
     <string name="ui_rom_hdr_cover_btn">カバー</string>
     <string name="ui_rom_hdr_format">形式</string>
     <string name="ui_rom_hdr_platform">プラットフォーム</string>

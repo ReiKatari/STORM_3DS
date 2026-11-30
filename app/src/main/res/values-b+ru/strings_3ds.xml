@@ -268,8 +268,8 @@
     <string name="home_menu_3ds_open_setup">Ключи и настройки 3DS</string>
     <string name="pref_3ds_jit_mode_title">Профиль STORM-компилятора</string>
     <string name="pref_3ds_low_end_preset_title">Оптимизация для слабых и старых устройств</string>
-    <string name="pref_3ds_low_end_preset_summary">Включает Турбо ARM11 JIT, 75% частоты ЦП, разрешение 1x, пропуск дублей кадров, отключение 2-го глаза, FMV-хак и HLE-звук для максимального FPS</string>
-    <string name="pref_3ds_low_end_preset_applied">Режим слабых устройств ВКЛЮЧЕН (1x, Гипер JIT, линейный фильтр)</string>
+    <string name="pref_3ds_low_end_preset_summary">Включает 1x масштаб, STORM-компилятор (100% ЦП), линейную фильтрацию, пропуск правого глаза, тяжёлых вызовов и дубликатов кадров для слабых устройств</string>
+    <string name="pref_3ds_low_end_preset_applied">Режим слабых устройств ВКЛЮЧЕН (1x, STORM-компилятор, линейный фильтр)</string>
     <string name="pref_3ds_profile_nand_cat">Профиль 3DS, системные файлы и сеть</string>
     <string name="pref_3ds_system_profile_title">Профиль системы Nintendo 3DS</string>
     <string name="pref_3ds_system_profile_summary">Имя в 3DS, дата рождения, Play Coins (0-300), MAC-адрес и Console ID</string>
@@ -298,7 +298,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">Активный путь: %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">Пропуск дублирующихся кадров</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Снижает нагрузку на ГП в играх 30 FPS на слабых и старых устройствах</string>
-    <string name="v794_video_preset_weak_devices">Слабые и старые устройства (Турбо JIT, 1x)</string>
+    <string name="v794_video_preset_weak_devices">Слабые и старые устройства (STORM-компилятор, 1x)</string>
     <string name="input_group_face_dpad">Кнопки действий и крестовина (D-Pad)</string>
     <string name="input_group_shoulders_system">Курки и системные кнопки 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad и C-Stick</string>
@@ -480,8 +480,8 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_streetpass_title">Локальная связь и StreetPass (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">Активных почтовых ящиков CECD: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">Файл %1$s сохранён в папке данных</string>
-        <string name="pref_3ds_low_end_preset_summary_on">ВКЛЮЧЕН: 1x масштаб, Гипер JIT (100% ЦП), линейный фильтр текста, пропуск 2-го глаза и тяжелых вызовов</string>
-    <string name="pref_3ds_low_end_preset_summary_off">ВЫКЛЮЧЕН: нажмите для ускорения (1x масштаб, Гипер JIT, линейный фильтр, пропуск правого глаза)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">ВКЛЮЧЕН: 1x масштаб, STORM-компилятор (100% ЦП), линейная фильтрация, пропуск 2-го глаза, тяжёлых вызовов и дублей кадров</string>
+    <string name="pref_3ds_low_end_preset_summary_off">ВЫКЛЮЧЕН: нажмите для ускорения слабых устройств (1x масштаб, STORM-компилятор, линейный фильтр, пропуск правого глаза)</string>
     <string name="pref_3ds_low_end_preset_disabled">Режим слабых устройств ВЫКЛЮЧЕН, прежние настройки восстановлены</string>
     <string name="layout_custom_touch_title">Ручная настройка экранов</string>
     <string name="layout_custom_touch_summary">Свободно перемещайте и растягивайте оба экрана 3DS пальцем прямо на экране</string>

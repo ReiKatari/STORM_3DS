@@ -538,6 +538,7 @@ void ConfigureEnhancements::SetupPerGameUI() {
 
     ui->widget_shader->setVisible(false);
     ui->widget_retroarch_shader->setVisible(false);
+    ui->fsr_group->setVisible(false);
 
     ConfigurationShared::SetColoredTristate(ui->toggle_linear_filter, Settings::values.filter_mode,
                                             linear_filter);

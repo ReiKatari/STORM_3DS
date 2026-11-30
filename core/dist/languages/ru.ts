@@ -940,8 +940,8 @@ Would you like to ignore the error and continue?</source>
             <translation>Быстрый (сбалансированный)</translation>
         </message>
         <message>
-            <source>Turbo (Weak Devices)</source>
-            <translation>Турбо (слабые устройства)</translation>
+            <source>Turbo (Weak &amp; Old Devices)</source>
+            <translation>Турбо (слабые и старые устройства)</translation>
         </message>
         <message>
             <source>STORM Compiler (Maximum - Recommended)</source>
@@ -1231,36 +1231,36 @@ Would you like to ignore the error and continue?</source>
             <translation>Пресет качества FSR</translation>
         </message>
         <message>
-            <source>Ultra Quality</source>
-            <translation>Ультра-качество</translation>
+            <source>Ultra Quality (25% sharpness)</source>
+            <translation>Ультра-качество (резкость 25%)</translation>
         </message>
         <message>
-            <source>Quality</source>
-            <translation>Качество</translation>
+            <source>Quality (50% sharpness)</source>
+            <translation>Качество (резкость 50%)</translation>
         </message>
         <message>
-            <source>Balanced</source>
-            <translation>Баланс</translation>
+            <source>Balanced (65% sharpness)</source>
+            <translation>Баланс (резкость 65%)</translation>
         </message>
         <message>
-            <source>Performance</source>
-            <translation>Производительность</translation>
+            <source>Performance (80% sharpness)</source>
+            <translation>Производительность (резкость 80%)</translation>
         </message>
         <message>
             <source>Custom</source>
             <translation>Пользовательский</translation>
         </message>
         <message>
-            <source>FSR RCAS Sharpness</source>
-            <translation>Резкость FSR RCAS</translation>
+            <source>FSR RCAS Sharpness (%)</source>
+            <translation>Резкость FSR RCAS (%)</translation>
         </message>
         <message>
             <source>Optical-flow intermediate frame interpolation for 120 Hz monitors (adds ~16.7 ms input latency)</source>
             <translation>Оптическая интерполяция промежуточного кадра для мониторов 120 Гц (добавляет около 16.7 миллисекунд задержки ввода)</translation>
         </message>
         <message>
-            <source>Frame Generation (60 -&gt; 120 FPS, +16.7 ms latency)</source>
-            <translation>Генерация кадров (60 -&gt; 120 FPS, задержка +16.7 миллисекунд)</translation>
+            <source>Frame Generation (60 -&gt; 120 FPS)</source>
+            <translation>Генерация кадров (60 -&gt; 120 FPS)</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="322" />
