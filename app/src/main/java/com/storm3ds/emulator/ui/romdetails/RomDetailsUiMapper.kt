@@ -47,6 +47,10 @@ class RomDetailsUiMapper(
         globalSimulate3dsGpuTimings: Boolean = false,
         globalSimulateHeadphonesPlugged: Boolean = false,
         globalEnableRealtimeAudio: Boolean = false,
+        globalDualScreenKeepAspectRatio: Boolean = true,
+        globalDualScreenIntegerScale: Boolean = false,
+        globalConsoleModel: Int = -1,
+        globalVbColorPalette: Int = 0,
     ): RomConfigUiModel {
         return RomConfigUiModel(
             runtimeConsoleType = romConfig.runtimeConsoleType,
@@ -77,7 +81,9 @@ class RomDetailsUiMapper(
             globalRetroAchievementsEnabled = globalRetroAchievementsEnabled,
             dualScreenPreset = romConfig.dualScreenPreset,
             dualScreenKeepAspectRatio = romConfig.dualScreenKeepAspectRatio,
+            globalDualScreenKeepAspectRatio = globalDualScreenKeepAspectRatio,
             dualScreenIntegerScale = romConfig.dualScreenIntegerScale,
+            globalDualScreenIntegerScale = globalDualScreenIntegerScale,
             translatorSourceLang = romConfig.translatorSourceLang,
             arm9Overclock = romConfig.arm9Overclock,
             globalArm9Overclock = globalArm9Overclock,
@@ -109,6 +115,10 @@ class RomDetailsUiMapper(
             globalSimulateHeadphonesPlugged = globalSimulateHeadphonesPlugged,
             enableRealtimeAudio = romConfig.enableRealtimeAudio,
             globalEnableRealtimeAudio = globalEnableRealtimeAudio,
+            consoleModel = romConfig.consoleModel,
+            globalConsoleModel = globalConsoleModel,
+            vbColorPalette = romConfig.vbColorPalette,
+            globalVbColorPalette = globalVbColorPalette,
         )
     }
 

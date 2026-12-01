@@ -5,6 +5,7 @@ import com.storm3ds.emulator.common.romprocessors.RarRomFileProcessor
 import com.storm3ds.emulator.common.romprocessors.RomFileProcessor
 import com.storm3ds.emulator.common.romprocessors.SevenZRomFileProcessor
 import com.storm3ds.emulator.common.romprocessors.ThreeDsRomFileProcessor
+import com.storm3ds.emulator.common.romprocessors.VirtualBoyRomFileProcessor
 import com.storm3ds.emulator.common.romprocessors.ZipRomFileProcessor
 import com.storm3ds.emulator.common.uridelegates.UriHandler
 import com.storm3ds.emulator.domain.model.ThreeDS
@@ -20,10 +21,14 @@ class Api24RomFileProcessorFactory(
 
     init {
         val threeDsProcessor = ThreeDsRomFileProcessor(context, uriHandler)
+        val virtualBoyProcessor = VirtualBoyRomFileProcessor(context, uriHandler)
         val zipProcessor = ZipRomFileProcessor(context, uriHandler, ndsRomCache)
         val map = HashMap<String, RomFileProcessor>()
         for (ext in ThreeDS.NATIVE_3DS_EXTENSIONS) {
             map[ext] = threeDsProcessor
+        }
+        for (ext in ThreeDS.VIRTUAL_BOY_EXTENSIONS) {
+            map[ext] = virtualBoyProcessor
         }
         map["zip"] = zipProcessor
         map["7z"] = SevenZRomFileProcessor(context, uriHandler, ndsRomCache)

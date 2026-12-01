@@ -205,12 +205,27 @@ object MelonEmulator {
         runCatching { NativeLibrary.setStormJitOptions(jitMode, adaptiveCacheMb) }
 
         val hardcoreActive = isRetroAchievementsHardcoreActive
-        val isNew3ds = cfg.isNew3dsOverride ?: prefs.getBoolean("3ds_is_new_3ds", true)
+        val consoleModel = (cfg.consoleModelOverride ?: (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull() ?: -1).coerceIn(-1, 5)
+        val isNew3ds = if (consoleModel in 0..5) {
+            consoleModel in setOf(2, 4, 5)
+        } else {
+            cfg.isNew3dsOverride ?: prefs.getBoolean("3ds_is_new_3ds", true)
+        }
+        val vbColorPalette = (cfg.vbColorPaletteOverride ?: (prefs.getString("vb_color_palette", "0") ?: "0").toIntOrNull() ?: 0).coerceIn(0, 6)
+        val vbAnaglyphPreset = (prefs.getString("vb_anaglyph_preset", "0") ?: "0").toIntOrNull()?.coerceIn(0, 3) ?: 0
         val rawCpuClock = (cfg.cpuClockPercentageOverride ?: (prefs.getString("3ds_cpu_clock_percentage", "100") ?: "100").toIntOrNull() ?: 100).coerceIn(25, 200)
         val cpuClock = if (hardcoreActive) 100 else rawCpuClock
         val regionVal = (prefs.getString("3ds_region_value", "-1") ?: "-1").toIntOrNull() ?: -1
         val regionFree = prefs.getBoolean("3ds_apply_region_free", true)
+        NativeLibrary.addDefaultSetting(SettingKeys.console_model(), consoleModel.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.is_new_3ds(), if (isNew3ds) "1" else "0")
+        NativeLibrary.addDefaultSetting(SettingKeys.vb_color_palette(), vbColorPalette.toString())
+        NativeLibrary.addDefaultSetting(SettingKeys.vb_anaglyph_preset(), vbAnaglyphPreset.toString())
+        runCatching {
+            NativeLibrary.setConsoleModel(consoleModel)
+            NativeLibrary.setVbColorPalette(vbColorPalette)
+            NativeLibrary.setVbAnaglyphPreset(vbAnaglyphPreset)
+        }
         NativeLibrary.addDefaultSetting(SettingKeys.cpu_clock_percentage(), cpuClock.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.region_value(), regionVal.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.apply_region_free_patch(), if (regionFree) "1" else "0")
@@ -1134,6 +1149,10 @@ object MelonEmulator {
         Input.DOWN -> NativeLibrary.ButtonType.DPAD_DOWN
         Input.LEFT -> NativeLibrary.ButtonType.DPAD_LEFT
         Input.RIGHT -> NativeLibrary.ButtonType.DPAD_RIGHT
+        Input.VB_R_UP -> NativeLibrary.ButtonType.VB_R_UP
+        Input.VB_R_DOWN -> NativeLibrary.ButtonType.VB_R_DOWN
+        Input.VB_R_LEFT -> NativeLibrary.ButtonType.VB_R_LEFT
+        Input.VB_R_RIGHT -> NativeLibrary.ButtonType.VB_R_RIGHT
         else -> when (input.name) {
             "ZL" -> NativeLibrary.ButtonType.BUTTON_ZL
             "ZR" -> NativeLibrary.ButtonType.BUTTON_ZR
@@ -1608,4 +1627,40 @@ object MelonEmulator {
     @JvmStatic fun setMicrophoneAgcEnabled(enabled: Boolean) {}
     @JvmStatic fun setMicrophoneNoiseGateThreshold(thresholdPercent: Int) {}
     @JvmStatic fun setVulkanPipelineCacheFile(filePath: String) {}
+
+    @JvmStatic
+    fun activeConsoleModel(context: Context, romConfig: com.storm3ds.emulator.domain.model.rom.config.RomConfig? = null): Int {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        return (romConfig?.consoleModel ?: (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull() ?: -1).coerceIn(-1, 5)
+    }
+
+    @JvmStatic
+    fun isActive2dsProfile(context: Context, romConfig: com.storm3ds.emulator.domain.model.rom.config.RomConfig? = null): Boolean {
+        val model = activeConsoleModel(context, romConfig)
+        return model == 3 || model == 5
+    }
+
+    @JvmStatic
+    fun currentRomIsVirtualBoy(): Boolean {
+        val p = currentRomPath.lowercase()
+        return p.endsWith(".vb") || p.endsWith(".vboy")
+    }
+
+    @JvmStatic
+    fun setVbColorPalette(palette: Int) {
+        val clamped = palette.coerceIn(0, 6)
+        NativeLibrary.addDefaultSetting(SettingKeys.vb_color_palette(), clamped.toString())
+        if (NativeLibrary.isRunning()) {
+            runCatching { NativeLibrary.setVbColorPalette(clamped) }
+        }
+    }
+
+    @JvmStatic
+    fun setVbAnaglyphPreset(preset: Int) {
+        val clamped = preset.coerceIn(0, 3)
+        NativeLibrary.addDefaultSetting(SettingKeys.vb_anaglyph_preset(), clamped.toString())
+        if (NativeLibrary.isRunning()) {
+            runCatching { NativeLibrary.setVbAnaglyphPreset(clamped) }
+        }
+    }
 }

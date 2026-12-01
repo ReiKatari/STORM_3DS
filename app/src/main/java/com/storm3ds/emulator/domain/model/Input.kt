@@ -39,7 +39,11 @@ enum class Input(val keyCode: Int) {
     TAKE_SCREENSHOT(-1),
     TOGGLE_HARDWARE_TURBO(-1),
     COMBO_1(-1),
-    COMBO_2(-1);
+    COMBO_2(-1),
+    VB_R_UP(-1),
+    VB_R_DOWN(-1),
+    VB_R_LEFT(-1),
+    VB_R_RIGHT(-1);
 
     val isSystemInput: Boolean
         get() = keyCode != -1

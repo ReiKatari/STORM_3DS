@@ -1477,12 +1477,12 @@ Impor ke STORM 3DS?</string>
     <string name="video_ds_color_profile_title">Kalibrasi warna layar konsol</string>
     <string name="video_ds_color_profile_standard">sRGB standar (tanpa kalibrasi)</string>
     <string name="video_ds_color_profile_ds_phat">Nintendo 3DS Phat asli (NTR-001)</string>
-    <string name="video_ds_color_profile_ds_lite">Nintendo 3DS Lite (USG-001)</string>
-    <string name="video_ds_color_profile_dsi_xl">Nintendo 3DS XL IPS (UTL-001)</string>
+    <string name="video_ds_color_profile_ds_lite">Nintendo 3DS (IPS)</string>
+    <string name="video_ds_color_profile_dsi_xl">New Nintendo 3DS XL (IPS)</string>
     <string name="video_ds_hinge_gap_title">Jarak engsel fisik layar ganda</string>
     <string name="video_ds_hinge_gap_0">Tidak ada (0 px)</string>
     <string name="video_ds_hinge_gap_32">Engsel ringkas (32 px)</string>
-    <string name="video_ds_hinge_gap_64">Engsel Nintendo 3DS Lite (64 px)</string>
+    <string name="video_ds_hinge_gap_64">Engsel Nintendo 33DS TN (64 px)</string>
     <string name="video_ds_hinge_gap_90">Engsel Nintendo 3DS XL (90 px)</string>
     <string name="enhancement_active_notification">Aktif: %1$s</string>
     <string name="rom_settings_slot2_addon_title">Aksesori Slot-2 (GBA)</string>
@@ -1531,8 +1531,8 @@ Impor ke STORM 3DS?</string>
     <string name="video_ai_upscale_install_action">Install now</string>
     <string name="video_ds_lcd_grid_title">Grid piksel LCD DS</string>
     <string name="video_ds_lcd_grid_off">Mati</string>
-    <string name="video_ds_lcd_grid_ds_lite">DS Lite pixel matrix</string>
-    <string name="video_ds_lcd_grid_dsi_xl">DSi XL RGB subpixel LCD</string>
+    <string name="video_ds_lcd_grid_ds_lite">3DS TN pixel matrix</string>
+    <string name="video_ds_lcd_grid_dsi_xl">New 3DS XL IPS RGB subpixel LCD</string>
     <string name="video_low_battery_saver_title" formatted="false">Hemat daya otomatis baterai lemah (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">Menurunkan skala resolusi ke 1x-2x dan menonaktifkan SSAO secara otomatis saat baterai di bawah 20%</string>
     <string name="video_low_battery_activated_toast" formatted="false">Low battery (&lt; 20%): resolution scaled down and SSAO paused</string>
@@ -1610,4 +1610,43 @@ Impor ke STORM 3DS?</string>
     <string name="vulkan_driver_mali_midgard_v6_desc">%1$s terdeteksi (Midgard / Bifrost v6). malisx2 PanVK memerlukan Mali Bifrost v7 (G31/G51/G52/G76) hingga 5th Gen v12 (G620/G720). Menggunakan driver GPU sistem; impor ZIP manual tetap terbuka.</string>
     <string name="vulkan_driver_mali_v13_plus_desc">%1$s terdeteksi (v13+ / Immortalis-G925). malisx2 PanVK saat ini mendukung hingga Mali 5th Gen v12 (G720). Menggunakan driver GPU sistem; impor ZIP manual tetap terbuka.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s terdeteksi, tetapi malisx2 PanVK memerlukan Android 10 (API 29)+, proses 64-bit, dan node kernel /dev/mali0. Menggunakan driver GPU sistem; impor ZIP manual tetap terbuka.</string>
+
+    <!-- Virtual Boy & 2DS / Parity 1.15.0 -->
+    <string name="pref_3ds_console_model_title">Model perangkat keras</string>
+    <string name="pref_3ds_console_model_auto">Otomatis (sesuai mode New 3DS)</string>
+    <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>
+    <string name="pref_3ds_console_model_o3ds_xl">Nintendo 3DS XL / LL</string>
+    <string name="pref_3ds_console_model_2ds">Nintendo 2DS (Tanpa 3D)</string>
+    <string name="pref_3ds_console_model_n3ds">New Nintendo 3DS</string>
+    <string name="pref_3ds_console_model_n3ds_xl">New Nintendo 3DS XL / LL</string>
+    <string name="pref_3ds_console_model_n2ds_xl">New Nintendo 2DS XL (Tanpa 3D)</string>
+    <string name="pref_2ds_3d_notice_short">Output 3D dinonaktifkan pada profil 2DS</string>
+    <string name="pause_2ds_3d_disabled">3D dinonaktifkan pada Nintendo 2DS / New 2DS XL</string>
+    <string name="pref_cat_virtual_boy">Nintendo Virtual Boy</string>
+    <string name="vb_color_palette_title">Palet layar</string>
+    <string name="vb_palette_classic_red">Merah Klasik / Hitam</string>
+    <string name="vb_palette_white">Putih Monokrom</string>
+    <string name="vb_palette_amber">Kuning Ambar</string>
+    <string name="vb_palette_green">Hijau Portabel</string>
+    <string name="vb_palette_blue">Biru Kobalt</string>
+    <string name="vb_palette_sepia">Sepia Hangat</string>
+    <string name="vb_palette_cyan">Sian Es</string>
+    <string name="vb_anaglyph_preset_title">Preset kacamata anaglif</string>
+    <string name="vb_anaglyph_red_cyan">Merah / Sian</string>
+    <string name="vb_anaglyph_red_blue">Merah / Biru</string>
+    <string name="vb_anaglyph_green_magenta">Hijau / Magenta</string>
+    <string name="vb_anaglyph_yellow_blue">Ambar / Biru (Trioskopik)</string>
+    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb_empty">Tidak ditemukan ROM Virtual Boy (.vb / .vboy / .zip)</string>
+    <string name="input_right_dpad">D-Pad Kanan (Virtual Boy)</string>
+    <string name="label_rom_config_dual_screen_keep_aspect">Pertahankan rasio aspek eksternal</string>
+    <string name="label_rom_config_dual_screen_integer_scale">Skala bilangan bulat layar ganda</string>
+    <string name="v870_cheats_hardcore_blocked_title">Mode Hardcore aktif - cheat terkunci</string>
+    <string name="v870_cheats_hardcore_blocked_hint">Ketuk di sini untuk beralih ke Softcore dan mengaktifkan cheat</string>
+    <string name="about_privacy_policy_title">Kebijakan privasi</string>
+    <string name="about_privacy_policy_summary">Penyimpanan data, layanan pihak ketiga, dan pemberitahuan GDPR</string>
+    <string name="about_foss_licenses_title">Core sumber terbuka dan lisensi</string>
+    <string name="about_foss_licenses_summary">Lisensi GPL-3.0 / GPL-2.0, komponen FOSS dan tautan sumber</string>
+    <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Core Virtual Boy)</string>
+    <string name="about_credits_mednafen_vb_summary">Emulasi presisi CPU V810, video stereoskopik VIP, dan audio VSU (GPLv2)</string>
 </resources>

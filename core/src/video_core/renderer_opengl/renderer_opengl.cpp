@@ -361,7 +361,7 @@ void RendererOpenGL::InitOpenGLObjects() {
         glSamplerParameteri(samplers[i].handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     }
 
-    ReloadShader(Settings::values.render_3d.GetValue());
+    ReloadShader(Settings::GetEffectiveRender3D());
 
     // Generate VBO handle for drawing
     vertex_buffer.Create();
@@ -724,7 +724,7 @@ void RendererOpenGL::DrawScreens(const Layout::FramebufferLayout& layout, bool f
     if (uniform_gyro_params != static_cast<GLuint>(-1)) {
         glUniform4f(uniform_gyro_params, Settings::values.gyro_3d_tilt_x,
                     Settings::values.gyro_3d_tilt_y, Settings::values.gyro_3d_strength.GetValue(),
-                    static_cast<float>(Settings::values.factor_3d.GetValue()) / 100.0f);
+                    static_cast<float>(Settings::GetEffectiveFactor3D()) / 100.0f);
     }
 
     // Bind a second texture for the right eye if in Anaglyph mode

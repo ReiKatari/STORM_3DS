@@ -1406,6 +1406,15 @@ class EmulatorActivity : AppCompatActivity() {
                         var isMutedState by remember { mutableStateOf(!sp.getBoolean("sound_enabled", true)) }
                         val current3dMode = remember(pauseMenu) { settingsRepository.getVulkan3dDepthMode() }
                         val current3dStrength = remember(pauseMenu) { settingsRepository.getVulkan3dDepthStrength() }
+                        val initialVbPalette = remember(pauseMenu, currentRom) {
+                            (currentRom?.config?.vbColorPalette
+                                ?: (sp.getString("vb_color_palette", "0") ?: "0").toIntOrNull()
+                                ?: 0).coerceIn(0, 6)
+                        }
+                        var vbPaletteState by remember(pauseMenu, initialVbPalette) { androidx.compose.runtime.mutableIntStateOf(initialVbPalette) }
+                        val is2dsDisabled3d = remember(pauseMenu, currentRom) {
+                            com.storm3ds.emulator.MelonEmulator.isActive2dsProfile(this@EmulatorActivity, currentRom?.config)
+                        }
                         com.storm3ds.emulator.ui.emulator.ui.PauseMenuOverlay(
                             pauseMenu = pauseMenu,
                             rom = currentRom,
@@ -1432,6 +1441,13 @@ class EmulatorActivity : AppCompatActivity() {
                                     motionSensorManager.calibrateCenter()
                                     motionSensorManager.startListening()
                                 }
+                            },
+                            is2dsDisabled3d = is2dsDisabled3d,
+                            vbColorPalette = vbPaletteState,
+                            onVbColorPaletteChanged = { paletteIdx ->
+                                vbPaletteState = paletteIdx.coerceIn(0, 6)
+                                sp.edit().putString("vb_color_palette", vbPaletteState.toString()).apply()
+                                com.storm3ds.emulator.MelonEmulator.setVbColorPalette(vbPaletteState)
                             },
                             onQuickSlotCarouselClick = {
                                 dismissPauseMenu()
@@ -4919,7 +4935,14 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         binding.layoutRoot.setBackgroundColor(bgColor)
         window.decorView.setBackgroundColor(bgColor)
         val skinType = prefs.getString("video_console_skin_type", "aurora_auto_theme") ?: "aurora_auto_theme"
-        consoleSkinThemeState.value = com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(skinType)
+        val isVbRunning = (viewModel.emulatorState.value as? EmulatorState.RunningRom)?.rom?.isVirtualBoy == true ||
+            com.storm3ds.emulator.MelonEmulator.currentRomIsVirtualBoy()
+        val resolvedSkin = if (isVbRunning && skinType.equals("aurora_auto_theme", ignoreCase = true)) {
+            com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC
+        } else {
+            com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(skinType)
+        }
+        consoleSkinThemeState.value = resolvedSkin
         consoleSkinEnabledState.value = skinEnabled
         binding.layoutConsoleSkin.visibility = if (skinEnabled) View.VISIBLE else View.GONE
         if (skinEnabled) {

@@ -53,4 +53,6 @@ data class EmulatorConfiguration(
         val simulate3dsGpuTimingsOverride: Boolean? = null,
         val simulateHeadphonesPluggedOverride: Boolean? = null,
         val enableRealtimeAudioOverride: Boolean? = null,
+        val consoleModelOverride: Int? = null,
+        val vbColorPaletteOverride: Int? = null,
 )

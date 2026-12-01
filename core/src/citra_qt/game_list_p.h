@@ -216,6 +216,26 @@ public:
                 LongTitleRole);
     }
 
+    GameListItemPath(const QString& game_path, const QPixmap& icon, const QString& short_title,
+                     const QString& long_title, u64 program_id,
+                     Service::FS::MediaType media_type) {
+        setData(type(), TypeRole);
+        setData(game_path, FullPathRole);
+        setData(qulonglong(program_id), ProgramIdRole);
+        setData(qulonglong(0), ExtdataIdRole);
+        setData(quint32(media_type), MediaTypeRole);
+        setData(quint32(0), CanInsertRole);
+        if (UISettings::values.game_list_icon_size.GetValue() ==
+                UISettings::GameListIconSize::NoIcon ||
+            icon.isNull()) {
+            setData(QPixmap(), Qt::DecorationRole);
+        } else {
+            setData(icon, Qt::DecorationRole);
+        }
+        setData(short_title, TitleRole);
+        setData(long_title.isEmpty() ? short_title : long_title, LongTitleRole);
+    }
+
     int type() const override {
         return static_cast<int>(GameListItemType::Game);
     }
@@ -321,6 +341,12 @@ public:
 
         setText(GetRegionFromSMDH(smdh));
         setData(GetRegionFromSMDH(smdh), SortRole);
+    }
+
+    explicit GameListItemRegion(const QString& region_label) {
+        setData(type(), TypeRole);
+        setText(region_label);
+        setData(region_label, SortRole);
     }
 
     int type() const override {

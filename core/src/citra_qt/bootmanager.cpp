@@ -3,26 +3,37 @@
 // Refer to the LICENSE.txt file included.
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <thread>
 #include <QApplication>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QMessageBox>
+#include <QMetaObject>
+#include <QPaintEvent>
 #include <QPainter>
 #include <QWindow>
+#include <fmt/format.h>
+#include "audio_core/sink.h"
+#include "audio_core/sink_details.h"
 #include "citra_qt/bootmanager.h"
 #include "citra_qt/citra_qt.h"
 #include "citra_qt/util/util.h"
 #include "common/color.h"
+#include "common/file_util.h"
 #include "common/microprofile.h"
 #include "common/scm_rev.h"
 #include "common/settings.h"
+#include "common/swap.h"
 #include "common/thread.h"
 #include "core/3ds.h"
 #include "core/core.h"
 #include "core/frontend/framebuffer_layout.h"
+#include "core/frontend/input.h"
 #include "core/loader/loader.h"
 #include "core/perf_stats.h"
 #include "input_common/keyboard.h"
@@ -32,6 +43,9 @@
 #include "video_core/gpu.h"
 #include "video_core/renderer_base.h"
 #include "video_core/renderer_software/renderer_software.h"
+#include "virtualboy/vb_core.h"
+#include "virtualboy/vb_rom_info.h"
+#include "virtualboy/vb_stereo_presenter.h"
 
 #ifdef ENABLE_OPENGL
 // clang-format off
@@ -778,6 +792,27 @@ bool GRenderWindow::InitRenderTarget() {
     return true;
 }
 
+void GRenderWindow::InitVirtualBoyRenderTarget() {
+    ReleaseRenderTarget();
+
+    auto* vb_widget = new VirtualBoyRenderWidget(this);
+    child_widget = vb_widget;
+
+    layout()->addWidget(child_widget);
+    setMinimumSize(1, 1);
+
+    const int init_width = StormVB::kVbScreenWidth * 2;
+    const int init_height = StormVB::kVbScreenHeight * 2;
+    child_widget->resize(init_width, init_height);
+    resize(init_width, init_height);
+    BackupGeometry();
+    first_frame = false;
+}
+
+VirtualBoyRenderWidget* GRenderWindow::GetVirtualBoyWidget() const {
+    return qobject_cast<VirtualBoyRenderWidget*>(child_widget);
+}
+
 void GRenderWindow::ReleaseRenderTarget() {
     if (child_widget) {
         layout()->removeWidget(child_widget);
@@ -789,6 +824,21 @@ void GRenderWindow::ReleaseRenderTarget() {
 
 void GRenderWindow::CaptureScreenshot(u32 res_scale, const QString& screenshot_path,
                                       std::function<void()> on_finished) {
+    if (auto* vb_widget = GetVirtualBoyWidget()) {
+        const QImage snapshot = vb_widget->SnapshotFrame();
+        const std::string std_screenshot_path = screenshot_path.toStdString();
+        if (!snapshot.isNull() && snapshot.save(screenshot_path)) {
+            LOG_INFO(Frontend, "Screenshot saved to \"{}\"", std_screenshot_path);
+        } else {
+            LOG_ERROR(Frontend, "Failed to save screenshot to \"{}\"", std_screenshot_path);
+        }
+        if (on_finished) {
+            QMetaObject::invokeMethod(
+                this, [cb = std::move(on_finished)]() { cb(); }, Qt::QueuedConnection);
+        }
+        return;
+    }
+
     auto& renderer = system.GPU().Renderer();
     if (res_scale == 0) {
         res_scale = renderer.GetResolutionScaleFactor();
@@ -943,4 +993,441 @@ std::unique_ptr<Frontend::GraphicsContext> GRenderWindow::CreateSharedContext() 
     }
 #endif
     return std::make_unique<DummyContext>();
+}
+
+namespace {
+#pragma pack(push, 1)
+struct VbCstHeader {
+    std::array<u8, 4> filetype{};
+    u64_le program_id{};
+    std::array<u8, 20> revision{};
+    u64_le time{};
+    std::array<u8, 20> build_name{};
+    u32_le zero{};
+    std::array<u8, 20> build_version{};
+    u32_le zero_2{};
+    std::array<u8, 168> reserved{};
+};
+#pragma pack(pop)
+static_assert(sizeof(VbCstHeader) == 256, "VbCstHeader must be 256 bytes");
+
+constexpr std::size_t kVbAudioRingCapacityFrames = 4096;
+} // namespace
+
+VirtualBoyRenderWidget::VirtualBoyRenderWidget(QWidget* parent) : QWidget(parent) {
+    setAttribute(Qt::WA_OpaquePaintEvent, true);
+}
+
+void VirtualBoyRenderWidget::UpdateFrame(const QImage& frame) {
+    {
+        std::scoped_lock lock{frame_mutex};
+        current_frame = frame;
+    }
+    update();
+}
+
+QImage VirtualBoyRenderWidget::SnapshotFrame() const {
+    std::scoped_lock lock{frame_mutex};
+    return current_frame.copy();
+}
+
+void VirtualBoyRenderWidget::paintEvent(QPaintEvent*) {
+    QPainter painter(this);
+    const int bg_r =
+        std::clamp<int>(static_cast<int>(std::lround(Settings::values.bg_red.GetValue() * 255.0f)), 0, 255);
+    const int bg_g =
+        std::clamp<int>(static_cast<int>(std::lround(Settings::values.bg_green.GetValue() * 255.0f)), 0, 255);
+    const int bg_b =
+        std::clamp<int>(static_cast<int>(std::lround(Settings::values.bg_blue.GetValue() * 255.0f)), 0, 255);
+    painter.fillRect(rect(), QColor(bg_r, bg_g, bg_b));
+
+    QImage frame_copy;
+    {
+        std::scoped_lock lock{frame_mutex};
+        frame_copy = current_frame;
+    }
+    if (frame_copy.isNull() || frame_copy.width() <= 0 || frame_copy.height() <= 0) {
+        return;
+    }
+
+    const qreal target_w = static_cast<qreal>(width());
+    const qreal target_h = static_cast<qreal>(height());
+    const qreal src_aspect =
+        static_cast<qreal>(frame_copy.width()) / static_cast<qreal>(frame_copy.height());
+    qreal draw_w = target_w;
+    qreal draw_h = draw_w / src_aspect;
+    if (draw_h > target_h) {
+        draw_h = target_h;
+        draw_w = draw_h * src_aspect;
+    }
+    const qreal draw_x = (target_w - draw_w) * 0.5;
+    const qreal draw_y = (target_h - draw_h) * 0.5;
+
+    painter.setRenderHint(QPainter::SmoothPixmapTransform,
+                          Settings::values.filter_mode.GetValue());
+    painter.drawImage(QRectF(draw_x, draw_y, draw_w, draw_h), frame_copy);
+}
+
+VirtualBoyEmuThread::VirtualBoyEmuThread(QWidget*)
+    : QThread(), core(std::make_unique<StormVB::VirtualBoyCore>()),
+      audio_ring(kVbAudioRingCapacityFrames * 2, 0) {}
+
+VirtualBoyEmuThread::~VirtualBoyEmuThread() {
+    RequestStop();
+    if (isRunning()) {
+        wait();
+    }
+    audio_sink.reset();
+    if (core && core->IsLoaded()) {
+        core->SaveSram(GetSramPath());
+        core->Shutdown();
+    }
+}
+
+bool VirtualBoyEmuThread::LoadRom(const QString& path) {
+    rom_path = path;
+    u32 sample_rate = 32728;
+    const auto sink_type = Settings::values.output_type.GetValue();
+    const auto sink_device = Settings::values.output_device.GetValue();
+    audio_sink = AudioCore::GetSinkDetails(sink_type).create_sink(sink_device);
+    if (audio_sink) {
+        sample_rate = audio_sink->GetNativeSampleRate();
+        if (sample_rate == 0) {
+            sample_rate = 32728;
+        }
+        audio_sink->SetCallback([this](s16* out, std::size_t num_frames) {
+            std::scoped_lock lock{audio_mutex};
+            const float vol = Settings::Volume();
+            const std::size_t total_samples = num_frames * 2;
+            const std::size_t cap = audio_ring.size();
+            for (std::size_t i = 0; i < total_samples; ++i) {
+                if (audio_available > 0) {
+                    const s32 scaled =
+                        static_cast<s32>(std::lround(static_cast<float>(audio_ring[audio_read_pos]) * vol));
+                    out[i] = static_cast<s16>(std::clamp(scaled, -32768, 32767));
+                    audio_read_pos = (audio_read_pos + 1) % cap;
+                    --audio_available;
+                } else {
+                    out[i] = 0;
+                }
+            }
+        });
+    }
+
+    if (!core->LoadRom(path.toStdString(), sample_rate)) {
+        audio_sink.reset();
+        return false;
+    }
+
+    const auto& info = core->GetRomInfo();
+    title_id = 0x5642000000000000ULL | static_cast<u64>(info.crc32);
+    const QString header_title = QString::fromStdString(info.title).trimmed();
+    title_name = header_title.isEmpty() ? QFileInfo(path).completeBaseName() : header_title;
+
+    const std::string sram_path = GetSramPath();
+    FileUtil::CreateFullPath(sram_path);
+    core->LoadSram(sram_path);
+    first_frame_emitted = false;
+    return true;
+}
+
+std::string VirtualBoyEmuThread::GetSramPath() const {
+    return FileUtil::GetUserPath(FileUtil::UserPath::SDMCDir) +
+           fmt::format("storm_vb/{:08X}.srm", core->GetRomInfo().crc32);
+}
+
+bool VirtualBoyEmuThread::WriteSaveStateSlot(u32 slot) {
+    if (!core || !core->IsLoaded()) {
+        return false;
+    }
+    const auto state_bytes = core->SaveState();
+    if (state_bytes.empty()) {
+        return false;
+    }
+    const std::string dir = FileUtil::GetUserPath(FileUtil::UserPath::StatesDir);
+    FileUtil::CreateFullPath(dir);
+    const std::string path = fmt::format("{}{:016X}.{:02d}.cst", dir, title_id, slot);
+    FileUtil::IOFile file(path, "wb");
+    if (!file) {
+        return false;
+    }
+
+    VbCstHeader header{};
+    header.filetype = {'C', 'S', 'T', 0x1B};
+    header.program_id = title_id;
+    header.time = static_cast<u64>(
+        std::chrono::duration_cast<std::chrono::seconds>(
+            std::chrono::system_clock::now().time_since_epoch())
+            .count());
+
+    const std::size_t h_written = file.WriteBytes(&header, sizeof(header));
+    const std::size_t b_written = file.WriteBytes(state_bytes.data(), state_bytes.size());
+    return h_written == sizeof(header) && b_written == state_bytes.size();
+}
+
+bool VirtualBoyEmuThread::ReadSaveStateSlot(u32 slot) {
+    if (!core || !core->IsLoaded()) {
+        return false;
+    }
+    const std::string path = fmt::format("{}{:016X}.{:02d}.cst",
+                                         FileUtil::GetUserPath(FileUtil::UserPath::StatesDir),
+                                         title_id, slot);
+    FileUtil::IOFile file(path, "rb");
+    if (!file) {
+        return false;
+    }
+    const u64 file_size = file.GetSize();
+    if (file_size <= sizeof(VbCstHeader)) {
+        return false;
+    }
+    VbCstHeader header{};
+    if (file.ReadBytes(&header, sizeof(header)) != sizeof(header)) {
+        return false;
+    }
+    const std::array<u8, 4> expected_magic{'C', 'S', 'T', 0x1B};
+    if (header.filetype != expected_magic || header.program_id != title_id) {
+        return false;
+    }
+    const std::size_t payload_size = static_cast<std::size_t>(file_size - sizeof(VbCstHeader));
+    std::vector<u8> payload(payload_size);
+    if (file.ReadBytes(payload.data(), payload_size) != payload_size) {
+        return false;
+    }
+    return core->LoadState(payload.data(), payload.size());
+}
+
+void VirtualBoyEmuThread::QueueSaveState(u32 slot) {
+    pending_save_slot.store(static_cast<int>(slot));
+}
+
+void VirtualBoyEmuThread::QueueLoadState(u32 slot) {
+    pending_load_slot.store(static_cast<int>(slot));
+}
+
+void VirtualBoyEmuThread::SetRunning(bool is_running) {
+    {
+        std::scoped_lock lock{running_mutex};
+        running.store(is_running);
+    }
+    running_cv.notify_all();
+}
+
+void VirtualBoyEmuThread::ExecStep() {
+    {
+        std::scoped_lock lock{running_mutex};
+        exec_step.store(true);
+    }
+    running_cv.notify_all();
+}
+
+void VirtualBoyEmuThread::RequestStop() {
+    {
+        std::scoped_lock lock{running_mutex};
+        stop_run.store(true);
+        running.store(false);
+    }
+    running_cv.notify_all();
+}
+
+void VirtualBoyEmuThread::GetPerfStats(double& fps, double& speed, double& frametime_ms) const {
+    std::scoped_lock lock{perf_mutex};
+    fps = perf_fps;
+    speed = perf_speed;
+    frametime_ms = perf_frametime_ms;
+}
+
+void VirtualBoyEmuThread::run() {
+    Common::SetCurrentThreadName("STORM_VB_Core");
+
+    std::array<std::unique_ptr<Input::ButtonDevice>, Settings::NativeButton::NumButtons> buttons;
+    for (int i = 0; i < Settings::NativeButton::NumButtons; ++i) {
+        buttons[static_cast<std::size_t>(i)] = Input::CreateDevice<Input::ButtonDevice>(
+            Settings::values.current_input_profile.buttons[static_cast<std::size_t>(i)]);
+    }
+    auto circle_pad = Input::CreateDevice<Input::AnalogDevice>(
+        Settings::values.current_input_profile.analogs[Settings::NativeAnalog::CirclePad]);
+    auto c_stick = Input::CreateDevice<Input::AnalogDevice>(
+        Settings::values.current_input_profile.analogs[Settings::NativeAnalog::CStick]);
+
+    auto kb_r_up = Input::CreateDevice<Input::ButtonDevice>(InputCommon::GenerateKeyboardParam(Qt::Key_I));
+    auto kb_r_down = Input::CreateDevice<Input::ButtonDevice>(InputCommon::GenerateKeyboardParam(Qt::Key_K));
+    auto kb_r_left = Input::CreateDevice<Input::ButtonDevice>(InputCommon::GenerateKeyboardParam(Qt::Key_J));
+    auto kb_r_right = Input::CreateDevice<Input::ButtonDevice>(InputCommon::GenerateKeyboardParam(Qt::Key_L));
+
+    std::vector<u8> left_lum(static_cast<std::size_t>(StormVB::kVbScreenWidth) *
+                                 StormVB::kVbScreenHeight,
+                             0);
+    std::vector<u8> right_lum(static_cast<std::size_t>(StormVB::kVbScreenWidth) *
+                                  StormVB::kVbScreenHeight,
+                              0);
+    std::vector<s16> pcm_samples;
+    StormVB::StereoFrameRgba rgba_frame;
+
+    auto last_perf_tp = std::chrono::steady_clock::now();
+    u32 perf_frames = 0;
+    u32 sram_autosave_counter = 0;
+
+    while (!stop_run.load()) {
+        if (!running.load() && !exec_step.load()) {
+            std::unique_lock lock{running_mutex};
+            running_cv.wait(lock, [this] {
+                return running.load() || exec_step.load() || stop_run.load();
+            });
+            last_perf_tp = std::chrono::steady_clock::now();
+            perf_frames = 0;
+            continue;
+        }
+
+        const int save_slot = pending_save_slot.exchange(-1);
+        if (save_slot >= 0) {
+            const bool ok = WriteSaveStateSlot(static_cast<u32>(save_slot));
+            emit SaveStateCompleted(ok, static_cast<u32>(save_slot), true);
+        }
+        const int load_slot = pending_load_slot.exchange(-1);
+        if (load_slot >= 0) {
+            const bool ok = ReadSaveStateSlot(static_cast<u32>(load_slot));
+            emit SaveStateCompleted(ok, static_cast<u32>(load_slot), false);
+        }
+
+        const auto frame_start = std::chrono::steady_clock::now();
+
+        u16 vb_buttons = 0;
+        const auto btn_pressed = [&buttons](Settings::NativeButton::Values b) -> bool {
+            const auto& dev = buttons[static_cast<std::size_t>(b)];
+            return dev && dev->GetStatus();
+        };
+        if (btn_pressed(Settings::NativeButton::A)) {
+            vb_buttons |= StormVB::VB_BTN_A;
+        }
+        if (btn_pressed(Settings::NativeButton::B)) {
+            vb_buttons |= StormVB::VB_BTN_B;
+        }
+        if (btn_pressed(Settings::NativeButton::L) || btn_pressed(Settings::NativeButton::ZL)) {
+            vb_buttons |= StormVB::VB_BTN_L;
+        }
+        if (btn_pressed(Settings::NativeButton::R) || btn_pressed(Settings::NativeButton::ZR)) {
+            vb_buttons |= StormVB::VB_BTN_R;
+        }
+        if (btn_pressed(Settings::NativeButton::Start)) {
+            vb_buttons |= StormVB::VB_BTN_START;
+        }
+        if (btn_pressed(Settings::NativeButton::Select)) {
+            vb_buttons |= StormVB::VB_BTN_SELECT;
+        }
+
+        const auto [cp_x, cp_y] = circle_pad ? circle_pad->GetStatus() : std::make_pair(0.0f, 0.0f);
+        if (btn_pressed(Settings::NativeButton::Up) || cp_y > 0.35f) {
+            vb_buttons |= StormVB::VB_BTN_L_UP;
+        }
+        if (btn_pressed(Settings::NativeButton::Down) || cp_y < -0.35f) {
+            vb_buttons |= StormVB::VB_BTN_L_DOWN;
+        }
+        if (btn_pressed(Settings::NativeButton::Left) || cp_x < -0.35f) {
+            vb_buttons |= StormVB::VB_BTN_L_LEFT;
+        }
+        if (btn_pressed(Settings::NativeButton::Right) || cp_x > 0.35f) {
+            vb_buttons |= StormVB::VB_BTN_L_RIGHT;
+        }
+
+        const auto [cs_x, cs_y] = c_stick ? c_stick->GetStatus() : std::make_pair(0.0f, 0.0f);
+        if (btn_pressed(Settings::NativeButton::X) || cs_y > 0.35f ||
+            (kb_r_up && kb_r_up->GetStatus())) {
+            vb_buttons |= StormVB::VB_BTN_R_UP;
+        }
+        if (cs_y < -0.35f || (kb_r_down && kb_r_down->GetStatus())) {
+            vb_buttons |= StormVB::VB_BTN_R_DOWN;
+        }
+        if (btn_pressed(Settings::NativeButton::Y) || cs_x < -0.35f ||
+            (kb_r_left && kb_r_left->GetStatus())) {
+            vb_buttons |= StormVB::VB_BTN_R_LEFT;
+        }
+        if (cs_x > 0.35f || (kb_r_right && kb_r_right->GetStatus())) {
+            vb_buttons |= StormVB::VB_BTN_R_RIGHT;
+        }
+
+        core->RunFrame(vb_buttons, left_lum, right_lum, pcm_samples, false);
+
+        if (!pcm_samples.empty() && audio_sink) {
+            std::scoped_lock lock{audio_mutex};
+            const std::size_t cap = audio_ring.size();
+            for (const s16 sample : pcm_samples) {
+                if (audio_available == cap) {
+                    audio_read_pos = (audio_read_pos + 1) % cap;
+                    --audio_available;
+                }
+                audio_ring[audio_write_pos] = sample;
+                audio_write_pos = (audio_write_pos + 1) % cap;
+                ++audio_available;
+            }
+        }
+
+        StormVB::StereoRenderParams params{};
+        params.mode = static_cast<Settings::StereoRenderOption>(
+            std::clamp<int>(static_cast<int>(Settings::values.render_3d.GetValue()), 0, 7));
+        params.factor_3d = Settings::values.factor_3d.GetValue();
+        params.swap_eyes = Settings::values.swap_eyes_3d.GetValue();
+        params.palette_index = Settings::values.vb_color_palette.GetValue();
+        params.anaglyph_preset = Settings::values.vb_anaglyph_preset.GetValue();
+        params.cardboard_screen_size = Settings::values.cardboard_screen_size.GetValue();
+        params.cardboard_x_shift = Settings::values.cardboard_x_shift.GetValue();
+        params.cardboard_y_shift = Settings::values.cardboard_y_shift.GetValue();
+        params.gyro_tilt_x = Settings::values.gyro_3d_tilt_x;
+        params.gyro_tilt_y = Settings::values.gyro_3d_tilt_y;
+        params.gyro_strength = Settings::values.gyro_3d_strength.GetValue();
+
+        const bool mono_right_eye =
+            params.mode == Settings::StereoRenderOption::Off &&
+            Settings::values.mono_render_option.GetValue() == Settings::MonoRenderOption::RightEye;
+        const std::vector<u8>& primary_lum = mono_right_eye ? right_lum : left_lum;
+        StormVB::StereoPresenter::Render(primary_lum, right_lum, params, rgba_frame);
+        if (rgba_frame.width > 0 && rgba_frame.height > 0 && !rgba_frame.pixels.empty()) {
+            QImage frame_img(rgba_frame.pixels.data(), rgba_frame.width, rgba_frame.height,
+                             rgba_frame.width * 4, QImage::Format_RGBA8888);
+            emit FrameReady(frame_img.copy());
+            if (!first_frame_emitted) {
+                first_frame_emitted = true;
+                emit FirstFrameDisplayed();
+            }
+        }
+
+        if (++sram_autosave_counter >= 180) {
+            sram_autosave_counter = 0;
+            core->SaveSram(GetSramPath());
+        }
+
+        if (exec_step.exchange(false)) {
+            running.store(false);
+        }
+
+        const double frame_limit = Settings::GetFrameLimit();
+        if (frame_limit > 0.0) {
+            const double target_us = 1000000.0 / (StormVB::kVbFps * (frame_limit / 100.0));
+            const auto target_duration =
+                std::chrono::microseconds(static_cast<s64>(std::llround(target_us)));
+            const auto elapsed = std::chrono::steady_clock::now() - frame_start;
+            if (elapsed < target_duration) {
+                std::this_thread::sleep_for(target_duration - elapsed);
+            }
+        }
+
+        ++perf_frames;
+        const auto now = std::chrono::steady_clock::now();
+        const double window_ms =
+            std::chrono::duration<double, std::milli>(now - last_perf_tp).count();
+        if (window_ms >= 500.0) {
+            const double fps_val = (static_cast<double>(perf_frames) * 1000.0) / window_ms;
+            const double speed_val = (fps_val / StormVB::kVbFps) * 100.0;
+            const double ft_val = window_ms / static_cast<double>(perf_frames);
+            {
+                std::scoped_lock lock{perf_mutex};
+                perf_fps = fps_val;
+                perf_speed = speed_val;
+                perf_frametime_ms = ft_val;
+            }
+            perf_frames = 0;
+            last_perf_tp = now;
+        }
+    }
+
+    core->SaveSram(GetSramPath());
 }

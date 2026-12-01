@@ -67,7 +67,7 @@ EmuWindow::EmuWindow(bool is_secondary_) : is_secondary{is_secondary_} {
 EmuWindow::~EmuWindow() = default;
 
 Settings::StereoRenderOption EmuWindow::get3DMode() const {
-    Settings::StereoRenderOption render_3d_mode = Settings::values.render_3d.GetValue();
+    Settings::StereoRenderOption render_3d_mode = Settings::GetEffectiveRender3D();
 #ifndef ANDROID
     // on desktop, if separate windows and this is the bottom screen, then no stereo
     if (Settings::values.layout_option.GetValue() == Settings::LayoutOption::SeparateWindows &&
@@ -279,7 +279,7 @@ void EmuWindow::UpdateCurrentFramebufferLayout(u32 width, u32 height, bool is_po
     }
     UpdateMinimumWindowSize(min_size);
 
-    if (Settings::values.render_3d.GetValue() == Settings::StereoRenderOption::CardboardVR) {
+    if (stereo_option == Settings::StereoRenderOption::CardboardVR) {
         layout = Layout::GetCardboardSettings(layout);
     }
     layout.render_3d_mode = stereo_option;

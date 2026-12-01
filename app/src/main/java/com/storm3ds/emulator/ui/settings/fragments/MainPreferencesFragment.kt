@@ -118,13 +118,22 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             pref.summary = saveSummary
         }
 
-        // 4. System (New 3DS / Old 3DS, ARM11 JIT mode, CPU clock)
+        // 4. System (Console model, ARM11 JIT mode, CPU clock)
         findPreference<Preference>("settings_home_system")?.let { pref ->
+            val consoleModel = (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull()?.coerceIn(-1, 5) ?: -1
             val isNew3ds = prefs.getBoolean("3ds_is_new_3ds", true)
             val compilerEnabled = prefs.getBoolean("enable_storm_compiler", true)
             val jitModeVal = prefs.getString("3ds_jit_mode", "3") ?: "3"
             val cpuPct = prefs.getString("3ds_cpu_clock_percentage", "100") ?: "100"
-            val modelStr = getString(if (isNew3ds) R.string.pref_model_new_3ds else R.string.pref_model_old_3ds)
+            val modelStr = when (consoleModel) {
+                0 -> getString(R.string.pref_3ds_console_model_o3ds)
+                1 -> getString(R.string.pref_3ds_console_model_o3ds_xl)
+                2 -> getString(R.string.pref_3ds_console_model_n3ds)
+                3 -> getString(R.string.pref_3ds_console_model_2ds)
+                4 -> getString(R.string.pref_3ds_console_model_n3ds_xl)
+                5 -> getString(R.string.pref_3ds_console_model_n2ds_xl)
+                else -> getString(if (isNew3ds) R.string.pref_model_new_3ds else R.string.pref_model_old_3ds)
+            }
             val jitStateStr = if (!compilerEnabled) {
                 getString(R.string.off)
             } else {

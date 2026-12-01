@@ -731,4 +731,262 @@ class DefaultLayoutProvider(
             ) + controls
         )
     }
+
+    /**
+     * Builds dedicated Nintendo Virtual Boy dual-D-Pad layout with single 384:224 viewport.
+     */
+    fun buildVirtualBoyLayout(variant: UILayoutVariant): UILayout {
+        val width = variant.uiSize.x
+        val height = variant.uiSize.y
+        val orientation = variant.orientation
+        val secondaryDisplay = variant.displays.secondaryScreenDisplay
+        val safe = effectiveInsets(variant.uiInsets)
+        val skinEnabled = isConsoleSkinEnabled()
+
+        val mainScreenLayout = if (orientation == Orientation.PORTRAIT) {
+            val skinSideInset = if (skinEnabled) dp(6f) else 0
+            val safeLeft = safe.left + skinSideInset
+            val safeRight = safe.right + skinSideInset
+            val safeTop = if (skinEnabled) max(safe.top, dp(28f)) else safe.top
+            val safeBottom = safe.bottom
+            val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(120)
+            val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(240)
+            val availableW = (width - safeLeft - safeRight).coerceAtLeast(dp(300f))
+            val narrow = availableW < dp(380f)
+
+            val minDeckHeight = dp(if (skinEnabled) 328f else 312f)
+            val maxScreenBudget = (safeHeight - minDeckHeight).coerceAtLeast((safeHeight * 0.34f).toInt())
+            var topWidth = safeWidth
+            var topHeight = (topWidth / ThreeDS.VB_SCREEN_ASPECT_RATIO).toInt()
+            if (topHeight > maxScreenBudget) {
+                topHeight = maxScreenBudget.coerceAtLeast(60)
+                topWidth = (topHeight * ThreeDS.VB_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(safeWidth)
+            }
+            val topX = safeLeft + ((safeWidth - topWidth) / 2).coerceAtLeast(0)
+            val topScreenRect = Rect(topX, safeTop, topWidth, topHeight)
+
+            val deckTopY = safeTop + topHeight
+            val bottomAnchor = height - safeBottom
+            val compact = (bottomAnchor - deckTopY) < dp(330f)
+            val dpadSize = dp(if (narrow || compact) 116f else 128f)
+            val dpadY = bottomAnchor - dpadSize
+
+            val abSize = dp(if (narrow || compact) 50f else 56f)
+            val abGap = dp(8f)
+            val abY = (dpadY - abSize - dp(8f)).coerceAtLeast(deckTopY + dp(4f))
+
+            val lrWidth = dp(if (narrow) 54f else 62f)
+            val lrHeight = dp(38f)
+            val utilSize = dp(if (narrow || compact) 34f else 38f)
+            val utilGap = dp(if (narrow) 5f else 6f)
+            val centerX = safeLeft + availableW / 2
+
+            val minSkinY = deckTopY + (if (skinEnabled) dp(24f) else dp(8f))
+            val desiredShoulderY = abY - lrHeight - dp(8f)
+            val desiredExtraBarY = desiredShoulderY - utilSize - dp(6f)
+            val desiredCoreBarY = desiredExtraBarY - utilSize - dp(5f)
+            val vbCoreBarY = max(desiredCoreBarY, minSkinY)
+            val vbExtraBarY = vbCoreBarY + utilSize + (if (desiredCoreBarY >= minSkinY) dp(5f) else dp(4f))
+            val shoulderY = max(desiredShoulderY, vbExtraBarY + utilSize + dp(5f))
+
+            val selectStartW = dp(if (narrow) 44f else 52f)
+            val selectStartH = dp(34f)
+            val selectStartY = bottomAnchor - selectStartH
+            val startGap = dp(6f)
+
+            val controls = mutableListOf<PositionedLayoutComponent>()
+            controls += centeredStrip(
+                centerX,
+                vbCoreBarY,
+                utilSize,
+                utilGap,
+                listOf(
+                    LayoutComponent.BUTTON_PAUSE,
+                    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
+                    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
+                ),
+            )
+            controls += centeredStrip(
+                centerX,
+                vbExtraBarY,
+                utilSize,
+                utilGap,
+                listOf(
+                    LayoutComponent.BUTTON_QUICK_SAVE,
+                    LayoutComponent.BUTTON_QUICK_LOAD,
+                    LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
+                ),
+            )
+            controls += PositionedLayoutComponent(Rect(safeLeft, shoulderY, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
+            controls += PositionedLayoutComponent(Rect(width - safeRight - lrWidth, shoulderY, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
+
+            val rightPadX = width - safeRight - dpadSize
+            val btnAX = width - safeRight - abSize
+            val btnBX = btnAX - abSize - abGap
+            controls += PositionedLayoutComponent(Rect(btnBX, abY, abSize, abSize), LayoutComponent.BUTTON_B)
+            controls += PositionedLayoutComponent(Rect(btnAX, abY, abSize, abSize), LayoutComponent.BUTTON_A)
+
+            controls += PositionedLayoutComponent(Rect(safeLeft, dpadY, dpadSize, dpadSize), LayoutComponent.DPAD)
+            controls += PositionedLayoutComponent(Rect(rightPadX, dpadY, dpadSize, dpadSize), LayoutComponent.RIGHT_DPAD)
+            controls += PositionedLayoutComponent(Rect(centerX - selectStartW - startGap / 2, selectStartY, selectStartW, selectStartH), LayoutComponent.BUTTON_SELECT)
+            controls += PositionedLayoutComponent(Rect(centerX + startGap / 2, selectStartY, selectStartW, selectStartH), LayoutComponent.BUTTON_START)
+
+            ScreenLayout(listOf(PositionedLayoutComponent(topScreenRect, LayoutComponent.TOP_SCREEN)) + controls)
+        } else {
+            val safeLeft = safe.left
+            val safeTop = safe.top
+            val safeRight = safe.right
+            val safeBottom = safe.bottom
+            val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(240)
+            val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(180)
+            val bottomAnchor = height - safeBottom
+            val centerX = safeLeft + safeWidth / 2
+
+            val leftRail = if (safeWidth >= dp(480f)) dp(130f) else 0
+            val rightRail = if (safeWidth >= dp(480f)) dp(130f) else 0
+            val centerAreaWidth = (safeWidth - leftRail - rightRail).coerceAtLeast(dp(240f))
+            val topReserve = dp(42f)
+            val bottomReserve = dp(42f)
+            val centerAreaHeight = (safeHeight - topReserve - bottomReserve).coerceAtLeast((safeHeight * 0.66f).toInt())
+            val centerAreaTop = safeTop + topReserve
+
+            var screenH = centerAreaHeight
+            var screenW = (screenH * ThreeDS.VB_SCREEN_ASPECT_RATIO).toInt()
+            if (screenW > centerAreaWidth) {
+                screenW = centerAreaWidth
+                screenH = (screenW / ThreeDS.VB_SCREEN_ASPECT_RATIO).toInt().coerceAtLeast(60)
+            }
+            val screenX = safeLeft + leftRail + ((centerAreaWidth - screenW) / 2).coerceAtLeast(0)
+            val screenY = centerAreaTop + ((centerAreaHeight - screenH) / 2).coerceAtLeast(0)
+            val topScreenRect = Rect(screenX, screenY, screenW, screenH)
+
+            val compactHeight = (bottomAnchor - safeTop) < dp(350f)
+            val dpadSize = dp(if (compactHeight) 114f else 124f)
+            val dpadY = bottomAnchor - dpadSize
+            val abSize = dp(if (compactHeight) 48f else 54f)
+            val abGap = dp(8f)
+            val lrWidth = dp(60f)
+            val lrHeight = dp(38f)
+            val utilSize = dp(36f)
+            val utilGap = dp(6f)
+            val selectStartW = dp(54f)
+            val selectStartH = dp(34f)
+            val startGap = dp(8f)
+
+            val abY = (dpadY - abSize - dp(8f)).coerceAtLeast(safeTop + lrHeight + dp(6f))
+            val coreBarTopY = safeTop + ((lrHeight - utilSize) / 2).coerceAtLeast(0)
+
+            val controls = mutableListOf<PositionedLayoutComponent>()
+            controls += PositionedLayoutComponent(Rect(safeLeft, safeTop, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
+            controls += PositionedLayoutComponent(Rect(width - safeRight - lrWidth, safeTop, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
+            controls += centeredStrip(
+                centerX,
+                coreBarTopY,
+                utilSize,
+                utilGap,
+                listOf(
+                    LayoutComponent.BUTTON_PAUSE,
+                    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
+                    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
+                ),
+            )
+            controls += centeredStrip(
+                centerX,
+                safeTop + lrHeight + dp(6f),
+                utilSize,
+                utilGap,
+                listOf(
+                    LayoutComponent.BUTTON_QUICK_SAVE,
+                    LayoutComponent.BUTTON_QUICK_LOAD,
+                    LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
+                ),
+            )
+
+            val rightPadX = width - safeRight - dpadSize
+            val btnAX = width - safeRight - abSize
+            val btnBX = btnAX - abSize - abGap
+            controls += PositionedLayoutComponent(Rect(btnBX, abY, abSize, abSize), LayoutComponent.BUTTON_B)
+            controls += PositionedLayoutComponent(Rect(btnAX, abY, abSize, abSize), LayoutComponent.BUTTON_A)
+
+            controls += PositionedLayoutComponent(Rect(safeLeft, dpadY, dpadSize, dpadSize), LayoutComponent.DPAD)
+            controls += PositionedLayoutComponent(Rect(rightPadX, dpadY, dpadSize, dpadSize), LayoutComponent.RIGHT_DPAD)
+
+            val selectStartY = bottomAnchor - selectStartH
+            controls += PositionedLayoutComponent(Rect(centerX - selectStartW - startGap / 2, selectStartY, selectStartW, selectStartH), LayoutComponent.BUTTON_SELECT)
+            controls += PositionedLayoutComponent(Rect(centerX + startGap / 2, selectStartY, selectStartW, selectStartH), LayoutComponent.BUTTON_START)
+
+            ScreenLayout(listOf(PositionedLayoutComponent(topScreenRect, LayoutComponent.TOP_SCREEN)) + controls)
+        }
+
+        val secondaryScreenLayout = if (secondaryDisplay != null) {
+            val secW = secondaryDisplay.width
+            val secH = secondaryDisplay.height
+            var sW = secW
+            var sH = (sW / ThreeDS.VB_SCREEN_ASPECT_RATIO).toInt()
+            if (sH > secH && secH > 0) {
+                sH = secH
+                sW = (sH * ThreeDS.VB_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(secW)
+            }
+            val rect = Rect(((secW - sW) / 2).coerceAtLeast(0), ((secH - sH) / 2).coerceAtLeast(0), sW.coerceAtLeast(1), sH.coerceAtLeast(1))
+            ScreenLayout(listOf(PositionedLayoutComponent(rect, LayoutComponent.TOP_SCREEN)))
+        } else {
+            ScreenLayout()
+        }
+
+        return UILayout(mainScreenLayout, secondaryScreenLayout)
+    }
+
+    /**
+     * Filters or replaces touch controls to match the active hardware revision profile or Virtual Boy.
+     */
+    fun applyConsoleModelControlProfile(
+        layout: UILayout,
+        consoleModel: Int,
+        isVirtualBoy: Boolean,
+        variant: UILayoutVariant,
+    ): UILayout {
+        if (isVirtualBoy) {
+            val vbLayout = buildVirtualBoyLayout(variant)
+            return vbLayout.copy(
+                mainScreenLayout = vbLayout.mainScreenLayout.copy(
+                    backgroundId = layout.mainScreenLayout.backgroundId,
+                    backgroundMode = layout.mainScreenLayout.backgroundMode,
+                ),
+                secondaryScreenLayout = vbLayout.secondaryScreenLayout.copy(
+                    backgroundId = layout.secondaryScreenLayout.backgroundId,
+                    backgroundMode = layout.secondaryScreenLayout.backgroundMode,
+                ),
+            )
+        }
+
+        val hiddenForRevision: Set<LayoutComponent> = when (consoleModel) {
+            // Nintendo 2DS: no C-Stick, ZL/ZR, or 3D slider
+            3 -> setOf(
+                LayoutComponent.C_STICK,
+                LayoutComponent.BUTTON_ZL,
+                LayoutComponent.BUTTON_ZR,
+                LayoutComponent.SLIDER_3D_DEPTH,
+            )
+            // New Nintendo 2DS XL: keeps C-Stick + ZL/ZR, hides 3D slider
+            5 -> setOf(LayoutComponent.SLIDER_3D_DEPTH)
+            // Old 3DS / 3DS XL: no C-Stick or ZL/ZR
+            1, 2 -> setOf(
+                LayoutComponent.C_STICK,
+                LayoutComponent.BUTTON_ZL,
+                LayoutComponent.BUTTON_ZR,
+            )
+            else -> emptySet()
+        }
+        if (hiddenForRevision.isEmpty()) {
+            return layout
+        }
+        return layout.copy(
+            mainScreenLayout = layout.mainScreenLayout.copy(
+                components = layout.mainScreenLayout.components?.filter { it.component !in hiddenForRevision },
+            ),
+            secondaryScreenLayout = layout.secondaryScreenLayout.copy(
+                components = layout.secondaryScreenLayout.components?.filter { it.component !in hiddenForRevision },
+            ),
+        )
+    }
 }

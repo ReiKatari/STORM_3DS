@@ -54,6 +54,8 @@ class RomConfigParcelable : Parcelable {
             simulate3dsGpuTimings = parcel.readNullableBoolean(),
             simulateHeadphonesPlugged = parcel.readNullableBoolean(),
             enableRealtimeAudio = parcel.readNullableBoolean(),
+            consoleModel = parcel.readNullableSignedInt(),
+            vbColorPalette = parcel.readNullableSignedInt(),
         )
     }
 
@@ -91,6 +93,8 @@ class RomConfigParcelable : Parcelable {
         dest.writeNullableBoolean(romConfig.simulate3dsGpuTimings)
         dest.writeNullableBoolean(romConfig.simulateHeadphonesPlugged)
         dest.writeNullableBoolean(romConfig.enableRealtimeAudio)
+        dest.writeNullableSignedInt(romConfig.consoleModel)
+        dest.writeNullableSignedInt(romConfig.vbColorPalette)
     }
 
     override fun describeContents(): Int {
@@ -142,6 +146,20 @@ private fun Parcel.readNullableInt(): Int? {
 
 private fun Parcel.writeNullableInt(value: Int?) {
     writeInt(value ?: -1)
+}
+
+private fun Parcel.readNullableSignedInt(): Int? {
+    val isPresent = readByte().toInt() != 0
+    return if (isPresent) readInt() else null
+}
+
+private fun Parcel.writeNullableSignedInt(value: Int?) {
+    if (value != null) {
+        writeByte(1)
+        writeInt(value)
+    } else {
+        writeByte(0)
+    }
 }
 
 private fun Parcel.readNullableFloat(): Float? {

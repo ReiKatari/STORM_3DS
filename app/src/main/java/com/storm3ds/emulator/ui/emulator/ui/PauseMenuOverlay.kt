@@ -278,6 +278,9 @@ fun PauseMenuOverlay(
     quick3dMode: Int = 0,
     quick3dStrength: Int = 50,
     onQuick3dChanged: ((Int, Int) -> Unit)? = null,
+    is2dsDisabled3d: Boolean = false,
+    vbColorPalette: Int = 0,
+    onVbColorPaletteChanged: ((Int) -> Unit)? = null,
     onQuickSlotCarouselClick: (() -> Unit)? = null,
     onOptionSelected: (PauseMenuOption) -> Unit,
     onResume: () -> Unit,
@@ -342,6 +345,8 @@ fun PauseMenuOverlay(
     BackHandler {
         if (confirmingOption != null) {
             confirmingOption = null
+        } else if (showCustomizer) {
+            showCustomizer = false
         } else {
             onResume()
         }
@@ -370,8 +375,15 @@ fun PauseMenuOverlay(
             },
         contentAlignment = if (isLandscape) Alignment.Center else Alignment.BottomCenter,
     ) {
-        val displayedOptions = remember(pauseMenu.options, isExtendedPauseMenuEnabled, customizationVersion) {
-            store.getVisibleOrderedOptions(pauseMenu.options, isExtendedPauseMenuEnabled)
+        val displayedOptions = remember(pauseMenu.options, isExtendedPauseMenuEnabled, customizationVersion, rom?.isVirtualBoy) {
+            val ordered = store.getVisibleOrderedOptions(pauseMenu.options, isExtendedPauseMenuEnabled)
+            if (rom?.isVirtualBoy == true) {
+                ordered.filter {
+                    it != RomPauseMenuOption.LOAD_AMIIBO && it != RomPauseMenuOption.REMOVE_AMIIBO
+                }
+            } else {
+                ordered
+            }
         }
         val gridColumns = if (isLandscape) {
             when {
@@ -673,131 +685,248 @@ fun PauseMenuOverlay(
             }
 
             if (rom != null && onQuick3dChanged != null) {
-                var sliderStrength by remember(quick3dStrength) { mutableIntStateOf(quick3dStrength.coerceIn(0, 100)) }
-                var active3dMode by remember(quick3dMode) { mutableIntStateOf(quick3dMode) }
-                var show3dModeMenu by remember { mutableStateOf(false) }
-                val stereoUiOrder = listOf(0, 7, 3, 1, 2, 4, 5, 6)
-                val modes3dLabels = stringArrayResource(R.array.video_vulkan_3d_depth_mode_options)
-                val activeUiIdx = stereoUiOrder.indexOf(active3dMode)
-                val modeText = if (activeUiIdx in modes3dLabels.indices) {
-                    modes3dLabels[activeUiIdx]
+                if (is2dsDisabled3d && !rom.isVirtualBoy) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = horizontalEdge, vertical = 2.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "2D",
+                            color = colors.text2,
+                            fontFamily = WatermelonMono,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = stringResource(R.string.pause_2ds_3d_disabled),
+                            color = colors.text3,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 } else {
-                    when (active3dMode) {
-                        7 -> stringResource(R.string.pause_3d_mode_depth)
-                        1 -> stringResource(R.string.pause_3d_mode_sbs)
-                        3 -> stringResource(R.string.pause_3d_mode_anaglyph)
-                        else -> stringResource(R.string.off)
+                    var sliderStrength by remember(quick3dStrength) { mutableIntStateOf(quick3dStrength.coerceIn(0, 100)) }
+                    var active3dMode by remember(quick3dMode) { mutableIntStateOf(quick3dMode) }
+                    var show3dModeMenu by remember { mutableStateOf(false) }
+                    val stereoUiOrder = listOf(0, 7, 3, 1, 2, 4, 5, 6)
+                    val modes3dLabels = stringArrayResource(R.array.video_vulkan_3d_depth_mode_options)
+                    val activeUiIdx = stereoUiOrder.indexOf(active3dMode)
+                    val modeText = if (activeUiIdx in modes3dLabels.indices) {
+                        modes3dLabels[activeUiIdx]
+                    } else {
+                        when (active3dMode) {
+                            7 -> stringResource(R.string.pause_3d_mode_depth)
+                            1 -> stringResource(R.string.pause_3d_mode_sbs)
+                            3 -> stringResource(R.string.pause_3d_mode_anaglyph)
+                            else -> stringResource(R.string.off)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = horizontalEdge, vertical = 2.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box {
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(7.dp))
+                                    .background(if (active3dMode != 0) colors.green.copy(alpha = 0.16f) else colors.bg)
+                                    .border(
+                                        1.dp,
+                                        if (active3dMode != 0) colors.green.copy(alpha = 0.5f) else colors.line,
+                                        RoundedCornerShape(7.dp),
+                                    )
+                                    .clickable { show3dModeMenu = true }
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "3D: $modeText",
+                                    color = if (active3dMode != 0) colors.green else colors.text2,
+                                    fontFamily = WatermelonMono,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowDropDown,
+                                    contentDescription = null,
+                                    tint = if (active3dMode != 0) colors.green else colors.text2,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = show3dModeMenu,
+                                onDismissRequest = { show3dModeMenu = false },
+                                modifier = Modifier.background(colors.surface),
+                            ) {
+                                stereoUiOrder.forEachIndexed { idx, modeValue ->
+                                    val label = modes3dLabels.getOrElse(idx) { modeValue.toString() }
+                                    val isSelected = active3dMode == modeValue
+                                    DropdownMenuItem(
+                                        onClick = {
+                                            active3dMode = modeValue
+                                            if (modeValue != 0 && sliderStrength == 0) {
+                                                sliderStrength = 50
+                                            }
+                                            onQuick3dChanged(modeValue, sliderStrength)
+                                            show3dModeMenu = false
+                                        },
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                color = if (isSelected) colors.green else colors.text,
+                                                fontSize = 13.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            if (isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Check,
+                                                    contentDescription = null,
+                                                    tint = colors.green,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Slider(
+                            value = sliderStrength.toFloat(),
+                            onValueChange = { raw ->
+                                val v = raw.toInt().coerceIn(0, 100)
+                                sliderStrength = v
+                                if (v > 0 && active3dMode == 0) {
+                                    active3dMode = 7
+                                }
+                                onQuick3dChanged(active3dMode, v)
+                            },
+                            valueRange = 0f..100f,
+                            colors = SliderDefaults.colors(
+                                thumbColor = colors.green,
+                                activeTrackColor = colors.green,
+                                inactiveTrackColor = colors.line,
+                            ),
+                            modifier = Modifier.weight(1f).height(26.dp),
+                        )
+                        Text(
+                            text = "$sliderStrength%",
+                            color = colors.text,
+                            fontFamily = WatermelonMono,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = horizontalEdge, vertical = 2.dp)
-                        .clip(RoundedCornerShape(11.dp))
-                        .background(colors.surface2)
-                        .border(1.dp, colors.line, RoundedCornerShape(11.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Box {
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(if (active3dMode != 0) colors.green.copy(alpha = 0.16f) else colors.bg)
-                                .border(
-                                    1.dp,
-                                    if (active3dMode != 0) colors.green.copy(alpha = 0.5f) else colors.line,
-                                    RoundedCornerShape(7.dp),
+
+                if (rom.isVirtualBoy && onVbColorPaletteChanged != null) {
+                    val paletteLabels = stringArrayResource(R.array.vb_color_palette_options)
+                    var selectedPalette by remember(vbColorPalette) { mutableIntStateOf(vbColorPalette.coerceIn(0, 6)) }
+                    var showPaletteMenu by remember { mutableStateOf(false) }
+                    val paletteText = paletteLabels.getOrElse(selectedPalette) { selectedPalette.toString() }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = horizontalEdge, vertical = 2.dp)
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(colors.surface2)
+                            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                            .clickable { showPaletteMenu = true }
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.vb_color_palette_title),
+                            color = colors.text2,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Box {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = paletteText,
+                                    color = colors.green,
+                                    fontFamily = Manrope,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                                .clickable { show3dModeMenu = true }
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                text = "3D: $modeText",
-                                color = if (active3dMode != 0) colors.green else colors.text2,
-                                fontFamily = WatermelonMono,
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                            )
-                            Icon(
-                                imageVector = Icons.Filled.ArrowDropDown,
-                                contentDescription = null,
-                                tint = if (active3dMode != 0) colors.green else colors.text2,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = show3dModeMenu,
-                            onDismissRequest = { show3dModeMenu = false },
-                            modifier = Modifier.background(colors.surface),
-                        ) {
-                            stereoUiOrder.forEachIndexed { idx, modeValue ->
-                                val label = modes3dLabels.getOrElse(idx) { modeValue.toString() }
-                                val isSelected = active3dMode == modeValue
-                                DropdownMenuItem(
-                                    onClick = {
-                                        active3dMode = modeValue
-                                        if (modeValue != 0 && sliderStrength == 0) {
-                                            sliderStrength = 50
-                                        }
-                                        onQuick3dChanged(modeValue, sliderStrength)
-                                        show3dModeMenu = false
-                                    },
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowDropDown,
+                                    contentDescription = null,
+                                    tint = colors.green,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = showPaletteMenu,
+                                onDismissRequest = { showPaletteMenu = false },
+                                modifier = Modifier.background(colors.surface),
+                            ) {
+                                paletteLabels.forEachIndexed { idx, label ->
+                                    val isSelected = selectedPalette == idx
+                                    DropdownMenuItem(
+                                        onClick = {
+                                            selectedPalette = idx
+                                            onVbColorPaletteChanged(idx)
+                                            showPaletteMenu = false
+                                        },
                                     ) {
-                                        Text(
-                                            text = label,
-                                            color = if (isSelected) colors.green else colors.text,
-                                            fontSize = 13.sp,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        if (isSelected) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Check,
-                                                contentDescription = null,
-                                                tint = colors.green,
-                                                modifier = Modifier.size(16.dp),
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            Text(
+                                                text = label,
+                                                color = if (isSelected) colors.green else colors.text,
+                                                fontSize = 13.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                modifier = Modifier.weight(1f),
                                             )
+                                            if (isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Check,
+                                                    contentDescription = null,
+                                                    tint = colors.green,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                    Slider(
-                        value = sliderStrength.toFloat(),
-                        onValueChange = { raw ->
-                            val v = raw.toInt().coerceIn(0, 100)
-                            sliderStrength = v
-                            if (v > 0 && active3dMode == 0) {
-                                active3dMode = 7
-                            }
-                            onQuick3dChanged(active3dMode, v)
-                        },
-                        valueRange = 0f..100f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = colors.green,
-                            activeTrackColor = colors.green,
-                            inactiveTrackColor = colors.line,
-                        ),
-                        modifier = Modifier.weight(1f).height(26.dp),
-                    )
-                    Text(
-                        text = "$sliderStrength%",
-                        color = colors.text,
-                        fontFamily = WatermelonMono,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
                 }
             }
 

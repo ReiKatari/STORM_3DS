@@ -655,6 +655,110 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QLabel" name="label_2ds_3d_notice">
+        <property name="text">
+         <string>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="vb_group">
+     <property name="title">
+      <string>Nintendo Virtual Boy</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout_vb">
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_vb_palette">
+        <item>
+         <widget class="QLabel" name="vb_color_palette_label">
+          <property name="text">
+           <string>Display Palette</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="vb_color_palette_combobox">
+          <item>
+           <property name="text">
+            <string>Classic Virtual Boy Red</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Monochrome White</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Amber Gold</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Matrix Green</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Storm Cyan</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Virtual Blue</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Warm Sepia</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout_vb_anaglyph">
+        <item>
+         <widget class="QLabel" name="vb_anaglyph_preset_label">
+          <property name="text">
+           <string>Anaglyph Glasses Preset</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="vb_anaglyph_preset_combobox">
+          <item>
+           <property name="text">
+            <string>Red / Cyan</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Red / Blue</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Green / Magenta</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Yellow / Blue</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+       </layout>
+      </item>
      </layout>
     </widget>
    </item>

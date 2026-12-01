@@ -244,9 +244,14 @@ class SettingsActivity :
         SettingsSearchDialog(this, this).show()
     }
 
-    fun navigateToPreference(fragmentClassName: String, preferenceKey: String?) {
+    fun navigateToPreference(fragmentClassName: String, preferenceKey: String?, preferenceRootKey: String? = null) {
         val current = supportFragmentManager.fragments.lastOrNull()
-        if (current != null && current::class.java.name == fragmentClassName && current is PreferenceFragmentCompat) {
+        val currentRootKey = current?.arguments?.getString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT)
+        if (current != null &&
+            current::class.java.name == fragmentClassName &&
+            current is PreferenceFragmentCompat &&
+            currentRootKey == preferenceRootKey
+        ) {
             if (preferenceKey != null) {
                 current.scrollToPreference(preferenceKey)
             }
@@ -254,11 +259,14 @@ class SettingsActivity :
         }
 
         val fragment = supportFragmentManager.fragmentFactory.instantiate(classLoader, fragmentClassName).apply {
-            if (preferenceKey != null) {
+            if (preferenceKey != null || preferenceRootKey != null) {
                 arguments = bundleOf(
-                    PreferenceFragmentCompat.ARG_PREFERENCE_ROOT to null,
-                    "target_preference_key" to preferenceKey
-                )
+                    PreferenceFragmentCompat.ARG_PREFERENCE_ROOT to preferenceRootKey,
+                ).apply {
+                    if (preferenceKey != null) {
+                        putString("target_preference_key", preferenceKey)
+                    }
+                }
             }
         }
 

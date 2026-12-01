@@ -171,6 +171,9 @@ void LogSettings() {
         log_setting("DataStorage_NandDir", FileUtil::GetUserPath(FileUtil::UserPath::NANDDir));
     }
     log_setting("System_IsNew3ds", values.is_new_3ds.GetValue());
+    log_setting("System_ConsoleModel", values.console_model.GetValue());
+    log_setting("Renderer_VbColorPalette", values.vb_color_palette.GetValue());
+    log_setting("Renderer_VbAnaglyphPreset", values.vb_anaglyph_preset.GetValue());
     log_setting("System_LLEApplets", values.lle_applets.GetValue());
     log_setting("System_RegionValue", values.region_value.GetValue());
     log_setting("System_PluginLoader", values.plugin_loader_enabled.GetValue());
@@ -215,6 +218,7 @@ void RestoreGlobalState(bool is_powered_on) {
     // Core
     values.cpu_clock_percentage.SetGlobal(true);
     values.is_new_3ds.SetGlobal(true);
+    values.console_model.SetGlobal(true);
     values.lle_applets.SetGlobal(true);
 
     // Renderer
@@ -252,6 +256,8 @@ void RestoreGlobalState(bool is_powered_on) {
     values.render_3d.SetGlobal(true);
     values.swap_eyes_3d.SetGlobal(true);
     values.factor_3d.SetGlobal(true);
+    values.vb_color_palette.SetGlobal(true);
+    values.vb_anaglyph_preset.SetGlobal(true);
     values.filter_mode.SetGlobal(true);
     values.fsr_mode.SetGlobal(true);
     values.fsr_quality_preset.SetGlobal(true);

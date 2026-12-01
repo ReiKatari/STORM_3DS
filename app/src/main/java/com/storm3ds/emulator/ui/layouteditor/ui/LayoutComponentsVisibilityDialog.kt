@@ -100,11 +100,17 @@ private val COMPONENT_GROUPS = listOf(
 
             LayoutComponent.DPAD,
 
+            LayoutComponent.RIGHT_DPAD,
+
             LayoutComponent.CIRCLE_PAD,
 
             LayoutComponent.C_STICK,
 
             LayoutComponent.BUTTONS,
+
+            LayoutComponent.BUTTON_A,
+
+            LayoutComponent.BUTTON_B,
 
             LayoutComponent.BUTTON_START,
 
@@ -448,7 +454,13 @@ fun LayoutComponentsVisibilityDialog(
 
                                     LayoutComponent.DPAD -> stringResource(R.string.ui_layout_comp_dpad)
 
+                                    LayoutComponent.RIGHT_DPAD -> stringResource(R.string.input_right_dpad)
+
                                     LayoutComponent.BUTTONS -> stringResource(R.string.ui_layout_comp_abxy)
+
+                                    LayoutComponent.BUTTON_A -> stringResource(R.string.input_a)
+
+                                    LayoutComponent.BUTTON_B -> stringResource(R.string.input_b)
 
                                     LayoutComponent.BUTTON_START -> stringResource(R.string.ui_layout_comp_start)
 
@@ -556,7 +568,13 @@ fun LayoutComponentsVisibilityDialog(
 
                                                 LayoutComponent.DPAD -> Icons.Filled.Gamepad
 
+                                                LayoutComponent.RIGHT_DPAD -> Icons.Filled.Gamepad
+
                                                 LayoutComponent.BUTTONS -> Icons.Filled.RadioButtonChecked
+
+                                                LayoutComponent.BUTTON_A -> Icons.Filled.RadioButtonChecked
+
+                                                LayoutComponent.BUTTON_B -> Icons.Filled.RadioButtonChecked
 
                                                 LayoutComponent.BUTTON_START -> Icons.Filled.PlayArrow
 

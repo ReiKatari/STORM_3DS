@@ -95,6 +95,7 @@ fun isNew3dsRom(rom: Rom): Boolean {
 }
 
 fun romPlatformLabel(rom: Rom): String {
+    if (rom.isVirtualBoy) return "VB"
     val ext = rom.fileName.substringAfterLast('.', "").lowercase()
     return when {
         ext in setOf("cia", "zcia", "bcia") -> "3DS CIA"
@@ -145,7 +146,7 @@ fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {
             return "🌐" to "WLD"
         }
     }
-    return "🌐" to "3DS"
+    return "🌐" to if (rom.isVirtualBoy) "VB" else "3DS"
 }
 
 private fun String.containsAny(vararg terms: String): Boolean {
@@ -254,6 +255,7 @@ fun PlatformBadge(
     fontSize: TextUnit = 8.sp,
 ) {
     val (bgColor, fgColor) = when (text) {
+        "VB" -> Color(0xFF991B1B).copy(alpha = 0.85f) to Color(0xFFFECACA)
         "3DS CIA" -> Color(0xFF6200EA).copy(alpha = 0.75f) to Color(0xFFE1BEE7)
         "3DS HB" -> Color(0xFF00695C).copy(alpha = 0.75f) to Color(0xFF80E27E)
         else -> Color.Black.copy(alpha = 0.55f) to Color.White

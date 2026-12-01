@@ -159,6 +159,21 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
     var audioStretch by remember { mutableStateOf(prefs.getBoolean("3ds_audio_stretch", false)) }
     var spirvOpt by remember { mutableStateOf(prefs.getBoolean("3ds_spirv_opt", false)) }
     var disableRightEye by remember { mutableStateOf(prefs.getBoolean("3ds_disable_right_eye", false)) }
+    var consoleModel by remember {
+        mutableIntStateOf((prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull()?.coerceIn(-1, 5) ?: -1)
+    }
+    var vbColorPalette by remember {
+        mutableIntStateOf((prefs.getString("vb_color_palette", "0") ?: "0").toIntOrNull()?.coerceIn(0, 6) ?: 0)
+    }
+    var vbAnaglyphPreset by remember {
+        mutableIntStateOf((prefs.getString("vb_anaglyph_preset", "0") ?: "0").toIntOrNull()?.coerceIn(0, 3) ?: 0)
+    }
+    val consoleModelOptions = stringArrayResource(R.array.console_model_options)
+    val consoleModelValues = stringArrayResource(R.array.console_model_values)
+    val vbPaletteOptions = stringArrayResource(R.array.vb_color_palette_options)
+    val vbPaletteValues = stringArrayResource(R.array.vb_color_palette_values)
+    val vbAnaglyphOptions = stringArrayResource(R.array.vb_anaglyph_preset_options)
+    val vbAnaglyphValues = stringArrayResource(R.array.vb_anaglyph_preset_values)
     val initialVideoMode = when (prefs.getString("video_vulkan_3d_depth_mode", "off")?.lowercase()) {
         "sbs_xr" -> 1
         "sbs_full" -> 2
@@ -431,6 +446,126 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                     checked = disableRightEye,
                     onCheckedChange = { disableRightEye = it },
                 )
+                SetupCardDivider()
+                val consoleIdx = consoleModelValues.indexOf(consoleModel.toString()).let { if (it < 0) 0 else it }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                        .clickable {
+                            showSettingsComposeDialog(context) { dismissChoice ->
+                                SettingsChoiceDialogContent(
+                                    title = context.getString(R.string.pref_3ds_console_model_title),
+                                    icon = Icons.Filled.Tune,
+                                    options = consoleModelOptions.toList(),
+                                    values = consoleModelValues.toList(),
+                                    selectedValue = consoleModel.toString(),
+                                    onSelect = { selected ->
+                                        consoleModel = selected.toIntOrNull()?.coerceIn(-1, 5) ?: -1
+                                    },
+                                    onDismiss = dismissChoice,
+                                )
+                            }
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.pref_3ds_console_model_title),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = consoleModelOptions.getOrElse(consoleIdx) { "" },
+                            color = colors.text3,
+                            fontSize = 11.5.sp,
+                        )
+                    }
+                }
+                SetupCardDivider()
+                val vbPalIdx = vbPaletteValues.indexOf(vbColorPalette.toString()).let { if (it < 0) 0 else it }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                        .clickable {
+                            showSettingsComposeDialog(context) { dismissChoice ->
+                                SettingsChoiceDialogContent(
+                                    title = context.getString(R.string.vb_color_palette_title),
+                                    icon = Icons.Filled.Layers,
+                                    options = vbPaletteOptions.toList(),
+                                    values = vbPaletteValues.toList(),
+                                    selectedValue = vbColorPalette.toString(),
+                                    onSelect = { selected ->
+                                        vbColorPalette = selected.toIntOrNull()?.coerceIn(0, 6) ?: 0
+                                    },
+                                    onDismiss = dismissChoice,
+                                )
+                            }
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.vb_color_palette_title),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = vbPaletteOptions.getOrElse(vbPalIdx) { "" },
+                            color = colors.text3,
+                            fontSize = 11.5.sp,
+                        )
+                    }
+                }
+                SetupCardDivider()
+                val vbAnaglyphIdx = vbAnaglyphValues.indexOf(vbAnaglyphPreset.toString()).let { if (it < 0) 0 else it }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 54.dp)
+                        .clickable {
+                            showSettingsComposeDialog(context) { dismissChoice ->
+                                SettingsChoiceDialogContent(
+                                    title = context.getString(R.string.vb_anaglyph_preset_title),
+                                    icon = Icons.Filled.Layers,
+                                    options = vbAnaglyphOptions.toList(),
+                                    values = vbAnaglyphValues.toList(),
+                                    selectedValue = vbAnaglyphPreset.toString(),
+                                    onSelect = { selected ->
+                                        vbAnaglyphPreset = selected.toIntOrNull()?.coerceIn(0, 3) ?: 0
+                                    },
+                                    onDismiss = dismissChoice,
+                                )
+                            }
+                        }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.vb_anaglyph_preset_title),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = vbAnaglyphOptions.getOrElse(vbAnaglyphIdx) { "" },
+                            color = colors.text3,
+                            fontSize = 11.5.sp,
+                        )
+                    }
+                }
             }
 
             // 4. Network: Pretendo / Nimbus & Artic Base
@@ -537,6 +672,14 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                             .putBoolean("3ds_audio_stretch", audioStretch)
                             .putBoolean("3ds_spirv_opt", spirvOpt)
                             .putBoolean("3ds_disable_right_eye", disableRightEye)
+                            .putString("3ds_console_model", consoleModel.toString())
+                            .apply {
+                                if (consoleModel in 0..5) {
+                                    putBoolean("3ds_is_new_3ds", consoleModel in setOf(2, 4, 5))
+                                }
+                            }
+                            .putString("vb_color_palette", vbColorPalette.toString())
+                            .putString("vb_anaglyph_preset", vbAnaglyphPreset.toString())
                             .putInt("3ds_render_mode", render3dMode)
                             .putInt("3ds_depth_factor", depth3d)
                             .putString(
@@ -569,6 +712,9 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                                 NativeLibrary.setRender3dMode(render3dMode)
                                 NativeLibrary.setFactor3d(depth3d)
                                 NativeLibrary.setDisableRightEyeRender(disableRightEye)
+                                NativeLibrary.setConsoleModel(consoleModel)
+                                NativeLibrary.setVbColorPalette(vbColorPalette)
+                                NativeLibrary.setVbAnaglyphPreset(vbAnaglyphPreset)
                                 NativeLibrary.setLogFilterAndRegex(logFilter, logRegex)
                                 NativeLibrary.addDefaultSetting(SettingKeys.last_artic_base_addr(), articIp.trim())
                                 NativeLibrary.addDefaultSetting(SettingKeys.use_artic_base_controller(), if (articController) "1" else "0")

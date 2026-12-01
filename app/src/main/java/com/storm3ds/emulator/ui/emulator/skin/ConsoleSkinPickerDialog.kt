@@ -179,6 +179,40 @@ private fun SkinMiniPreviewCanvas(
     BoxWithConstraints(modifier = modifier) {
         val wPx = with(density) { maxWidth.toPx() }.toInt().coerceAtLeast(1)
         val hPx = with(density) { maxHeight.toPx() }.toInt().coerceAtLeast(1)
+        val isVbTheme = theme.name.startsWith("VIRTUAL_BOY")
+
+        if (isVbTheme) {
+            // Virtual Boy single 384:224 visor screen preview
+            val visW = (wPx * 0.78f).toInt().coerceAtLeast(24)
+            val visH = (visW * 224f / 384f).toInt().coerceAtMost((hPx * 0.52f).toInt().coerceAtLeast(16)).coerceAtLeast(14)
+            val effW = (visH * 384f / 224f).toInt().coerceAtMost(wPx - 12).coerceAtLeast(20)
+            val visX = ((wPx - effW) / 2).coerceAtLeast(4)
+            val visY = ((hPx - visH) / 2 - (hPx * 0.05f).toInt()).coerceAtLeast(8)
+            val vbRect = remember(wPx, hPx) { Rect(visX, visY, effW, visH) }
+
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val vbBg = Brush.verticalGradient(
+                    colors = listOf(Color(0xFF280308), Color(0xFF7F1D1D), Color(0xFFB91C1C)),
+                    startY = vbRect.y.toFloat(),
+                    endY = vbRect.bottom.toFloat(),
+                )
+                drawRect(
+                    brush = vbBg,
+                    topLeft = Offset(vbRect.x.toFloat(), vbRect.y.toFloat()),
+                    size = androidx.compose.ui.geometry.Size(vbRect.width.toFloat(), vbRect.height.toFloat()),
+                )
+            }
+
+            ConsoleSkinFullFrame(
+                skinTheme = theme,
+                topScreenRect = vbRect,
+                bottomScreenRect = null,
+                overrideTheme = true,
+                brightnessOverride = brightnessPercent,
+                modifier = Modifier.fillMaxSize(),
+            )
+            return@BoxWithConstraints
+        }
 
         // Authentic Nintendo 3DS dual-screen portrait cutouts: 5:3 top screen (400x240) + 4:3 touch screen (320x240)
         val topW = (wPx * 0.68f).toInt().coerceAtLeast(20)

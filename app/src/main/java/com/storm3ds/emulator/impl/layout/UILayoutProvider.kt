@@ -19,7 +19,7 @@ import com.storm3ds.emulator.domain.model.ui.Orientation
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
-class UILayoutProvider(private val defaultLayoutProvider: DefaultLayoutProvider) {
+class UILayoutProvider(val defaultLayoutProvider: DefaultLayoutProvider) {
 
     private val currentUiSize = MutableStateFlow<Point?>(null)
     private val currentUiInsets = MutableStateFlow<Insets>(Insets.Zero)

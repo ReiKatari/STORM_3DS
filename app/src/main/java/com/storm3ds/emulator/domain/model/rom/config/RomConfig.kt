@@ -39,6 +39,8 @@ data class RomConfig(
     val simulate3dsGpuTimings: Boolean? = null,
     val simulateHeadphonesPlugged: Boolean? = null,
     val enableRealtimeAudio: Boolean? = null,
+    val consoleModel: Int? = null,
+    val vbColorPalette: Int? = null,
 ) {
 
     fun getEffectiveControllerConfiguration(globalConfiguration: ControllerConfiguration): ControllerConfiguration {

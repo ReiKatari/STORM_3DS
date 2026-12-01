@@ -167,6 +167,34 @@ fun RomCheatsUi(
         }
     }
 
+    LaunchedEffect(cheatsRepository) {
+        var sawActiveImport = false
+        cheatsRepository.getCheatImportProgress().collect { progress ->
+            when (progress.status) {
+                com.storm3ds.emulator.domain.model.CheatImportProgress.CheatImportStatus.STARTING,
+                com.storm3ds.emulator.domain.model.CheatImportProgress.CheatImportStatus.ONGOING -> {
+                    sawActiveImport = true
+                }
+                com.storm3ds.emulator.domain.model.CheatImportProgress.CheatImportStatus.FINISHED -> {
+                    if (sawActiveImport) {
+                        sawActiveImport = false
+                        android.widget.Toast.makeText(context, R.string.cheats_import_finished, android.widget.Toast.LENGTH_LONG).show()
+                        refreshCheats()
+                    }
+                }
+                com.storm3ds.emulator.domain.model.CheatImportProgress.CheatImportStatus.FAILED -> {
+                    if (sawActiveImport) {
+                        sawActiveImport = false
+                        android.widget.Toast.makeText(context, R.string.cheats_import_failed, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+                com.storm3ds.emulator.domain.model.CheatImportProgress.CheatImportStatus.NOT_IMPORTING -> {
+                    sawActiveImport = false
+                }
+            }
+        }
+    }
+
     LaunchedEffect(rom) {
         // Auto-check for cheat files in /storage/emulated/0/STORM 3DS/cheats/
         withContext(Dispatchers.IO) {

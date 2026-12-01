@@ -137,8 +137,13 @@ fun StormCoverPlatformPill(
     text: String,
     isAccentSecondary: Boolean,
     modifier: Modifier = Modifier,
+    isVirtualBoy: Boolean = false,
 ) {
-    val bgColor = if (isAccentSecondary) Color(0xD97C3AED) else Color(0xD90284C7)
+    val bgColor = when {
+        isVirtualBoy || text == "VB" -> Color(0xD9DC2626)
+        isAccentSecondary -> Color(0xD97C3AED)
+        else -> Color(0xD90284C7)
+    }
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(5.dp))

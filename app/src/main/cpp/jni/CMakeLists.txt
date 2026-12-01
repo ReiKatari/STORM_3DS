@@ -37,11 +37,13 @@ add_library(storm3ds SHARED
     EmulationThreadCpuPolicy.h
     storm3ds_rewind.cpp
     storm3ds_extensions.cpp
+    storm3ds_vb_session.cpp
+    storm3ds_vb_session.h
 )
 
 target_include_directories(storm3ds PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
 
-target_link_libraries(storm3ds PRIVATE audio_core citra_common citra_core input_common network)
+target_link_libraries(storm3ds PRIVATE audio_core citra_common citra_core input_common network storm_virtualboy)
 target_link_libraries(storm3ds PRIVATE android camera2ndk inih jnigraphics log mediandk yuv)
 
 if (ENABLE_OPENGL)

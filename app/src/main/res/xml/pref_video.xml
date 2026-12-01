@@ -229,6 +229,30 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+            android:key="pref_cat_virtual_boy"
+            android:title="@string/pref_cat_virtual_boy"
+            app:iconSpaceReserved="false">
+
+        <ListPreference
+                android:key="vb_color_palette"
+                android:title="@string/vb_color_palette_title"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false"
+                android:entries="@array/vb_color_palette_options"
+                android:entryValues="@array/vb_color_palette_values"
+                android:defaultValue="0" />
+
+        <ListPreference
+                android:key="vb_anaglyph_preset"
+                android:title="@string/vb_anaglyph_preset_title"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false"
+                android:entries="@array/vb_anaglyph_preset_options"
+                android:entryValues="@array/vb_anaglyph_preset_values"
+                android:defaultValue="0" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
             android:title="@string/pref_cat_retroarch_shaders"
             app:iconSpaceReserved="false">
 

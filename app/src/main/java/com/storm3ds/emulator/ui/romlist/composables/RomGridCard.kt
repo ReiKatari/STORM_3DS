@@ -267,6 +267,7 @@ fun RomGridCard(
                     StormCoverPlatformPill(
                         text = platformText,
                         isAccentSecondary = isSecondaryPlatform,
+                        isVirtualBoy = rom.isVirtualBoy,
                     )
                     val regionBadge = resolveRomRegionBadge(rom)
                     if (regionBadge != null) {

@@ -38,7 +38,9 @@ data class RomConfigUiModel(
     val globalRetroAchievementsEnabled: Boolean = true,
     val dualScreenPreset: com.storm3ds.emulator.domain.model.DualScreenPreset? = null,
     val dualScreenKeepAspectRatio: Boolean? = null,
+    val globalDualScreenKeepAspectRatio: Boolean = true,
     val dualScreenIntegerScale: Boolean? = null,
+    val globalDualScreenIntegerScale: Boolean = false,
     val translatorSourceLang: String? = null,
     val arm9Overclock: Int? = null,
     val globalArm9Overclock: Int = 1,
@@ -70,4 +72,8 @@ data class RomConfigUiModel(
     val globalSimulateHeadphonesPlugged: Boolean = false,
     val enableRealtimeAudio: Boolean? = null,
     val globalEnableRealtimeAudio: Boolean = false,
+    val consoleModel: Int? = null,
+    val globalConsoleModel: Int = -1,
+    val vbColorPalette: Int? = null,
+    val globalVbColorPalette: Int = 0,
 )

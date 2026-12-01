@@ -15,6 +15,7 @@ class EditorLayoutComponentViewBuilderFactory : LayoutComponentViewBuilderFactor
                 LayoutComponent.BOTTOM_SCREEN -> BottomScreenLayoutComponentViewBuilder()
                 LayoutComponent.HYBRID_SCREEN -> HybridScreenLayoutComponentViewBuilder()
                 LayoutComponent.DPAD -> EditorBackgroundLayoutComponentViewBuilder(DpadLayoutComponentViewBuilder())
+                LayoutComponent.RIGHT_DPAD -> EditorBackgroundLayoutComponentViewBuilder(RightDpadLayoutComponentViewBuilder())
                 LayoutComponent.BUTTONS -> EditorBackgroundLayoutComponentViewBuilder(ButtonsLayoutComponentViewBuilder())
                 LayoutComponent.CIRCLE_PAD -> EditorBackgroundLayoutComponentViewBuilder(CirclePadLayoutComponentViewBuilder())
                 LayoutComponent.C_STICK -> EditorBackgroundLayoutComponentViewBuilder(CStickLayoutComponentViewBuilder())

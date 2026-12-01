@@ -114,6 +114,16 @@ enum class StereoWhichDisplay : u32 {
     SecondaryOnly = 3
 };
 
+enum class ConsoleModel : s32 {
+    Auto = -1,
+    Nintendo3DS = 0,
+    Nintendo3DSXL = 1,
+    NewNintendo3DS = 2,
+    Nintendo2DS = 3,
+    NewNintendo3DSXL = 4,
+    NewNintendo2DSXL = 5,
+};
+
 enum class AudioEmulation : u32 {
     HLE = 0,
     LLE = 1,
@@ -536,6 +546,7 @@ struct Values {
     Setting<bool> use_fastinterp{true, Keys::use_fastinterp};
     SwitchableSetting<s32, true> cpu_clock_percentage{100, 5, 400, Keys::cpu_clock_percentage};
     SwitchableSetting<bool> is_new_3ds{true, Keys::is_new_3ds};
+    SwitchableSetting<s32> console_model{-1, Keys::console_model};
     SwitchableSetting<bool> lle_applets{true, Keys::lle_applets};
     SwitchableSetting<bool> deterministic_async_operations{false,
                                                            Keys::deterministic_async_operations};
@@ -695,6 +706,8 @@ struct Values {
                                                                   Keys::render_3d_which_display};
     SwitchableSetting<MonoRenderOption> mono_render_option{MonoRenderOption::LeftEye,
                                                            Keys::mono_render_option};
+    SwitchableSetting<s32> vb_color_palette{0, Keys::vb_color_palette};
+    SwitchableSetting<s32> vb_anaglyph_preset{0, Keys::vb_anaglyph_preset};
 
     Setting<u32> cardboard_screen_size{85, Keys::cardboard_screen_size};
     Setting<s32> cardboard_x_shift{0, Keys::cardboard_x_shift};
@@ -830,6 +843,31 @@ static inline double GetFrameLimit() {
     default:
         return 0.20f;
     }
+}
+
+[[nodiscard]] static inline bool IsModelNew3DS(u8 model) {
+    return model == 2 || model == 4 || model == 5;
+}
+
+[[nodiscard]] static inline u8 GetEffectiveSystemModel() {
+    const s32 configured = values.console_model.GetValue();
+    if (configured >= 0 && configured <= 5) {
+        return static_cast<u8>(configured);
+    }
+    return values.is_new_3ds.GetValue() ? 4u : 1u;
+}
+
+[[nodiscard]] static inline bool Is2DSProfileActive() {
+    const u8 model = GetEffectiveSystemModel();
+    return model == 3u || model == 5u;
+}
+
+[[nodiscard]] static inline u32 GetEffectiveFactor3D() {
+    return Is2DSProfileActive() ? 0u : values.factor_3d.GetValue();
+}
+
+[[nodiscard]] static inline StereoRenderOption GetEffectiveRender3D() {
+    return Is2DSProfileActive() ? StereoRenderOption::Off : values.render_3d.GetValue();
 }
 
 } // namespace Settings

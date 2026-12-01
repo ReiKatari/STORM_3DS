@@ -131,6 +131,10 @@ class RomDetailsViewModel @Inject constructor(
                     globalSimulate3dsGpuTimings = overrides.simulate3dsGpuTimings,
                     globalSimulateHeadphonesPlugged = overrides.simulateHeadphonesPlugged,
                     globalEnableRealtimeAudio = overrides.enableRealtimeAudio,
+                    globalDualScreenKeepAspectRatio = overrides.dualScreenKeepAspectRatio,
+                    globalDualScreenIntegerScale = overrides.dualScreenIntegerScale,
+                    globalConsoleModel = overrides.consoleModel,
+                    globalVbColorPalette = overrides.vbColorPalette,
                 )
             }.collect {
                 uiStateFlow.value = RomConfigUiState.Ready(it)
@@ -193,6 +197,10 @@ class RomDetailsViewModel @Inject constructor(
             is RomConfigUpdateEvent.RetroArchShaderParametersUpdate -> currentRomConfig.copy(retroArchShaderParameters = event.parameters)
             is RomConfigUpdateEvent.RetroAchievementsEnabledUpdate -> currentRomConfig.copy(retroAchievementsEnabled = event.enabled)
             is RomConfigUpdateEvent.DualScreenPresetUpdate -> currentRomConfig.copy(dualScreenPreset = event.preset)
+            is RomConfigUpdateEvent.DualScreenKeepAspectRatioUpdate -> currentRomConfig.copy(dualScreenKeepAspectRatio = event.enabled)
+            is RomConfigUpdateEvent.DualScreenIntegerScaleUpdate -> currentRomConfig.copy(dualScreenIntegerScale = event.enabled)
+            is RomConfigUpdateEvent.ConsoleModelUpdate -> currentRomConfig.copy(consoleModel = event.consoleModel)
+            is RomConfigUpdateEvent.VbColorPaletteUpdate -> currentRomConfig.copy(vbColorPalette = event.palette)
             is RomConfigUpdateEvent.TranslatorSourceLangUpdate -> currentRomConfig.copy(translatorSourceLang = event.sourceLang)
             is RomConfigUpdateEvent.Arm9OverclockUpdate -> currentRomConfig.copy(arm9Overclock = event.arm9Overclock)
             is RomConfigUpdateEvent.FastForwardSpeedMultiplierUpdate -> currentRomConfig.copy(fastForwardSpeedMultiplier = event.speedMultiplier)
@@ -270,11 +278,17 @@ class RomDetailsViewModel @Inject constructor(
         val simulate3dsGpuTimings: Boolean,
         val simulateHeadphonesPlugged: Boolean,
         val enableRealtimeAudio: Boolean,
+        val dualScreenKeepAspectRatio: Boolean,
+        val dualScreenIntegerScale: Boolean,
+        val consoleModel: Int,
+        val vbColorPalette: Int,
     )
 
     private fun readGlobalRuntimeOverrides(): GlobalRuntimeOverrides {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val isNew3ds = prefs.getBoolean("3ds_is_new_3ds", true)
+        val consoleModel = (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull()?.coerceIn(-1, 5) ?: -1
+        val vbColorPalette = (prefs.getString("vb_color_palette", "0") ?: "0").toIntOrNull()?.coerceIn(0, 6) ?: 0
         val cpuClockPercentage = (prefs.getString("3ds_cpu_clock_percentage", "100") ?: "100").toIntOrNull()?.coerceIn(25, 200) ?: 100
         val render3dMode = settingsRepository.getVulkan3dDepthMode()
         val render3dFactor = settingsRepository.getVulkan3dDepthStrength()
@@ -318,6 +332,10 @@ class RomDetailsViewModel @Inject constructor(
             simulate3dsGpuTimings = simulate3dsGpuTimings,
             simulateHeadphonesPlugged = simulateHeadphonesPlugged,
             enableRealtimeAudio = enableRealtimeAudio,
+            dualScreenKeepAspectRatio = settingsRepository.isExternalDisplayKeepAspectRationEnabled(),
+            dualScreenIntegerScale = settingsRepository.isDualScreenIntegerScaleEnabled(),
+            consoleModel = consoleModel,
+            vbColorPalette = vbColorPalette,
         )
     }
 
@@ -333,6 +351,10 @@ class RomDetailsViewModel @Inject constructor(
             "video_vulkan_custom_driver_dir",
             "video_vulkan_custom_driver_display_name",
             "3ds_is_new_3ds",
+            "3ds_console_model",
+            "vb_color_palette",
+            "external_display_keep_aspect_ratio",
+            "dual_screen_integer_scale",
             "3ds_cpu_clock_percentage",
             "video_vulkan_3d_depth_mode",
             "video_vulkan_3d_depth_strength",

@@ -22,6 +22,7 @@
 #include "core/hle/service/am/am.h"
 #include "core/hle/service/fs/archive.h"
 #include "core/loader/loader.h"
+#include "virtualboy/vb_rom_info.h"
 
 namespace {
 bool HasSupportedFileExtension(const std::string& file_name) {
@@ -52,6 +53,49 @@ void GameListWorker::AddFstEntriesToGameList(const std::string& dir_path, unsign
         const std::string physical_name = directory + DIR_SEP + virtual_name;
         const bool is_dir = FileUtil::IsDirectory(physical_name);
         if (!is_dir && HasSupportedFileExtension(physical_name)) {
+            if (StormVB::IsVirtualBoyFile(physical_name)) {
+                const auto vb_info = StormVB::ParseVirtualBoyRomFile(physical_name);
+                if (!vb_info.valid) {
+                    return true;
+                }
+                const u64 vb_program_id = 0x5642000000000000ULL | static_cast<u64>(vb_info.crc32);
+                const int target_icon_size =
+                    IconSizes.at(UISettings::values.game_list_icon_size.GetValue());
+                QPixmap vb_icon;
+                if (target_icon_size > 0) {
+                    const auto icon_bytes = StormVB::BuildVirtualBoyIconRgb565(target_icon_size);
+                    QImage img(icon_bytes.data(), target_icon_size, target_icon_size,
+                               QImage::Format::Format_RGB16);
+                    vb_icon = QPixmap::fromImage(img.copy());
+                }
+                QString vb_region = QCoreApplication::translate("GameRegion", "Region free");
+                if (vb_info.region_code == "USA") {
+                    vb_region = QCoreApplication::translate("GameRegion", "North America");
+                } else if (vb_info.region_code == "JPN") {
+                    vb_region = QCoreApplication::translate("GameRegion", "Japan");
+                } else if (vb_info.region_code == "EUR") {
+                    vb_region = QCoreApplication::translate("GameRegion", "Europe");
+                }
+                const QString vb_title = QString::fromStdString(vb_info.title);
+                emit EntryReady(
+                    {
+                        new GameListItemPath(QString::fromStdString(physical_name), vb_icon,
+                                             vb_title, vb_title, vb_program_id, media_type),
+                        new GameListItemCompat(QStringLiteral("0")),
+                        new GameListItemRegion(vb_region),
+                        new GameListItem(QStringLiteral("Virtual Boy")),
+                        new GameListItemSize(FileUtil::GetSize(physical_name)),
+                        new GameListItemPlayTime(play_time_manager.GetPlayTime(vb_program_id)),
+                    },
+                    parent_dir);
+                return true;
+            }
+            if (QFileInfo(QString::fromStdString(physical_name))
+                    .suffix()
+                    .compare(QStringLiteral("zip"), Qt::CaseInsensitive) == 0) {
+                return true;
+            }
+
             std::unique_ptr<Loader::AppLoader> loader = Loader::GetLoader(physical_name);
             if (!loader) {
                 return true;

@@ -173,6 +173,9 @@ object NativeLibrary {
     external fun getRewindMemoryBytes(): Long
 
     external fun setGyro3dParams(tiltX: Float, tiltY: Float, strength: Float)
+    external fun setConsoleModel(model: Int)
+    external fun setVbColorPalette(palette: Int)
+    external fun setVbAnaglyphPreset(preset: Int)
     external fun setFactor3d(factor: Int)
     external fun setRender3dMode(mode: Int)
     external fun setDisableRightEyeRender(enabled: Boolean)
@@ -692,6 +695,10 @@ object NativeLibrary {
         const val DPAD = 780
         const val BUTTON_DEBUG = 781
         const val BUTTON_GPIO14 = 782
+        const val VB_R_UP = 800
+        const val VB_R_DOWN = 801
+        const val VB_R_LEFT = 802
+        const val VB_R_RIGHT = 803
     }
 
     object ButtonState {

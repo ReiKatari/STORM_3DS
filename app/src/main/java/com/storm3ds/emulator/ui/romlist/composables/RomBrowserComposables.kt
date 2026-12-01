@@ -386,6 +386,7 @@ fun FilterChipsRow(
         RomFilter.HAS_SAVES to R.string.rom_filter_has_saves,
         RomFilter.THREEDS_ONLY to R.string.rom_filter_3ds,
         RomFilter.NEW_THREEDS_ONLY to R.string.rom_filter_new_3ds,
+        RomFilter.VIRTUAL_BOY_ONLY to R.string.rom_filter_vb,
         RomFilter.CIA_ONLY to R.string.rom_filter_cia,
         RomFilter.HOMEBREW_ONLY to R.string.rom_filter_homebrew,
         RomFilter.WITH_RETRO_ACHIEVEMENTS to R.string.rom_filter_retro_achievements,
@@ -406,6 +407,7 @@ fun FilterChipsRow(
                 RomFilter.HAS_SAVES -> "💾 $titleText"
                 RomFilter.THREEDS_ONLY -> "🎮 $titleText"
                 RomFilter.NEW_THREEDS_ONLY -> "⚡ $titleText"
+                RomFilter.VIRTUAL_BOY_ONLY -> "🕶️ $titleText"
                 RomFilter.CIA_ONLY -> "📦 $titleText"
                 RomFilter.HOMEBREW_ONLY -> "🕹️ $titleText"
                 RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"

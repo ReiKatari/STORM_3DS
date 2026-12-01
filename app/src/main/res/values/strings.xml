@@ -1654,13 +1654,13 @@
     <string name="video_vulkan_ssao_summary">Adds realistic contact shadows and depth volume to 3D geometry in Vulkan</string>
     <string name="video_ds_color_profile_title">Console display color calibration</string>
     <string name="video_ds_color_profile_standard">Standard sRGB (uncalibrated)</string>
-    <string name="video_ds_color_profile_ds_phat">Original Nintendo 3DS Phat (NTR-001)</string>
-    <string name="video_ds_color_profile_ds_lite">Nintendo 3DS Lite (USG-001)</string>
-    <string name="video_ds_color_profile_dsi_xl">Nintendo 3DS XL IPS (UTL-001)</string>
+    <string name="video_ds_color_profile_ds_phat">Original Nintendo 3DS TN LCD</string>
+    <string name="video_ds_color_profile_ds_lite">Nintendo 3DS IPS Calibration</string>
+    <string name="video_ds_color_profile_dsi_xl">New Nintendo 3DS XL IPS</string>
     <string name="video_ds_hinge_gap_title">Dual-screen physical hinge gap</string>
     <string name="video_ds_hinge_gap_0">None (0 px)</string>
     <string name="video_ds_hinge_gap_32">Compact hinge (32 px)</string>
-    <string name="video_ds_hinge_gap_64">Nintendo 3DS Lite hinge (64 px)</string>
+    <string name="video_ds_hinge_gap_64">Nintendo 3DS standard hinge (64 px)</string>
     <string name="video_ds_hinge_gap_90">Nintendo 3DS XL hinge (90 px)</string>
     <string name="enhancement_active_notification">Active: %1$s</string>
     <string name="rom_settings_slot2_addon_title">Slot-2 accessory (GBA)</string>
@@ -1708,10 +1708,10 @@
     <string name="video_ai_upscale_install_prompt_title">Install shader library</string>
     <string name="video_ai_upscale_install_prompt_msg">AI upscaling uses RetroArch xBRZ/ScaleFX shaders. Download the built-in shader library now?</string>
     <string name="video_ai_upscale_install_action">Install now</string>
-    <string name="video_ds_lcd_grid_title">DS LCD pixel grid</string>
+    <string name="video_ds_lcd_grid_title">Screen LCD pixel grid</string>
     <string name="video_ds_lcd_grid_off">Off</string>
-    <string name="video_ds_lcd_grid_ds_lite">DS Lite pixel matrix</string>
-    <string name="video_ds_lcd_grid_dsi_xl">DSi XL RGB subpixel LCD</string>
+    <string name="video_ds_lcd_grid_ds_lite">3DS TN LCD matrix</string>
+    <string name="video_ds_lcd_grid_dsi_xl">New 3DS XL IPS RGB matrix</string>
     <string name="video_low_battery_saver_title" formatted="false">Auto low-battery power saver (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">Automatically lower resolution scale to 1x-2x and disable SSAO when battery drops below 20%</string>
     <string name="video_low_battery_activated_toast" formatted="false">Low battery (&lt; 20%): resolution scaled down and SSAO paused</string>
@@ -1723,7 +1723,7 @@
     <string name="mic_noise_gate_threshold_title">Noise gate threshold</string>
     <string name="mic_noise_gate_threshold_summary">Ambient noise cutoff level (%1$d%%)</string>
     <string name="audio_dsp_test_title">Test audio and DSP effects</string>
-    <string name="audio_dsp_test_summary">Play a short DS chord with active volume, bass, limiter, spatial and reverb settings</string>
+    <string name="audio_dsp_test_summary">Play a short 3DS chord with active volume, bass, limiter, spatial and reverb settings</string>
     <string name="audio_dsp_test_playing">Playing DSP test chord...</string>
     <string name="input_gamepad_tester_title">Interactive gamepad tester</string>
     <string name="input_gamepad_tester_summary">Check buttons, analog stick drift, deadzone and L2/R2 triggers in real time</string>
@@ -1791,4 +1791,43 @@
     <string name="freedreno_name_fd_dev_features" translatable="false">FD_DEV_FEATURES</string>
     <string name="freedreno_name_tu_debug" translatable="false">TU_DEBUG</string>
     <string name="freedreno_name_fd_mesa_debug" translatable="false">FD_MESA_DEBUG</string>
+
+    <!-- Virtual Boy & 2DS / Parity 1.15.0 -->
+    <string name="pref_3ds_console_model_title">Hardware model</string>
+    <string name="pref_3ds_console_model_auto">Auto (by New 3DS flag)</string>
+    <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>
+    <string name="pref_3ds_console_model_o3ds_xl">Nintendo 3DS XL / LL</string>
+    <string name="pref_3ds_console_model_2ds">Nintendo 2DS (No 3D)</string>
+    <string name="pref_3ds_console_model_n3ds">New Nintendo 3DS</string>
+    <string name="pref_3ds_console_model_n3ds_xl">New Nintendo 3DS XL / LL</string>
+    <string name="pref_3ds_console_model_n2ds_xl">New Nintendo 2DS XL (No 3D)</string>
+    <string name="pref_2ds_3d_notice_short">3D output disabled on 2DS profile</string>
+    <string name="pause_2ds_3d_disabled">3D disabled on Nintendo 2DS / New 2DS XL</string>
+    <string name="pref_cat_virtual_boy">Nintendo Virtual Boy</string>
+    <string name="vb_color_palette_title">Display palette</string>
+    <string name="vb_palette_classic_red">Classic Red / Black</string>
+    <string name="vb_palette_white">Monochrome White</string>
+    <string name="vb_palette_amber">Warm Amber</string>
+    <string name="vb_palette_green">Pocket Green</string>
+    <string name="vb_palette_blue">Deep Cobalt</string>
+    <string name="vb_palette_sepia">Warm Sepia</string>
+    <string name="vb_palette_cyan">Ice Cyan</string>
+    <string name="vb_anaglyph_preset_title">Anaglyph glasses preset</string>
+    <string name="vb_anaglyph_red_cyan">Red / Cyan</string>
+    <string name="vb_anaglyph_red_blue">Red / Blue</string>
+    <string name="vb_anaglyph_green_magenta">Green / Magenta</string>
+    <string name="vb_anaglyph_yellow_blue">Amber / Blue (Trioscopic)</string>
+    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb_empty">No Nintendo Virtual Boy ROMs found (.vb / .vboy / .zip)</string>
+    <string name="input_right_dpad">Right D-Pad (Virtual Boy)</string>
+    <string name="label_rom_config_dual_screen_keep_aspect">Keep aspect ratio on external display</string>
+    <string name="label_rom_config_dual_screen_integer_scale">Integer scale on dual display</string>
+    <string name="v870_cheats_hardcore_blocked_title">Hardcore mode active - cheats locked</string>
+    <string name="v870_cheats_hardcore_blocked_hint">Tap here to switch to Softcore and allow cheats</string>
+    <string name="about_privacy_policy_title">Privacy policy</string>
+    <string name="about_privacy_policy_summary">Data storage, third-party services and GDPR notice</string>
+    <string name="about_foss_licenses_title">Open-source cores and licenses</string>
+    <string name="about_foss_licenses_summary">GPL-3.0 / GPL-2.0 notice, FOSS components and upstream links</string>
+    <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Virtual Boy Core)</string>
+    <string name="about_credits_mednafen_vb_summary">Precision V810 CPU, VIP stereoscopic PPU and VSU audio core (GPLv2)</string>
 </resources>

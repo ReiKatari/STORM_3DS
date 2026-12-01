@@ -119,10 +119,10 @@ private fun Loading(modifier: Modifier) {
 
 enum class RomConfigCategory(@androidx.annotation.StringRes val titleRes: Int) {
     ALL(R.string.ui_rom_cfg_cat_all),
+    SYSTEM_CPU(R.string.ui_rom_cfg_cat_cpu),
     GRAPHICS_VULKAN(R.string.ui_rom_cfg_cat_gfx),
     SCREENS_LAYOUT(R.string.ui_rom_cfg_cat_screens),
-    AUDIO_CONTROLS(R.string.ui_rom_cfg_cat_audio),
-    SYSTEM_CPU(R.string.ui_rom_cfg_cat_cpu);
+    AUDIO_CONTROLS(R.string.ui_rom_cfg_cat_audio);
 }
 
 @Composable
@@ -147,6 +147,10 @@ private fun Content(
     val videoFilteringDialogState = rememberSingleChoiceDialogState<VideoFiltering?>()
     val retroAchievementsDialogState = rememberSingleChoiceDialogState<Boolean?>()
     val dualScreenPresetDialogState = rememberSingleChoiceDialogState<com.storm3ds.emulator.domain.model.DualScreenPreset?>()
+    val dualScreenKeepAspectRatioDialogState = rememberSingleChoiceDialogState<Boolean?>()
+    val dualScreenIntegerScaleDialogState = rememberSingleChoiceDialogState<Boolean?>()
+    val consoleModelDialogState = rememberSingleChoiceDialogState<Int?>()
+    val vbColorPaletteDialogState = rememberSingleChoiceDialogState<Int?>()
     val translatorSourceLangDialogState = rememberSingleChoiceDialogState<String?>()
     val arm9OverclockDialogState = rememberSingleChoiceDialogState<Int?>()
     val fastForwardSpeedDialogState = rememberSingleChoiceDialogState<Float?>()
@@ -284,6 +288,10 @@ private fun Content(
         if (romConfig.inputMode != RomInputMode.GLOBAL) count++
         if (romConfig.retroAchievementsEnabled != null) count++
         if (romConfig.dualScreenPreset != null) count++
+        if (romConfig.dualScreenKeepAspectRatio != null) count++
+        if (romConfig.dualScreenIntegerScale != null) count++
+        if (romConfig.consoleModel != null) count++
+        if (romConfig.vbColorPalette != null) count++
         if (romConfig.layoutId != null) count++
         if (romConfig.translatorSourceLang != null) count++
         if (romConfig.isNew3ds != null) count++
@@ -434,6 +442,28 @@ private fun Content(
 
         if (showSystemCpu) {
         ConfigSection(title = stringResource(R.string.pref_3ds_hardware_cat)) {
+            val consoleModelOptions = stringArrayResource(R.array.console_model_options)
+            val consoleModelValues = stringArrayResource(R.array.console_model_values)
+            fun consoleModelLabel(model: Int?): String {
+                val target = model ?: romConfig.globalConsoleModel
+                val idx = consoleModelValues.indexOf(target.toString())
+                val resolved = consoleModelOptions.getOrNull(idx) ?: target.toString()
+                return if (model == null) useGlobalWithValue(resolved) else resolved
+            }
+            ConfigRow(
+                title = stringResource(R.string.pref_3ds_console_model_title),
+                value = consoleModelLabel(romConfig.consoleModel),
+                showDivider = false,
+                onClick = {
+                    consoleModelDialogState.show(
+                        title = context.getString(R.string.pref_3ds_console_model_title),
+                        items = listOf(null) + consoleModelValues.mapNotNull { it.toIntOrNull() },
+                        labelOf = { consoleModelLabel(it) },
+                        selected = romConfig.consoleModel,
+                        onSelect = { onConfigUpdate(RomConfigUpdateEvent.ConsoleModelUpdate(it)) },
+                    )
+                },
+            )
             val globalNew3dsLabel = stringResource(if (romConfig.globalIsNew3ds) R.string.on else R.string.off)
             ConfigRow(
                 title = stringResource(R.string.pref_3ds_new3ds_title),
@@ -442,7 +472,7 @@ private fun Content(
                     true -> stringResource(R.string.on)
                     false -> stringResource(R.string.off)
                 },
-                showDivider = false,
+                showDivider = true,
                 onClick = {
                     isNew3dsDialogState.show(
                         title = context.getString(R.string.pref_3ds_new3ds_title),
@@ -706,6 +736,28 @@ private fun Content(
                     )
                 },
             )
+            if (rom.isVirtualBoy) {
+                val vbPaletteOptions = stringArrayResource(R.array.vb_color_palette_options)
+                fun vbPaletteLabel(idx: Int?): String {
+                    val target = idx ?: romConfig.globalVbColorPalette
+                    val label = vbPaletteOptions.getOrNull(target) ?: target.toString()
+                    return if (idx == null) useGlobalWithValue(label) else label
+                }
+                ConfigRow(
+                    title = stringResource(R.string.vb_color_palette_title),
+                    value = vbPaletteLabel(romConfig.vbColorPalette),
+                    showDivider = true,
+                    onClick = {
+                        vbColorPaletteDialogState.show(
+                            title = context.getString(R.string.vb_color_palette_title),
+                            items = listOf(null, 0, 1, 2, 3, 4, 5, 6),
+                            labelOf = { vbPaletteLabel(it) },
+                            selected = romConfig.vbColorPalette,
+                            onSelect = { onConfigUpdate(RomConfigUpdateEvent.VbColorPaletteUpdate(it)) },
+                        )
+                    },
+                )
+            }
             val texFilterLabels = stringArrayResource(R.array.texture_filter_options)
             fun texFilterName(idx: Int): String = texFilterLabels.getOrNull(idx) ?: idx.toString()
             ConfigRow(
@@ -972,6 +1024,39 @@ private fun Content(
                     )
                 },
             )
+            fun dualScreenBoolLabel(value: Boolean?, globalVal: Boolean): String = when (value) {
+                true -> context.getString(R.string.on)
+                false -> context.getString(R.string.off)
+                null -> useGlobalWithValue(context.getString(if (globalVal) R.string.on else R.string.off))
+            }
+            ConfigRow(
+                title = stringResource(R.string.label_rom_config_dual_screen_keep_aspect),
+                value = dualScreenBoolLabel(romConfig.dualScreenKeepAspectRatio, romConfig.globalDualScreenKeepAspectRatio),
+                showDivider = true,
+                onClick = {
+                    dualScreenKeepAspectRatioDialogState.show(
+                        title = context.getString(R.string.label_rom_config_dual_screen_keep_aspect),
+                        items = listOf(null, true, false),
+                        labelOf = { dualScreenBoolLabel(it, romConfig.globalDualScreenKeepAspectRatio) },
+                        selected = romConfig.dualScreenKeepAspectRatio,
+                        onSelect = { onConfigUpdate(RomConfigUpdateEvent.DualScreenKeepAspectRatioUpdate(it)) },
+                    )
+                },
+            )
+            ConfigRow(
+                title = stringResource(R.string.label_rom_config_dual_screen_integer_scale),
+                value = dualScreenBoolLabel(romConfig.dualScreenIntegerScale, romConfig.globalDualScreenIntegerScale),
+                showDivider = true,
+                onClick = {
+                    dualScreenIntegerScaleDialogState.show(
+                        title = context.getString(R.string.label_rom_config_dual_screen_integer_scale),
+                        items = listOf(null, true, false),
+                        labelOf = { dualScreenBoolLabel(it, romConfig.globalDualScreenIntegerScale) },
+                        selected = romConfig.dualScreenIntegerScale,
+                        onSelect = { onConfigUpdate(RomConfigUpdateEvent.DualScreenIntegerScaleUpdate(it)) },
+                    )
+                },
+            )
         }
         }
 
@@ -1072,6 +1157,10 @@ private fun Content(
     SingleChoiceDialog(videoFilteringDialogState)
     SingleChoiceDialog(retroAchievementsDialogState)
     SingleChoiceDialog(dualScreenPresetDialogState)
+    SingleChoiceDialog(dualScreenKeepAspectRatioDialogState)
+    SingleChoiceDialog(dualScreenIntegerScaleDialogState)
+    SingleChoiceDialog(consoleModelDialogState)
+    SingleChoiceDialog(vbColorPaletteDialogState)
     SingleChoiceDialog(translatorSourceLangDialogState)
     SingleChoiceDialog(arm9OverclockDialogState)
     SingleChoiceDialog(fastForwardSpeedDialogState)

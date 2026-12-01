@@ -2903,7 +2903,7 @@ class EmulatorViewModel @Inject constructor(
                 )
             }
 
-            combine(layoutConfiguration, dualScreenPresetConfiguration) { config, dualScreenConfig ->
+            combine(layoutConfiguration, dualScreenPresetConfiguration, _emulatorState) { config, dualScreenConfig, emuState ->
                 val currentLayoutConfiguration = config.layoutConfiguration
                 val currentLayoutVariant = config.layoutVariant
                 val currentVariant = currentLayoutVariant?.first
@@ -2917,7 +2917,18 @@ class EmulatorViewModel @Inject constructor(
                         config.inputOpacity
                     }
 
-                    val adjustedLayout = applyDualScreenPresetLayoutOverrides(currentLayout, currentVariant, dualScreenConfig)
+                    val runningRom = (emuState as? EmulatorState.RunningRom)?.rom
+                        ?: (emuState as? EmulatorState.ValidatingRom)?.rom
+                        ?: currentRom
+                    val consoleModel = MelonEmulator.activeConsoleModel(context, runningRom?.config)
+                    val isVirtualBoy = runningRom?.isVirtualBoy == true || MelonEmulator.currentRomIsVirtualBoy()
+                    val dualAdjustedLayout = applyDualScreenPresetLayoutOverrides(currentLayout, currentVariant, dualScreenConfig)
+                    val adjustedLayout = uiLayoutProvider.defaultLayoutProvider.applyConsoleModelControlProfile(
+                        layout = dualAdjustedLayout,
+                        consoleModel = consoleModel,
+                        isVirtualBoy = isVirtualBoy,
+                        variant = currentVariant,
+                    )
                     RuntimeInputLayoutConfiguration(
                         softInputBehaviour = config.softInputBehaviour,
                         softInputOpacity = opacity,

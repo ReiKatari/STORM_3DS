@@ -1052,7 +1052,7 @@ void RendererVulkan::DrawScreens(Frame* frame, const Layout::FramebufferLayout& 
         Settings::values.gyro_3d_tilt_x,
         Settings::values.gyro_3d_tilt_y,
         Settings::values.gyro_3d_strength.GetValue(),
-        static_cast<f32>(Settings::values.factor_3d.GetValue()) / 100.0f);
+        static_cast<f32>(Settings::GetEffectiveFactor3D()) / 100.0f);
 
     draw_info.layer = 0;
 

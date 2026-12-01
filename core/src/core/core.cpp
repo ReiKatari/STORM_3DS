@@ -390,6 +390,12 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
     bool used_default_mem_mode = false;
     Kernel::New3dsHwCapabilities app_n3ds_hw_capabilities;
 
+    const s32 configured_model = Settings::values.console_model.GetValue();
+    if (configured_model >= 0 && configured_model <= 5) {
+        Settings::values.is_new_3ds.SetValue(
+            Settings::IsModelNew3DS(static_cast<u8>(configured_model)));
+    }
+
     if (m_mem_mode) {
         // Use memory mode set by the FIRM launch parameters
         system_mem_mode = static_cast<Kernel::MemoryMode>(m_mem_mode.value());
@@ -431,6 +437,12 @@ System::ResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::st
 
     if (!Settings::values.is_new_3ds.GetValue() && app_loader->IsN3DSExclusive()) {
         LOG_WARNING(Core, "Title {:016X} requires New 3DS; auto-enabling New 3DS mode", program_id);
+        if (Settings::values.console_model.GetValue() ==
+            static_cast<s32>(Settings::ConsoleModel::Nintendo2DS)) {
+            // Preserve 2D-only revision behavior by promoting Old 2DS to New 2DS XL
+            Settings::values.console_model.SetValue(
+                static_cast<s32>(Settings::ConsoleModel::NewNintendo2DSXL));
+        }
         Settings::values.is_new_3ds.SetValue(true);
         if (used_default_mem_mode) {
             system_mem_mode = Kernel::MemoryMode::NewProd;

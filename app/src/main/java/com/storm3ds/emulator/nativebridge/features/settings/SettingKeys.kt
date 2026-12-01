@@ -10,6 +10,7 @@ object SettingKeys {
     external fun use_fastinterp(): String
     external fun cpu_clock_percentage(): String
     external fun is_new_3ds(): String
+    external fun console_model(): String
     external fun lle_applets(): String
     external fun deterministic_async_operations(): String
     external fun enable_required_online_lle_modules(): String
@@ -108,6 +109,8 @@ object SettingKeys {
     external fun swap_eyes_3d(): String
     external fun render_3d_which_display(): String
     external fun mono_render_option(): String
+    external fun vb_color_palette(): String
+    external fun vb_anaglyph_preset(): String
     external fun cardboard_screen_size(): String
     external fun cardboard_x_shift(): String
     external fun cardboard_y_shift(): String

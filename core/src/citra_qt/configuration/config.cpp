@@ -747,6 +747,8 @@ void QtConfig::ReadRendererValues() {
 
     ReadGlobalSetting(Settings::values.texture_filter);
     ReadGlobalSetting(Settings::values.texture_sampling);
+    ReadGlobalSetting(Settings::values.vb_color_palette);
+    ReadGlobalSetting(Settings::values.vb_anaglyph_preset);
     ReadGlobalSetting(Settings::values.fsr_mode);
     ReadGlobalSetting(Settings::values.fsr_quality_preset);
     ReadGlobalSetting(Settings::values.fsr_sharpness);
@@ -794,6 +796,12 @@ void QtConfig::ReadSystemValues() {
     qt_config->beginGroup(QStringLiteral("System"));
 
     ReadGlobalSetting(Settings::values.is_new_3ds);
+    ReadGlobalSetting(Settings::values.console_model);
+    if (Settings::values.console_model.GetValue() >= 0 &&
+        Settings::values.console_model.GetValue() <= 5) {
+        Settings::values.is_new_3ds.SetValue(
+            Settings::IsModelNew3DS(static_cast<u8>(Settings::values.console_model.GetValue())));
+    }
     ReadGlobalSetting(Settings::values.lle_applets);
     ReadGlobalSetting(Settings::values.enable_required_online_lle_modules);
     ReadGlobalSetting(Settings::values.region_value);
@@ -1319,6 +1327,8 @@ void QtConfig::SaveRendererValues() {
 
     WriteGlobalSetting(Settings::values.texture_filter);
     WriteGlobalSetting(Settings::values.texture_sampling);
+    WriteGlobalSetting(Settings::values.vb_color_palette);
+    WriteGlobalSetting(Settings::values.vb_anaglyph_preset);
     WriteGlobalSetting(Settings::values.fsr_mode);
     WriteGlobalSetting(Settings::values.fsr_quality_preset);
     WriteGlobalSetting(Settings::values.fsr_sharpness);
@@ -1366,6 +1376,7 @@ void QtConfig::SaveSystemValues() {
     qt_config->beginGroup(QStringLiteral("System"));
 
     WriteGlobalSetting(Settings::values.is_new_3ds);
+    WriteGlobalSetting(Settings::values.console_model);
     WriteGlobalSetting(Settings::values.lle_applets);
     WriteGlobalSetting(Settings::values.enable_required_online_lle_modules);
     WriteGlobalSetting(Settings::values.region_value);

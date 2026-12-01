@@ -31,12 +31,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "STORM TEAM"
             VALUE "FileDescription", "STORM 3DS - Nintendo 3DS Emulator"
-            VALUE "FileVersion", "1.14.4"
+            VALUE "FileVersion", "1.15.0"
             VALUE "InternalName", "STORM_3DS"
             VALUE "LegalCopyright", "Copyright STORM TEAM (Citra / Azahar core, GPLv2/GPLv3)"
             VALUE "OriginalFilename", "STORM_3DS.exe"
             VALUE "ProductName", "STORM 3DS"
-            VALUE "ProductVersion", "1.14.4"
+            VALUE "ProductVersion", "1.15.0"
         END
     END
     BLOCK "VarFileInfo"

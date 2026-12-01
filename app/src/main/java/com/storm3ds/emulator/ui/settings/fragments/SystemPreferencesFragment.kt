@@ -134,6 +134,46 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         val mirrorPreference = findPreference<SwitchPreference>("save_internal_config_as_file")
         val sharedPrefs = preferenceManager.sharedPreferences
 
+        val consoleModelPref = findPreference<ListPreference>("3ds_console_model")
+        val new3dsPref = findPreference<SwitchPreference>("3ds_is_new_3ds")
+        var syncingConsoleModel = false
+        consoleModelPref?.setOnPreferenceChangeListener { _, newValue ->
+            if (!syncingConsoleModel) {
+                val model = (newValue as? String)?.toIntOrNull()?.coerceIn(-1, 5) ?: -1
+                if (model in 0..5) {
+                    val wantNew3ds = model in setOf(2, 4, 5)
+                    syncingConsoleModel = true
+                    new3dsPref?.isChecked = wantNew3ds
+                    sharedPrefs?.edit()?.putBoolean("3ds_is_new_3ds", wantNew3ds)?.apply()
+                    syncingConsoleModel = false
+                }
+                if (com.storm3ds.emulator.nativebridge.NativeLibrary.isRunning()) {
+                    runCatching {
+                        com.storm3ds.emulator.nativebridge.NativeLibrary.setConsoleModel(model)
+                    }
+                }
+            }
+            true
+        }
+        new3dsPref?.setOnPreferenceChangeListener { _, newValue ->
+            if (!syncingConsoleModel) {
+                val wantNew3ds = newValue as? Boolean ?: true
+                val curModel = (consoleModelPref?.value ?: "-1").toIntOrNull() ?: -1
+                if (curModel in 0..5 && (curModel in setOf(2, 4, 5)) != wantNew3ds) {
+                    syncingConsoleModel = true
+                    consoleModelPref?.value = "-1"
+                    sharedPrefs?.edit()?.putString("3ds_console_model", "-1")?.apply()
+                    syncingConsoleModel = false
+                    if (com.storm3ds.emulator.nativebridge.NativeLibrary.isRunning()) {
+                        runCatching {
+                            com.storm3ds.emulator.nativebridge.NativeLibrary.setConsoleModel(-1)
+                        }
+                    }
+                }
+            }
+            true
+        }
+
         val appLanguagePreference = findPreference<ListPreference>("app_language")
         appLanguagePreference?.setOnPreferenceChangeListener { _, newValue ->
             val langTag = newValue as? String ?: "default"

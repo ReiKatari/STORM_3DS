@@ -860,4 +860,55 @@
         <item>portrait</item>
         <item>landscape</item>
     </string-array>
+
+    <string-array name="console_model_values" translatable="false">
+        <item>-1</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="console_model_options">
+        <item>@string/pref_3ds_console_model_auto</item>
+        <item>@string/pref_3ds_console_model_o3ds</item>
+        <item>@string/pref_3ds_console_model_o3ds_xl</item>
+        <item>@string/pref_3ds_console_model_n3ds</item>
+        <item>@string/pref_3ds_console_model_2ds</item>
+        <item>@string/pref_3ds_console_model_n3ds_xl</item>
+        <item>@string/pref_3ds_console_model_n2ds_xl</item>
+    </string-array>
+
+    <string-array name="vb_color_palette_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string-array name="vb_color_palette_options">
+        <item>@string/vb_palette_classic_red</item>
+        <item>@string/vb_palette_white</item>
+        <item>@string/vb_palette_amber</item>
+        <item>@string/vb_palette_green</item>
+        <item>@string/vb_palette_cyan</item>
+        <item>@string/vb_palette_blue</item>
+        <item>@string/vb_palette_sepia</item>
+    </string-array>
+
+    <string-array name="vb_anaglyph_preset_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="vb_anaglyph_preset_options">
+        <item>@string/vb_anaglyph_red_cyan</item>
+        <item>@string/vb_anaglyph_red_blue</item>
+        <item>@string/vb_anaglyph_green_magenta</item>
+        <item>@string/vb_anaglyph_yellow_blue</item>
+    </string-array>
 </resources>

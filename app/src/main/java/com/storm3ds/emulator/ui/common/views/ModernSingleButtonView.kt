@@ -133,6 +133,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
 
     private fun getLabel(): String {
         return when (component) {
+            LayoutComponent.BUTTON_A -> "A"
+            LayoutComponent.BUTTON_B -> "B"
             LayoutComponent.BUTTON_L -> "L"
             LayoutComponent.BUTTON_R -> "R"
             LayoutComponent.BUTTON_START -> "START"

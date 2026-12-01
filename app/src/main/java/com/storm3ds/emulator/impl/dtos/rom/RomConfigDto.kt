@@ -77,6 +77,10 @@ data class RomConfigDto(
     val simulateHeadphonesPlugged: Boolean? = null,
     @SerializedName("enableRealtimeAudio")
     val enableRealtimeAudio: Boolean? = null,
+    @SerializedName("consoleModel")
+    val consoleModel: Int? = null,
+    @SerializedName("vbColorPalette")
+    val vbColorPalette: Int? = null,
 ) {
 
     companion object {
@@ -115,6 +119,8 @@ data class RomConfigDto(
                 romConfig.simulate3dsGpuTimings,
                 romConfig.simulateHeadphonesPlugged,
                 romConfig.enableRealtimeAudio,
+                romConfig.consoleModel,
+                romConfig.vbColorPalette,
             )
         }
     }
@@ -154,6 +160,8 @@ data class RomConfigDto(
             simulate3dsGpuTimings = simulate3dsGpuTimings,
             simulateHeadphonesPlugged = simulateHeadphonesPlugged,
             enableRealtimeAudio = enableRealtimeAudio,
+            consoleModel = consoleModel,
+            vbColorPalette = vbColorPalette,
         )
     }
 }

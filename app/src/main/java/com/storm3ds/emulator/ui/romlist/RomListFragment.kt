@@ -42,12 +42,20 @@ class RomListFragment : Fragment() {
     companion object {
         private const val KEY_ALLOW_ROM_CONFIGURATION = "allow_rom_configuration"
         private const val KEY_ROM_ENABLE_CRITERIA = "rom_enable_criteria"
+        private const val KEY_SHORTCUT_PICKER_MODE = "shortcut_picker_mode"
+        private const val KEY_PENDING_COVER_ROM = "pending_cover_rom"
+        private const val KEY_PENDING_SAVE_IMPORT_ROM = "pending_save_import_rom"
 
-        fun newInstance(allowRomConfiguration: Boolean, enableCriteria: RomEnableCriteria): RomListFragment {
+        fun newInstance(
+            allowRomConfiguration: Boolean,
+            enableCriteria: RomEnableCriteria,
+            isShortcutPickerMode: Boolean = false,
+        ): RomListFragment {
             return RomListFragment().also {
                 it.arguments = bundleOf(
                     KEY_ALLOW_ROM_CONFIGURATION to allowRomConfiguration,
                     KEY_ROM_ENABLE_CRITERIA to enableCriteria.toString(),
+                    KEY_SHORTCUT_PICKER_MODE to isShortcutPickerMode,
                 )
             }
         }
@@ -88,6 +96,28 @@ class RomListFragment : Fragment() {
         if (uri != null && rom != null) {
             validateAndConfirmSaveImport(rom, uri)
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            pendingCoverRom = androidx.core.os.BundleCompat.getParcelable(
+                savedInstanceState,
+                KEY_PENDING_COVER_ROM,
+                RomParcelable::class.java,
+            )?.rom
+            pendingSaveImportRom = androidx.core.os.BundleCompat.getParcelable(
+                savedInstanceState,
+                KEY_PENDING_SAVE_IMPORT_ROM,
+                RomParcelable::class.java,
+            )?.rom
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        pendingCoverRom?.let { outState.putParcelable(KEY_PENDING_COVER_ROM, RomParcelable(it)) }
+        pendingSaveImportRom?.let { outState.putParcelable(KEY_PENDING_SAVE_IMPORT_ROM, RomParcelable(it)) }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

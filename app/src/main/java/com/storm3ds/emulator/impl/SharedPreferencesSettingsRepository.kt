@@ -615,6 +615,8 @@ class SharedPreferencesSettingsRepository(
             simulate3dsGpuTimingsOverride = romConfig.simulate3dsGpuTimings,
             simulateHeadphonesPluggedOverride = romConfig.simulateHeadphonesPlugged,
             enableRealtimeAudioOverride = romConfig.enableRealtimeAudio,
+            consoleModelOverride = romConfig.consoleModel,
+            vbColorPaletteOverride = romConfig.vbColorPalette,
             rendererConfiguration = buildRomRendererConfiguration(
                 baseConfiguration = globalConfiguration.rendererConfiguration,
                 romConfig = romConfig,

@@ -222,6 +222,11 @@ void ConfigureEnhancements::SetConfiguration() {
     ui->fsr_quality_combobox->setEnabled(fsr_active);
     ui->fsr_sharpness_slider->setEnabled(fsr_active);
     ui->fsr_sharpness_value_label->setEnabled(fsr_active);
+    ui->label_2ds_3d_notice->setVisible(Settings::Is2DSProfileActive());
+    ui->vb_color_palette_combobox->setCurrentIndex(
+        std::clamp(Settings::values.vb_color_palette.GetValue(), 0, 6));
+    ui->vb_anaglyph_preset_combobox->setCurrentIndex(
+        std::clamp(Settings::values.vb_anaglyph_preset.GetValue(), 0, 3));
 }
 
 void ConfigureEnhancements::updateShaders(Settings::StereoRenderOption stereo_option) {
@@ -351,6 +356,10 @@ void ConfigureEnhancements::ApplyConfiguration() {
             static_cast<u32>(std::clamp(ui->fsr_sharpness_slider->value(), 0, 100)));
         Settings::values.frame_generation_enabled.SetValue(
             ui->frame_generation_checkbox->isChecked());
+        Settings::values.vb_color_palette.SetValue(
+            std::clamp(ui->vb_color_palette_combobox->currentIndex(), 0, 6));
+        Settings::values.vb_anaglyph_preset.SetValue(
+            std::clamp(ui->vb_anaglyph_preset_combobox->currentIndex(), 0, 3));
     }
 }
 
@@ -539,6 +548,7 @@ void ConfigureEnhancements::SetupPerGameUI() {
     ui->widget_shader->setVisible(false);
     ui->widget_retroarch_shader->setVisible(false);
     ui->fsr_group->setVisible(false);
+    ui->vb_group->setVisible(false);
 
     ConfigurationShared::SetColoredTristate(ui->toggle_linear_filter, Settings::values.filter_mode,
                                             linear_filter);

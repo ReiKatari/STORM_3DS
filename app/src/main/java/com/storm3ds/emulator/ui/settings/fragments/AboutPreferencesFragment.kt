@@ -108,6 +108,16 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
 
+        findPreference<Preference>("about_privacy_policy")?.setOnPreferenceClickListener {
+            openExternalUrl("https://github.com/ReiKatari/STORM_3DS/blob/main/PRIVACY.md")
+            true
+        }
+
+        findPreference<Preference>("about_foss_licenses")?.setOnPreferenceClickListener {
+            openExternalUrl("https://github.com/ReiKatari/STORM_3DS/blob/main/LICENSES.md")
+            true
+        }
+
         findPreference<Preference>("credits_azahar")?.setOnPreferenceClickListener {
             openExternalUrl("https://github.com/azahar-emu/azahar")
             true
@@ -133,10 +143,16 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
 
+        findPreference<Preference>("credits_mednafen_vb")?.setOnPreferenceClickListener {
+            openExternalUrl("https://mednafen.github.io/")
+            true
+        }
+
         findPreference<Preference>("credits_libraries")?.setOnPreferenceClickListener {
             val ctx = activity ?: requireContext()
             val libsText =
                 "- Azahar & Citra Core (C++20 Nintendo 3DS Engine)\n" +
+                "- Mednafen / Beetle VB Core (GPLv2 Virtual Boy V810 + VIP/VSU)\n" +
                 "- Citra MMJ (weihuoya - Speedhacks, Cheat DB & Memory Tools)\n" +
                 "- Borked3DS (SPIRV-Tools-opt Shader Optimization)\n" +
                 "- AzaharPlus, Lime3DS & Mandarine (Decryption & Formats)\n" +

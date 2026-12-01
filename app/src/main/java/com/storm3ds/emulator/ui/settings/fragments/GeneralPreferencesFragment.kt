@@ -118,11 +118,19 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         }
 
         findPreference<Preference>("settings_import_json")?.setOnPreferenceClickListener {
+            if (isLaunchedInGame()) {
+                Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                return@setOnPreferenceClickListener true
+            }
             importJsonLauncher.launch(arrayOf("application/json", "text/*"))
             true
         }
 
         findPreference<Preference>("settings_reset_defaults")?.setOnPreferenceClickListener {
+            if (isLaunchedInGame()) {
+                Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                return@setOnPreferenceClickListener true
+            }
             showResetDefaultsConfirmationDialog()
             true
         }
@@ -203,6 +211,10 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         updateFrameLimitSpeedPreferenceState()
 
         findPreference<Preference>("import_storm_folder_settings")?.setOnPreferenceClickListener {
+            if (isLaunchedInGame()) {
+                Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                return@setOnPreferenceClickListener true
+            }
             lifecycleScope.launch(Dispatchers.IO) {
                 val imported = runCatching { settingsBackupManager.syncExternalSettingsIfModified(force = true) }.getOrDefault(false)
                 withContext(Dispatchers.Main) {
@@ -241,6 +253,10 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         }
 
         findPreference<Preference>("manage_setting_snapshots")?.setOnPreferenceClickListener {
+            if (isLaunchedInGame()) {
+                Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                return@setOnPreferenceClickListener true
+            }
             showSnapshotsDialog()
             true
         }
@@ -253,8 +269,19 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
             true
         }
         findPreference<Preference>("restore_settings")?.setOnPreferenceClickListener {
+            if (isLaunchedInGame()) {
+                Toast.makeText(requireContext(), R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                return@setOnPreferenceClickListener true
+            }
             restoreLauncher.launch(null)
             true
+        }
+        if (isLaunchedInGame()) {
+            lockPreferenceInGame("settings_reset_defaults")
+            lockPreferenceInGame("restore_settings")
+            lockPreferenceInGame("settings_import_json")
+            lockPreferenceInGame("import_storm_folder_settings")
+            lockPreferenceInGame("manage_setting_snapshots")
         }
     }
 

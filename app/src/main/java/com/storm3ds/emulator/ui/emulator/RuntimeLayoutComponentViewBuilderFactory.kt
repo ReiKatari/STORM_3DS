@@ -17,6 +17,7 @@ class RuntimeLayoutComponentViewBuilderFactory : LayoutComponentViewBuilderFacto
                 LayoutComponent.BOTTOM_SCREEN -> RuntimeScreenLayoutComponentViewBuilder(ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO)
                 LayoutComponent.HYBRID_SCREEN -> RuntimeScreenLayoutComponentViewBuilder(ThreeDS.HYBRID_SCREEN_ASPECT_RATIO)
                 LayoutComponent.DPAD -> DpadLayoutComponentViewBuilder()
+                LayoutComponent.RIGHT_DPAD -> RightDpadLayoutComponentViewBuilder()
                 LayoutComponent.BUTTONS -> ButtonsLayoutComponentViewBuilder()
                 LayoutComponent.CIRCLE_PAD -> CirclePadLayoutComponentViewBuilder()
                 LayoutComponent.C_STICK -> CStickLayoutComponentViewBuilder()

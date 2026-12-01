@@ -48,6 +48,7 @@ class BoxArtRepository @Inject constructor(
         private const val TAG = "BoxArtRepository"
         private const val CDN_BASE_URL_3DS = "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Nintendo_3DS@master/Named_Boxarts/"
         private const val RAW_BASE_URL_3DS = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/"
+        private const val CDN_BASE_URL_VB = "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Virtual_Boy@master/Named_Boxarts/"
         private const val GITHUB_TREE_API_3DS = "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_3DS/git/trees/master?recursive=1"
         private const val BUNDLED_INDEX_ASSET = "named_boxarts_3ds_index.txt"
         private const val INDEX_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
@@ -280,6 +281,21 @@ class BoxArtRepository @Inject constructor(
             val customUrl = "file://${customCover.absolutePath}?t=${customCover.lastModified()}"
             memoryCache[key] = customUrl
             return@withContext BoxArtResult.Found(customUrl)
+        }
+
+        if (rom.isVirtualBoy) {
+            val vbStem = rom.fileName.substringBeforeLast('.').trim()
+            val vbCandidate = when {
+                vbStem.isNotBlank() && vbStem.contains('(') -> vbStem
+                rom.name.isNotBlank() -> "${rom.name} (USA)"
+                else -> vbStem
+            }
+            if (vbCandidate.isNotBlank()) {
+                val vbUrl = "$CDN_BASE_URL_VB${encodeLibretroFilename("$vbCandidate.png")}"
+                memoryCache[key] = vbUrl
+                return@withContext BoxArtResult.Found(vbUrl)
+            }
+            return@withContext BoxArtResult.NotFound
         }
 
         // 2. Instant in-memory check without lock

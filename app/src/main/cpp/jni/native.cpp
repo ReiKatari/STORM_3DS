@@ -63,6 +63,8 @@
 #include "jni/camera/ndk_camera.h"
 #include "jni/camera/still_image_camera.h"
 #include "jni/EmulationThreadCpuPolicy.h"
+#include "jni/storm3ds_vb_session.h"
+#include "virtualboy/vb_rom_info.h"
 #include "jni/config.h"
 #include "network/announce_multiplayer_session.h"
 
@@ -362,9 +364,20 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
     // s_surface/s_secondary_surface while they're still being used.
     std::unique_lock<std::recursive_mutex> surface_lock(surface_mutex);
 
+    // Wait until a live surface arrives before creating EGL/Vulkan OR booting Virtual Boy
     WaitForEmulationSurfaces(surface_lock);
     if (stop_run.load() || !s_surface) {
         return Core::System::ResultStatus::ShutdownRequested;
+    }
+
+    if (StormVB::IsVirtualBoyFile(filepath)) {
+        FileUtil::SetCurrentRomPath(filepath);
+        Config vb_cfg(0);
+        Settings::LogSettings();
+        surface_lock.unlock();
+        return StormVBAndroid::RunVirtualBoy(
+            filepath, s_surface, surface_mutex, stop_run, pause_emulation, step_single_frame,
+            has_live_surface, paused_mutex, running_cv);
     }
 
     system.RegisterOnInitCallback([](bool init_start) {
@@ -1092,6 +1105,7 @@ void Java_com_storm3ds_emulator_nativebridge_NativeLibrary_surfaceChanged(JNIEnv
     if (notify && system.IsPoweredOn()) {
         system.GPU().Renderer().NotifySurfaceChanged(false);
     }
+    StormVBAndroid::NotifySurfaceChanged();
     has_live_surface.store(s_surface != nullptr, std::memory_order_release);
     {
         std::scoped_lock plock{paused_mutex};
@@ -1556,6 +1570,9 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_isRunning([[maybe
 
 jlong Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getRunningTitleId([[maybe_unused]] JNIEnv* env,
                                                                 [[maybe_unused]] jobject obj) {
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        return static_cast<jlong>(StormVBAndroid::GetVirtualBoyTitleId());
+    }
     if (!Core::System::GetInstance().IsPoweredOn()) {
         return 0;
     }
@@ -1568,6 +1585,9 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onGamePadEvent([[
                                                                 [[maybe_unused]] jobject obj,
                                                                 [[maybe_unused]] jstring j_device,
                                                                 jint j_button, jint action) {
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        return static_cast<jboolean>(StormVBAndroid::OnButtonEvent(j_button, action != 0));
+    }
     auto* handler = InputManager::ButtonHandler();
     if (!handler) {
         return JNI_FALSE;
@@ -1585,6 +1605,11 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onGamePadEvent([[
 jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onGamePadMoveEvent(
     [[maybe_unused]] JNIEnv* env, [[maybe_unused]] jobject obj, [[maybe_unused]] jstring j_device,
     jint axis, jfloat x, jfloat y) {
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        x = std::clamp(x, -1.f, 1.f);
+        y = std::clamp(-y, -1.f, 1.f);
+        return static_cast<jboolean>(StormVBAndroid::OnAnalogMove(axis, x, y));
+    }
     auto* handler = InputManager::AnalogHandler();
     if (!handler) {
         return JNI_FALSE;
@@ -1727,7 +1752,11 @@ jdoubleArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getPerfStats(
     auto& core = Core::System::GetInstance();
     jdoubleArray j_stats = env->NewDoubleArray(9);
 
-    if (core.IsPoweredOn()) {
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        double stats[9]{};
+        StormVBAndroid::FillPerfStats(stats);
+        env->SetDoubleArrayRegion(j_stats, 0, 9, stats);
+    } else if (core.IsPoweredOn()) {
         auto results = core.GetAndResetPerfStats();
 
         // Converting the structure into an array makes it easier to pass it to the frontend
@@ -1971,16 +2000,21 @@ jobjectArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getSavestateI
     const auto date_field = IDCache::GetSavestateInfoTimeField();
 
     const Core::System& system{Core::System::GetInstance()};
-    if (!system.IsPoweredOn()) {
-        return nullptr;
+    u64 title_id = 0;
+    u64 movie_id = 0;
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        title_id = StormVBAndroid::GetVirtualBoyTitleId();
+    } else {
+        if (!system.IsPoweredOn()) {
+            return nullptr;
+        }
+        if (system.GetAppLoader().ReadProgramId(title_id) != Loader::ResultStatus::Success) {
+            return nullptr;
+        }
+        movie_id = system.Movie().GetCurrentMovieID();
     }
 
-    u64 title_id;
-    if (system.GetAppLoader().ReadProgramId(title_id) != Loader::ResultStatus::Success) {
-        return nullptr;
-    }
-
-    const auto savestates = Core::ListSaveStates(title_id, system.Movie().GetCurrentMovieID());
+    const auto savestates = Core::ListSaveStates(title_id, movie_id);
     const jobjectArray array =
         env->NewObjectArray(static_cast<jsize>(savestates.size()), savestate_info_class, nullptr);
     for (std::size_t i = 0; i < savestates.size(); ++i) {
@@ -1998,6 +2032,9 @@ jobjectArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getSavestateI
 }
 
 static bool RunSaveStateSyncImpl(jint slot) {
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        return StormVBAndroid::SaveStateSlot(static_cast<u32>(slot));
+    }
     return ExecuteOnEmuThreadImpl([slot](Core::System& sys) {
         int retries = 0;
         while (sys.KernelRunning() && sys.Kernel().AreAsyncOperationsPending() && retries < 30) {
@@ -2017,6 +2054,9 @@ static bool RunSaveStateSyncImpl(jint slot) {
 }
 
 static bool RunLoadStateSyncImpl(jint slot) {
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        return StormVBAndroid::LoadStateSlot(static_cast<u32>(slot));
+    }
     return ExecuteOnEmuThreadImpl([slot](Core::System& sys) {
         int retries = 0;
         while (sys.KernelRunning() && sys.Kernel().AreAsyncOperationsPending() && retries < 30) {
@@ -2057,6 +2097,11 @@ jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_loadState
 
 jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_stepSingleFrame(
     [[maybe_unused]] JNIEnv* env, [[maybe_unused]] jobject obj) {
+    if (StormVBAndroid::IsVirtualBoyActive() && !stop_run.load()) {
+        step_single_frame.store(true, std::memory_order_release);
+        running_cv.notify_all();
+        return JNI_TRUE;
+    }
     if (stop_run.load() || !in_emu_loop.load() || !Core::System::GetInstance().IsPoweredOn()) {
         return JNI_FALSE;
     }

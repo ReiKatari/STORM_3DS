@@ -63,11 +63,20 @@ enum class ConsoleSkinTheme {
 
     // Nintendo 2DS / New 2DS XL & STORM Pro Series
     TWODS_SLAB_CRIMSON,
+    TWODS_SLAB_ELECTRIC_BLUE,
+    TWODS_SLAB_WHITE_RED,
+    TWODS_SLAB_SEA_GREEN,
     NEW_2DS_XL_BLACK_TURQUOISE,
     NEW_2DS_XL_WHITE_ORANGE,
+    NEW_2DS_XL_LAVENDER_WHITE,
     NEW_2DS_XL_POKEBALL,
     NEW_2DS_XL_HYLIAN_SHIELD,
-    STORM_3DS_OBSIDIAN_PRO;
+    STORM_3DS_OBSIDIAN_PRO,
+
+    // Nintendo Virtual Boy Visor Series
+    VIRTUAL_BOY_CLASSIC,
+    VIRTUAL_BOY_CRIMSON_EDITION,
+    VIRTUAL_BOY_CARBON_VR;
 
     companion object {
         fun fromKey(key: String?): ConsoleSkinTheme {
@@ -106,11 +115,20 @@ enum class ConsoleSkinTheme {
 
                 // 2DS / New 2DS XL & STORM Pro Series
                 "twods_slab_crimson", "2ds_slab_crimson" -> TWODS_SLAB_CRIMSON
+                "twods_slab_electric_blue", "2ds_slab_electric_blue" -> TWODS_SLAB_ELECTRIC_BLUE
+                "twods_slab_white_red", "2ds_slab_white_red" -> TWODS_SLAB_WHITE_RED
+                "twods_slab_sea_green", "2ds_slab_sea_green" -> TWODS_SLAB_SEA_GREEN
                 "new_2ds_xl_black_turquoise", "switch_neon", "switch_lite_turquoise" -> NEW_2DS_XL_BLACK_TURQUOISE
                 "new_2ds_xl_white_orange", "switch_oled_white" -> NEW_2DS_XL_WHITE_ORANGE
+                "new_2ds_xl_lavender_white" -> NEW_2DS_XL_LAVENDER_WHITE
                 "new_2ds_xl_pokeball" -> NEW_2DS_XL_POKEBALL
                 "new_2ds_xl_hylian_shield", "switch_totk_oled" -> NEW_2DS_XL_HYLIAN_SHIELD
                 "storm_3ds_obsidian_pro", "switch_pro_gray" -> STORM_3DS_OBSIDIAN_PRO
+
+                // Virtual Boy Visor Series
+                "virtual_boy_classic", "vb_classic" -> VIRTUAL_BOY_CLASSIC
+                "virtual_boy_crimson_edition", "vb_crimson" -> VIRTUAL_BOY_CRIMSON_EDITION
+                "virtual_boy_carbon_vr", "vb_carbon" -> VIRTUAL_BOY_CARBON_VR
 
                 else -> AURORA_AUTO_THEME
             }
@@ -125,7 +143,8 @@ private enum class HardwareFormFactor {
     NEW_3DS,
     TWODS_SLAB,
     NEW_2DS_XL,
-    STORM_PRO
+    STORM_PRO,
+    VIRTUAL_BOY
 }
 
 private enum class ShellFinish {
@@ -715,6 +734,155 @@ private fun resolveSkinPalette(
             hasFaceTrackingIr = true,
             hasColoredAbxyHint = true,
             powerLedColor = Color(0xFF10B981),
+        )
+        ConsoleSkinTheme.TWODS_SLAB_ELECTRIC_BLUE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF141820),
+            secondaryBody = Color(0xFF1F2633),
+            upperLidBody = Color(0xFF0077CC),
+            upperLidShade = Color(0xFF005599),
+            upperInnerGlass = Color(0xFF0C1018),
+            bezelAccent = Color(0xFF38BDF8),
+            innerBevelDark = Color(0xCC000000),
+            innerBevelLight = Color(0x667DD3FC),
+            brandTitle = "Nintendo 2DS",
+            formFactor = HardwareFormFactor.TWODS_SLAB,
+            finish = ShellFinish.MATTE,
+            accentGlow = Color(0xFF38BDF8),
+            trimAccent = Color(0xFF0284C7),
+            brandTextColor = Color(0xFFE0F2FE),
+            controlsColor = Color(0xFF0369A1),
+            has3DSlider = false,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFF38BDF8),
+        )
+        ConsoleSkinTheme.TWODS_SLAB_WHITE_RED -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF3F4F6),
+            secondaryBody = Color(0xFFE5E7EB),
+            upperLidBody = Color(0xFFF8FAFC),
+            upperLidShade = Color(0xFFE2E8F0),
+            upperInnerGlass = Color(0xFF171717),
+            bezelAccent = Color(0xFFDC2626),
+            innerBevelDark = Color(0x55475569),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "Nintendo 2DS",
+            formFactor = HardwareFormFactor.TWODS_SLAB,
+            finish = ShellFinish.MATTE,
+            isLightSkin = true,
+            accentGlow = Color(0xFFEF4444),
+            trimAccent = Color(0xFFDC2626),
+            brandTextColor = Color(0xFF991B1B),
+            screenRimColor = Color(0xFF94A3B8),
+            controlsColor = Color(0xFFDC2626),
+            has3DSlider = false,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFF10B981),
+        )
+        ConsoleSkinTheme.TWODS_SLAB_SEA_GREEN -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF1F5F9),
+            secondaryBody = Color(0xFFE2E8F0),
+            upperLidBody = Color(0xFF10B981),
+            upperLidShade = Color(0xFF059669),
+            upperInnerGlass = Color(0xFF0F172A),
+            bezelAccent = Color(0xFF34D399),
+            innerBevelDark = Color(0x55064E3B),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "Nintendo 2DS",
+            formFactor = HardwareFormFactor.TWODS_SLAB,
+            finish = ShellFinish.MATTE,
+            isLightSkin = true,
+            accentGlow = Color(0xFF34D399),
+            trimAccent = Color(0xFF059669),
+            brandTextColor = Color(0xFF065F46),
+            screenRimColor = Color(0xFF64748B),
+            controlsColor = Color(0xFF10B981),
+            has3DSlider = false,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFF10B981),
+        )
+        ConsoleSkinTheme.NEW_2DS_XL_LAVENDER_WHITE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFFF5F3FF),
+            secondaryBody = Color(0xFFEDE9FE),
+            upperLidBody = Color(0xFFA78BFA),
+            upperLidShade = Color(0xFF8B5CF6),
+            upperInnerGlass = Color(0xFF181426),
+            bezelAccent = Color(0xFF8B5CF6),
+            innerBevelDark = Color(0x445B21B6),
+            innerBevelLight = Color(0xEEFFFFFF),
+            brandTitle = "New Nintendo 2DS XL",
+            formFactor = HardwareFormFactor.NEW_2DS_XL,
+            finish = ShellFinish.MATTE,
+            isLightSkin = true,
+            accentGlow = Color(0xFFA78BFA),
+            trimAccent = Color(0xFF8B5CF6),
+            brandTextColor = Color(0xFF4C1D95),
+            screenRimColor = Color(0xFFA78BFA),
+            controlsColor = Color(0xFFC4B5FD),
+            has3DSlider = false,
+            hasTwoToneDeck = true,
+            powerLedColor = Color(0xFF10B981),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF140709),
+            secondaryBody = Color(0xFF230A0F),
+            upperLidBody = Color(0xFFB91C1C),
+            upperLidShade = Color(0xFF7F1D1D),
+            upperInnerGlass = Color(0xFF060203),
+            bezelAccent = Color(0xFFFF1744),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FF5252),
+            brandTitle = "Nintendo Virtual Boy",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.MATTE,
+            accentGlow = Color(0xFFFF1744),
+            trimAccent = Color(0xFFDC2626),
+            brandTextColor = Color(0xFFFECDD3),
+            screenRimColor = Color(0xFF991B1B),
+            controlsColor = Color(0xFF7F1D1D),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFF1744),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_CRIMSON_EDITION -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF3F0712),
+            secondaryBody = Color(0xFF5C0A1B),
+            upperLidBody = Color(0xFFDC2626),
+            upperLidShade = Color(0xFF991B1B),
+            upperInnerGlass = Color(0xFF080203),
+            bezelAccent = Color(0xFFFF2E55),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x99FB7185),
+            brandTitle = "Virtual Boy Crimson",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.BRUSHED,
+            accentGlow = Color(0xFFFF2E55),
+            trimAccent = Color(0xFFEF4444),
+            brandTextColor = Color(0xFFFFE4E6),
+            screenRimColor = Color(0xFFDC2626),
+            controlsColor = Color(0xFF991B1B),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFF2E55),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_CARBON_VR -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0B0C10),
+            secondaryBody = Color(0xFF161922),
+            upperLidBody = Color(0xFF1A1016),
+            upperLidShade = Color(0xFF0E090C),
+            upperInnerGlass = Color(0xFF040406),
+            bezelAccent = Color(0xFFFF003C),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FF003C),
+            brandTitle = "STORM Virtual Boy VR",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.CARBON,
+            accentGlow = Color(0xFFFF003C),
+            trimAccent = Color(0xFFFF1744),
+            brandTextColor = Color(0xFFFDA4AF),
+            screenRimColor = Color(0xFF881337),
+            controlsColor = Color(0xFF27111A),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFF003C),
         )
     }
 }
@@ -1956,16 +2124,34 @@ private fun DrawScope.drawSingleScreenLayout(
 ) {
     drawShellFinishShader(Offset.Zero, Size(w, h), palette, density, isUpperLid = true)
 
+    val isVbVisor = palette.formFactor == HardwareFormFactor.VIRTUAL_BOY
     val safeTopH = (single.y.toFloat() - outerBezelPx - 1f * density).coerceAtLeast(0f)
     if (safeTopH >= 8f * density) {
         val topCenterY = safeTopH * 0.50f
-        drawCameraLens(
-            center = Offset(20f * density, topCenterY),
-            radiusPx = (2.3f * density).coerceAtMost(safeTopH * 0.25f),
-            palette = palette,
-            density = density,
-            includeIrEmitter = palette.hasFaceTrackingIr,
-        )
+        if (!isVbVisor) {
+            drawCameraLens(
+                center = Offset(20f * density, topCenterY),
+                radiusPx = (2.3f * density).coerceAtMost(safeTopH * 0.25f),
+                palette = palette,
+                density = density,
+                includeIrEmitter = palette.hasFaceTrackingIr,
+            )
+        } else {
+            // Binocular visor vent ribs & crimson accent strip along upper visor brow
+            drawRect(
+                color = palette.bezelAccent.copy(alpha = 0.35f),
+                topLeft = Offset(0f, safeTopH - 2f * density),
+                size = Size(w, 2f * density),
+            )
+            drawGlowingLed(
+                center = Offset(16f * density, topCenterY),
+                baseColor = palette.powerLedColor,
+                alpha = ledAlpha,
+                density = density,
+                radiusDp = 2.0f,
+                hasHalo = true,
+            )
+        }
         drawBrandText(
             text = palette.brandTitle,
             centerX = w / 2f,
@@ -1991,27 +2177,43 @@ private fun DrawScope.drawSingleScreenLayout(
             radiusDp = 1.9f,
             hasHalo = true,
         )
-        drawGlowingLed(
-            center = Offset(w - 25f * density, topCenterY),
-            baseColor = Color(0xFFFFB300),
-            alpha = wifiAlpha,
-            density = density,
-            radiusDp = 1.7f,
-            hasHalo = true,
-        )
+        if (!isVbVisor) {
+            drawGlowingLed(
+                center = Offset(w - 25f * density, topCenterY),
+                baseColor = Color(0xFFFFB300),
+                alpha = wifiAlpha,
+                density = density,
+                radiusDp = 1.7f,
+                hasHalo = true,
+            )
+        }
     }
 
     val safeBottomH = (h - single.bottom.toFloat() - outerBezelPx).coerceAtLeast(0f)
     if (safeBottomH >= 16f * density) {
         val barY = single.bottom.toFloat() + outerBezelPx + safeBottomH * 0.50f
-        drawSelectHomeStartBar(
-            centerX = w / 2f,
-            centerY = barY,
-            maxWidth = single.width.toFloat().coerceAtLeast(120f * density),
-            maxHeight = (safeBottomH * 0.64f).coerceAtMost(13f * density),
-            palette = palette,
-            density = density,
-        )
+        if (isVbVisor) {
+            // Virtual Boy visor deck below screen with crimson IPD/Focus optic strip
+            val deckTop = single.bottom.toFloat() + outerBezelPx
+            drawChassisDeckPanel(0f, deckTop, w, h - deckTop, palette)
+            val tickW = (single.width.toFloat() * 0.42f).coerceAtLeast(60f * density)
+            val tickLeft = (w - tickW) / 2f
+            drawRoundRect(
+                color = palette.screenRimColor.copy(alpha = 0.55f),
+                topLeft = Offset(tickLeft, deckTop + 6f * density),
+                size = Size(tickW, 3f * density),
+                cornerRadius = CornerRadius(1.5f * density, 1.5f * density),
+            )
+        } else {
+            drawSelectHomeStartBar(
+                centerX = w / 2f,
+                centerY = barY,
+                maxWidth = single.width.toFloat().coerceAtLeast(120f * density),
+                maxHeight = (safeBottomH * 0.64f).coerceAtMost(13f * density),
+                palette = palette,
+                density = density,
+            )
+        }
     }
 }
 

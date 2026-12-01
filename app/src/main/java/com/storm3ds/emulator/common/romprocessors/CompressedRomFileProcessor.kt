@@ -37,6 +37,7 @@ abstract class CompressedRomFileProcessor(
     companion object {
         private val PLAYABLE_ROM_EXTENSIONS = setOf(
             "3ds", "z3ds", "cci", "zcci", "bcci", "cxi", "zcxi", "bcxi", "app", "3dsx", "z3dsx",
+            "vb", "vboy",
         )
         private val INSTALLABLE_CIA_EXTENSIONS = setOf("cia", "zcia", "bcia")
         private val OTHER_SUPPORTED_EXTENSIONS = setOf("elf", "axf", "artic")
@@ -115,7 +116,7 @@ abstract class CompressedRomFileProcessor(
 
     protected fun isSupportedRomFile(fileName: String): Boolean {
         val extension = fileName.substringAfterLast('.', "").lowercase()
-        return extension in ThreeDS.NATIVE_3DS_EXTENSIONS
+        return extension in ThreeDS.NATIVE_3DS_EXTENSIONS || extension in ThreeDS.VIRTUAL_BOY_EXTENSIONS
     }
 
     private fun CoroutineScope.cacheEntryStream(rom: Rom, entryStream: RomFileStream) {

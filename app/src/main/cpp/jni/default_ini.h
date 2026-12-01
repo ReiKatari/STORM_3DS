@@ -272,6 +272,10 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # Loaded from shaders/anaglyph
 )") DECLARE_KEY(anaglyph_shader_name) BOOST_HANA_STRING(R"(
 
+# Virtual Boy palette (0: Red, 1: Monochrome, 2: Amber, 3: Green, 4: Cyan, 5: Blue, 6: Sepia) and anaglyph preset (0..3)
+)") DECLARE_KEY(vb_color_palette) BOOST_HANA_STRING(R"(
+)") DECLARE_KEY(vb_anaglyph_preset) BOOST_HANA_STRING(R"(
+
 # Whether to enable linear filtering or not
 # This is required for some shaders to work correctly
 # 0: Nearest, 1 (default): Linear
@@ -537,6 +541,9 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 # The system model that Citra will try to emulate
 # 0: Old 3DS (default), 1: New 3DS
 )") DECLARE_KEY(is_new_3ds) BOOST_HANA_STRING(R"(
+
+# Console hardware revision profile (-1: Auto, 0: 3DS, 1: 3DS XL, 2: New 3DS, 3: 2DS, 4: New 3DS XL, 5: New 2DS XL)
+)") DECLARE_KEY(console_model) BOOST_HANA_STRING(R"(
 
 # Whether to use LLE system applets, if installed
 # 0: No, 1 (default): Yes

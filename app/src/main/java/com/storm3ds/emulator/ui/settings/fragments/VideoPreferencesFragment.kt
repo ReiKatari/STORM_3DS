@@ -289,6 +289,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 preferenceManager.sharedPreferences?.edit()?.putString("video_vulkan_3d_depth_mode", "off")?.apply()
             }
             updateListPreferenceSummary(depthPref)
+            val consoleModel = (preferenceManager.sharedPreferences?.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull() ?: -1
+            if (consoleModel == 3 || consoleModel == 5) {
+                depthPref.summary = "${depthPref.entry ?: ""} (${getString(R.string.pref_2ds_3d_notice_short)})"
+            }
             depthPref.setOnPreferenceChangeListener { _, newValue ->
                 val modeVal = (newValue as? String)?.lowercase() ?: "off"
                 val isDepthActive = depthPref.isVisible && modeVal != "off"
@@ -298,6 +302,16 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 }
                 true
             }
+        }
+        findPreference<ListPreference>("vb_color_palette")?.setOnPreferenceChangeListener { _, newValue ->
+            val idx = (newValue as? String)?.toIntOrNull()?.coerceIn(0, 6) ?: 0
+            com.storm3ds.emulator.MelonEmulator.setVbColorPalette(idx)
+            true
+        }
+        findPreference<ListPreference>("vb_anaglyph_preset")?.setOnPreferenceChangeListener { _, newValue ->
+            val idx = (newValue as? String)?.toIntOrNull()?.coerceIn(0, 3) ?: 0
+            com.storm3ds.emulator.MelonEmulator.setVbAnaglyphPreset(idx)
+            true
         }
         findPreference<SwitchPreference>("video_conservative_coverage_enabled")?.setOnPreferenceChangeListener { _, newValue ->
             val on = newValue as Boolean

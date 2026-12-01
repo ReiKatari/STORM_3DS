@@ -163,6 +163,7 @@ fun RomListRow(
             StormCoverPlatformPill(
                 text = platformText,
                 isAccentSecondary = isSecondaryPlatform,
+                isVirtualBoy = rom.isVirtualBoy,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(3.dp),

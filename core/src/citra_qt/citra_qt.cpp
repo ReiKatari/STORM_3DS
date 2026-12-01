@@ -90,6 +90,7 @@
 #include "citra_qt/storm_theme.h"
 #include "citra_qt/uisettings.h"
 #include "common/play_time_manager.h"
+#include "virtualboy/vb_rom_info.h"
 #ifdef ENABLE_QT_UPDATE_CHECKER
 #include "citra_qt/update_checker.h"
 #include "citra_qt/update_dialog.h"
@@ -289,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.14.4";
+    return "1.15.0";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -538,12 +539,12 @@ GMainWindow::GMainWindow(Core::System& system_)
     if (AppleUtils::IsRunningFromTerminal()) {
         QMessageBox::warning(
             this, tr("Warning"),
-            tr("The `azahar` executable is being run directly rather than via the Azahar.app "
+            tr("The `storm3ds` executable is being run directly rather than via the STORM 3DS.app "
                "bundle.\n\n"
                "When run this way, the app may be missing certain functionality such as camera "
                "emulation.\n\n"
-               "It is recommended to instead run Azahar using the `open` command, e.g.:\n"
-               "`open ./Azahar.app`"));
+               "It is recommended to instead run STORM 3DS using the `open` command, e.g.:\n"
+               "`open ./STORM 3DS.app`"));
     }
 #endif
 
@@ -828,7 +829,9 @@ void GMainWindow::InitializeMainToolbar() {
 
     connect(toolbar_3d_slider, &QSlider::valueChanged, this, [this](int val) {
         Settings::values.factor_3d = static_cast<u16>(val);
-        system.ApplySettings();
+        if (!is_vb_session) {
+            system.ApplySettings();
+        }
         if (toolbar_3d_value_label) {
             toolbar_3d_value_label->setText(QStringLiteral("%1%").arg(val));
         }
@@ -877,12 +880,24 @@ void GMainWindow::UpdateToolbarState() {
         return;
     }
     if (toolbar_3d_slider) {
-        const int factor = static_cast<int>(Settings::values.factor_3d.GetValue());
+        const bool blocked_by_2ds = !is_vb_session && Settings::Is2DSProfileActive();
+        const int factor =
+            blocked_by_2ds ? 0 : static_cast<int>(Settings::values.factor_3d.GetValue());
         const bool old = toolbar_3d_slider->blockSignals(true);
         toolbar_3d_slider->setValue(std::clamp(factor, 0, 100));
+        toolbar_3d_slider->setEnabled(!blocked_by_2ds);
         toolbar_3d_slider->blockSignals(old);
+        if (toolbar_3d_label) {
+            toolbar_3d_label->setText(blocked_by_2ds ? tr("2D") : QStringLiteral("3D"));
+            toolbar_3d_label->setToolTip(
+                blocked_by_2ds ? tr("3D disabled on Nintendo 2DS / New 2DS XL profile")
+                               : tr("Stereoscopic 3D Depth"));
+        }
+        toolbar_3d_slider->setToolTip(
+            blocked_by_2ds ? tr("3D disabled on Nintendo 2DS / New 2DS XL profile")
+                           : tr("Stereoscopic 3D Depth"));
         if (toolbar_3d_value_label) {
-            toolbar_3d_value_label->setText(QStringLiteral("%1%").arg(factor));
+            toolbar_3d_value_label->setText(QStringLiteral("%1%").arg(std::clamp(factor, 0, 100)));
         }
     }
     if (toolbar_theme_combobox) {
@@ -903,19 +918,13 @@ void GMainWindow::RetranslateToolbar() {
         toolbar_layout_button->setText(tr("Screen Layout"));
         toolbar_layout_button->setToolTip(tr("Screen Layout"));
     }
-    if (toolbar_3d_label) {
-        toolbar_3d_label->setText(QStringLiteral("3D"));
-        toolbar_3d_label->setToolTip(tr("Stereoscopic 3D Depth"));
-    }
-    if (toolbar_3d_slider) {
-        toolbar_3d_slider->setToolTip(tr("Stereoscopic 3D Depth"));
-    }
     if (toolbar_theme_label) {
         toolbar_theme_label->setText(tr("Theme"));
     }
     if (toolbar_theme_combobox) {
         toolbar_theme_combobox->setToolTip(tr("Select UI Theme"));
     }
+    UpdateToolbarState();
 }
 
 void GMainWindow::InitializeDebugWidgets() {
@@ -1545,7 +1554,12 @@ void GMainWindow::ConnectMenuEvents() {
     connect_menu(ui->action_Movie_Read_Only_Mode,
                  [this](bool checked) { movie.SetReadOnly(checked); });
     connect_menu(ui->action_Advance_Frame, [this] {
-        if (emulation_running && system.frame_limiter.IsFrameAdvancing()) {
+        if (!emulation_running) {
+            return;
+        }
+        if (is_vb_session && vb_emu_thread && !vb_emu_thread->IsRunning()) {
+            vb_emu_thread->ExecStep();
+        } else if (system.frame_limiter.IsFrameAdvancing()) {
             system.frame_limiter.AdvanceFrame();
         }
     });
@@ -1556,17 +1570,23 @@ void GMainWindow::ConnectMenuEvents() {
 
     // Tools debug
     connect_menu(ui->action_Debug_Pause, [this] {
-        if (emu_thread) {
+        if (is_vb_session && vb_emu_thread) {
+            vb_emu_thread->SetRunning(false);
+        } else if (emu_thread) {
             emu_thread->SetRunning(false);
         }
     });
     connect_menu(ui->action_Debug_Resume, [this] {
-        if (emu_thread) {
+        if (is_vb_session && vb_emu_thread) {
+            vb_emu_thread->SetRunning(true);
+        } else if (emu_thread) {
             emu_thread->SetRunning(true);
         }
     });
     connect_menu(ui->action_Debug_Step, [this] {
-        if (emu_thread) {
+        if (is_vb_session && vb_emu_thread) {
+            vb_emu_thread->ExecStep();
+        } else if (emu_thread) {
             emu_thread->ExecStep();
         }
     });
@@ -1598,7 +1618,9 @@ void GMainWindow::ConnectMenuEvents() {
 
 void GMainWindow::UpdateMenuState() {
     const bool is_paused =
-        !emu_thread || !emu_thread->IsRunning() || system.frame_limiter.IsFrameAdvancing();
+        is_vb_session
+            ? (!vb_emu_thread || !vb_emu_thread->IsRunning())
+            : (!emu_thread || !emu_thread->IsRunning() || system.frame_limiter.IsFrameAdvancing());
 
     const std::array running_actions{
         ui->action_Stop,
@@ -1613,6 +1635,13 @@ void GMainWindow::UpdateMenuState() {
 
     for (QAction* action : running_actions) {
         action->setEnabled(emulation_running);
+    }
+
+    if (is_vb_session) {
+        ui->action_Configure_Current_Game->setEnabled(false);
+        ui->action_Report_Compatibility->setEnabled(false);
+        ui->action_Load_Amiibo->setEnabled(false);
+        ui->action_Remove_Amiibo->setEnabled(false);
     }
 
     ui->action_Capture_Screenshot->setEnabled(emulation_running);
@@ -1830,8 +1859,16 @@ bool GMainWindow::LoadROM(const QString& filename) {
 }
 
 void GMainWindow::BootGame(const QString& filename) {
-    if (emu_thread) {
+    if (emu_thread || vb_emu_thread) {
         ShutdownGame();
+    }
+
+    const bool is_artic_url = filename.startsWith(QStringLiteral("articbase:/")) ||
+                              filename.startsWith(QStringLiteral("articinio:/")) ||
+                              filename.startsWith(QStringLiteral("articinin:/"));
+    if (!is_artic_url && StormVB::IsVirtualBoyFile(filename.toStdString())) {
+        BootVirtualBoyGame(filename);
+        return;
     }
 
     // NOTE: We could make this not hardcoded, but it's a temp thing anyway so probs not worth. -OS
@@ -2009,6 +2046,73 @@ void GMainWindow::BootGame(const QString& filename) {
     OnResumeGame(true);
 }
 
+bool GMainWindow::BootVirtualBoyGame(const QString& filename) {
+    LOG_INFO(Frontend, "STORM 3DS launching Virtual Boy ROM: {}", filename.toStdString());
+    StoreRecentFile(filename);
+
+    Settings::RestoreGlobalState(false);
+    Settings::LogSettings();
+
+    UpdateUISettings();
+    game_list->SaveInterfaceLayout();
+    config->Save();
+
+    render_window->InitVirtualBoyRenderTarget();
+    auto* vb_widget = render_window->GetVirtualBoyWidget();
+    auto thread = std::make_unique<VirtualBoyEmuThread>(render_window);
+    if (!thread->LoadRom(filename) || !vb_widget) {
+        render_window->ReleaseRenderTarget();
+        QMessageBox::critical(this, tr("Virtual Boy Load Error"),
+                              tr("Failed to load Virtual Boy ROM:\n%1").arg(filename));
+        return false;
+    }
+
+    vb_emu_thread = std::move(thread);
+    is_vb_session = true;
+    show_artic_label = false;
+    game_path = filename;
+    game_title = vb_emu_thread->GetTitleName();
+    game_title_id = vb_emu_thread->GetTitleId();
+    UpdateWindowTitle();
+
+    connect(vb_emu_thread.get(), &VirtualBoyEmuThread::FrameReady, vb_widget,
+            &VirtualBoyRenderWidget::UpdateFrame, Qt::QueuedConnection);
+    connect(vb_emu_thread.get(), &VirtualBoyEmuThread::FirstFrameDisplayed, this,
+            &GMainWindow::OnLoadComplete, Qt::QueuedConnection);
+    connect(vb_emu_thread.get(), &VirtualBoyEmuThread::SaveStateCompleted, this,
+            [this](bool, u32, bool) { UpdateSaveStates(); }, Qt::QueuedConnection);
+    connect(render_window, &GRenderWindow::Closed, this, &GMainWindow::OnStopGame);
+    connect(render_window, &GRenderWindow::MouseActivity, this, &GMainWindow::OnMouseActivity);
+
+    ui->action_Advance_Frame->setEnabled(false);
+
+    if (ui->action_Single_Window_Mode->isChecked()) {
+        game_list->hide();
+        game_list_placeholder->hide();
+    }
+    secondary_window->hide();
+    loading_screen->hide();
+    render_window->show();
+    render_window->setFocus();
+    render_window->activateWindow();
+
+    status_bar_update_timer.start(1000);
+    if (UISettings::values.hide_mouse) {
+        mouse_hide_timer.start();
+        setMouseTracking(true);
+    }
+
+    emulation_running = true;
+    vb_emu_thread->start();
+
+    if (ui->action_Fullscreen->isChecked()) {
+        ShowFullscreen();
+    }
+
+    OnResumeGame(true);
+    return true;
+}
+
 void GMainWindow::ShutdownGame() {
     if (!emulation_running) {
         return;
@@ -2016,6 +2120,63 @@ void GMainWindow::ShutdownGame() {
 
     if (ui->action_Fullscreen->isChecked()) {
         HideFullscreen();
+    }
+
+    if (is_vb_session && vb_emu_thread) {
+        AllowOSSleep();
+#ifdef ENABLE_DISCORD_RPC
+        discord_rpc->Pause();
+#endif
+        vb_emu_thread->RequestStop();
+        vb_emu_thread->wait();
+        vb_emu_thread.reset();
+        is_vb_session = false;
+
+#ifdef ENABLE_DISCORD_RPC
+        discord_rpc->Update(false);
+#endif
+#ifdef __unix__
+        Common::Linux::StopGamemode();
+#endif
+        disconnect(render_window, &GRenderWindow::Closed, this, &GMainWindow::OnStopGame);
+        disconnect(render_window, &GRenderWindow::MouseActivity, this,
+                   &GMainWindow::OnMouseActivity);
+
+        render_window->hide();
+        secondary_window->hide();
+        loading_screen->hide();
+        loading_screen->Clear();
+
+        if (game_list->IsEmpty()) {
+            game_list->hide();
+            game_list_placeholder->show();
+        } else {
+            game_list_placeholder->hide();
+            game_list->show();
+        }
+        game_list->SetFilterFocus();
+
+        setMouseTracking(false);
+        status_bar_update_timer.stop();
+        message_label_used_for_movie = false;
+        show_artic_label = false;
+        loading_shaders_label->setVisible(false);
+        artic_traffic_label->setVisible(false);
+        emu_speed_label->setVisible(false);
+        game_fps_label->setVisible(false);
+        emu_frametime_label->setVisible(false);
+        notification_led->setColor(QColor(0, 0, 0));
+
+        emulation_running = false;
+        game_title.clear();
+        UpdateWindowTitle();
+        game_path.clear();
+        game_title_id = 0;
+
+        UpdateSaveStates();
+        UpdateMenuState();
+        render_window->ReleaseRenderTarget();
+        return;
     }
 
 #ifdef ENABLE_FFMPEG
@@ -2166,7 +2327,8 @@ void GMainWindow::UpdateSaveStates() {
     ui->action_Quick_Load->setText(tr("Quick Load"));
     ui->action_Quick_Load->setEnabled(false);
 
-    if (!system.IsPoweredOn()) {
+    const bool powered_on = (is_vb_session && vb_emu_thread) || system.IsPoweredOn();
+    if (!powered_on) {
         ui->menu_Load_State->setEnabled(false);
         ui->menu_Save_State->setEnabled(false);
         ui->action_Quick_Save->setEnabled(false);
@@ -2183,11 +2345,17 @@ void GMainWindow::UpdateSaveStates() {
     oldest_slot_time = std::numeric_limits<u64>::max();
     newest_slot_time = 0;
 
-    u64 title_id;
-    if (system.GetAppLoader().ReadProgramId(title_id) != Loader::ResultStatus::Success) {
-        return;
+    u64 title_id = 0;
+    u64 movie_id = 0;
+    if (is_vb_session && vb_emu_thread) {
+        title_id = vb_emu_thread->GetTitleId();
+    } else {
+        if (system.GetAppLoader().ReadProgramId(title_id) != Loader::ResultStatus::Success) {
+            return;
+        }
+        movie_id = movie.GetCurrentMovieID();
     }
-    auto savestates = Core::ListSaveStates(title_id, movie.GetCurrentMovieID());
+    auto savestates = Core::ListSaveStates(title_id, movie_id);
     for (u32 i = 0; i < Core::SaveStateSlotCount; ++i) {
         actions_load_state[i]->setEnabled(false);
         if (i == 0) {
@@ -2695,8 +2863,9 @@ void GMainWindow::OnGameListOpenPerGameProperties(const QString& file) {
 void GMainWindow::OnMenuLoadFile() {
     const QString extensions = QStringLiteral("*.").append(
         GameList::supported_file_extensions.join(QStringLiteral(" *.")));
-    const QString file_filter = tr("3DS Executable") + QStringLiteral(" (%1)").arg(extensions) +
-                                QStringLiteral(";;") + tr("All Files") + QStringLiteral(" (*.*)");
+    const QString file_filter = tr("3DS & Virtual Boy Executables") +
+                                QStringLiteral(" (%1)").arg(extensions) + QStringLiteral(";;") +
+                                tr("All Files") + QStringLiteral(" (*.*)");
     const QString filename = QFileDialog::getOpenFileName(
         this, tr("Load File"), UISettings::values.roms_path, file_filter);
 
@@ -3034,16 +3203,20 @@ void GMainWindow::OnMenuRecentFile() {
 }
 
 void GMainWindow::OnResumeGame(bool first_start) {
-    qt_cameras->ResumeCameras();
-
     PreventOSSleep();
 
-    emu_thread->SetRunning(true);
-    system.frame_limiter.SetFrameAdvancing(false);
-    graphics_api_button->setEnabled(false);
-    qRegisterMetaType<Core::System::ResultStatus>("Core::System::ResultStatus");
-    qRegisterMetaType<std::string>("std::string");
-    connect(emu_thread.get(), &EmuThread::ErrorThrown, this, &GMainWindow::OnCoreError);
+    if (is_vb_session && vb_emu_thread) {
+        vb_emu_thread->SetRunning(true);
+        graphics_api_button->setEnabled(false);
+    } else {
+        qt_cameras->ResumeCameras();
+        emu_thread->SetRunning(true);
+        system.frame_limiter.SetFrameAdvancing(false);
+        graphics_api_button->setEnabled(false);
+        qRegisterMetaType<Core::System::ResultStatus>("Core::System::ResultStatus");
+        qRegisterMetaType<std::string>("std::string");
+        connect(emu_thread.get(), &EmuThread::ErrorThrown, this, &GMainWindow::OnCoreError);
+    }
 
     UpdateMenuState();
 
@@ -3065,7 +3238,7 @@ void GMainWindow::OnResumeGame(bool first_start) {
 }
 
 void GMainWindow::OnRestartGame() {
-    if (!system.IsPoweredOn()) {
+    if (!emulation_running && !system.IsPoweredOn()) {
         return;
     }
     // Make a copy since BootGame edits game_path
@@ -3073,8 +3246,12 @@ void GMainWindow::OnRestartGame() {
 }
 
 void GMainWindow::OnPauseGame() {
-    system.frame_limiter.SetFrameAdvancing(true);
-    qt_cameras->PauseCameras();
+    if (is_vb_session && vb_emu_thread) {
+        vb_emu_thread->SetRunning(false);
+    } else {
+        system.frame_limiter.SetFrameAdvancing(true);
+        qt_cameras->PauseCameras();
+    }
 
     play_time_manager->Stop();
 
@@ -3088,7 +3265,14 @@ void GMainWindow::OnPauseGame() {
 
 void GMainWindow::OnPauseContinueGame() {
     if (emulation_running) {
-        if (emu_thread->IsRunning() && !system.frame_limiter.IsFrameAdvancing()) {
+        if (is_vb_session && vb_emu_thread) {
+            if (vb_emu_thread->IsRunning()) {
+                OnPauseGame();
+            } else {
+                OnResumeGame(false);
+            }
+        } else if (emu_thread && emu_thread->IsRunning() &&
+                   !system.frame_limiter.IsFrameAdvancing()) {
             OnPauseGame();
         } else {
             OnResumeGame(false);
@@ -3245,6 +3429,10 @@ void GMainWindow::ToggleWindowMode() {
 
 void GMainWindow::UpdateSecondaryWindowVisibility() {
     if (!emulation_running) {
+        return;
+    }
+    if (is_vb_session) {
+        secondary_window->hide();
         return;
     }
     if (Settings::values.layout_option.GetValue() == Settings::LayoutOption::SeparateWindows) {
@@ -3404,20 +3592,27 @@ void GMainWindow::TriggerRotateScreens() {
 }
 
 void GMainWindow::OnSaveState() {
-    if (!system.IsPoweredOn()) {
+    const bool powered_on = (is_vb_session && vb_emu_thread) || system.IsPoweredOn();
+    if (!powered_on) {
         return;
     }
 
     QAction* action = qobject_cast<QAction*>(sender());
     ASSERT(action);
 
-    system.SendSignal(Core::System::Signal::Save, action->data().toUInt());
-    system.frame_limiter.AdvanceFrame();
-    newest_slot = action->data().toUInt();
+    const u32 slot = action->data().toUInt();
+    if (is_vb_session && vb_emu_thread) {
+        vb_emu_thread->QueueSaveState(slot);
+    } else {
+        system.SendSignal(Core::System::Signal::Save, slot);
+        system.frame_limiter.AdvanceFrame();
+    }
+    newest_slot = slot;
 }
 
 void GMainWindow::OnLoadState() {
-    if (!system.IsPoweredOn()) {
+    const bool powered_on = (is_vb_session && vb_emu_thread) || system.IsPoweredOn();
+    if (!powered_on) {
         return;
     }
 
@@ -3433,8 +3628,13 @@ void GMainWindow::OnLoadState() {
         config->Save();
     }
 
-    system.SendSignal(Core::System::Signal::Load, action->data().toUInt());
-    system.frame_limiter.AdvanceFrame();
+    const u32 slot = action->data().toUInt();
+    if (is_vb_session && vb_emu_thread) {
+        vb_emu_thread->QueueLoadState(slot);
+    } else {
+        system.SendSignal(Core::System::Signal::Load, slot);
+        system.frame_limiter.AdvanceFrame();
+    }
 }
 
 void GMainWindow::OnConfigure() {
@@ -3736,11 +3936,11 @@ void GMainWindow::OnSaveMovie() {
 }
 
 void GMainWindow::OnCaptureScreenshot() {
-    if (!emu_thread) [[unlikely]] {
+    if (!emu_thread && !vb_emu_thread) [[unlikely]] {
         return;
     }
 
-    const bool was_running = emu_thread->IsRunning();
+    const bool was_running = is_vb_session ? vb_emu_thread->IsRunning() : emu_thread->IsRunning();
 
     if (was_running || (QMessageBox::question(this, tr("Application will unpause"),
                                               tr("The application will be unpaused, and the next "
@@ -3770,11 +3970,11 @@ void GMainWindow::OnCaptureScreenshot() {
                                           .toStdString();
         path.append(fmt::format("/{}_{}.png", filename, timestamp));
         auto* const screenshot_window =
-            secondary_window->HasFocus() ? secondary_window : render_window;
+            (!is_vb_session && secondary_window->HasFocus()) ? secondary_window : render_window;
         screenshot_window->CaptureScreenshot(
             UISettings::values.screenshot_resolution_factor.GetValue(),
             QString::fromStdString(path), [this]() {
-                if (emu_thread && emulation_running) {
+                if ((emu_thread || vb_emu_thread) && emulation_running) {
                     OnResumeGame(false);
                 }
             });
@@ -4241,8 +4441,28 @@ void GMainWindow::OnStopVideoDumping() {
 #endif
 
 void GMainWindow::UpdateStatusBar() {
-    if (!emu_thread) [[unlikely]] {
+    if (!emu_thread && !vb_emu_thread) [[unlikely]] {
         status_bar_update_timer.stop();
+        return;
+    }
+
+    if (is_vb_session && vb_emu_thread) {
+        double vb_fps = 0.0;
+        double vb_speed = 0.0;
+        double vb_ft_ms = 0.0;
+        vb_emu_thread->GetPerfStats(vb_fps, vb_speed, vb_ft_ms);
+        if (Settings::GetFrameLimit() == 0) {
+            emu_speed_label->setText(tr("Speed: %1%").arg(vb_speed, 0, 'f', 0));
+        } else {
+            emu_speed_label->setText(tr("Speed: %1% / %2%")
+                                         .arg(vb_speed, 0, 'f', 0)
+                                         .arg(Settings::GetFrameLimit()));
+        }
+        game_fps_label->setText(tr("App: %1 FPS").arg(vb_fps, 0, 'f', 0));
+        emu_frametime_label->setText(tr("Frame: %1 ms").arg(vb_ft_ms, 2, 'f', 2));
+        emu_speed_label->setVisible(true);
+        game_fps_label->setVisible(true);
+        emu_frametime_label->setVisible(true);
         return;
     }
 
@@ -4366,7 +4586,7 @@ void GMainWindow::UpdateBootHomeMenuState() {
 }
 
 void GMainWindow::HideMouseCursor() {
-    if (!emu_thread || !UISettings::values.hide_mouse.GetValue()) {
+    if ((!emu_thread && !vb_emu_thread) || !UISettings::values.hide_mouse.GetValue()) {
         mouse_hide_timer.stop();
         ShowMouseCursor();
         return;
@@ -4382,7 +4602,7 @@ void GMainWindow::ShowMouseCursor() {
     unsetCursor();
     render_window->unsetCursor();
     secondary_window->unsetCursor();
-    if (emu_thread && UISettings::values.hide_mouse) {
+    if ((emu_thread || vb_emu_thread) && UISettings::values.hide_mouse) {
         mouse_hide_timer.start();
     }
 }

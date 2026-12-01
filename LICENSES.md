@@ -13,6 +13,7 @@ Full source code is published at:
 | Component | License | Upstream Project |
 |---|---|---|
 | Azahar / Citra 3DS Core & Frontends | GPLv2+ / GPLv3+ | https://github.com/azahar-emu/azahar |
+| Mednafen / Beetle VB Virtual Boy Core | GPLv2 | https://github.com/libretro/beetle-vb-libretro |
 | Citra MMJ Virtual Memory Finder & HLE Hacks | GPLv2+ | https://github.com/weihuoya/citra |
 | Borked3DS SPIRV-Tools Optimization Pipeline | GPLv2+ | https://github.com/Borked3DS/Borked3DS |
 | Dynarmic (ARM A32/A64 Dynamic Recompiler) | 0BSD | https://github.com/azahar-emu/dynarmic |

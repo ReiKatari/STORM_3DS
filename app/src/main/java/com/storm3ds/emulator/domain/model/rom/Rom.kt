@@ -25,6 +25,11 @@ data class Rom(
     val isInstalledDsiWareShortcut: Boolean
         get() = uri.scheme == INSTALLED_DSIWARE_URI_SCHEME
 
+    val isVirtualBoy: Boolean
+        get() = gameCode.startsWith("5642", ignoreCase = true) ||
+            fileName.endsWith(".vb", ignoreCase = true) ||
+            fileName.endsWith(".vboy", ignoreCase = true)
+
     fun hasSameFileAsRom(other: Rom): Boolean {
         return uri == other.uri
     }

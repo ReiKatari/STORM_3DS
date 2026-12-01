@@ -578,9 +578,12 @@ void Module::Interface::GetSystemModel(Kernel::HLERequestContext& ctx) {
                                 reinterpret_cast<u8*>(&data)));
     ConsoleModelInfo model;
     std::memcpy(&model, &data, 4);
-    if ((model.model == NINTENDO_3DS || model.model == NINTENDO_3DS_XL ||
-         model.model == NINTENDO_2DS) &&
-        Settings::values.is_new_3ds) {
+    const s32 configured_model = Settings::values.console_model.GetValue();
+    if (configured_model >= 0 && configured_model <= NEW_NINTENDO_2DS_XL) {
+        model.model = static_cast<u8>(configured_model);
+    } else if ((model.model == NINTENDO_3DS || model.model == NINTENDO_3DS_XL ||
+                model.model == NINTENDO_2DS) &&
+               Settings::values.is_new_3ds) {
         model.model = NEW_NINTENDO_3DS_XL;
     } else if ((model.model == NEW_NINTENDO_3DS || model.model == NEW_NINTENDO_3DS_XL ||
                 model.model == NEW_NINTENDO_2DS_XL) &&
@@ -600,6 +603,10 @@ void Module::Interface::GetModelNintendo2DS(Kernel::HLERequestContext& ctx) {
     rb.Push(cfg->GetConfigBlock(ConsoleModelBlockID, 4, AccessFlag::SystemRead,
                                 reinterpret_cast<u8*>(&data)));
     u8 model = data & 0xFF;
+    const s32 configured_model = Settings::values.console_model.GetValue();
+    if (configured_model >= 0 && configured_model <= NEW_NINTENDO_2DS_XL) {
+        model = static_cast<u8>(configured_model);
+    }
     rb.Push(model != Service::CFG::NINTENDO_2DS);
 }
 

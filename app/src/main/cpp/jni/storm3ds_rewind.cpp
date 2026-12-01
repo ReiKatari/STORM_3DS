@@ -8,6 +8,7 @@
 #include <jni.h>
 #include "common/common_types.h"
 #include "core/core.h"
+#include "jni/storm3ds_vb_session.h"
 
 namespace StormBridge {
 bool ExecuteOnEmuThread(std::function<bool(Core::System&)> fn);
@@ -54,18 +55,23 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_cle
 JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_captureRewindSnapshot(
     JNIEnv*, jobject) {
     auto buf = std::make_shared<std::vector<u8>>();
-    const bool captured = StormBridge::ExecuteOnEmuThread([buf](Core::System& sys) {
-        if (!sys.IsPoweredOn()) {
-            return false;
-        }
-        try {
-            *buf = sys.SaveStateBuffer();
-            return !buf->empty();
-        } catch (...) {
-            buf->clear();
-            return false;
-        }
-    });
+    const bool captured = StormVBAndroid::IsVirtualBoyActive()
+                              ? ([&]() {
+                                    *buf = StormVBAndroid::CaptureRewindSnapshot();
+                                    return !buf->empty();
+                                })()
+                              : StormBridge::ExecuteOnEmuThread([buf](Core::System& sys) {
+                                    if (!sys.IsPoweredOn()) {
+                                        return false;
+                                    }
+                                    try {
+                                        *buf = sys.SaveStateBuffer();
+                                        return !buf->empty();
+                                    } catch (...) {
+                                        buf->clear();
+                                        return false;
+                                    }
+                                });
     if (!captured || buf->empty()) {
         return JNI_FALSE;
     }
@@ -86,7 +92,7 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
 JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_rewindStepsBack(
     JNIEnv*, jobject, jint steps_back) {
     auto& system = Core::System::GetInstance();
-    if (!system.IsPoweredOn()) {
+    if (!StormVBAndroid::IsVirtualBoyActive() && !system.IsPoweredOn()) {
         return JNI_FALSE;
     }
     std::vector<u8> target_buf;
@@ -104,6 +110,9 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
             g_rewind_total_bytes -= g_rewind_ring.back().cst_zstd_data.size();
             g_rewind_ring.pop_back();
         }
+    }
+    if (StormVBAndroid::IsVirtualBoyActive()) {
+        return StormVBAndroid::LoadRewindSnapshot(target_buf) ? JNI_TRUE : JNI_FALSE;
     }
     return StormBridge::ExecuteOnEmuThread([buf = std::move(target_buf)](Core::System& sys) mutable {
         if (!sys.IsPoweredOn()) {

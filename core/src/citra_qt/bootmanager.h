@@ -9,18 +9,30 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <vector>
+#include <QColor>
+#include <QImage>
 #include <QThread>
 #include <QWidget>
 #include "core/core.h"
 #include "core/frontend/emu_window.h"
 
 class QKeyEvent;
+class QPaintEvent;
 class QTouchEvent;
 
 class GRenderWindow;
 
+namespace AudioCore {
+class Sink;
+}
+
 namespace Core {
 class System;
+}
+
+namespace StormVB {
+class VirtualBoyCore;
 }
 
 namespace VideoCore {
@@ -118,6 +130,92 @@ signals:
     void HideLoadingScreen();
 };
 
+class VirtualBoyRenderWidget final : public QWidget {
+    Q_OBJECT
+
+public:
+    explicit VirtualBoyRenderWidget(QWidget* parent = nullptr);
+    ~VirtualBoyRenderWidget() override = default;
+
+    void UpdateFrame(const QImage& frame);
+    QImage SnapshotFrame() const;
+
+protected:
+    void paintEvent(QPaintEvent* event) override;
+
+private:
+    mutable std::mutex frame_mutex;
+    QImage current_frame;
+};
+
+class VirtualBoyEmuThread final : public QThread {
+    Q_OBJECT
+
+public:
+    explicit VirtualBoyEmuThread(QWidget* render_parent = nullptr);
+    ~VirtualBoyEmuThread() override;
+
+    bool LoadRom(const QString& path);
+    void run() override;
+
+    void SetRunning(bool is_running);
+    bool IsRunning() const {
+        return running.load();
+    }
+    void RequestStop();
+    void ExecStep();
+
+    u64 GetTitleId() const {
+        return title_id;
+    }
+    QString GetTitleName() const {
+        return title_name;
+    }
+
+    void QueueSaveState(u32 slot);
+    void QueueLoadState(u32 slot);
+    void GetPerfStats(double& fps, double& speed, double& frametime_ms) const;
+
+signals:
+    void FrameReady(const QImage& frame);
+    void FirstFrameDisplayed();
+    void SaveStateCompleted(bool success, u32 slot, bool is_save);
+    void ErrorThrown(QString message);
+
+private:
+    std::string GetSramPath() const;
+    bool WriteSaveStateSlot(u32 slot);
+    bool ReadSaveStateSlot(u32 slot);
+
+    std::unique_ptr<StormVB::VirtualBoyCore> core;
+    std::unique_ptr<AudioCore::Sink> audio_sink;
+
+    QString rom_path;
+    QString title_name;
+    u64 title_id{0};
+
+    std::atomic_bool running{false};
+    std::atomic_bool stop_run{false};
+    std::atomic_bool exec_step{false};
+    std::atomic<int> pending_save_slot{-1};
+    std::atomic<int> pending_load_slot{-1};
+    bool first_frame_emitted{false};
+
+    std::mutex running_mutex;
+    std::condition_variable running_cv;
+
+    mutable std::mutex audio_mutex;
+    std::vector<s16> audio_ring;
+    std::size_t audio_read_pos{0};
+    std::size_t audio_write_pos{0};
+    std::size_t audio_available{0};
+
+    mutable std::mutex perf_mutex;
+    double perf_fps{0.0};
+    double perf_speed{0.0};
+    double perf_frametime_ms{0.0};
+};
+
 class GRenderWindow : public QWidget, public Frontend::EmuWindow {
     Q_OBJECT
 
@@ -158,6 +256,8 @@ public:
     }
 
     bool InitRenderTarget();
+    void InitVirtualBoyRenderTarget();
+    VirtualBoyRenderWidget* GetVirtualBoyWidget() const;
 
     /// Destroy the previous run's child_widget which should also destroy the child_window
     void ReleaseRenderTarget();

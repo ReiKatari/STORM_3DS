@@ -11,7 +11,9 @@ import kotlin.math.min
 class ModernDpadView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
+    defStyleAttr: Int = 0,
+    private val customInputs: List<Input>? = null,
+    private val centerMark: String? = null,
 ) : View(context, attrs, defStyleAttr), IAnimatedInputView {
 
     init {
@@ -88,7 +90,12 @@ class ModernDpadView @JvmOverloads constructor(
         color = Color.parseColor("#80000000")
     }
 
-    private val dpadInputs = listOf(Input.UP, Input.LEFT, Input.DOWN, Input.RIGHT)
+    private val centerMarkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private val dpadInputs = customInputs ?: listOf(Input.UP, Input.LEFT, Input.DOWN, Input.RIGHT)
     private val directionScales = mutableMapOf<Input, Float>()
     private val directionGlows = mutableMapOf<Input, Float>()
     private val directionAnimators = mutableMapOf<Input, ValueAnimator>()
@@ -445,7 +452,7 @@ class ModernDpadView @JvmOverloads constructor(
                     ButtonColorStyle.WII_CRYSTAL -> Color.parseColor("#6600D2FF")
                     ButtonColorStyle.WII_U_DARK -> Color.parseColor("#6638BDF8")
                     ButtonColorStyle.SWITCH_NEON -> when (input) {
-                        Input.RIGHT, Input.DOWN -> Color.parseColor("#66FF3E3E")
+                        dpadInputs[3], dpadInputs[2] -> Color.parseColor("#66FF3E3E")
                         else -> Color.parseColor("#660AB9E6")
                     }
                     ButtonColorStyle.SWITCH_OLED -> Color.parseColor("#6694A3B8")
@@ -456,9 +463,9 @@ class ModernDpadView @JvmOverloads constructor(
                     ButtonColorStyle.FAMICOM_RETRO -> Color.parseColor("#66FFD700")
                     ButtonColorStyle.NINTENDO_3DS_AQUA -> Color.parseColor("#6600D2D3")
                     ButtonColorStyle.N3DS_SFC_COLORED -> when (input) {
-                        Input.RIGHT -> Color.parseColor("#66EF4444")
-                        Input.DOWN -> Color.parseColor("#66FACC15")
-                        Input.UP -> Color.parseColor("#663B82F6")
+                        dpadInputs[3] -> Color.parseColor("#66EF4444")
+                        dpadInputs[2] -> Color.parseColor("#66FACC15")
+                        dpadInputs[0] -> Color.parseColor("#663B82F6")
                         else -> Color.parseColor("#6622C55E")
                     }
                     ButtonColorStyle.STORM_CYBER_3D -> Color.parseColor("#6600F5D4")
@@ -476,10 +483,10 @@ class ModernDpadView @JvmOverloads constructor(
                 activeGlowPaint.alpha = (glow * 180).toInt()
 
                 val armRect = when (input) {
-                    Input.UP -> RectF(cx - hw, cy - hl, cx + hw, cy - hw)
-                    Input.DOWN -> RectF(cx - hw, cy + hw, cx + hw, cy + hl)
-                    Input.LEFT -> RectF(cx - hl, cy - hw, cx - hw, cy + hw)
-                    Input.RIGHT -> RectF(cx + hw, cy - hw, cx + hl, cy + hw)
+                    dpadInputs[0] -> RectF(cx - hw, cy - hl, cx + hw, cy - hw)
+                    dpadInputs[2] -> RectF(cx - hw, cy + hw, cx + hw, cy + hl)
+                    dpadInputs[1] -> RectF(cx - hl, cy - hw, cx - hw, cy + hw)
+                    dpadInputs[3] -> RectF(cx + hw, cy - hw, cx + hl, cy + hw)
                     else -> null
                 }
                 if (armRect != null) {
@@ -492,6 +499,13 @@ class ModernDpadView @JvmOverloads constructor(
         val dishRadius = size * 0.13f
         canvas.drawCircle(cx, cy, dishRadius, centerDishPaint)
         canvas.drawCircle(cx, cy, dishRadius, centerDishRimPaint)
+        if (!centerMark.isNullOrEmpty()) {
+            centerMarkPaint.textSize = (dishRadius * 1.15f).coerceAtLeast(10f)
+            centerMarkPaint.color = arrowPaint.color
+            val fm = centerMarkPaint.fontMetrics
+            val textY = cy - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(centerMark, cx, textY, centerMarkPaint)
+        }
 
         // Draw arrows on each arm
         val arrowDist = (hl + hw) / 2f * 0.95f

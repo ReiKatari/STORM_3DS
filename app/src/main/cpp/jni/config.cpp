@@ -290,6 +290,8 @@ void Config::ReadValues() {
     ReadSetting("Renderer", Settings::values.disable_right_eye_render);
     ReadSetting("Renderer", Settings::values.swap_eyes_3d);
     ReadSetting("Renderer", Settings::values.render_3d_which_display);
+    ReadSetting("Renderer", Settings::values.vb_color_palette);
+    ReadSetting("Renderer", Settings::values.vb_anaglyph_preset);
     // Layout
 
     ReadSetting("Layout", Settings::values.layout_option);
@@ -347,6 +349,12 @@ void Config::ReadValues() {
 
     // System
     ReadSetting("System", Settings::values.is_new_3ds);
+    ReadSetting("System", Settings::values.console_model);
+    if (Settings::values.console_model.GetValue() >= 0 &&
+        Settings::values.console_model.GetValue() <= 5) {
+        Settings::values.is_new_3ds.SetValue(
+            Settings::IsModelNew3DS(static_cast<u8>(Settings::values.console_model.GetValue())));
+    }
     ReadSetting("System", Settings::values.lle_applets);
     ReadSetting("System", Settings::values.enable_required_online_lle_modules);
     ReadSetting("System", Settings::values.region_value);

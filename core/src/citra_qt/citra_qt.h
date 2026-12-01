@@ -68,6 +68,7 @@ class QSlider;
 class QToolBar;
 class QToolButton;
 class RegistersWidget;
+class VirtualBoyEmuThread;
 class WaitTreeWidget;
 
 namespace Camera {
@@ -203,6 +204,7 @@ private:
     void AllowOSSleep();
 
     bool LoadROM(const QString& filename);
+    bool BootVirtualBoyGame(const QString& filename);
     void BootGame(const QString& filename);
     void ShutdownGame();
 
@@ -433,7 +435,9 @@ private:
 
     // Whether emulation is currently running in Citra.
     bool emulation_running = false;
+    bool is_vb_session = false;
     std::unique_ptr<EmuThread> emu_thread;
+    std::unique_ptr<VirtualBoyEmuThread> vb_emu_thread;
     // The title of the game currently running
     QString game_title;
     // The path to the game currently running

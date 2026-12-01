@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
@@ -59,8 +60,12 @@ import com.storm3ds.emulator.ui.theme.watermelon
 @AndroidEntryPoint
 class NoRomSearchDirectoriesFragment : Fragment() {
     companion object {
-        fun newInstance(): NoRomSearchDirectoriesFragment {
-            return NoRomSearchDirectoriesFragment()
+        private const val KEY_SHORTCUT_PICKER_MODE = "shortcut_picker_mode"
+
+        fun newInstance(isShortcutPickerMode: Boolean = false): NoRomSearchDirectoriesFragment {
+            return NoRomSearchDirectoriesFragment().apply {
+                arguments = bundleOf(KEY_SHORTCUT_PICKER_MODE to isShortcutPickerMode)
+            }
         }
 
         private val DOCUMENT_PICKER_PACKAGES = listOf(

@@ -13,6 +13,15 @@
                 android:summary="@string/pref_3ds_setup_summary"
                 app:iconSpaceReserved="false" />
 
+        <ListPreference
+                android:key="3ds_console_model"
+                android:title="@string/pref_3ds_console_model_title"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false"
+                android:entries="@array/console_model_options"
+                android:entryValues="@array/console_model_values"
+                android:defaultValue="-1" />
+
         <SwitchPreference
                 android:key="3ds_is_new_3ds"
                 android:title="@string/pref_3ds_new3ds_title"

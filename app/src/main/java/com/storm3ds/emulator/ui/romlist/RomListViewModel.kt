@@ -667,6 +667,7 @@ class RomListViewModel @Inject constructor(
             RomFilter.FAVORITES -> rom.isFavorite
             RomFilter.THREEDS_ONLY -> label == "3DS"
             RomFilter.NEW_THREEDS_ONLY -> label == "N3DS"
+            RomFilter.VIRTUAL_BOY_ONLY -> label == "VB"
             RomFilter.CIA_ONLY -> label == "3DS CIA"
             RomFilter.HOMEBREW_ONLY -> label == "3DS HB"
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotBlank() && (rom.retroAchievementsHash in knownRaHashes)

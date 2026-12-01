@@ -305,6 +305,35 @@ ConfigureSystem::ConfigureSystem(Core::System& system_, QWidget* parent)
     SetupPerGameUI();
     ConfigureTime();
     UpdateBatterySource(ui->combo_battery_state_source->currentIndex());
+
+    connect(ui->console_model_combobox, qOverload<int>(&QComboBox::currentIndexChanged), this,
+            [this](int index) {
+                if (!Settings::IsConfiguringGlobal() || index <= 0) {
+                    return;
+                }
+                const int model = index - 1;
+                if (model >= 0 && model <= 5) {
+                    const bool want_new3ds = Settings::IsModelNew3DS(static_cast<u8>(model));
+                    const bool old_block = ui->toggle_new_3ds->blockSignals(true);
+                    ui->toggle_new_3ds->setChecked(want_new3ds);
+                    ui->toggle_new_3ds->blockSignals(old_block);
+                }
+            });
+    connect(ui->toggle_new_3ds, &QCheckBox::toggled, this, [this](bool checked) {
+        if (!Settings::IsConfiguringGlobal()) {
+            return;
+        }
+        const int idx = ui->console_model_combobox->currentIndex();
+        if (idx > 0) {
+            const int model = idx - 1;
+            if (model >= 0 && model <= 5 &&
+                Settings::IsModelNew3DS(static_cast<u8>(model)) != checked) {
+                const bool old_block = ui->console_model_combobox->blockSignals(true);
+                ui->console_model_combobox->setCurrentIndex(0);
+                ui->console_model_combobox->blockSignals(old_block);
+            }
+        }
+    });
 }
 
 ConfigureSystem::~ConfigureSystem() = default;
@@ -320,9 +349,19 @@ void ConfigureSystem::SetConfiguration() {
             is_region_global ? ConfigurationShared::USE_GLOBAL_INDEX
                              : static_cast<int>(Settings::values.region_value.GetValue()) +
                                    ConfigurationShared::USE_GLOBAL_OFFSET + 1);
+
+        ConfigurationShared::SetHighlight(ui->console_model_label,
+                                          !Settings::values.console_model.UsingGlobal());
+        const bool is_model_global = Settings::values.console_model.UsingGlobal();
+        ui->console_model_combobox->setCurrentIndex(
+            is_model_global ? ConfigurationShared::USE_GLOBAL_INDEX
+                            : std::clamp(Settings::values.console_model.GetValue() + 1, 0, 6) +
+                                  ConfigurationShared::USE_GLOBAL_OFFSET);
     } else {
         // The first item is "auto-select" with actual value -1, so plus one here will do the trick
         ui->region_combobox->setCurrentIndex(Settings::values.region_value.GetValue() + 1);
+        ui->console_model_combobox->setCurrentIndex(
+            std::clamp(Settings::values.console_model.GetValue() + 1, 0, 6));
     }
 
     ui->apply_region_free_patch->setChecked(Settings::values.apply_region_free_patch.GetValue());
@@ -475,6 +514,9 @@ void ConfigureSystem::ApplyConfiguration() {
             cfg->UpdateConfigNANDSavegame();
         }
 
+        ConfigurationShared::ApplyPerGameSetting(&Settings::values.console_model,
+                                                 ui->console_model_combobox,
+                                                 [](s32 index) { return index - 1; });
         ConfigurationShared::ApplyPerGameSetting(&Settings::values.is_new_3ds, ui->toggle_new_3ds,
                                                  is_new_3ds);
         ConfigurationShared::ApplyPerGameSetting(&Settings::values.lle_applets,
@@ -738,6 +780,7 @@ void ConfigureSystem::RetranslateUI() {
 void ConfigureSystem::SetupPerGameUI() {
     // Block the global settings if a game is currently running that overrides them
     if (Settings::IsConfiguringGlobal()) {
+        ui->console_model_combobox->setEnabled(Settings::values.console_model.UsingGlobal());
         ui->toggle_new_3ds->setEnabled(Settings::values.is_new_3ds.UsingGlobal());
         ui->toggle_lle_applets->setEnabled(Settings::values.lle_applets.UsingGlobal());
         ui->enable_required_online_lle_modules->setEnabled(
@@ -799,6 +842,9 @@ void ConfigureSystem::SetupPerGameUI() {
     ConfigurationShared::SetColoredTristate(ui->enable_required_online_lle_modules,
                                             Settings::values.enable_required_online_lle_modules,
                                             required_online_lle_modules);
+    ConfigurationShared::SetColoredComboBox(
+        ui->console_model_combobox, ui->console_model_label,
+        static_cast<u32>(std::clamp(Settings::values.console_model.GetValue(true) + 1, 0, 6)));
     ConfigurationShared::SetColoredComboBox(
         ui->region_combobox, ui->region_label,
         static_cast<u32>(Settings::values.region_value.GetValue(true) + 1));

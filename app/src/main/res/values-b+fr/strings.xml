@@ -1434,12 +1434,12 @@ Les importer dans STORM 3DS ?</string>
     <string name="video_ds_color_profile_title">Calibration des couleurs de l\'écran de la console</string>
     <string name="video_ds_color_profile_standard">sRGB standard (non calibré)</string>
     <string name="video_ds_color_profile_ds_phat">Nintendo 3DS Phat d\'origine (NTR-001)</string>
-    <string name="video_ds_color_profile_ds_lite">Nintendo 3DS Lite (USG-001)</string>
-    <string name="video_ds_color_profile_dsi_xl">Nintendo 3DS XL IPS (UTL-001)</string>
+    <string name="video_ds_color_profile_ds_lite">Nintendo 3DS (IPS)</string>
+    <string name="video_ds_color_profile_dsi_xl">New Nintendo 3DS XL (IPS)</string>
     <string name="video_ds_hinge_gap_title">Écart physique de la charnière double écran</string>
     <string name="video_ds_hinge_gap_0">Aucun (0 px)</string>
     <string name="video_ds_hinge_gap_32">Charnière compacte (32 px)</string>
-    <string name="video_ds_hinge_gap_64">Charnière Nintendo 3DS Lite (64 px)</string>
+    <string name="video_ds_hinge_gap_64">Charnière Nintendo 33DS TN (64 px)</string>
     <string name="video_ds_hinge_gap_90">Charnière Nintendo 3DS XL (90 px)</string>
     <string name="enhancement_active_notification">Actif : %1$s</string>
     <string name="rom_settings_slot2_addon_title">Accessoire Slot-2 (GBA)</string>
@@ -1501,8 +1501,8 @@ Les importer dans STORM 3DS ?</string>
     <string name="video_ai_upscale_install_action">Installer</string>
     <string name="video_ds_lcd_grid_title">Grille LCD DS</string>
     <string name="video_ds_lcd_grid_off">Désactivé</string>
-    <string name="video_ds_lcd_grid_ds_lite">Matrice de pixels DS Lite</string>
-    <string name="video_ds_lcd_grid_dsi_xl">Sous-pixels RGB DSi XL</string>
+    <string name="video_ds_lcd_grid_ds_lite">Matrice de pixels 3DS TN</string>
+    <string name="video_ds_lcd_grid_dsi_xl">Sous-pixels RGB New 3DS XL IPS</string>
     <string name="video_low_battery_saver_title" formatted="false">Économie batterie auto (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">Réduire l\'échelle à 1x-2x et couper SSAO sous 20% de batterie</string>
     <string name="video_low_battery_activated_toast" formatted="false">Batterie faible (&lt; 20%) : échelle réduite et SSAO en pause</string>
@@ -1580,4 +1580,43 @@ Les importer dans STORM 3DS ?</string>
     <string name="vulkan_driver_mali_midgard_v6_desc">%1$s détecté (Midgard / Bifrost v6). malisx2 PanVK nécessite Mali Bifrost v7 (G31/G51/G52/G76) jusqu\'à la 5e gén. v12 (G620/G720). Pilote GPU système utilisé ; l\'importation manuelle de ZIP reste débloquée.</string>
     <string name="vulkan_driver_mali_v13_plus_desc">%1$s détecté (v13+ / Immortalis-G925). malisx2 PanVK prend actuellement en charge jusqu\'à Mali 5e gén. v12 (G720). Pilote GPU système utilisé ; l\'importation manuelle de ZIP reste débloquée.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s détecté, mais malisx2 PanVK nécessite Android 10 (API 29)+, un processus 64 bits et le nœud noyau /dev/mali0. Pilote GPU système utilisé ; l\'importation manuelle de ZIP reste débloquée.</string>
+
+    <!-- Virtual Boy & 2DS / Parity 1.15.0 -->
+    <string name="pref_3ds_console_model_title">Modèle de console</string>
+    <string name="pref_3ds_console_model_auto">Automatique (selon New 3DS)</string>
+    <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>
+    <string name="pref_3ds_console_model_o3ds_xl">Nintendo 3DS XL / LL</string>
+    <string name="pref_3ds_console_model_2ds">Nintendo 2DS (sans 3D)</string>
+    <string name="pref_3ds_console_model_n3ds">New Nintendo 3DS</string>
+    <string name="pref_3ds_console_model_n3ds_xl">New Nintendo 3DS XL / LL</string>
+    <string name="pref_3ds_console_model_n2ds_xl">New Nintendo 2DS XL (sans 3D)</string>
+    <string name="pref_2ds_3d_notice_short">Sortie 3D désactivée sur profil 2DS</string>
+    <string name="pause_2ds_3d_disabled">3D désactivée sur Nintendo 2DS / New 2DS XL</string>
+    <string name="pref_cat_virtual_boy">Nintendo Virtual Boy</string>
+    <string name="vb_color_palette_title">Palette d\'écran</string>
+    <string name="vb_palette_classic_red">Rouge classique / Noir</string>
+    <string name="vb_palette_white">Blanc monochrome</string>
+    <string name="vb_palette_amber">Ambre chaud</string>
+    <string name="vb_palette_green">Vert portable</string>
+    <string name="vb_palette_blue">Bleu cobalt</string>
+    <string name="vb_palette_sepia">Sépia chaud</string>
+    <string name="vb_palette_cyan">Cyan glacé</string>
+    <string name="vb_anaglyph_preset_title">Filtre de lunettes anaglyphe</string>
+    <string name="vb_anaglyph_red_cyan">Rouge / Cyan</string>
+    <string name="vb_anaglyph_red_blue">Rouge / Bleu</string>
+    <string name="vb_anaglyph_green_magenta">Vert / Magenta</string>
+    <string name="vb_anaglyph_yellow_blue">Ambre / Bleu (Trioscopique)</string>
+    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb_empty">Aucune ROM Virtual Boy trouvée (.vb / .vboy / .zip)</string>
+    <string name="input_right_dpad">Croix droite (Virtual Boy)</string>
+    <string name="label_rom_config_dual_screen_keep_aspect">Conserver le ratio d\'aspect externe</string>
+    <string name="label_rom_config_dual_screen_integer_scale">Mise à l\'échelle entière</string>
+    <string name="v870_cheats_hardcore_blocked_title">Mode Hardcore actif - codes verrouillés</string>
+    <string name="v870_cheats_hardcore_blocked_hint">Appuyez ici pour passer en Softcore et autoriser les codes</string>
+    <string name="about_privacy_policy_title">Politique de confidentialité</string>
+    <string name="about_privacy_policy_summary">Stockage des données, services tiers et notice RGPD</string>
+    <string name="about_foss_licenses_title">Coeurs open source et licences</string>
+    <string name="about_foss_licenses_summary">Licences GPL-3.0 / GPL-2.0, composants libres et dépôts</string>
+    <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Coeur Virtual Boy)</string>
+    <string name="about_credits_mednafen_vb_summary">Émulation précise du CPU V810, vidéo VIP stéréoscopique et audio VSU (GPLv2)</string>
 </resources>

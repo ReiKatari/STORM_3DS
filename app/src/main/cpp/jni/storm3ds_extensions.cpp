@@ -50,6 +50,40 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
     Settings::values.gyro_3d_strength.SetValue(std::clamp(static_cast<f32>(strength), 0.0f, 3.0f));
 }
 
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setConsoleModel(
+    JNIEnv*, jobject, jint model) {
+    const s32 clamped = (model < 0 || model > 5) ? -1 : static_cast<s32>(model);
+    Settings::values.console_model.SetValue(clamped);
+    Config::AddDefaultSettingValue("console_model", std::to_string(clamped));
+    if (clamped >= 0) {
+        const bool is_n3ds = Settings::IsModelNew3DS(static_cast<u8>(clamped));
+        Settings::values.is_new_3ds.SetValue(is_n3ds);
+        Config::AddDefaultSettingValue("is_new_3ds", is_n3ds ? "1" : "0");
+    }
+    auto& system = Core::System::GetInstance();
+    if (system.IsPoweredOn()) {
+        system.GPU().Renderer().Settings().shader_update_requested = true;
+    }
+    std::scoped_lock lock{StormBridge::GetSurfaceMutex()};
+    if (auto* w = StormBridge::GetPrimaryWindow()) {
+        w->RefreshFramebufferLayout();
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setVbColorPalette(
+    JNIEnv*, jobject, jint palette) {
+    const s32 clamped = std::clamp<s32>(static_cast<s32>(palette), 0, 6);
+    Settings::values.vb_color_palette.SetValue(clamped);
+    Config::AddDefaultSettingValue("vb_color_palette", std::to_string(clamped));
+}
+
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setVbAnaglyphPreset(
+    JNIEnv*, jobject, jint preset) {
+    const s32 clamped = std::clamp<s32>(static_cast<s32>(preset), 0, 3);
+    Settings::values.vb_anaglyph_preset.SetValue(clamped);
+    Config::AddDefaultSettingValue("vb_anaglyph_preset", std::to_string(clamped));
+}
+
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setFactor3d(
     JNIEnv*, jobject, jint factor) {
     Settings::values.factor_3d.SetValue(std::clamp(static_cast<u32>(factor), 0u, 100u));

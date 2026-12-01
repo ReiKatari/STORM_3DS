@@ -107,8 +107,8 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `console skin theme has 30 3ds skins and preserves legacy fallback aliases`() {
-        assertEquals(30, ConsoleSkinTheme.entries.size)
+    fun `console skin theme has 37 3ds 2ds vb skins and preserves legacy fallback aliases`() {
+        assertEquals(37, ConsoleSkinTheme.entries.size)
         assertEquals(ConsoleSkinTheme.NEW_3DS_XL_GALAXY, ConsoleSkinTheme.fromKey("n3ds_galaxy"))
         assertEquals(ConsoleSkinTheme.CLASSIC_3DS_AQUA_BLUE, ConsoleSkinTheme.fromKey("n3ds_aqua"))
         assertEquals(ConsoleSkinTheme.STORM_3DS_OBSIDIAN_PRO, ConsoleSkinTheme.fromKey("storm_3ds_obsidian_pro"))
@@ -1681,5 +1681,151 @@ class Storm3dsCoreTest {
                 "https://storm-games.world/uploads/programs/storm_3ds/STORM_3DS_1.14.4.apk",
             ),
         )
+    }
+
+    @Test
+    fun `virtual boy rom header parser extracts title publisher code region and 5642 program id`() {
+        val romBytes = ByteArray(1024)
+        val hdr = romBytes.size - 0x220
+        "MARIO TENNIS        ".toByteArray(Charsets.US_ASCII).copyInto(romBytes, hdr)
+        "01".toByteArray(Charsets.US_ASCII).copyInto(romBytes, hdr + 0x19)
+        "VBTE".toByteArray(Charsets.US_ASCII).copyInto(romBytes, hdr + 0x1B)
+
+        val parsed = com.storm3ds.emulator.common.romprocessors.VirtualBoyRomFileProcessor.parseVirtualBoyHeader(
+            romBytes = romBytes,
+            fallbackFileName = "Mario Tennis (USA).vb",
+        )
+        assertTrue(parsed.valid)
+        assertEquals("MARIO TENNIS", parsed.title)
+        assertEquals("01", parsed.publisherCode)
+        assertEquals("VBTE", parsed.romCode)
+        assertEquals("USA", parsed.regionCode)
+        assertTrue(parsed.formattedProgramId.startsWith("5642"))
+        assertEquals(32, parsed.raHash.length)
+    }
+
+    @Test
+    fun `virtual boy dual dpad layout and 2ds hardware revision profile filtering are clean`() {
+        val scale = 3f
+        val provider = com.storm3ds.emulator.impl.layout.DefaultLayoutProvider(scale)
+        val extraStrip = setOf(
+            LayoutComponent.BUTTON_QUICK_SAVE,
+            LayoutComponent.BUTTON_QUICK_LOAD,
+            LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
+            LayoutComponent.BUTTON_HINGE,
+            LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
+        )
+
+        fun overlaps(a: com.storm3ds.emulator.domain.model.Rect, b: com.storm3ds.emulator.domain.model.Rect): Boolean {
+            return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+        }
+
+        fun checkVb(wDp: Int, hDp: Int, orientation: com.storm3ds.emulator.domain.model.ui.Orientation) {
+            val w = (wDp * scale).toInt()
+            val h = (hDp * scale).toInt()
+            val display = com.storm3ds.emulator.domain.model.layout.LayoutDisplay(
+                id = 0,
+                type = com.storm3ds.emulator.domain.model.layout.LayoutDisplay.Type.BUILT_IN,
+                width = w,
+                height = h,
+            )
+            val variant = com.storm3ds.emulator.domain.model.layout.UILayoutVariant(
+                uiSize = com.storm3ds.emulator.domain.model.Point(w, h),
+                uiInsets = com.storm3ds.emulator.domain.model.layout.Insets.Zero,
+                orientation = orientation,
+                folds = emptyList(),
+                displays = com.storm3ds.emulator.domain.model.layout.LayoutDisplayPair(display, null),
+            )
+            val layout = provider.buildVirtualBoyLayout(variant)
+            val comps = layout.mainScreenLayout.components.orEmpty()
+            val map = comps.associateBy { it.component }
+
+            assertFalse("VB layout must not include BOTTOM_SCREEN", map.containsKey(LayoutComponent.BOTTOM_SCREEN))
+            val top = map.getValue(LayoutComponent.TOP_SCREEN).rect
+            val ratio = top.width.toFloat() / top.height.toFloat()
+            assertTrue("VB top screen ratio $ratio must match 384:224", kotlin.math.abs(ratio - com.storm3ds.emulator.domain.model.ThreeDS.VB_SCREEN_ASPECT_RATIO) < 0.08f)
+
+            val lpad = map.getValue(LayoutComponent.DPAD).rect
+            val rpad = map.getValue(LayoutComponent.RIGHT_DPAD).rect
+            assertEquals("Left and Right D-Pads must have matching size", lpad.width, rpad.width)
+            assertEquals("Left and Right D-Pads must share Y baseline", lpad.y, rpad.y)
+            assertTrue("VB D-Pads must be >= 114dp", lpad.width >= (114 * scale).toInt())
+            assertTrue("VB layout must include BUTTON_A and BUTTON_B", map.containsKey(LayoutComponent.BUTTON_A) && map.containsKey(LayoutComponent.BUTTON_B))
+
+            val visible = comps.filter { !it.component.isScreen() && it.component !in extraStrip }
+            visible.forEach { item ->
+                assertTrue("${item.component} X out of bounds in ${wDp}x$hDp", item.rect.x >= 0 && item.rect.x + item.rect.width <= w)
+                assertTrue("${item.component} Y out of bounds in ${wDp}x$hDp", item.rect.y >= 0 && item.rect.y + item.rect.height <= h)
+            }
+            for (i in visible.indices) {
+                for (j in i + 1 until visible.size) {
+                    assertFalse(
+                        "VB overlap between ${visible[i].component} and ${visible[j].component} in $orientation ${wDp}x$hDp",
+                        overlaps(visible[i].rect, visible[j].rect),
+                    )
+                }
+            }
+
+            val base3ds = provider.buildDefaultLayout(variant)
+            val old2ds = provider.applyConsoleModelControlProfile(base3ds, consoleModel = 3, isVirtualBoy = false, variant = variant)
+            val old2dsSet = old2ds.mainScreenLayout.components.orEmpty().map { it.component }.toSet()
+            assertFalse(LayoutComponent.C_STICK in old2dsSet)
+            assertFalse(LayoutComponent.BUTTON_ZL in old2dsSet)
+            assertFalse(LayoutComponent.BUTTON_ZR in old2dsSet)
+            assertFalse(LayoutComponent.SLIDER_3D_DEPTH in old2dsSet)
+
+            val new2dsXl = provider.applyConsoleModelControlProfile(base3ds, consoleModel = 5, isVirtualBoy = false, variant = variant)
+            val new2dsXlSet = new2dsXl.mainScreenLayout.components.orEmpty().map { it.component }.toSet()
+            assertTrue(LayoutComponent.C_STICK in new2dsXlSet)
+            assertTrue(LayoutComponent.BUTTON_ZL in new2dsXlSet)
+            assertTrue(LayoutComponent.BUTTON_ZR in new2dsXlSet)
+            assertFalse(LayoutComponent.SLIDER_3D_DEPTH in new2dsXlSet)
+        }
+
+        checkVb(360, 780, com.storm3ds.emulator.domain.model.ui.Orientation.PORTRAIT)
+        checkVb(412, 915, com.storm3ds.emulator.domain.model.ui.Orientation.PORTRAIT)
+        checkVb(740, 340, com.storm3ds.emulator.domain.model.ui.Orientation.LANDSCAPE)
+        checkVb(915, 412, com.storm3ds.emulator.domain.model.ui.Orientation.LANDSCAPE)
+    }
+
+    @Test
+    fun `console skins locales and ru translation pass parity and dash checks`() {
+        val skinKeys = listOf(
+            "twods_slab_electric_blue" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.TWODS_SLAB_ELECTRIC_BLUE,
+            "twods_slab_white_red" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.TWODS_SLAB_WHITE_RED,
+            "twods_slab_sea_green" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.TWODS_SLAB_SEA_GREEN,
+            "new_2ds_xl_lavender_white" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.NEW_2DS_XL_LAVENDER_WHITE,
+            "virtual_boy_classic" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC,
+            "virtual_boy_crimson_edition" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CRIMSON_EDITION,
+            "virtual_boy_carbon_vr" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CARBON_VR,
+        )
+        for ((key, expected) in skinKeys) {
+            assertEquals(expected, com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(key))
+        }
+
+        val resDir = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+        val locales = listOf(
+            "values", "values-b+es", "values-b+fr", "values-b+id", "values-b+it",
+            "values-b+pt+BR", "values-b+ru", "values-b+zh+Hans", "values-de", "values-ja",
+        )
+        val forbiddenDashes = listOf('\u2012', '\u2013', '\u2014', '\u2015')
+        for (loc in locales) {
+            val skinsFile = File(resDir, "$loc/strings_v792_skins.xml")
+            assertTrue("Missing $skinsFile", skinsFile.exists())
+            val txt = skinsFile.readText()
+            assertTrue("Missing virtual_boy_carbon_vr in $loc", "virtual_boy_carbon_vr" in txt)
+            for (xmlFile in File(resDir, loc).listFiles().orEmpty().filter { it.extension == "xml" }) {
+                val content = xmlFile.readText()
+                for (dash in forbiddenDashes) {
+                    assertFalse("Forbidden dash in $loc/${xmlFile.name}", dash in content)
+                }
+            }
+        }
+        val ruTs = File("../core/dist/languages/ru.ts").takeIf { it.exists() } ?: File("core/dist/languages/ru.ts")
+        assertTrue("Missing core/dist/languages/ru.ts", ruTs.exists())
+        val ruTxt = ruTs.readText()
+        for (dash in forbiddenDashes) {
+            assertFalse("Forbidden dash in ru.ts", dash in ruTxt)
+        }
     }
 }

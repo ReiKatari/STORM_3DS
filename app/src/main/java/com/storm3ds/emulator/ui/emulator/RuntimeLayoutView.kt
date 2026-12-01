@@ -102,7 +102,20 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         val enableHapticFeedback = currentRuntimeLayout.isHapticFeedbackEnabled
         systemInputHandler?.let {
             getLayoutComponentView(LayoutComponent.DPAD)?.view?.setOnTouchListener(DpadInputHandler(it, enableHapticFeedback, touchVibrator))
+            getLayoutComponentView(LayoutComponent.RIGHT_DPAD)?.view?.setOnTouchListener(
+                DpadInputHandler(
+                    it,
+                    enableHapticFeedback,
+                    touchVibrator,
+                    Input.VB_R_UP,
+                    Input.VB_R_LEFT,
+                    Input.VB_R_DOWN,
+                    Input.VB_R_RIGHT,
+                ),
+            )
             getLayoutComponentView(LayoutComponent.BUTTONS)?.view?.setOnTouchListener(ButtonsInputHandler(it, enableHapticFeedback, touchVibrator))
+            getLayoutComponentView(LayoutComponent.BUTTON_A)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.A, enableHapticFeedback, touchVibrator))
+            getLayoutComponentView(LayoutComponent.BUTTON_B)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.B, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_L)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.L, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_R)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.R, enableHapticFeedback, touchVibrator))
             getLayoutComponentView(LayoutComponent.BUTTON_SELECT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.SELECT, enableHapticFeedback, touchVibrator))
@@ -164,8 +177,11 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
     private fun isExtraOverlayComponent(c: LayoutComponent): Boolean {
         val isCore = c == LayoutComponent.DPAD ||
+                c == LayoutComponent.RIGHT_DPAD ||
                 c == LayoutComponent.CIRCLE_PAD ||
                 c == LayoutComponent.BUTTONS ||
+                c == LayoutComponent.BUTTON_A ||
+                c == LayoutComponent.BUTTON_B ||
                 c == LayoutComponent.C_STICK ||
                 c == LayoutComponent.BUTTON_L ||
                 c == LayoutComponent.BUTTON_R ||
@@ -222,7 +238,10 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                     ConnectedControllersState.NoControllers -> emptyList()
                     is ConnectedControllersState.ControllersConnected -> listOf(
                         LayoutComponent.BUTTONS,
+                        LayoutComponent.BUTTON_A,
+                        LayoutComponent.BUTTON_B,
                         LayoutComponent.DPAD,
+                        LayoutComponent.RIGHT_DPAD,
                         LayoutComponent.BUTTON_L,
                         LayoutComponent.BUTTON_R,
                         LayoutComponent.BUTTON_ZL,

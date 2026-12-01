@@ -771,8 +771,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_debug.ui" line="130" />
             <source>&lt;html&gt;&lt;body&gt;Immediately commits the debug log to file. Use this if Azahar crashes and the log output is being cut.&lt;br&gt;Enabling this feature will decrease performance, only use it for debugging purposes.&lt;/body&gt;&lt;/html&gt;</source>
-            <translation>&lt;html&gt;&lt;body&gt;Немедленно записывает лог отладки в файл. Используйте, если Azahar вылетает, и вывод лога обрезается.&lt;br&gt;Включение этой опции снизит производительность, используйте только для отладки.&lt;/body&gt;&lt;/html&gt;</translation>
-        </message>
+            <translation>&lt;html&gt;&lt;body&gt;Немедленно записывает лог отладки в файл. Используйте, если STORM 3DS вылетает, и вывод лога обрезается.&lt;br&gt;Включение этой опции снизит производительность, используйте только для отладки.&lt;/body&gt;&lt;/html&gt;</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_debug.ui" line="140" />
             <source>CPU</source>
@@ -961,8 +960,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure.ui" line="6" />
             <source>Azahar Configuration</source>
-            <translation>Настройки Azahar</translation>
-        </message>
+            <translation>Настройки STORM 3DS</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_dialog.cpp" line="50" />
             <location filename="../../src/citra_qt/configuration/configure_dialog.cpp" line="133" />
@@ -1135,48 +1133,39 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="107" />
             <source>11x Native (4400x2640)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>11x от оригинала (4400x2640)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="112" />
             <source>12x Native (4800x2880)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>12x от оригинала (4800x2880)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="117" />
             <source>13x Native (5200x3120)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>13x от оригинала (5200x3120)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="122" />
             <source>14x Native (5600x3360)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>14x от оригинала (5600x3360)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="127" />
             <source>15x Native (6000x3600)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>15x от оригинала (6000x3600)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="132" />
             <source>16x Native (6400x3840)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>16x от оригинала (6400x3840)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="137" />
             <source>17x Native (6800x4080)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>17x от оригинала (6800x4080)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="142" />
             <source>18x Native (7200x4320)</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>18x от оригинала (7200x4320)</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="168" />
             <source>Anti-Aliasing</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>Сглаживание</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="176" />
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="275" />
@@ -1186,8 +1175,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="207" />
             <source>Use Integer Scaling</source>
-            <translation type="unfinished" />
-        </message>
+            <translation>Целочисленное масштабирование</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="210" />
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Use Integer Scaling&lt;/p&gt;&lt;p&gt;Enforces that the larger screen in all layouts is an integer scale of the 240px height of the original 3DS screen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -1382,7 +1370,7 @@ Would you like to ignore the error and continue?</source>
             <source>Async custom texture loading</source>
             <translation type="unfinished" />
         </message>
-    </context>
+    <message><source>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</source><translation>Активен профиль Nintendo 2DS / New 2DS XL: стерео-3D отключено для игр 3DS (в Virtual Boy 3D по-прежнему работает).</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message><message><source>Display Palette</source><translation>Цветовая палитра</translation></message><message><source>Classic Virtual Boy Red</source><translation>Классический красный Virtual Boy</translation></message><message><source>Monochrome White</source><translation>Монохромный белый</translation></message><message><source>Amber Gold</source><translation>Янтарное золото</translation></message><message><source>Matrix Green</source><translation>Матричный зеленый</translation></message><message><source>Storm Cyan</source><translation>Ледяной циан STORM</translation></message><message><source>Virtual Blue</source><translation>Виртуальный синий</translation></message><message><source>Warm Sepia</source><translation>Теплая сепия</translation></message><message><source>Anaglyph Glasses Preset</source><translation>Пресет анаглиф-очков</translation></message><message><source>Red / Cyan</source><translation>Красный / Циан</translation></message><message><source>Red / Blue</source><translation>Красный / Синий</translation></message><message><source>Green / Magenta</source><translation>Зеленый / Пурпурный</translation></message><message><source>Yellow / Blue</source><translation>Желтый / Синий</translation></message></context>
     <context>
         <name>ConfigureGeneral</name>
         <message>
@@ -1515,8 +1503,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_general.cpp" line="156" />
             <source>Are you sure you want to &lt;b&gt;reset your settings&lt;/b&gt; and close Azahar?</source>
-            <translation>Точно &lt;b&gt;сбросить ваши настройки&lt;/b&gt; и закрыть Azahar?</translation>
-        </message>
+            <translation>Точно &lt;b&gt;сбросить ваши настройки&lt;/b&gt; и закрыть STORM 3DS?</translation></message>
         <message>
             <source>Are you sure you want to &lt;b&gt;reset your settings&lt;/b&gt; and close STORM 3DS?</source>
             <translation>Точно &lt;b&gt;сбросить все настройки&lt;/b&gt; и закрыть STORM 3DS?</translation>
@@ -3289,8 +3276,7 @@ installed applications.</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_system.ui" line="670" />
             <source>Your real console is linked to Azahar.</source>
-            <translation>Ваша реальная консоль привязана к Azahar.</translation>
-        </message>
+            <translation>Ваша реальная консоль привязана к STORM 3DS.</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_system.ui" line="686" />
             <source>Unlink</source>
@@ -4104,7 +4090,7 @@ installed applications.</source>
             <source>This action will unlink your real console from STORM 3DS, with the following consequences:&lt;br&gt;&lt;ul&gt;&lt;li&gt;Your OTP, SecureInfo and LocalFriendCodeSeed will be removed from STORM 3DS.&lt;/li&gt;&lt;li&gt;Your friend list will reset and you will be logged out of your NNID/PNID account.&lt;/li&gt;&lt;li&gt;System files and eshop titles obtained through STORM 3DS will become inaccessible until the same console is linked again (save data will not be lost).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Continue?</source>
             <translation>Это действие отвяжет вашу реальную консоль от STORM 3DS:&lt;br&gt;&lt;ul&gt;&lt;li&gt;OTP, SecureInfo и LocalFriendCodeSeed будут удалены из STORM 3DS.&lt;/li&gt;&lt;li&gt;Список друзей сбросится, будет выполнен выход из NNID/PNID.&lt;/li&gt;&lt;li&gt;Системные файлы и игры eShop из STORM 3DS станут недоступны до повторной привязки (сохранения не пропадут).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Продолжить?</translation>
         </message>
-    </context>
+    <message><source>Console Model</source><translation>Модель консоли</translation></message><message><source>Hardware profile reported to games. Nintendo 2DS and New Nintendo 2DS XL disable stereoscopic 3D output.</source><translation>Аппаратный профиль консоли для игр. Nintendo 2DS и New Nintendo 2DS XL отключают стереоскопический 3D-режим.</translation></message><message><source>Auto (Follow New 3DS Setting)</source><translation>Авто (по настройке New 3DS)</translation></message><message><source>Auto (Follow New 3DS Toggle)</source><translation>Авто (по флагу New 3DS)</translation></message><message><source>Nintendo 3DS (Old 3DS)</source><translation>Nintendo 3DS (Old 3DS)</translation></message><message><source>Nintendo 3DS XL / LL (Old 3DS XL)</source><translation>Nintendo 3DS XL / LL (Old 3DS XL)</translation></message><message><source>Nintendo 2DS (No 3D)</source><translation>Nintendo 2DS (без 3D)</translation></message><message><source>New Nintendo 3DS</source><translation>New Nintendo 3DS</translation></message><message><source>New Nintendo 3DS XL</source><translation>New Nintendo 3DS XL</translation></message><message><source>New Nintendo 2DS XL (No 3D)</source><translation>New Nintendo 2DS XL (без 3D)</translation></message><message><source>Auto (based on New 3DS toggle)</source><translation>Авто (по переключателю New 3DS)</translation></message><message><source>Nintendo 3DS</source><translation>Nintendo 3DS</translation></message><message><source>Nintendo 3DS XL</source><translation>Nintendo 3DS XL</translation></message></context>
     <context>
         <name>ConfigureTouchFromButton</name>
         <message>
@@ -4600,8 +4586,7 @@ It is recommended to instead run Azahar using the `open` command, e.g.:
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="1526" />
             <source>GBA Virtual Console is not supported by Azahar.</source>
-            <translation>Azahar не поддерживает GBA Virtual Console.</translation>
-        </message>
+            <translation>STORM 3DS не поддерживает GBA Virtual Console.</translation></message>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="1531" />
             <location filename="../../src/citra_qt/citra_qt.cpp" line="4228" />
@@ -4840,8 +4825,7 @@ Refer to the log for details.</source>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="2474" />
             <source>Enter Azahar Artic Setup Tool address:</source>
-            <translation>Введите адрес инструмента настройки Azahar Artic:</translation>
-        </message>
+            <translation>Введите адрес инструмента настройки STORM 3DS Artic:</translation></message>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="2481" />
             <source>Choose setup mode:</source>
@@ -7036,8 +7020,7 @@ Debug Message: </source>
         <message>
             <location filename="../../src/citra_qt/main.ui" line="598" />
             <source>Opens the Azahar Log folder</source>
-            <translation>Открыть папку логов Azahar</translation>
-        </message>
+            <translation>Открыть папку логов STORM 3DS</translation></message>
         <message>
             <location filename="../../src/citra_qt/main.ui" line="606" />
             <source>Default</source>
@@ -7302,8 +7285,7 @@ Would you like to download it?</source>
         <message>
             <location filename="../../src/citra_qt/movie/movie_play_dialog.cpp" line="54" />
             <source>Citra TAS Movie</source>
-            <translation>Ролик TAS Citra</translation>
-        </message>
+            <translation>Ролик TAS STORM 3DS</translation></message>
         <message>
             <location filename="../../src/citra_qt/movie/movie_play_dialog.cpp" line="76" />
             <source>Invalid movie file.</source>
@@ -7374,8 +7356,7 @@ Would you like to download it?</source>
         <message>
             <location filename="../../src/citra_qt/movie/movie_record_dialog.cpp" line="50" />
             <source>Citra TAS Movie</source>
-            <translation>Ролик TAS Citra</translation>
-        </message>
+            <translation>Ролик TAS STORM 3DS</translation></message>
     </context>
     <context>
         <name>MultiplayerState</name>
@@ -7987,9 +7968,8 @@ They may have left the room.</source>
             <location filename="../../src/citra_qt/user_data_migration.cpp" line="31" />
             <source>Would you like to migrate your data for use in Azahar?
 (This may take a while; The old data will not be deleted)</source>
-            <translation>Вы хотите перенести ваши данные в Azahar?
-(Это может занять некоторое время; старые данные не будут удалены)</translation>
-        </message>
+            <translation>Вы хотите перенести ваши данные в STORM 3DS?
+(Это может занять некоторое время; старые данные не будут удалены)</translation></message>
         <message>
             <location filename="../../src/citra_qt/user_data_migration.cpp" line="40" />
             <location filename="../../src/citra_qt/user_data_migration.cpp" line="66" />
@@ -8004,9 +7984,8 @@ They may have left the room.</source>
             <source>Azahar has detected user data for Citra and Lime3DS.
 
 </source>
-            <translation>Azahar обнаружил файлы пользователя Citra и Lime3DS
-</translation>
-        </message>
+            <translation>STORM 3DS обнаружил файлы пользователя Citra и Lime3DS
+</translation></message>
         <message>
             <location filename="../../src/citra_qt/user_data_migration.cpp" line="47" />
             <source>Migrate from Lime3DS</source>
@@ -8022,17 +8001,15 @@ They may have left the room.</source>
             <source>Azahar has detected user data for Citra.
 
 </source>
-            <translation>Azahar обнаружил файлы пользователя Citra.
-</translation>
-        </message>
+            <translation>STORM 3DS обнаружил файлы пользователя Citra.
+</translation></message>
         <message>
             <location filename="../../src/citra_qt/user_data_migration.cpp" line="78" />
             <source>Azahar has detected user data for Lime3DS.
 
 </source>
-            <translation>Azahar обнаружил файлы пользователя Lime3DS
-</translation>
-        </message>
+            <translation>STORM 3DS обнаружил файлы пользователя Lime3DS
+</translation></message>
         <message>
             <location filename="../../src/citra_qt/user_data_migration.cpp" line="98" />
             <source>You can manually re-trigger this prompt by deleting the new user data directory:
@@ -8304,7 +8281,7 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Дата: %1</translation>
         </message>
         <message>
-            <source>What&apos;s new:</source>
+            <source>What's new:</source>
             <translation>Что нового:</translation>
         </message>
         <message>
