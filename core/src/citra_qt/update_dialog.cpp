@@ -14,21 +14,24 @@
 #include <shellapi.h>
 #include <winhttp.h>
 #endif
-#include <QComboBox>
+#include <QDate>
 #include <QDesktopServices>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
 #include <QMap>
-#include <QMessageBox>
 #include <QMetaObject>
+#include <QPainter>
+#include <QPixmap>
 #include <QPointer>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QTextBrowser>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -53,6 +56,10 @@ QString MatchReleaseLanguageHeading(const QString& raw_heading) {
     QString trimmed = raw_heading.trimmed();
     while (trimmed.startsWith(QLatin1Char('#'))) {
         trimmed.remove(0, 1);
+    }
+    trimmed = trimmed.trimmed();
+    while (trimmed.endsWith(QLatin1Char(':')) || trimmed.endsWith(QChar(0xFF1A))) {
+        trimmed.chop(1);
     }
     trimmed = trimmed.trimmed();
     if (trimmed.startsWith(QLatin1Char('[')) && trimmed.endsWith(QLatin1Char(']'))) {
@@ -209,6 +216,9 @@ QString SelectLocalizedReleaseNotes(const QString& raw, const QString& ui_langua
         if (pref_base == QStringLiteral("zh")) {
             candidates.append(QStringLiteral("zh-hans"));
         }
+        if (pref_base == QStringLiteral("pt")) {
+            candidates.append(QStringLiteral("pt-br"));
+        }
         if (!pref_base.isEmpty()) {
             candidates.append(pref_base);
         }
@@ -221,6 +231,9 @@ QString SelectLocalizedReleaseNotes(const QString& raw, const QString& ui_langua
     }
     if (base_lang == QStringLiteral("zh")) {
         candidates.append(QStringLiteral("zh-hans"));
+    }
+    if (base_lang == QStringLiteral("pt")) {
+        candidates.append(QStringLiteral("pt-br"));
     }
     if (!base_lang.isEmpty()) {
         candidates.append(base_lang);
@@ -251,26 +264,55 @@ QString FormatArchiveSize(std::uint64_t bytes) {
     return QString::number(mb, 'f', 1) + QStringLiteral(" MB");
 }
 
+QString FormatReleaseDate(const std::string& published_at) {
+    if (published_at.size() < 10) {
+        return QString::fromStdString(published_at);
+    }
+    const QDate dt = QDate::fromString(QString::fromStdString(published_at).left(10),
+                                       QStringLiteral("yyyy-MM-dd"));
+    if (dt.isValid()) {
+        return dt.toString(QStringLiteral("dd.MM.yyyy"));
+    }
+    return QString::fromStdString(published_at).left(10);
+}
+
+QPixmap BuildUpdateBadgePixmap(const QColor& color, int size) {
+    QPixmap pm(size, size);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    QPen pen(color, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    p.setPen(pen);
+    const double cx = size * 0.5;
+    p.drawLine(QPointF(cx, size * 0.22), QPointF(cx, size * 0.66));
+    p.drawLine(QPointF(cx - size * 0.18, size * 0.48), QPointF(cx, size * 0.66));
+    p.drawLine(QPointF(cx + size * 0.18, size * 0.48), QPointF(cx, size * 0.66));
+    p.drawLine(QPointF(size * 0.26, size * 0.78), QPointF(size * 0.74, size * 0.78));
+    return pm;
+}
+
 QFrame* BuildVersionPill(const QString& label_text, const QString& version_text, bool accent,
-                         const StormTheme::ThemeDef& theme) {
+                         const StormTheme::ThemeDef& theme, const QColor& acc) {
     auto* frame = new QFrame();
     frame->setFrameShape(QFrame::StyledPanel);
-    const QColor acc(theme.is_dark ? theme.accent : StormTheme::AccentLinkColor().name());
     if (accent) {
+        const QString fill = QStringLiteral("rgba(%1, %2, %3, 36)")
+                                 .arg(acc.red())
+                                 .arg(acc.green())
+                                 .arg(acc.blue());
         frame->setStyleSheet(
-            QStringLiteral("QFrame { border: 1px solid %1; border-radius: 8px; padding: 6px 10px; "
+            QStringLiteral("QFrame { border: 1px solid %1; border-radius: 10px; padding: 6px 10px; "
                            "background-color: %2; }")
-                .arg(acc.name(), theme.is_dark ? QStringLiteral("rgba(0, 200, 255, 28)")
-                                               : QStringLiteral("#E0F2FE")));
+                .arg(acc.name(), fill));
     } else {
         frame->setStyleSheet(
-            QStringLiteral("QFrame { border: 1px solid %1; border-radius: 8px; padding: 6px 10px; "
+            QStringLiteral("QFrame { border: 1px solid %1; border-radius: 10px; padding: 6px 10px; "
                            "background-color: %2; }")
-                .arg(theme.border, theme.card));
+                .arg(theme.border, theme.bg));
     }
 
     auto* layout = new QVBoxLayout(frame);
-    layout->setContentsMargins(6, 4, 6, 4);
+    layout->setContentsMargins(6, 5, 6, 5);
     layout->setSpacing(2);
 
     auto* title_lbl = new QLabel(label_text);
@@ -296,6 +338,47 @@ QFrame* BuildVersionPill(const QString& label_text, const QString& version_text,
     return frame;
 }
 
+QLabel* BuildMetadataChip(const QString& text, bool highlighted, const StormTheme::ThemeDef& theme,
+                          const QColor& acc, QWidget* parent) {
+    auto* chip = new QLabel(text, parent);
+    if (highlighted) {
+        const QString fill = QStringLiteral("rgba(%1, %2, %3, 32)")
+                                 .arg(acc.red())
+                                 .arg(acc.green())
+                                 .arg(acc.blue());
+        chip->setStyleSheet(
+            QStringLiteral("QLabel { border: 1px solid %1; border-radius: 8px; padding: 4px 9px; "
+                           "font-size: 11px; font-weight: 600; background-color: %2; color: %3; }")
+                .arg(acc.name(), fill, theme.text_primary));
+    } else {
+        chip->setStyleSheet(
+            QStringLiteral("QLabel { border: 1px solid %1; border-radius: 8px; padding: 4px 9px; "
+                           "font-size: 11px; background-color: %2; color: %3; }")
+                .arg(theme.border, theme.surface_alt, theme.text_secondary));
+    }
+    return chip;
+}
+
+bool VerifyDownloadedPayloadHeader(const std::filesystem::path& file_path,
+                                   const QString& file_name) {
+    std::ifstream in(file_path, std::ios::binary);
+    if (!in.is_open()) {
+        return false;
+    }
+    char hdr[4]{};
+    in.read(hdr, 4);
+    if (in.gcount() < 2) {
+        return false;
+    }
+    if (file_name.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)) {
+        return hdr[0] == 'M' && hdr[1] == 'Z';
+    }
+    if (file_name.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive)) {
+        return hdr[0] == 'P' && hdr[1] == 'K';
+    }
+    return true;
+}
+
 #ifdef _WIN32
 bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
                          const std::shared_ptr<std::atomic<bool>>& cancel_flag,
@@ -313,7 +396,7 @@ bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
     }
 
     HINTERNET hSession =
-        WinHttpOpen(L"STORM-3DS-Updater/1.14.3", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+        WinHttpOpen(L"STORM-3DS-Updater/1.14.4", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return false;
@@ -338,7 +421,7 @@ bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
         return false;
     }
 
-    const wchar_t* headers = L"User-Agent: STORM-3DS-Updater\r\n";
+    const wchar_t* headers = L"User-Agent: STORM-3DS-Updater\r\nAccept: application/octet-stream, */*\r\n";
     BOOL ok = WinHttpSendRequest(hRequest, headers, static_cast<DWORD>(-1L), WINHTTP_NO_REQUEST_DATA,
                                  0, 0, 0) &&
               WinHttpReceiveResponse(hRequest, nullptr);
@@ -373,7 +456,7 @@ bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
     }
 
     std::uint64_t downloaded = 0;
-    std::vector<char> buffer(65536);
+    std::vector<char> buffer(131072);
     while (!cancel_flag->load()) {
         DWORD available = 0;
         if (!WinHttpQueryDataAvailable(hRequest, &available)) {
@@ -420,26 +503,62 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
     : QDialog(parent, Qt::WindowTitleHint | Qt::WindowMinMaxButtonsHint |
                           Qt::WindowCloseButtonHint | Qt::WindowSystemMenuHint),
       cancel_flag(std::make_shared<std::atomic<bool>>(false)) {
-    setWindowTitle(tr("STORM 3DS Update Available"));
-    setMinimumSize(540, 480);
-    resize(600, 540);
+    setWindowTitle(tr("Update Available"));
+    setMinimumSize(540, 560);
+    resize(560, 620);
 
     const auto& theme = StormTheme::CurrentTheme();
     const QColor acc(theme.is_dark ? theme.accent : StormTheme::AccentLinkColor().name());
+    setStyleSheet(QStringLiteral("UpdateDialog { background-color: %1; border: 1px solid %2; }")
+                      .arg(theme.card, theme.border));
 
     auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(16, 16, 16, 16);
+    root->setContentsMargins(18, 16, 18, 16);
     root->setSpacing(12);
 
-    QString clean_title = QString::fromStdString(info.title).trimmed();
-    if (clean_title.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) && clean_title.size() > 1 &&
-        clean_title[1].isDigit()) {
-        clean_title.remove(0, 1);
-    }
-    auto* header_label = new QLabel(clean_title);
-    header_label->setStyleSheet(QStringLiteral("font-size: 16px; font-weight: bold;"));
-    header_label->setWordWrap(true);
-    root->addWidget(header_label);
+    // Header row matching STORM DS card shell
+    auto* header_row = new QHBoxLayout();
+    header_row->setSpacing(12);
+
+    auto* icon_badge = new QLabel(this);
+    icon_badge->setFixedSize(40, 40);
+    icon_badge->setAlignment(Qt::AlignCenter);
+    icon_badge->setPixmap(BuildUpdateBadgePixmap(acc, 22));
+    icon_badge->setStyleSheet(
+        QStringLiteral("QLabel { border: 1px solid %1; border-radius: 12px; background-color: rgba(%2, %3, %4, 36); }")
+            .arg(acc.name())
+            .arg(acc.red())
+            .arg(acc.green())
+            .arg(acc.blue()));
+    header_row->addWidget(icon_badge);
+
+    auto* header_text_col = new QVBoxLayout();
+    header_text_col->setSpacing(2);
+    auto* header_title = new QLabel(tr("Update Available"), this);
+    header_title->setStyleSheet(
+        QStringLiteral("font-size: 16px; font-weight: bold; color: %1;").arg(theme.text_primary));
+    auto* header_sub = new QLabel(QStringLiteral("STORM 3DS"), this);
+    header_sub->setStyleSheet(
+        QStringLiteral("font-size: 11px; color: %1;").arg(theme.text_secondary));
+    header_text_col->addWidget(header_title);
+    header_text_col->addWidget(header_sub);
+    header_row->addLayout(header_text_col, 1);
+
+    auto* close_btn = new QPushButton(QStringLiteral("X"), this);
+    close_btn->setFixedSize(32, 32);
+    close_btn->setStyleSheet(
+        QStringLiteral("QPushButton { border: 1px solid %1; border-radius: 9px; background-color: %2; "
+                       "color: %3; font-weight: bold; }")
+            .arg(theme.border, theme.surface_alt, theme.text_secondary));
+    connect(close_btn, &QPushButton::clicked, this, &QDialog::reject);
+    header_row->addWidget(close_btn);
+    root->addLayout(header_row);
+
+    auto* divider = new QFrame(this);
+    divider->setFrameShape(QFrame::HLine);
+    divider->setFixedHeight(1);
+    divider->setStyleSheet(QStringLiteral("background-color: %1; border: none;").arg(theme.border));
+    root->addWidget(divider);
 
     QString clean_cur = current_version.trimmed();
     if (clean_cur.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) {
@@ -450,40 +569,43 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
         clean_new.remove(0, 1);
     }
 
-    auto* version_row = new QHBoxLayout();
+    // Version comparison card
+    auto* version_card = new QFrame(this);
+    version_card->setStyleSheet(
+        QStringLiteral("QFrame { border: 1px solid %1; border-radius: 14px; background-color: %2; }")
+            .arg(theme.border, theme.surface_alt));
+    auto* version_row = new QHBoxLayout(version_card);
+    version_row->setContentsMargins(12, 10, 12, 10);
     version_row->setSpacing(10);
-    version_row->addWidget(BuildVersionPill(tr("Installed Version"), clean_cur, false, theme), 1);
+    version_row->addWidget(BuildVersionPill(tr("Current"), clean_cur, false, theme, acc), 1);
 
-    auto* arrow_lbl = new QLabel(QStringLiteral("->"));
+    auto* arrow_lbl = new QLabel(QStringLiteral("->"), version_card);
     arrow_lbl->setAlignment(Qt::AlignCenter);
     arrow_lbl->setStyleSheet(
-        QStringLiteral("font-weight: bold; font-size: 15px; color: %1;").arg(acc.name()));
+        QStringLiteral("border: none; background: transparent; font-weight: bold; font-size: 15px; color: %1;")
+            .arg(acc.name()));
     version_row->addWidget(arrow_lbl);
 
-    version_row->addWidget(BuildVersionPill(tr("New Version"), clean_new, true, theme), 1);
-    root->addLayout(version_row);
+    version_row->addWidget(BuildVersionPill(tr("New"), clean_new, true, theme, acc), 1);
+    root->addWidget(version_card);
 
-    QStringList meta_parts;
-    if (!info.source_name.empty()) {
-        meta_parts << tr("Mirror: %1").arg(QString::fromStdString(info.source_name));
-    }
-    const QString size_str = FormatArchiveSize(info.asset_size);
-    if (!size_str.isEmpty()) {
-        meta_parts << tr("Size: %1").arg(size_str);
-    }
-    if (!info.published_at.empty()) {
-        meta_parts << tr("Date: %1").arg(QString::fromStdString(info.published_at).left(10));
-    }
-    if (!meta_parts.isEmpty()) {
-        auto* meta_lbl = new QLabel(meta_parts.join(QStringLiteral("   |   ")));
-        meta_lbl->setStyleSheet(
-            QStringLiteral("font-size: 11px; color: %1;").arg(theme.text_secondary));
-        meta_lbl->setWordWrap(true);
-        root->addWidget(meta_lbl);
-    }
+    // Metadata chips row (updates dynamically when mirror changes)
+    auto* meta_row = new QHBoxLayout();
+    meta_row->setSpacing(8);
+    auto* mirror_chip = BuildMetadataChip(QString::fromStdString(info.source_name.empty() ? "STORM GAMES WORLD" : info.source_name), true, theme, acc, this);
+    auto* size_chip = BuildMetadataChip(FormatArchiveSize(info.asset_size), false, theme, acc, this);
+    auto* date_chip = BuildMetadataChip(FormatReleaseDate(info.published_at), false, theme, acc, this);
+    size_chip->setVisible(!size_chip->text().isEmpty());
+    date_chip->setVisible(!date_chip->text().isEmpty());
+    meta_row->addWidget(mirror_chip);
+    meta_row->addWidget(size_chip);
+    meta_row->addWidget(date_chip);
+    meta_row->addStretch(1);
+    root->addLayout(meta_row);
 
-    auto* notes_title = new QLabel(tr("Release Notes"));
-    notes_title->setStyleSheet(QStringLiteral("font-weight: bold; font-size: 12px;"));
+    auto* notes_title = new QLabel(tr("What's new:"), this);
+    notes_title->setStyleSheet(
+        QStringLiteral("font-weight: bold; font-size: 11px; color: %1;").arg(theme.text_secondary));
     root->addWidget(notes_title);
 
     auto* changelog_browser = new QTextBrowser(this);
@@ -497,8 +619,95 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
                                  ? tr("STORM 3DS %1 is ready to download.").arg(clean_new)
                                  : localized_notes;
     changelog_browser->setMarkdown(md_notes);
-    changelog_browser->setMinimumHeight(210);
+    changelog_browser->setMinimumHeight(150);
+    changelog_browser->setMaximumHeight(240);
+    changelog_browser->setStyleSheet(
+        QStringLiteral("QTextBrowser { border: 1px solid %1; border-radius: 14px; background-color: %2; "
+                       "padding: 10px; color: %3; }")
+            .arg(theme.border, theme.bg, theme.text_primary));
     root->addWidget(changelog_browser, 1);
+
+    // Mirror selector below changelog (always shows GitHub | STORM GAMES WORLD, matches STORM DS)
+    const QString gh_url = QString::fromStdString(info.github_download_url);
+    const QString sgw_url = QString::fromStdString(info.sgw_download_url);
+    const QString gh_page_url = QString::fromStdString(info.github_release_url);
+    const QString sgw_page_url = QString::fromStdString(info.sgw_release_url);
+    const QString gh_asset = QString::fromStdString(
+        info.github_asset_name.empty() ? info.asset_name : info.github_asset_name);
+    const QString sgw_asset = QString::fromStdString(
+        info.sgw_asset_name.empty() ? info.asset_name : info.sgw_asset_name);
+    const QString fallback_url =
+        QString::fromStdString(info.download_url.empty() ? info.release_url : info.download_url);
+    const QString fallback_page_url = QString::fromStdString(info.release_url);
+    const QString fallback_asset = QString::fromStdString(info.asset_name);
+
+    const bool has_gh = !gh_url.isEmpty() || info.source_name == "GitHub";
+    const bool has_sgw = !sgw_url.isEmpty() || info.source_name == "STORM GAMES WORLD";
+    has_gh_source = has_gh;
+    has_sgw_source = has_sgw;
+
+    auto selected_source = std::make_shared<QString>(
+        (UISettings::values.update_download_source.GetValue() == "github" && has_gh)
+            ? QStringLiteral("github")
+            : (has_sgw ? QStringLiteral("storm_games_world")
+                       : (has_gh ? QStringLiteral("github") : QStringLiteral("storm_games_world"))));
+
+    auto* source_label = new QLabel(tr("Download source"), this);
+    source_label->setStyleSheet(
+        QStringLiteral("font-weight: bold; font-size: 11px; color: %1;").arg(theme.text_secondary));
+    root->addWidget(source_label);
+
+    auto* source_row = new QHBoxLayout();
+    source_row->setSpacing(8);
+    gh_source_btn = new QPushButton(QStringLiteral("GitHub"), this);
+    sgw_source_btn = new QPushButton(QStringLiteral("STORM GAMES WORLD"), this);
+    gh_source_btn->setEnabled(has_gh);
+    sgw_source_btn->setEnabled(has_sgw);
+    source_row->addWidget(gh_source_btn, 1);
+    source_row->addWidget(sgw_source_btn, 1);
+    root->addLayout(source_row);
+
+    auto apply_source_styles = [this, selected_source, has_gh, has_sgw, theme, acc, mirror_chip,
+                                size_chip, info]() {
+        auto style_btn = [theme, acc](QPushButton* btn, bool is_selected, bool available) {
+            if (is_selected) {
+                btn->setStyleSheet(
+                    QStringLiteral("QPushButton { border: 1px solid %1; border-radius: 10px; "
+                                   "padding: 8px 10px; font-weight: bold; "
+                                   "background-color: rgba(%2, %3, %4, 42); color: %1; }")
+                        .arg(acc.name())
+                        .arg(acc.red())
+                        .arg(acc.green())
+                        .arg(acc.blue()));
+            } else {
+                btn->setStyleSheet(
+                    QStringLiteral("QPushButton { border: 1px solid %1; border-radius: 10px; "
+                                   "padding: 8px 10px; background-color: %2; color: %3; }")
+                        .arg(theme.border, theme.surface_alt,
+                             available ? theme.text_primary : theme.text_disabled));
+            }
+        };
+        const bool is_gh = (*selected_source == QStringLiteral("github"));
+        style_btn(gh_source_btn, is_gh, has_gh);
+        style_btn(sgw_source_btn, !is_gh, has_sgw);
+        mirror_chip->setText(is_gh ? QStringLiteral("GitHub") : QStringLiteral("STORM GAMES WORLD"));
+        const std::uint64_t sz = is_gh
+                                     ? (info.github_asset_size > 0 ? info.github_asset_size : info.asset_size)
+                                     : (info.sgw_asset_size > 0 ? info.sgw_asset_size : info.asset_size);
+        const QString sz_str = FormatArchiveSize(sz);
+        size_chip->setText(sz_str);
+        size_chip->setVisible(!sz_str.isEmpty());
+    };
+    apply_source_styles();
+
+    connect(gh_source_btn, &QPushButton::clicked, this, [selected_source, apply_source_styles] {
+        *selected_source = QStringLiteral("github");
+        apply_source_styles();
+    });
+    connect(sgw_source_btn, &QPushButton::clicked, this, [selected_source, apply_source_styles] {
+        *selected_source = QStringLiteral("storm_games_world");
+        apply_source_styles();
+    });
 
     download_progress = new QProgressBar(this);
     download_progress->setRange(0, 100);
@@ -512,46 +721,27 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
     download_status_label->setVisible(false);
     root->addWidget(download_status_label);
 
-    const bool has_sgw = !info.sgw_download_url.empty();
-    const bool has_gh = !info.github_download_url.empty();
-    QComboBox* source_combo = nullptr;
-    if (has_sgw && has_gh) {
-        auto* source_row = new QHBoxLayout();
-        source_row->setSpacing(8);
-        auto* source_lbl = new QLabel(tr("Download Source:"), this);
-        source_lbl->setStyleSheet(QStringLiteral("font-weight: bold; font-size: 12px;"));
-        source_combo = new QComboBox(this);
-        source_combo->addItem(QStringLiteral("STORM GAMES WORLD"),
-                              QString::fromStdString(info.sgw_download_url));
-        source_combo->addItem(QStringLiteral("GitHub"),
-                              QString::fromStdString(info.github_download_url));
-        if (UISettings::values.update_download_source.GetValue() == "github") {
-            source_combo->setCurrentIndex(1);
-        }
-        source_row->addWidget(source_lbl);
-        source_row->addWidget(source_combo, 1);
-        root->addLayout(source_row);
-    }
-
-    auto* btn_row = new QHBoxLayout();
-    btn_row->setSpacing(8);
-
-    const QString primary_url =
-        QString::fromStdString(info.download_url.empty() ? info.release_url : info.download_url);
-    const QString sgw_page_url = QString::fromStdString(info.sgw_release_url);
-    const QString gh_page_url = QString::fromStdString(info.github_release_url);
-    const QString page_url = QString::fromStdString(info.release_url);
-    const QString asset_name = QString::fromStdString(info.asset_name);
-
-    download_btn = new QPushButton(tr("Download Update"), this);
+    download_btn = new QPushButton(tr("Update Now"), this);
     download_btn->setDefault(true);
+    download_btn->setStyleSheet(
+        QStringLiteral("QPushButton { border: none; border-radius: 12px; padding: 11px 16px; "
+                       "font-weight: bold; font-size: 13px; background-color: %1; color: #07131A; }")
+            .arg(acc.name()));
     connect(download_btn, &QPushButton::clicked, this,
-            [this, source_combo, primary_url, has_direct = !info.download_url.empty(), asset_name] {
+            [this, selected_source, gh_url, sgw_url, gh_asset, sgw_asset, fallback_url,
+             fallback_asset] {
+                const bool use_gh = (*selected_source == QStringLiteral("github"));
                 const QString chosen_url =
-                    source_combo ? source_combo->currentData().toString() : primary_url;
+                    use_gh ? (gh_url.isEmpty() ? fallback_url : gh_url)
+                           : (sgw_url.isEmpty() ? fallback_url : sgw_url);
+                const QString chosen_asset =
+                    use_gh ? (gh_asset.isEmpty() ? fallback_asset : gh_asset)
+                           : (sgw_asset.isEmpty() ? fallback_asset : sgw_asset);
+                const QString alt_url = use_gh ? sgw_url : gh_url;
+                const QString alt_asset = use_gh ? sgw_asset : gh_asset;
 #ifdef _WIN32
-                if ((has_direct || source_combo != nullptr) && !asset_name.isEmpty()) {
-                    StartDownload(chosen_url, asset_name);
+                if (!chosen_url.isEmpty() && !chosen_asset.isEmpty()) {
+                    StartDownload(chosen_url, chosen_asset, alt_url, alt_asset);
                     return;
                 }
 #endif
@@ -560,31 +750,61 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
                 }
                 accept();
             });
+    root->addWidget(download_btn);
+
+    cancel_download_btn = new QPushButton(tr("Cancel"), this);
+    cancel_download_btn->setVisible(false);
+    cancel_download_btn->setStyleSheet(
+        QStringLiteral("QPushButton { border: 1px solid %1; border-radius: 10px; padding: 9px 12px; "
+                       "background-color: %2; color: %3; }")
+            .arg(theme.border, theme.surface_alt, theme.text_primary));
+    connect(cancel_download_btn, &QPushButton::clicked, this, [this] {
+        cancel_flag->store(true);
+        reject();
+    });
+    root->addWidget(cancel_download_btn);
+
+    auto* sec_row = new QHBoxLayout();
+    sec_row->setSpacing(8);
+    const QString sec_style =
+        QStringLiteral("QPushButton { border: 1px solid %1; border-radius: 10px; padding: 9px 12px; "
+                       "background-color: %2; color: %3; font-weight: 600; }")
+            .arg(theme.border, theme.surface_alt, theme.text_primary);
+    remind_later_btn = new QPushButton(tr("Remind Later"), this);
+    remind_later_btn->setStyleSheet(sec_style);
+    connect(remind_later_btn, &QPushButton::clicked, this, &QDialog::reject);
+
+    skip_version_btn = new QPushButton(tr("Skip Version"), this);
+    skip_version_btn->setStyleSheet(sec_style);
+    connect(skip_version_btn, &QPushButton::clicked, this, [this, clean_new] {
+        QSettings settings(QStringLiteral("STORM TEAM"), QStringLiteral("STORM 3DS"));
+        settings.setValue(QStringLiteral("updates/skipped_version"), clean_new);
+        reject();
+    });
+
+    sec_row->addWidget(remind_later_btn, 1);
+    sec_row->addWidget(skip_version_btn, 1);
+    root->addLayout(sec_row);
 
     auto* page_btn = new QPushButton(tr("Open Release Page"), this);
+    page_btn->setFlat(true);
+    page_btn->setStyleSheet(
+        QStringLiteral("QPushButton { border: none; background: transparent; color: %1; "
+                       "font-weight: 600; font-size: 12px; padding: 4px; }")
+            .arg(acc.name()));
     connect(page_btn, &QPushButton::clicked, this,
-            [source_combo, page_url, sgw_page_url, gh_page_url] {
-                QString target_page = page_url;
-                if (source_combo) {
-                    target_page = (source_combo->currentIndex() == 1 && !gh_page_url.isEmpty())
-                                      ? gh_page_url
-                                      : (!sgw_page_url.isEmpty() ? sgw_page_url : page_url);
-                }
+            [selected_source, gh_page_url, sgw_page_url, fallback_page_url] {
+                const bool use_gh = (*selected_source == QStringLiteral("github"));
+                const QString target_page =
+                    use_gh ? (gh_page_url.isEmpty() ? fallback_page_url : gh_page_url)
+                           : (sgw_page_url.isEmpty() ? fallback_page_url : sgw_page_url);
                 if (!target_page.isEmpty()) {
                     QDesktopServices::openUrl(QUrl(target_page));
                 }
             });
-
-    auto* later_btn = new QPushButton(tr("Remind Later"), this);
-    connect(later_btn, &QPushButton::clicked, this, &QDialog::reject);
-
-    btn_row->addWidget(later_btn);
-    if (!page_url.isEmpty() && page_url != primary_url) {
-        btn_row->addWidget(page_btn);
+    if (!gh_page_url.isEmpty() || !sgw_page_url.isEmpty() || !fallback_page_url.isEmpty()) {
+        root->addWidget(page_btn, 0, Qt::AlignCenter);
     }
-    btn_row->addStretch(1);
-    btn_row->addWidget(download_btn);
-    root->addLayout(btn_row);
 }
 
 UpdateDialog::~UpdateDialog() {
@@ -593,71 +813,145 @@ UpdateDialog::~UpdateDialog() {
     }
 }
 
-void UpdateDialog::StartDownload(const QString& url, const QString& asset_name) {
+void UpdateDialog::StartDownload(const QString& primary_url, const QString& primary_asset_name,
+                                 const QString& fallback_url, const QString& fallback_asset_name) {
 #ifndef _WIN32
-    QDesktopServices::openUrl(QUrl(url));
+    QDesktopServices::openUrl(QUrl(primary_url));
     accept();
     return;
 #else
-    download_btn->setEnabled(false);
+    download_btn->setVisible(false);
+    remind_later_btn->setVisible(false);
+    skip_version_btn->setVisible(false);
+    gh_source_btn->setEnabled(false);
+    sgw_source_btn->setEnabled(false);
+    cancel_download_btn->setVisible(true);
     download_progress->setRange(0, 100);
     download_progress->setValue(0);
     download_progress->setVisible(true);
-    download_status_label->setText(tr("Downloading %1...").arg(asset_name));
+    download_status_label->setText(tr("Downloading %1...").arg(primary_asset_name));
     download_status_label->setVisible(true);
 
-    const QString clean_name = QFileInfo(asset_name).fileName();
-    const QString dest_qpath = QDir::tempPath() + QLatin1Char('/') + clean_name;
-    const std::wstring wurl = url.toStdWString();
-    const std::wstring wdest = QDir::toNativeSeparators(dest_qpath).toStdWString();
+    const QString clean_primary = QFileInfo(primary_asset_name).fileName();
+    const QString clean_fallback = QFileInfo(fallback_asset_name).fileName();
+    const QString dest_dir = QDir::tempPath();
     const auto flag = cancel_flag;
     QPointer<UpdateDialog> guard(this);
+    auto last_sample_ms = std::make_shared<std::atomic<std::int64_t>>(0);
+    auto last_sample_bytes = std::make_shared<std::atomic<std::uint64_t>>(0);
+    auto speed_mb_s = std::make_shared<std::atomic<double>>(0.0);
+    auto timer = std::make_shared<QElapsedTimer>();
+    timer->start();
 
-    (void)QtConcurrent::run([guard, wurl, wdest, url, clean_name, flag]() {
-        const bool ok = DownloadFileWinHttp(
-            wurl, wdest, flag, [guard](std::uint64_t done, std::uint64_t total) {
-                QMetaObject::invokeMethod(
-                    guard,
-                    [guard, done, total]() {
-                        if (!guard) {
-                            return;
-                        }
-                        if (total > 0) {
-                            guard->download_progress->setRange(0, 100);
-                            guard->download_progress->setValue(
-                                static_cast<int>((done * 100) / total));
-                            guard->download_status_label->setText(
-                                QStringLiteral("%1 / %2 MB")
-                                    .arg(static_cast<double>(done) / (1024.0 * 1024.0), 0, 'f', 1)
-                                    .arg(static_cast<double>(total) / (1024.0 * 1024.0), 0, 'f',
-                                         1));
-                        } else {
-                            guard->download_progress->setRange(0, 0);
-                        }
-                    },
-                    Qt::QueuedConnection);
-            });
+    (void)QtConcurrent::run([guard, primary_url, clean_primary, fallback_url, clean_fallback,
+                              dest_dir, flag, last_sample_ms, last_sample_bytes, speed_mb_s,
+                              timer]() {
+        struct Candidate {
+            QString url;
+            QString file_name;
+        };
+        std::vector<Candidate> candidates;
+        candidates.push_back({primary_url, clean_primary});
+        if (!fallback_url.isEmpty() && !clean_fallback.isEmpty() && fallback_url != primary_url) {
+            candidates.push_back({fallback_url, clean_fallback});
+        }
+
+        bool ok = false;
+        std::wstring launched_dest;
+        QString launched_name;
+        QString launched_url;
+
+        for (const auto& cand : candidates) {
+            if (flag->load()) {
+                break;
+            }
+            const QString dest_qpath = dest_dir + QLatin1Char('/') + cand.file_name;
+            const std::wstring wurl = cand.url.toStdWString();
+            const std::wstring wdest = QDir::toNativeSeparators(dest_qpath).toStdWString();
+            const std::filesystem::path fpath(wdest);
+            const bool dl_ok = DownloadFileWinHttp(
+                wurl, wdest, flag,
+                [guard, last_sample_ms, last_sample_bytes, speed_mb_s, timer](std::uint64_t done,
+                                                                              std::uint64_t total) {
+                    const std::int64_t now_ms = timer->elapsed();
+                    const std::int64_t prev_ms = last_sample_ms->load();
+                    if (prev_ms == 0) {
+                        last_sample_ms->store(now_ms);
+                        last_sample_bytes->store(done);
+                    } else if (now_ms - prev_ms >= 350 && done >= last_sample_bytes->load()) {
+                        const double dt = static_cast<double>(now_ms - prev_ms) / 1000.0;
+                        const double db_mb =
+                            static_cast<double>(done - last_sample_bytes->load()) / (1024.0 * 1024.0);
+                        const double inst = dt > 0.0 ? (db_mb / dt) : 0.0;
+                        const double prev_sp = speed_mb_s->load();
+                        speed_mb_s->store(prev_sp <= 0.01 ? inst : (prev_sp * 0.65 + inst * 0.35));
+                        last_sample_ms->store(now_ms);
+                        last_sample_bytes->store(done);
+                    }
+                    const double cur_speed = speed_mb_s->load();
+                    QMetaObject::invokeMethod(
+                        guard,
+                        [guard, done, total, cur_speed]() {
+                            if (!guard) {
+                                return;
+                            }
+                            if (total > 0) {
+                                const int pct = static_cast<int>((done * 100) / total);
+                                guard->download_progress->setRange(0, 100);
+                                guard->download_progress->setValue(pct);
+                                QString status =
+                                    QStringLiteral("%1 / %2 MB   (%3%)")
+                                        .arg(static_cast<double>(done) / (1024.0 * 1024.0), 0, 'f', 1)
+                                        .arg(static_cast<double>(total) / (1024.0 * 1024.0), 0, 'f', 1)
+                                        .arg(pct);
+                                if (cur_speed > 0.05) {
+                                    status += QStringLiteral("   %1 MB/s").arg(cur_speed, 0, 'f', 1);
+                                }
+                                guard->download_status_label->setText(status);
+                            } else {
+                                guard->download_progress->setRange(0, 0);
+                            }
+                        },
+                        Qt::QueuedConnection);
+                });
+            if (dl_ok && VerifyDownloadedPayloadHeader(fpath, cand.file_name)) {
+                ok = true;
+                launched_dest = wdest;
+                launched_name = cand.file_name;
+                launched_url = cand.url;
+                break;
+            }
+            std::error_code ec;
+            std::filesystem::remove(fpath, ec);
+            launched_url = cand.url;
+        }
 
         QMetaObject::invokeMethod(
             guard,
-            [guard, ok, wdest, url, clean_name, flag]() {
+            [guard, ok, launched_dest, launched_url, launched_name, primary_url, flag]() {
                 if (!guard || flag->load()) {
                     return;
                 }
                 if (!ok) {
                     guard->download_progress->setVisible(false);
+                    guard->cancel_download_btn->setVisible(false);
+                    guard->download_btn->setVisible(true);
+                    guard->remind_later_btn->setVisible(true);
+                    guard->skip_version_btn->setVisible(true);
+                    guard->gh_source_btn->setEnabled(guard->has_gh_source);
+                    guard->sgw_source_btn->setEnabled(guard->has_sgw_source);
                     guard->download_status_label->setText(
                         tr("Direct download failed, opening browser..."));
-                    guard->download_btn->setEnabled(true);
-                    QDesktopServices::openUrl(QUrl(url));
+                    QDesktopServices::openUrl(
+                        QUrl(launched_url.isEmpty() ? primary_url : launched_url));
                     return;
                 }
                 guard->download_progress->setValue(100);
-                if (clean_name.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)) {
-                    ShellExecuteW(nullptr, L"open", wdest.c_str(), nullptr, nullptr,
+                if (launched_name.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)) {
+                    ShellExecuteW(nullptr, L"open", launched_dest.c_str(), nullptr, nullptr,
                                   SW_SHOWNORMAL);
                 } else {
-                    const std::wstring args = L"/select,\"" + wdest + L"\"";
+                    const std::wstring args = L"/select,\"" + launched_dest + L"\"";
                     ShellExecuteW(nullptr, L"open", L"explorer.exe", args.c_str(), nullptr,
                                   SW_SHOWNORMAL);
                 }

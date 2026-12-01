@@ -99,6 +99,10 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         lastActivatedKey = preference.key
+        if (preference is androidx.preference.SeekBarPreference) {
+            showStyledSeekBarPreferenceDialog(preference)
+            return true
+        }
         return super.onPreferenceTreeClick(preference)
     }
 
@@ -394,7 +398,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
             k.contains("dir") || k.contains("search") || k.contains("folder") -> Icons.Filled.Folder
             k.contains("icon") || k.contains("filter") -> Icons.Filled.Filter
             k.contains("title") || k.contains("name") -> Icons.Filled.TextFields
-            k.contains("view") || k.contains("mode") || k.contains("display") -> Icons.Filled.GridView
+            k.contains("view") || k.contains("mode") || k.contains("display") || k.contains("preset") -> Icons.Filled.GridView
             k.contains("save") || k.contains("state") -> Icons.Filled.Save
             k.contains("dsiware") || k.contains("dsi") -> Icons.Filled.SportsEsports
             k.contains("cpu") || k.contains("arm") || k.contains("overclock") || k.contains("jit") -> Icons.Filled.Memory

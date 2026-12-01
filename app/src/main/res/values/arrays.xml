@@ -845,14 +845,14 @@
     </string-array>
 
     <string-array name="update_download_source_values" translatable="false">
-        <item>auto</item>
-        <item>storm_games_world</item>
+        <item>ask</item>
         <item>github</item>
+        <item>storm_games_world</item>
     </string-array>
     <string-array name="update_download_source_options">
-        <item>@string/update_download_source_auto</item>
-        <item>STORM GAMES WORLD</item>
-        <item>GitHub</item>
+        <item>@string/update_download_source_ask</item>
+        <item>@string/update_download_source_github</item>
+        <item>@string/update_download_source_sgw</item>
     </string-array>
 
     <string-array name="app_orientation_values" translatable="false">

@@ -1,28 +1,46 @@
 package com.storm3ds.emulator.github
 
-import androidx.core.net.toUri
 import com.storm3ds.emulator.domain.model.Version
-import com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption
 import com.storm3ds.emulator.github.dtos.AssetDto
 import com.storm3ds.emulator.github.dtos.ReleaseDto
 import kotlin.time.Instant
+
+data class ReleaseMirrorCandidate(
+    val source: UpdateDownloadSource,
+    val release: ReleaseDto,
+    val asset: AssetDto,
+    val publishedAt: Instant,
+)
 
 data class GitHubReleaseCandidate(
     val release: ReleaseDto,
     val asset: AssetDto,
     val version: Version,
     val publishedAt: Instant,
+    val mirrorSources: Map<UpdateDownloadSource, ReleaseMirrorCandidate> = emptyMap(),
 )
 
 object GitHubReleaseSelector {
+    fun detectSource(htmlUrl: String, downloadUrl: String): UpdateDownloadSource {
+        val combined = "$htmlUrl $downloadUrl"
+        return if (combined.contains("stormgamesworld.ru", ignoreCase = true) ||
+            combined.contains("storm-games.world", ignoreCase = true)
+        ) {
+            UpdateDownloadSource.STORM_GAMES_WORLD
+        } else {
+            UpdateDownloadSource.GITHUB
+        }
+    }
+
     fun selectProduction(
         releases: List<ReleaseDto>,
         currentVersion: Version,
         channel: GitHubUpdateChannel,
         skippedVersion: Version?,
         preferLegacyApk: Boolean = false,
+        preferredSource: UpdateDownloadSource = UpdateDownloadSource.ASK,
     ): GitHubReleaseCandidate? {
-        return releases.asSequence()
+        val eligible = releases.asSequence()
             .filter(::belongsToConfiguredRepository)
             .filterNot { it.draft }
             .filter { channel == GitHubUpdateChannel.STABLE_AND_PRERELEASE || !it.prerelease }
@@ -42,7 +60,45 @@ object GitHubReleaseSelector {
                 val published = parsePublishedAt(release) ?: Instant.fromEpochMilliseconds(0L)
                 GitHubReleaseCandidate(release, asset, version, published)
             }
-            .maxWithOrNull(compareBy<GitHubReleaseCandidate> { it.version }.thenBy { it.publishedAt })
+            .toList()
+
+        val winningVersion = eligible.maxOfOrNull { it.version } ?: return null
+        val sameVersion = eligible.filter { it.version == winningVersion }
+        val sourcesMap = linkedMapOf<UpdateDownloadSource, ReleaseMirrorCandidate>()
+        sameVersion
+            .sortedByDescending { it.publishedAt }
+            .forEach { cand ->
+                val src = detectSource(cand.release.htmlUrl, cand.asset.url)
+                sourcesMap.putIfAbsent(src, ReleaseMirrorCandidate(src, cand.release, cand.asset, cand.publishedAt))
+            }
+
+        val primary = when (preferredSource) {
+            UpdateDownloadSource.STORM_GAMES_WORLD -> sourcesMap[UpdateDownloadSource.STORM_GAMES_WORLD] ?: sourcesMap[UpdateDownloadSource.GITHUB]
+            UpdateDownloadSource.GITHUB -> sourcesMap[UpdateDownloadSource.GITHUB] ?: sourcesMap[UpdateDownloadSource.STORM_GAMES_WORLD]
+            UpdateDownloadSource.ASK -> sourcesMap[UpdateDownloadSource.GITHUB] ?: sourcesMap[UpdateDownloadSource.STORM_GAMES_WORLD]
+        } ?: sameVersion.maxByOrNull { it.publishedAt }?.let {
+            val src = detectSource(it.release.htmlUrl, it.asset.url)
+            ReleaseMirrorCandidate(src, it.release, it.asset, it.publishedAt)
+        } ?: return null
+
+        val mergedRelease = if (primary.release.body.isBlank()) {
+            val fallbackNotes = sameVersion
+                .firstOrNull { it.release.body.isNotBlank() }
+                ?.release
+                ?.body
+                .orEmpty()
+            if (fallbackNotes.isNotBlank()) primary.release.copy(body = fallbackNotes) else primary.release
+        } else {
+            primary.release
+        }
+
+        return GitHubReleaseCandidate(
+            release = mergedRelease,
+            asset = primary.asset,
+            version = winningVersion,
+            publishedAt = primary.publishedAt,
+            mirrorSources = sourcesMap.toMap(),
+        )
     }
 
     fun selectNightly(releases: List<ReleaseDto>): GitHubReleaseCandidate? {
@@ -96,64 +152,5 @@ object GitHubReleaseSelector {
     private fun parsePublishedAt(release: ReleaseDto): Instant? {
         return (release.publishedAt ?: release.createdAt)
             ?.let { runCatching { Instant.parse(it) }.getOrNull() }
-    }
-
-    fun collectSourcesForVersion(
-        releases: List<ReleaseDto>,
-        targetVersion: Version,
-        preferLegacyApk: Boolean,
-        preferredSource: UpdateDownloadSource,
-    ): List<UpdateSourceOption> {
-        var sgwOption: UpdateSourceOption? = null
-        var ghOption: UpdateSourceOption? = null
-
-        for (release in releases) {
-            if (!belongsToConfiguredRepository(release) || release.draft) continue
-            val cleanTag = release.tagName.trim().removePrefix("v").removePrefix("V")
-            val version = Version.parseOrNull(cleanTag) ?: Version.parseOrNull(release.tagName) ?: continue
-            if (version != targetVersion) continue
-
-            val matchingAssets = release.assets.filter(::isProductionApk)
-            val asset = matchingAssets.firstOrNull { isLegacyApk(it) == preferLegacyApk }
-                ?: matchingAssets.firstOrNull()
-                ?: continue
-
-            val isSgw = release.htmlUrl.contains("stormgamesworld.ru", ignoreCase = true) ||
-                release.htmlUrl.contains("storm-games.world", ignoreCase = true) ||
-                asset.url.contains("stormgamesworld.ru", ignoreCase = true) ||
-                asset.url.contains("storm-games.world", ignoreCase = true)
-
-            if (isSgw && sgwOption == null) {
-                sgwOption = UpdateSourceOption(
-                    source = UpdateDownloadSource.STORM_GAMES_WORLD,
-                    label = UpdateDownloadSource.STORM_GAMES_WORLD.displayName,
-                    downloadUri = asset.url.toUri(),
-                    releaseUrl = release.htmlUrl,
-                    binarySize = asset.size,
-                )
-            } else if (!isSgw && ghOption == null) {
-                ghOption = UpdateSourceOption(
-                    source = UpdateDownloadSource.GITHUB,
-                    label = UpdateDownloadSource.GITHUB.displayName,
-                    downloadUri = asset.url.toUri(),
-                    releaseUrl = release.htmlUrl,
-                    binarySize = asset.size,
-                )
-            }
-        }
-
-        val ordered = mutableListOf<UpdateSourceOption>()
-        when (preferredSource) {
-            UpdateDownloadSource.GITHUB -> {
-                ghOption?.let { ordered.add(it) }
-                sgwOption?.let { ordered.add(it) }
-            }
-            UpdateDownloadSource.STORM_GAMES_WORLD,
-            UpdateDownloadSource.AUTO -> {
-                sgwOption?.let { ordered.add(it) }
-                ghOption?.let { ordered.add(it) }
-            }
-        }
-        return ordered
     }
 }

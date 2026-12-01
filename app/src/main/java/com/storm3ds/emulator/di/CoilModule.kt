@@ -15,6 +15,7 @@ import com.storm3ds.emulator.impl.RomIconProvider
 import com.storm3ds.emulator.impl.image.CoilBackgroundThumbnailFetcher
 import com.storm3ds.emulator.impl.image.CoilRomIconFetcher
 import com.storm3ds.emulator.impl.image.CoilURLMapper
+import com.storm3ds.emulator.sgw.SgwSmartDns
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -67,6 +68,7 @@ object CoilModule {
             }
             .okHttpClient {
                 okHttpClient.newBuilder()
+                    .dns(SgwSmartDns)
                     .connectTimeout(6, TimeUnit.SECONDS)
                     .readTimeout(10, TimeUnit.SECONDS)
                     .callTimeout(20, TimeUnit.SECONDS)

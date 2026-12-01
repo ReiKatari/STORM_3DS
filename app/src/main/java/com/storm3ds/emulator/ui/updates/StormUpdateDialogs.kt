@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,6 +67,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.domain.model.DownloadProgress
+import com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption
+import com.storm3ds.emulator.github.UpdateDownloadSource
 import com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog
 import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
 import com.storm3ds.emulator.ui.theme.SpaceGrotesk
@@ -76,7 +79,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private sealed interface ReleaseNoteBlock {
+internal sealed interface ReleaseNoteBlock {
     data class Heading(val text: String, val level: Int) : ReleaseNoteBlock
     data class Bullet(val text: String) : ReleaseNoteBlock
     data class TableRow(val cells: List<String>) : ReleaseNoteBlock
@@ -84,143 +87,171 @@ private sealed interface ReleaseNoteBlock {
     object Divider : ReleaseNoteBlock
 }
 
-private fun normalizeReleaseLocaleCode(raw: String): String {
+private val LANG_START_TAG_REGEX = Regex("""<!--\s*lang\s*:\s*([a-zA-Z_-]+)\s*-->""", RegexOption.IGNORE_CASE)
+private val LANG_END_TAG_REGEX = Regex("""<!--\s*/lang\s*-->""", RegexOption.IGNORE_CASE)
+private val HTML_TAG_REGEX = Regex("</?(?:details|summary|b|i|br\\s*/?)>", RegexOption.IGNORE_CASE)
+
+internal fun normalizeReleaseLocaleCode(raw: String): String {
     val clean = raw.trim().lowercase(Locale.ROOT).replace('_', '-')
     return when {
-        clean == "in" || clean.startsWith("in-") -> "id" + clean.removePrefix("in")
-        clean == "iw" || clean.startsWith("iw-") -> "he" + clean.removePrefix("iw")
+        clean == "in" -> "id"
+        clean.startsWith("in-") -> "id-" + clean.removePrefix("in-")
+        clean == "iw" -> "he"
+        clean.startsWith("iw-") -> "he-" + clean.removePrefix("iw-")
         else -> clean
     }
 }
 
-private fun matchReleaseLanguageHeading(rawHeading: String): String? {
-    val trimmed = rawHeading.trim()
-        .removePrefix("###").removePrefix("##").removePrefix("#")
-        .trim()
-        .trim('[', ']', '(', ')')
-        .lowercase(Locale.ROOT)
-        .replace('_', '-')
-    return when {
-        trimmed == "ru" || trimmed.contains("русский") || trimmed.contains("russian") -> "ru"
-        trimmed == "en" || trimmed.contains("english") || trimmed.contains("английск") -> "en"
-        trimmed == "de" || trimmed.contains("deutsch") || trimmed.contains("german") -> "de"
-        trimmed == "es" || trimmed.contains("español") || trimmed.contains("espanol") || trimmed.contains("spanish") -> "es"
-        trimmed == "fr" || trimmed.contains("français") || trimmed.contains("francais") || trimmed.contains("french") -> "fr"
-        trimmed == "id" || trimmed.contains("bahasa indonesia") || trimmed.contains("indonesian") -> "id"
-        trimmed == "it" || trimmed.contains("italiano") || trimmed.contains("italian") -> "it"
-        trimmed == "ja" || trimmed.contains("日本語") || trimmed.contains("japanese") -> "ja"
-        trimmed == "pt-br" || trimmed == "pt" || trimmed.contains("português") || trimmed.contains("portugues") || trimmed.contains("portuguese") ->
-            if (trimmed.contains("br")) "pt-br" else "pt"
-        trimmed == "zh-hans" || trimmed == "zh-cn" || trimmed == "zh" || trimmed.contains("简体中文") || trimmed.contains("中文") || trimmed.contains("chinese") ->
-            if (trimmed.contains("hans") || trimmed.contains("cn") || trimmed.contains("简体")) "zh-hans" else "zh"
+internal fun matchReleaseLanguageHeading(rawHeading: String): String? {
+    var cleaned = rawHeading.trim().trimStart('#').trim()
+    cleaned = cleaned.trimEnd(':', '：').trim()
+    cleaned = cleaned.removePrefix("[").removeSuffix("]").trim()
+    val norm = normalizeReleaseLocaleCode(cleaned)
+    return when (norm) {
+        "ru", "русский", "russian" -> "ru"
+        "en", "english", "английский" -> "en"
+        "de", "deutsch", "german", "немецкий" -> "de"
+        "es", "español", "espanol", "spanish", "испанский" -> "es"
+        "fr", "français", "francais", "french", "французский" -> "fr"
+        "id", "in", "indonesian", "bahasa indonesia", "индонезийский" -> "id"
+        "it", "italiano", "italian", "итальянский" -> "it"
+        "ja", "jp", "日本語", "japanese", "японский" -> "ja"
+        "pt-br", "pt", "português", "portugues", "português (brasil)", "portugues (brasil)", "portuguese", "португальский" -> "pt-br"
+        "zh-hans", "zh-cn", "zh", "简体中文", "中文", "chinese", "chinese (simplified)", "китайский" -> "zh-hans"
+        "ko", "kr", "한국어", "korean", "корейский" -> "ko"
+        "hi", "हिन्दी", "हिंदी", "hindi", "хинди" -> "hi"
         else -> null
     }
 }
 
 internal fun selectLocalizedReleaseNotes(raw: String, locale: Locale = Locale.getDefault()): String {
-    val normalized = raw.replace("\r\n", "\n")
-    val lines = normalized.lines()
-    val commentTagRegex = Regex("""<!--\s*lang\s*:\s*([a-zA-Z_-]+)\s*-->""", RegexOption.IGNORE_CASE)
-    val commentEndRegex = Regex("""<!--\s*/lang\s*-->""", RegexOption.IGNORE_CASE)
-    val htmlCommentLineRegex = Regex("""^\s*<!--.*-->\s*$""")
+    if (raw.isBlank()) return ""
+    val normalizedRaw = raw.replace("\r\n", "\n")
+    val lines = normalizedRaw.lines()
 
     // Pass 1: explicit <!-- lang:XX --> ... <!-- /lang --> blocks
-    val markerSections = linkedMapOf<String, MutableList<String>>()
-    var activeMarker: String? = null
+    val markerSections = LinkedHashMap<String, StringBuilder>()
+    var activeMarkerLang: String? = null
     for (line in lines) {
-        val startMatch = commentTagRegex.find(line)
+        val startMatch = LANG_START_TAG_REGEX.find(line)
         if (startMatch != null) {
-            activeMarker = normalizeReleaseLocaleCode(startMatch.groupValues[1])
-            markerSections.getOrPut(activeMarker) { mutableListOf() }
-            val stripped = line.replace(commentTagRegex, "").replace(commentEndRegex, "").trimEnd()
-            if (stripped.isNotBlank()) markerSections[activeMarker]?.add(stripped)
-            if (commentEndRegex.containsMatchIn(line)) activeMarker = null
+            activeMarkerLang = normalizeReleaseLocaleCode(startMatch.groupValues[1])
+            val sb = markerSections.getOrPut(activeMarkerLang) { StringBuilder() }
+            val afterStart = line.substring(startMatch.range.last + 1)
+            val endInSame = LANG_END_TAG_REGEX.find(afterStart)
+            if (endInSame != null) {
+                val inlineContent = afterStart.substring(0, endInSame.range.first).trim()
+                if (inlineContent.isNotEmpty()) sb.appendLine(inlineContent)
+                activeMarkerLang = null
+            } else if (afterStart.isNotBlank()) {
+                sb.appendLine(afterStart.trim())
+            }
             continue
         }
-        if (commentEndRegex.containsMatchIn(line)) {
-            activeMarker = null
+        val endMatch = LANG_END_TAG_REGEX.find(line)
+        if (endMatch != null) {
+            val current = activeMarkerLang
+            val beforeEnd = line.substring(0, endMatch.range.first).trim()
+            if (current != null && beforeEnd.isNotEmpty()) {
+                markerSections[current]?.appendLine(beforeEnd)
+            }
+            activeMarkerLang = null
             continue
         }
-        val current = activeMarker
-        if (current != null && !htmlCommentLineRegex.matches(line)) {
-            markerSections[current]?.add(line)
+        val current = activeMarkerLang
+        if (current != null) {
+            markerSections[current]?.appendLine(line)
         }
     }
 
-    // Pass 2: Markdown heading sections (e.g. ## Русский / ## English / ...)
-    val headingSections = linkedMapOf<String, MutableList<String>>()
-    if (markerSections.size < 2) {
-        var activeHeadingLang: String? = null
+    val sections: Map<String, String> = if (markerSections.size >= 2) {
+        markerSections.mapValues { it.value.toString().trim() }.filterValues { it.isNotBlank() }
+    } else {
+        // Pass 2: Markdown headings like ## Русский / ## English / ### Deutsch
+        val headingSections = LinkedHashMap<String, StringBuilder>()
+        var currentHeadingLang: String? = null
         for (line in lines) {
             val trimmed = line.trim()
+            if (LANG_START_TAG_REGEX.containsMatchIn(trimmed) || LANG_END_TAG_REGEX.containsMatchIn(trimmed)) {
+                continue
+            }
             if (trimmed.startsWith("## ") || trimmed.startsWith("### ")) {
                 val detected = matchReleaseLanguageHeading(trimmed)
                 if (detected != null) {
-                    activeHeadingLang = detected
-                    headingSections.getOrPut(detected) { mutableListOf() }
+                    currentHeadingLang = detected
+                    headingSections.getOrPut(detected) { StringBuilder() }
                     continue
                 }
             }
-            val current = activeHeadingLang
-            if (current != null && !htmlCommentLineRegex.matches(line)) {
-                headingSections[current]?.add(line)
+            val current = currentHeadingLang
+            if (current != null) {
+                headingSections[current]?.appendLine(line)
             }
         }
+        headingSections.mapValues { it.value.toString().trim() }.filterValues { it.isNotBlank() }
     }
 
-    val chosenMap = if (markerSections.size >= 2) markerSections else if (headingSections.size >= 2) headingSections else null
-    if (chosenMap == null) {
-        return lines.filterNot { htmlCommentLineRegex.matches(it) }.joinToString("\n").trim()
+    if (sections.size < 2) {
+        return lines
+            .filterNot { LANG_START_TAG_REGEX.containsMatchIn(it) || LANG_END_TAG_REGEX.containsMatchIn(it) }
+            .joinToString("\n")
+            .trim()
     }
 
     val lang = normalizeReleaseLocaleCode(locale.language)
     val country = locale.country.lowercase(Locale.ROOT)
     val script = locale.script.lowercase(Locale.ROOT)
+
     val candidates = buildList {
         if (lang.isNotEmpty() && script.isNotEmpty()) add("$lang-$script")
         if (lang.isNotEmpty() && country.isNotEmpty()) add("$lang-$country")
         if (lang == "zh") add("zh-hans")
+        if (lang == "pt") add("pt-br")
         if (lang.isNotEmpty()) add(lang)
         add("en")
         add("ru")
     }
 
-    val picked = candidates.firstNotNullOfOrNull { key ->
-        chosenMap[key]?.takeIf { list -> list.any { it.isNotBlank() } }
-    } ?: chosenMap.values.firstOrNull { list -> list.any { it.isNotBlank() } }
+    for (code in candidates) {
+        val exact = sections[code]
+        if (!exact.isNullOrBlank()) return exact
+        val base = code.substringBefore('-')
+        val prefixMatch = sections.entries.firstOrNull { (k, v) ->
+            v.isNotBlank() && k.substringBefore('-') == base
+        }?.value
+        if (!prefixMatch.isNullOrBlank()) return prefixMatch
+    }
 
-    return picked
-        ?.filterNot { htmlCommentLineRegex.matches(it) }
-        ?.joinToString("\n")
-        ?.trim()
-        ?: normalized.trim()
+    return sections.values.firstOrNull { it.isNotBlank() } ?: raw.trim()
 }
 
-private fun parseReleaseNotes(raw: String): List<ReleaseNoteBlock> {
+internal fun parseReleaseNotes(raw: String): List<ReleaseNoteBlock> {
     val lines = raw.replace("\r\n", "\n").lines()
     val result = mutableListOf<ReleaseNoteBlock>()
     for (line in lines) {
-        val trimmed = line.trim()
+        var cleaned = line.replace(HTML_TAG_REGEX, "").trim()
+        if (cleaned.startsWith(">")) {
+            cleaned = cleaned.removePrefix(">").trim()
+        }
         when {
-            trimmed.isEmpty() -> continue
-            trimmed.startsWith("<!--") && trimmed.endsWith("-->") -> continue
-            trimmed == "---" || trimmed == "***" || trimmed == "___" -> {
+            cleaned.isEmpty() -> continue
+            cleaned == "---" || cleaned == "***" || cleaned == "___" -> {
                 result += ReleaseNoteBlock.Divider
             }
-            trimmed.startsWith("### ") -> {
-                result += ReleaseNoteBlock.Heading(trimmed.removePrefix("### ").trim(), 3)
+            cleaned.startsWith("### ") -> {
+                result += ReleaseNoteBlock.Heading(cleaned.removePrefix("### ").trim(), 3)
             }
-            trimmed.startsWith("## ") -> {
-                result += ReleaseNoteBlock.Heading(trimmed.removePrefix("## ").trim(), 2)
+            cleaned.startsWith("## ") -> {
+                result += ReleaseNoteBlock.Heading(cleaned.removePrefix("## ").trim(), 2)
             }
-            trimmed.startsWith("# ") -> {
-                result += ReleaseNoteBlock.Heading(trimmed.removePrefix("# ").trim(), 1)
+            cleaned.startsWith("# ") -> {
+                result += ReleaseNoteBlock.Heading(cleaned.removePrefix("# ").trim(), 1)
             }
-            trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
-                result += ReleaseNoteBlock.Bullet(trimmed.drop(2).trim())
+            cleaned.startsWith("- ") || cleaned.startsWith("* ") -> {
+                result += ReleaseNoteBlock.Bullet(cleaned.drop(2).trim())
             }
-            trimmed.startsWith("|") && trimmed.endsWith("|") -> {
-                val cells = trimmed.trim('|').split('|').map { it.trim() }
+            cleaned.startsWith("|") && cleaned.endsWith("|") -> {
+                val cells = cleaned.trim('|').split('|').map { it.trim() }
                 val isAlignRow = cells.isNotEmpty() && cells.all { cell ->
                     cell.isNotEmpty() && cell.all { ch -> ch == '-' || ch == ':' || ch == ' ' }
                 }
@@ -229,7 +260,7 @@ private fun parseReleaseNotes(raw: String): List<ReleaseNoteBlock> {
                 }
             }
             else -> {
-                result += ReleaseNoteBlock.Paragraph(trimmed)
+                result += ReleaseNoteBlock.Paragraph(cleaned)
             }
         }
     }
@@ -289,9 +320,13 @@ private fun buildInlineStyledText(
     }
 }
 
-private fun detectMirrorLabel(sourceUrl: String, downloadUrl: String): String {
+internal fun detectMirrorLabel(sourceUrl: String, downloadUrl: String): String {
     val combined = "$sourceUrl $downloadUrl".lowercase(Locale.ROOT)
-    return if ("stormgamesworld.ru" in combined) "STORM GAMES WORLD" else "GitHub"
+    return if ("stormgamesworld.ru" in combined || "storm-games.world" in combined) {
+        "STORM GAMES WORLD"
+    } else {
+        "GitHub"
+    }
 }
 
 private fun formatEpochMillisDate(epochMillis: Long): String {
@@ -310,25 +345,38 @@ fun showStormUpdateAvailableDialog(
     publishedEpochMillis: Long,
     sourceReleaseUrl: String,
     downloadUrl: String,
+    mirrorSources: Map<UpdateDownloadSource, UpdateSourceOption> = emptyMap(),
+    defaultSource: UpdateDownloadSource = UpdateDownloadSource.ASK,
     titleOverride: String? = null,
-    availableSources: List<com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption> = emptyList(),
-    onUpdateNow: () -> Unit,
-    onSelectSourceUpdate: ((com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption) -> Unit)? = null,
+    onUpdateNow: (UpdateDownloadSource) -> Unit,
     onRemindLater: () -> Unit,
     onSkipVersion: () -> Unit,
 ): Dialog {
     val cleanCur = currentVersion.trim().removePrefix("v").removePrefix("V")
     val cleanNew = newVersion.trim().removePrefix("v").removePrefix("V")
-    val defaultMirrorLabel = detectMirrorLabel(sourceReleaseUrl, downloadUrl)
-    val dateLabel = formatEpochMillisDate(publishedEpochMillis)
-    val activeLocale = context.resources.configuration.locales.let {
-        if (!it.isEmpty) it[0] else Locale.getDefault()
+    val detectedDefault = if (detectMirrorLabel(sourceReleaseUrl, downloadUrl) == "STORM GAMES WORLD") {
+        UpdateDownloadSource.STORM_GAMES_WORLD
+    } else {
+        UpdateDownloadSource.GITHUB
     }
-    val localizedNotes = selectLocalizedReleaseNotes(
-        raw = changelogMd.ifBlank { "STORM 3DS $cleanNew" },
-        locale = activeLocale,
-    ).ifBlank { "STORM 3DS $cleanNew" }
-    val parsedBlocks = parseReleaseNotes(localizedNotes)
+    val initialSource = when (defaultSource) {
+        UpdateDownloadSource.GITHUB,
+        UpdateDownloadSource.STORM_GAMES_WORLD -> {
+            if (mirrorSources.isEmpty() || mirrorSources.containsKey(defaultSource)) defaultSource else detectedDefault
+        }
+        UpdateDownloadSource.ASK -> detectedDefault
+    }
+    val dateLabel = formatEpochMillisDate(publishedEpochMillis)
+    val activeLocale = context.resources.configuration.locales.let { list ->
+        if (!list.isEmpty) list[0] else Locale.getDefault()
+    }
+    val localizedChangelog = selectLocalizedReleaseNotes(
+        changelogMd.ifBlank { "STORM 3DS $cleanNew" },
+        activeLocale,
+    )
+    val parsedBlocks = parseReleaseNotes(
+        localizedChangelog.ifBlank { "STORM 3DS $cleanNew" }
+    )
 
     return showSettingsComposeDialog(
         context = context,
@@ -336,12 +384,17 @@ fun showStormUpdateAvailableDialog(
     ) { dismiss ->
         val colors = LocalWatermelonColors.current
         val ctx = LocalContext.current
-        var selectedSourceIndex by remember { mutableStateOf(0) }
-        val activeSource = availableSources.getOrNull(selectedSourceIndex)
-        val effectiveSizeBytes = activeSource?.binarySize?.takeIf { it > 0L } ?: binarySizeBytes
-        val effectiveMirrorLabel = activeSource?.label ?: defaultMirrorLabel
-        val effectiveReleaseUrl = activeSource?.releaseUrl ?: sourceReleaseUrl
-        val sizeMb = if (effectiveSizeBytes > 0L) effectiveSizeBytes.toDouble() / (1024.0 * 1024.0) else 0.0
+        var selectedSource by remember { mutableStateOf(initialSource) }
+        val activeOption = mirrorSources[selectedSource]
+        val activeSizeBytes = activeOption?.binarySize ?: binarySizeBytes
+        val activeDownloadUrl = activeOption?.downloadUri?.toString() ?: downloadUrl
+        val activeReleaseUrl = activeOption?.sourceReleaseUrl ?: sourceReleaseUrl
+        val mirrorLabel = if (selectedSource == UpdateDownloadSource.STORM_GAMES_WORLD) {
+            "STORM GAMES WORLD"
+        } else {
+            detectMirrorLabel(activeReleaseUrl, activeDownloadUrl)
+        }
+        val sizeMb = if (activeSizeBytes > 0L) activeSizeBytes.toDouble() / (1024.0 * 1024.0) else 0.0
         val sizeLabel = if (sizeMb > 0.0) stringResource(R.string.update_dialog_size_mb_fmt, sizeMb) else ""
 
         UpdateDialogCardShell(
@@ -420,10 +473,12 @@ fun showStormUpdateAvailableDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                // Version Transition Card: Current -> New
+                // Version Transition Card: Current -> New (clean without 'v' prefix)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -472,56 +527,12 @@ fun showStormUpdateAvailableDialog(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    MetadataChip(Icons.Filled.Public, effectiveMirrorLabel, colors, highlighted = true)
+                    MetadataChip(Icons.Filled.Public, mirrorLabel, colors, highlighted = true)
                     if (sizeLabel.isNotBlank()) {
                         MetadataChip(Icons.Filled.Storage, sizeLabel, colors)
                     }
                     if (dateLabel.isNotBlank()) {
                         MetadataChip(Icons.Filled.CalendarToday, dateLabel, colors)
-                    }
-                }
-
-                if (availableSources.size > 1) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = stringResource(R.string.update_dialog_choose_source).uppercase(Locale.getDefault()),
-                            color = colors.text2,
-                            fontFamily = WatermelonMono,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.6.sp,
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            availableSources.forEachIndexed { idx, opt ->
-                                val isSel = idx == selectedSourceIndex
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (isSel) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                                        .border(
-                                            1.dp,
-                                            if (isSel) colors.green else colors.line,
-                                            RoundedCornerShape(10.dp),
-                                        )
-                                        .clickable { selectedSourceIndex = idx }
-                                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = opt.label,
-                                        color = if (isSel) colors.green else colors.text2,
-                                        fontFamily = SpaceGrotesk,
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                                        maxLines = 1,
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
 
@@ -539,7 +550,7 @@ fun showStormUpdateAvailableDialog(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 120.dp, max = 260.dp)
+                        .heightIn(min = 100.dp, max = 220.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(colors.bg)
                         .border(1.dp, colors.line, RoundedCornerShape(14.dp))
@@ -636,6 +647,71 @@ fun showStormUpdateAvailableDialog(
                     }
                 }
 
+                // Download Source Selector (GitHub vs STORM GAMES WORLD)
+                val ghAvailable = (mirrorSources.isEmpty() && detectedDefault == UpdateDownloadSource.GITHUB) ||
+                    mirrorSources.containsKey(UpdateDownloadSource.GITHUB)
+                val sgwAvailable = (mirrorSources.isEmpty() && detectedDefault == UpdateDownloadSource.STORM_GAMES_WORLD) ||
+                    mirrorSources.containsKey(UpdateDownloadSource.STORM_GAMES_WORLD)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.update_download_source_picker_label).uppercase(Locale.getDefault()),
+                        color = colors.text2,
+                        fontFamily = WatermelonMono,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val sourceChoices = listOf(
+                            Triple(UpdateDownloadSource.GITHUB, "GitHub", ghAvailable),
+                            Triple(UpdateDownloadSource.STORM_GAMES_WORLD, "STORM GAMES WORLD", sgwAvailable),
+                        )
+                        sourceChoices.forEach { (src, label, available) ->
+                            val isSelected = selectedSource == src
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .background(
+                                        when {
+                                            isSelected -> colors.green.copy(alpha = 0.16f)
+                                            else -> colors.surface2
+                                        }
+                                    )
+                                    .border(
+                                        1.dp,
+                                        when {
+                                            isSelected -> colors.green
+                                            else -> colors.line
+                                        },
+                                        RoundedCornerShape(11.dp),
+                                    )
+                                    .then(
+                                        if (available) Modifier.clickable { selectedSource = src } else Modifier
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 9.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = label,
+                                    color = when {
+                                        isSelected -> colors.green
+                                        available -> colors.text
+                                        else -> colors.text3
+                                    },
+                                    fontFamily = SpaceGrotesk,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // Primary Update CTA
                 Box(
                     modifier = Modifier
@@ -644,12 +720,7 @@ fun showStormUpdateAvailableDialog(
                         .background(colors.green)
                         .clickable {
                             dismiss()
-                            val chosen = activeSource
-                            if (chosen != null && onSelectSourceUpdate != null) {
-                                onSelectSourceUpdate(chosen)
-                            } else {
-                                onUpdateNow()
-                            }
+                            onUpdateNow(selectedSource)
                         }
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center,
@@ -698,7 +769,7 @@ fun showStormUpdateAvailableDialog(
                 }
 
                 // Footer Link to Open Release Page
-                if (effectiveReleaseUrl.isNotBlank()) {
+                if (activeReleaseUrl.isNotBlank()) {
                     Row(
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally)
@@ -706,7 +777,7 @@ fun showStormUpdateAvailableDialog(
                             .clickable {
                                 runCatching {
                                     ctx.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(effectiveReleaseUrl))
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(activeReleaseUrl))
                                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     )
                                 }
@@ -780,6 +851,8 @@ fun showStormUpdateProgressDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -930,6 +1003,8 @@ fun showStormUpdateInfoDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -960,7 +1035,7 @@ fun showStormUpdateInfoDialog(
                         )
                         if (!versionBadge.isNullOrBlank()) {
                             Text(
-                                text = versionBadge.removePrefix("v").removePrefix("V"),
+                                text = versionBadge.trim().removePrefix("v").removePrefix("V"),
                                 color = accentColor,
                                 fontFamily = WatermelonMono,
                                 fontSize = 12.sp,
@@ -1019,7 +1094,7 @@ fun showStormUpdateInfoDialog(
 private fun UpdateDialogCardShell(
     colors: WatermelonColors,
     onDismissBackdrop: () -> Unit,
-    content: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -1043,7 +1118,7 @@ private fun UpdateDialogCardShell(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                ) { /* consume inner click */ },
+                ) { },
         ) {
             content()
         }

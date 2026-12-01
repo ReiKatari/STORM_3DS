@@ -542,4 +542,9 @@ SDMC: %7$s</string>
     <string name="sgw_library_updates_banner">Pembaruan game atau terjemahan ditemukan: %1$d</string>
     <string name="sgw_library_updates_open">Buka</string>
     <string name="sgw_rom_update_badge">Pembaruan</string>
+    <string name="update_download_source_ask">Tanyakan setiap kali</string>
+    <string name="update_download_source_github">GitHub</string>
+    <string name="update_download_source_sgw">STORM GAMES WORLD</string>
+    <string name="update_download_source_picker_label">Sumber unduhan</string>
+    <string name="video_fsr_sharpness_summary">Intensitas ketajaman: %1$d%%</string>
 </resources>

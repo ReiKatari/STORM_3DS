@@ -72,7 +72,7 @@
                 android:summary="%s"
                 android:entries="@array/update_download_source_options"
                 android:entryValues="@array/update_download_source_values"
-                android:defaultValue="auto"
+                android:defaultValue="ask"
                 app:iconSpaceReserved="false" />
     </PreferenceCategory>
 

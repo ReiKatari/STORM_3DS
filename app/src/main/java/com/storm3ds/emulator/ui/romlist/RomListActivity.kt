@@ -571,6 +571,14 @@ class RomListActivity : AppCompatActivity() {
             "STORM 3DS ${newVersionStr.removePrefix("v").removePrefix("V")}"
         }
 
+        val defaultPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val defaultSource = com.storm3ds.emulator.github.UpdateDownloadSource.fromPreference(
+            defaultPrefs.getString(
+                com.storm3ds.emulator.github.PREF_KEY_UPDATE_DOWNLOAD_SOURCE,
+                com.storm3ds.emulator.github.UpdateDownloadSource.ASK.preferenceValue,
+            )
+        )
+
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = showStormUpdateAvailableDialog(
             context = this,
@@ -581,17 +589,9 @@ class RomListActivity : AppCompatActivity() {
             publishedEpochMillis = update.updateDate.toEpochMilliseconds(),
             sourceReleaseUrl = update.sourceReleaseUrl,
             downloadUrl = update.downloadUri.toString(),
-            availableSources = update.availableSources,
-            onUpdateNow = { startUpdateDownload(update) },
-            onSelectSourceUpdate = { chosen ->
-                startUpdateDownload(
-                    update.copy(
-                        downloadUri = chosen.downloadUri,
-                        binarySize = chosen.binarySize,
-                        sourceReleaseUrl = chosen.releaseUrl,
-                    ),
-                )
-            },
+            mirrorSources = update.mirrorSources,
+            defaultSource = defaultSource,
+            onUpdateNow = { chosenSource -> startUpdateDownload(update.withSelectedSource(chosenSource)) },
             onRemindLater = {},
             onSkipVersion = { updatesViewModel.skipUpdate(update) },
         )
@@ -614,8 +614,10 @@ class RomListActivity : AppCompatActivity() {
             publishedEpochMillis = update.updateDate.toEpochMilliseconds(),
             sourceReleaseUrl = update.sourceReleaseUrl,
             downloadUrl = update.downloadUri.toString(),
+            mirrorSources = update.mirrorSources,
+            defaultSource = com.storm3ds.emulator.github.UpdateDownloadSource.GITHUB,
             titleOverride = getString(R.string.nightly_update_available),
-            onUpdateNow = { startUpdateDownload(update) },
+            onUpdateNow = { chosenSource -> startUpdateDownload(update.withSelectedSource(chosenSource)) },
             onRemindLater = {},
             onSkipVersion = { updatesViewModel.skipUpdate(update) },
         )

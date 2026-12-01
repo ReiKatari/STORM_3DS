@@ -6,16 +6,18 @@ const val PREF_KEY_GITHUB_CHECK_FOR_UPDATES = "github_check_for_updates"
 const val PREF_KEY_GITHUB_UPDATE_CHANNEL = "github_update_channel"
 const val PREF_KEY_UPDATE_DOWNLOAD_SOURCE = "update_download_source"
 
-enum class UpdateDownloadSource(val preferenceValue: String, val displayName: String) {
-    AUTO("auto", "Auto"),
-    STORM_GAMES_WORLD("storm_games_world", "STORM GAMES WORLD"),
-    GITHUB("github", "GitHub");
+enum class UpdateDownloadSource(val preferenceValue: String) {
+    ASK("ask"),
+    GITHUB("github"),
+    STORM_GAMES_WORLD("storm_games_world");
 
     companion object {
         fun fromPreference(value: String?): UpdateDownloadSource {
-            return entries.firstOrNull {
-                it.preferenceValue.equals(value?.trim(), ignoreCase = true)
-            } ?: AUTO
+            return when (value?.trim()?.lowercase()) {
+                "github" -> GITHUB
+                "storm_games_world" -> STORM_GAMES_WORLD
+                else -> ASK
+            }
         }
     }
 }

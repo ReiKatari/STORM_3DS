@@ -20,6 +20,7 @@ import com.storm3ds.emulator.domain.model.DownloadProgress
 import com.storm3ds.emulator.domain.model.Version
 import com.storm3ds.emulator.domain.model.appupdate.AppUpdate
 import com.storm3ds.emulator.domain.model.appupdate.UpdateSourceOption
+import com.storm3ds.emulator.domain.repositories.UpdatesRepository
 import com.storm3ds.emulator.domain.services.UpdateInstallManager
 import com.storm3ds.emulator.github.GitHubReleaseCandidate
 import com.storm3ds.emulator.github.GitHubReleaseSelector
@@ -53,15 +54,39 @@ object ManualUpdateChecker {
     interface UpdateEntryPoint {
         fun updateInstallManager(): UpdateInstallManager
         fun markwon(): Markwon
+        fun updatesRepository(): UpdatesRepository
     }
 
-    private val fallbackScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+    private val backgroundScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var activeCheckJob: Job? = null
     private var activeDownloadJob: Job? = null
     private var activeUpdateDialog: Dialog? = null
     private var activeProgressDialog: Dialog? = null
-    private var sessionSkippedVersion: Version? = null
     private val progressFlow = MutableStateFlow<DownloadProgress?>(null)
+
+    private fun resolveUpdatesRepository(appContext: Context): UpdatesRepository? {
+        return runCatching {
+            EntryPointAccessors.fromApplication(appContext, UpdateEntryPoint::class.java).updatesRepository()
+        }.getOrNull()
+    }
+
+    private fun buildAppUpdate(
+        candidate: GitHubReleaseCandidate,
+        mirrorSources: Map<UpdateDownloadSource, UpdateSourceOption>,
+    ): AppUpdate {
+        return AppUpdate(
+            type = AppUpdate.Type.PRODUCTION,
+            id = candidate.asset.id,
+            downloadUri = Uri.parse(candidate.asset.url),
+            newVersion = candidate.version,
+            description = candidate.release.body,
+            binarySize = candidate.asset.size,
+            updateDate = candidate.publishedAt,
+            releaseTag = candidate.release.tagName,
+            sourceReleaseUrl = candidate.release.htmlUrl,
+            mirrorSources = mirrorSources,
+        )
+    }
 
     internal fun unwrapActivity(context: Context?): Activity? {
         var current: Context? = context
@@ -82,6 +107,12 @@ object ManualUpdateChecker {
         else -> null
     }
 
+    private fun resolveCurrentVersionStr(appContext: Context): String {
+        return (runCatching {
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
+        }.getOrNull() ?: BuildConfig.VERSION_NAME).removePrefix("v").removePrefix("V")
+    }
+
     fun checkNow(context: Context) {
         val appContext = context.applicationContext
         val defaultPrefs = PreferenceManager.getDefaultSharedPreferences(appContext)
@@ -90,6 +121,7 @@ object ManualUpdateChecker {
             .remove("github_updates_last_check")
             .apply()
 
+        resolveUpdatesRepository(appContext)?.clearSkippedVersion()
         runCatching {
             appContext.getSharedPreferences("preferences-github", Context.MODE_PRIVATE)
                 .edit()
@@ -101,18 +133,27 @@ object ManualUpdateChecker {
         Toast.makeText(appContext, R.string.v800_checking_updates, Toast.LENGTH_SHORT).show()
 
         val owner = findLifecycleOwner(context)
-        val launchScope = owner?.lifecycleScope ?: fallbackScope
+        val launchScope = owner?.lifecycleScope ?: backgroundScope
 
         activeCheckJob?.cancel()
         activeCheckJob = launchScope.launch {
             try {
-                val currentVersionStr = (runCatching {
-                    appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
-                }.getOrNull() ?: BuildConfig.VERSION_NAME).removePrefix("v").removePrefix("V")
-
+                val currentVersionStr = resolveCurrentVersionStr(appContext)
                 val fetchResult = StormUpdateMirrorClient.fetchReleasesWithStatus()
                 if (!fetchResult.anySourceSucceeded && fetchResult.releases.isEmpty()) {
-                    Toast.makeText(appContext, R.string.v800_update_error, Toast.LENGTH_SHORT).show()
+                    val activity = unwrapActivity(context)
+                    if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                        activeUpdateDialog?.dismiss()
+                        activeUpdateDialog = showStormUpdateInfoDialog(
+                            context = activity,
+                            title = appContext.getString(R.string.v800_update_error),
+                            message = appContext.getString(R.string.v800_update_error),
+                            isError = true,
+                            onRetry = { checkNow(activity) },
+                        )
+                    } else {
+                        Toast.makeText(appContext, R.string.v800_update_error, Toast.LENGTH_SHORT).show()
+                    }
                     return@launch
                 }
 
@@ -129,28 +170,21 @@ object ManualUpdateChecker {
                     appContext.resources.getBoolean(R.bool.adrenotools_enabled)
                 }.getOrDefault(true)
 
+                val preferredSource = UpdateDownloadSource.fromPreference(
+                    defaultPrefs.getString(PREF_KEY_UPDATE_DOWNLOAD_SOURCE, UpdateDownloadSource.ASK.preferenceValue)
+                )
+
                 val candidate = GitHubReleaseSelector.selectProduction(
                     releases = fetchResult.releases,
                     currentVersion = currentVersion,
                     channel = channel,
                     skippedVersion = null,
                     preferLegacyApk = preferLegacyApk,
+                    preferredSource = preferredSource,
                 )
 
                 if (candidate != null) {
-                    val preferredSource = UpdateDownloadSource.fromPreference(
-                        defaultPrefs.getString(
-                            PREF_KEY_UPDATE_DOWNLOAD_SOURCE,
-                            UpdateDownloadSource.AUTO.preferenceValue,
-                        ),
-                    )
-                    val sources = GitHubReleaseSelector.collectSourcesForVersion(
-                        releases = fetchResult.releases,
-                        targetVersion = candidate.version,
-                        preferLegacyApk = preferLegacyApk,
-                        preferredSource = preferredSource,
-                    )
-                    showStyledUpdateDialog(activity, owner, candidate, currentVersionStr, sources)
+                    showStyledUpdateDialog(activity, owner, candidate, currentVersionStr, preferredSource)
                 } else {
                     activeUpdateDialog?.dismiss()
                     activeUpdateDialog = showStormUpdateInfoDialog(
@@ -183,11 +217,20 @@ object ManualUpdateChecker {
         owner: LifecycleOwner?,
         candidate: GitHubReleaseCandidate,
         currentVersionStr: String,
-        sources: List<UpdateSourceOption>,
+        preferredSource: UpdateDownloadSource,
     ) {
         val remoteVersion = candidate.release.tagName.removePrefix("v").removePrefix("V")
         val rawBody = candidate.release.body.ifBlank { candidate.release.name }
-        val primary = sources.firstOrNull()
+        val options = candidate.mirrorSources.mapValues { (src, item) ->
+            UpdateSourceOption(
+                source = src,
+                id = item.asset.id,
+                downloadUri = Uri.parse(item.asset.url),
+                binarySize = item.asset.size,
+                sourceReleaseUrl = item.release.htmlUrl,
+                releaseTag = item.release.tagName,
+            )
+        }
 
         activeUpdateDialog?.dismiss()
         activeUpdateDialog = showStormUpdateAvailableDialog(
@@ -195,17 +238,28 @@ object ManualUpdateChecker {
             currentVersion = currentVersionStr,
             newVersion = remoteVersion,
             changelogMd = rawBody,
-            binarySizeBytes = primary?.binarySize ?: candidate.asset.size,
+            binarySizeBytes = candidate.asset.size,
             publishedEpochMillis = candidate.publishedAt.toEpochMilliseconds(),
-            sourceReleaseUrl = primary?.releaseUrl ?: candidate.release.htmlUrl,
-            downloadUrl = primary?.downloadUri?.toString() ?: candidate.asset.url,
-            availableSources = sources,
-            onUpdateNow = { startVerifiedUpdateDownload(activity, owner, candidate, primary) },
-            onSelectSourceUpdate = { chosen ->
-                startVerifiedUpdateDownload(activity, owner, candidate, chosen)
-            },
+            sourceReleaseUrl = candidate.release.htmlUrl,
+            downloadUrl = candidate.asset.url,
+            mirrorSources = options,
+            defaultSource = preferredSource,
+            onUpdateNow = { selectedSource -> startVerifiedUpdateDownload(activity, owner, candidate, options, selectedSource) },
             onRemindLater = {},
-            onSkipVersion = { sessionSkippedVersion = candidate.version },
+            onSkipVersion = {
+                val appContext = activity.applicationContext
+                val repo = resolveUpdatesRepository(appContext)
+                if (repo != null) {
+                    repo.skipUpdate(buildAppUpdate(candidate, options))
+                } else {
+                    runCatching {
+                        appContext.getSharedPreferences("preferences-github", Context.MODE_PRIVATE)
+                            .edit()
+                            .putString("github_updates_skip_version", candidate.version.toString())
+                            .apply()
+                    }
+                }
+            },
         )
     }
 
@@ -213,27 +267,14 @@ object ManualUpdateChecker {
         activity: Activity,
         owner: LifecycleOwner?,
         candidate: GitHubReleaseCandidate,
-        selectedSource: UpdateSourceOption? = null,
+        mirrorSources: Map<UpdateDownloadSource, UpdateSourceOption>,
+        selectedSource: UpdateDownloadSource,
     ) {
         if (activity.isFinishing || activity.isDestroyed) return
         if (activeDownloadJob?.isActive == true) return
         val appContext = activity.applicationContext
 
-        val effectiveUrl = selectedSource?.downloadUri ?: Uri.parse(candidate.asset.url)
-        val effectiveSize = selectedSource?.binarySize ?: candidate.asset.size
-        val effectivePageUrl = selectedSource?.releaseUrl ?: candidate.release.htmlUrl
-
-        val appUpdate = AppUpdate(
-            type = AppUpdate.Type.PRODUCTION,
-            id = candidate.asset.id,
-            downloadUri = effectiveUrl,
-            newVersion = candidate.version,
-            description = candidate.release.body,
-            binarySize = effectiveSize,
-            updateDate = candidate.publishedAt,
-            releaseTag = candidate.release.tagName,
-            sourceReleaseUrl = effectivePageUrl,
-        )
+        val appUpdate = buildAppUpdate(candidate, mirrorSources).withSelectedSource(selectedSource)
 
         val installManager = runCatching {
             EntryPointAccessors.fromApplication(appContext, UpdateEntryPoint::class.java).updateInstallManager()
@@ -241,7 +282,7 @@ object ManualUpdateChecker {
             GitHubUpdateInstallManager(appContext)
         }
 
-        progressFlow.value = DownloadProgress.DownloadUpdate(candidate.asset.size.coerceAtLeast(0L), 0L)
+        progressFlow.value = DownloadProgress.DownloadUpdate(appUpdate.binarySize.coerceAtLeast(0L), 0L)
         activeProgressDialog?.dismiss()
         activeProgressDialog = showStormUpdateProgressDialog(
             context = activity,
@@ -250,8 +291,8 @@ object ManualUpdateChecker {
             onMoveToBackground = { activeProgressDialog = null },
         )
 
-        val scope = owner?.lifecycleScope ?: fallbackScope
-        activeDownloadJob = scope.launch {
+        // Use application backgroundScope so leaving Settings after moving download to background does not cancel it
+        activeDownloadJob = backgroundScope.launch {
             try {
                 installManager.downloadAndInstallUpdate(appUpdate).collectLatest { progress ->
                     when (progress) {

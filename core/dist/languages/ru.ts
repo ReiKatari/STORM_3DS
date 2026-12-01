@@ -8268,8 +8268,20 @@ If you wish to clean up the files which were left in the old data location, you 
     <context>
         <name>UpdateDialog</name>
         <message>
+            <source>Update Available</source>
+            <translation>Доступно обновление</translation>
+        </message>
+        <message>
             <source>STORM 3DS Update Available</source>
             <translation>Доступно обновление STORM 3DS</translation>
+        </message>
+        <message>
+            <source>Current</source>
+            <translation>Текущая</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Новая</translation>
         </message>
         <message>
             <source>Installed Version</source>
@@ -8292,6 +8304,14 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Дата: %1</translation>
         </message>
         <message>
+            <source>What&apos;s new:</source>
+            <translation>Что нового:</translation>
+        </message>
+        <message>
+            <source>Download source</source>
+            <translation>Источник скачивания</translation>
+        </message>
+        <message>
             <source>Download Source:</source>
             <translation>Источник скачивания:</translation>
         </message>
@@ -8304,6 +8324,10 @@ If you wish to clean up the files which were left in the old data location, you 
             <translation>Версия STORM 3DS %1 готова к загрузке.</translation>
         </message>
         <message>
+            <source>Update Now</source>
+            <translation>Обновить сейчас</translation>
+        </message>
+        <message>
             <source>Download Update</source>
             <translation>Скачать обновление</translation>
         </message>
@@ -8314,6 +8338,14 @@ If you wish to clean up the files which were left in the old data location, you 
         <message>
             <source>Remind Later</source>
             <translation>Напомнить позже</translation>
+        </message>
+        <message>
+            <source>Skip Version</source>
+            <translation>Пропустить версию</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
         </message>
         <message>
             <source>Downloading %1...</source>

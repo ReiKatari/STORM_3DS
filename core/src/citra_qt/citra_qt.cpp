@@ -289,7 +289,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.14.3";
+    return "1.14.4";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -5034,7 +5034,21 @@ void GMainWindow::OnEmulatorUpdateAvailable() {
     }
 
     const std::string current_version = GetCurrentAppVersion();
+    QSettings update_prefs(QStringLiteral("STORM TEAM"), QStringLiteral("STORM 3DS"));
+    if (was_manual) {
+        update_prefs.remove(QStringLiteral("updates/skipped_version"));
+    }
+    const QString skipped_version =
+        update_prefs.value(QStringLiteral("updates/skipped_version")).toString().trimmed();
+    QString clean_remote = QString::fromStdString(release->version).trimmed();
+    if (clean_remote.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) {
+        clean_remote.remove(0, 1);
+    }
+
     if (IsRemoteVersionNewer(release->version, current_version)) {
+        if (!was_manual && !skipped_version.isEmpty() && skipped_version == clean_remote) {
+            return;
+        }
         UpdateDialog dialog(QString::fromStdString(current_version), *release, this);
         dialog.exec();
     } else if (was_manual) {

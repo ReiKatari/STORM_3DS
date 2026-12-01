@@ -1592,4 +1592,94 @@ class Storm3dsCoreTest {
         assertTrue("DefaultLayoutProvider must reserve leftRail and rightRail in landscape", "val leftRail =" in layoutTxt && "val rightRail =" in layoutTxt)
         assertTrue("DefaultLayoutProvider must separate coreBarY and shoulderY in portrait", "coreBarY" in layoutTxt && "desiredShoulderY" in layoutTxt)
     }
+
+    @Test
+    fun `default overlay layout enlarges controls symmetrically without overlaps or out of bounds`() {
+        val scale = 3f
+        val provider = com.storm3ds.emulator.impl.layout.DefaultLayoutProvider(scale)
+        val extraStripComponents = setOf(
+            LayoutComponent.BUTTON_QUICK_SAVE,
+            LayoutComponent.BUTTON_QUICK_LOAD,
+            LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
+            LayoutComponent.BUTTON_HINGE,
+            LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
+        )
+
+        fun rectsOverlap(a: com.storm3ds.emulator.domain.model.Rect, b: com.storm3ds.emulator.domain.model.Rect): Boolean {
+            return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+        }
+
+        fun assertLayoutClean(wDp: Int, hDp: Int, orientation: com.storm3ds.emulator.domain.model.ui.Orientation) {
+            val w = (wDp * scale).toInt()
+            val h = (hDp * scale).toInt()
+            val display = com.storm3ds.emulator.domain.model.layout.LayoutDisplay(
+                id = 0,
+                type = com.storm3ds.emulator.domain.model.layout.LayoutDisplay.Type.BUILT_IN,
+                width = w,
+                height = h,
+            )
+            val variant = com.storm3ds.emulator.domain.model.layout.UILayoutVariant(
+                uiSize = com.storm3ds.emulator.domain.model.Point(w, h),
+                uiInsets = com.storm3ds.emulator.domain.model.layout.Insets.Zero,
+                orientation = orientation,
+                folds = emptyList(),
+                displays = com.storm3ds.emulator.domain.model.layout.LayoutDisplayPair(display, null),
+            )
+            val screenLayout = provider.buildDefaultLayout(variant).mainScreenLayout
+            val components = screenLayout.components.orEmpty()
+            val map = components.associateBy { it.component }
+
+            val dpad = map.getValue(LayoutComponent.DPAD).rect
+            val buttons = map.getValue(LayoutComponent.BUTTONS).rect
+            assertEquals("DPAD and BUTTONS size must match in $orientation ${wDp}x$hDp", dpad.width, buttons.width)
+            assertEquals("DPAD and BUTTONS Y baseline must match in $orientation ${wDp}x$hDp", dpad.y, buttons.y)
+            assertTrue("DPAD must be enlarged >= 114dp", dpad.width >= (114 * scale).toInt())
+
+            val visibleControls = components.filter {
+                !it.component.isScreen() && it.component !in extraStripComponents
+            }
+            visibleControls.forEach { item ->
+                assertTrue("${item.component} X out of bounds in ${wDp}x$hDp", item.rect.x >= 0 && item.rect.x + item.rect.width <= w)
+                assertTrue("${item.component} Y out of bounds in ${wDp}x$hDp", item.rect.y >= 0 && item.rect.y + item.rect.height <= h)
+            }
+            for (i in visibleControls.indices) {
+                for (j in i + 1 until visibleControls.size) {
+                    val a = visibleControls[i]
+                    val b = visibleControls[j]
+                    assertFalse(
+                        "Overlap between ${a.component} (${a.rect}) and ${b.component} (${b.rect}) in $orientation ${wDp}x$hDp",
+                        rectsOverlap(a.rect, b.rect),
+                    )
+                }
+            }
+        }
+
+        assertLayoutClean(360, 780, com.storm3ds.emulator.domain.model.ui.Orientation.PORTRAIT)
+        assertLayoutClean(412, 915, com.storm3ds.emulator.domain.model.ui.Orientation.PORTRAIT)
+        assertLayoutClean(740, 340, com.storm3ds.emulator.domain.model.ui.Orientation.LANDSCAPE)
+        assertLayoutClean(915, 412, com.storm3ds.emulator.domain.model.ui.Orientation.LANDSCAPE)
+    }
+
+    @Test
+    fun `updater source preference migration and alt host mirror detection match STORM DS`() {
+        assertEquals(
+            com.storm3ds.emulator.github.UpdateDownloadSource.ASK,
+            com.storm3ds.emulator.github.UpdateDownloadSource.fromPreference("auto"),
+        )
+        assertEquals(
+            com.storm3ds.emulator.github.UpdateDownloadSource.ASK,
+            com.storm3ds.emulator.github.UpdateDownloadSource.fromPreference(null),
+        )
+        assertEquals(
+            com.storm3ds.emulator.github.UpdateDownloadSource.STORM_GAMES_WORLD,
+            com.storm3ds.emulator.github.UpdateDownloadSource.fromPreference("storm_games_world"),
+        )
+        assertEquals(
+            "STORM GAMES WORLD",
+            com.storm3ds.emulator.ui.updates.detectMirrorLabel(
+                "https://storm-games.world/programs?repo=STORM_3DS&tag=1.14.4",
+                "https://storm-games.world/uploads/programs/storm_3ds/STORM_3DS_1.14.4.apk",
+            ),
+        )
+    }
 }

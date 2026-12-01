@@ -199,11 +199,23 @@ class SettingsSearchIndex(private val context: Context) {
         if (q.isEmpty()) return emptyList()
 
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        val renderer = (prefs.getString("video_renderer", "opengl") ?: "opengl").lowercase(Locale.ROOT)
+        val renderer = (prefs.getString("video_renderer", "vulkan") ?: "vulkan").lowercase(Locale.ROOT)
         val isSoftware = renderer == "software"
         val isVulkan = renderer == "vulkan"
         val fsrMode = prefs.getString("video_fsr_mode", "0") ?: "0"
         val hiddenKeys = HashSet<String>().apply {
+            if (!com.storm3ds.emulator.impl.AdrenoVulkanDriverSupport.isSupported(context) || !isVulkan) {
+                add("video_vulkan_driver_manager")
+                add("video_vulkan_driver_mode")
+                add("video_vulkan_driver_import")
+                add("video_vulkan_driver_remove")
+            }
+            if (!isVulkan || !com.storm3ds.emulator.impl.AdrenoVulkanDriverSupport.supportsFreedreno(context)) {
+                add("video_freedreno_settings")
+                add("video_freedreno_fd_dev_features")
+                add("video_freedreno_tu_debug")
+                add("video_freedreno_fd_mesa_debug")
+            }
             if (isSoftware) {
                 add("video_fsr_mode")
                 add("video_fsr_quality_preset")

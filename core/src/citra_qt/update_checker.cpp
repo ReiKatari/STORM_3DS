@@ -24,7 +24,7 @@ namespace {
 
 #ifdef _WIN32
 std::optional<std::string> WinHttpGet(const std::wstring& host, const std::wstring& path) {
-    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Updater/1.14.3", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Updater/1.14.4", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return {};
@@ -130,6 +130,16 @@ std::string CleanVersionTag(std::string tag) {
     return tag;
 }
 
+std::string TrimCopy(std::string s) {
+    while (!s.empty() && std::isspace(static_cast<unsigned char>(s.front()))) {
+        s.erase(s.begin());
+    }
+    while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) {
+        s.pop_back();
+    }
+    return s;
+}
+
 std::string JsonString(const nlohmann::json& obj, const char* key) {
     if (obj.is_object() && obj.contains(key) && obj[key].is_string()) {
         return obj[key].get<std::string>();
@@ -158,14 +168,59 @@ std::string ToLowerAscii(std::string s) {
     return s;
 }
 
+std::string NormalizeSgwDownloadUrl(const std::string& raw_dl, const std::string& file_name,
+                                    const std::string& base_host) {
+    const std::string download_prefix = base_host + "/uploads/programs/storm_3ds/";
+    const std::string trimmed = TrimCopy(raw_dl);
+    if (trimmed.empty()) {
+        return file_name.empty() ? std::string{} : (download_prefix + file_name);
+    }
+    const std::string low = ToLowerAscii(trimmed);
+    if (low.rfind("http://", 0) == 0 || low.rfind("https://", 0) == 0) {
+        const std::size_t scheme_sep = trimmed.find("://");
+        const std::string after_scheme = trimmed.substr(scheme_sep + 3);
+        const std::size_t slash_pos = after_scheme.find('/');
+        const std::string authority =
+            ToLowerAscii(slash_pos == std::string::npos ? after_scheme : after_scheme.substr(0, slash_pos));
+        const std::size_t colon_pos = authority.find(':');
+        const std::string hostname = colon_pos == std::string::npos ? authority : authority.substr(0, colon_pos);
+        if (hostname == "0.0.0.0" || hostname == "127.0.0.1" || hostname == "localhost") {
+            const std::string path =
+                slash_pos == std::string::npos ? std::string("/") : after_scheme.substr(slash_pos);
+            if (ToLowerAscii(path).rfind("/uploads/programs/", 0) == 0) {
+                return base_host + path;
+            }
+            return file_name.empty() ? std::string{} : (download_prefix + file_name);
+        }
+        return trimmed;
+    }
+    if (trimmed.front() == '/') {
+        return base_host + trimmed;
+    }
+    if (trimmed.find('/') == std::string::npos) {
+        return download_prefix + trimmed;
+    }
+    return base_host + "/" + trimmed;
+}
+
 bool IsWindowsSetupAsset(const std::string& name) {
     const std::string low = ToLowerAscii(name);
+    if (low.find("android") != std::string::npos || low.find("linux") != std::string::npos ||
+        low.find("mac") != std::string::npos || low.find("darwin") != std::string::npos ||
+        low.find("arm64") != std::string::npos) {
+        return false;
+    }
     return low.ends_with("_setup.exe") ||
            (low.ends_with(".exe") && low.find("setup") != std::string::npos);
 }
 
 bool IsWindowsZipAsset(const std::string& name) {
     const std::string low = ToLowerAscii(name);
+    if (low.find("android") != std::string::npos || low.find("linux") != std::string::npos ||
+        low.find("mac") != std::string::npos || low.find("darwin") != std::string::npos ||
+        low.find("arm64") != std::string::npos) {
+        return false;
+    }
     if (low.ends_with(".zip") && low.find("windows") != std::string::npos) {
         return true;
     }
@@ -214,7 +269,7 @@ void SelectBestWindowsAsset(const nlohmann::json& assets, UpdateChecker::Release
         if (!is_setup && !is_zip) {
             continue;
         }
-        const std::string dl = extract_url(asset);
+        const std::string dl = extract_url(asset, aname);
         const std::uint64_t sz = JsonUInt64(asset, "size");
         const bool is_preferred = (prefer_zip && is_zip) || (!prefer_zip && is_setup);
         if (is_preferred) {
@@ -268,10 +323,12 @@ std::optional<UpdateChecker::ReleaseInfo> ParseGitHubRelease(const nlohmann::jso
     info.source_name = "GitHub";
 
     if (item.contains("assets")) {
-        SelectBestWindowsAsset(item["assets"], info, [](const nlohmann::json& asset) {
-            return JsonString(asset, "browser_download_url");
-        });
+        SelectBestWindowsAsset(
+            item["assets"], info, [](const nlohmann::json& asset, const std::string&) {
+                return JsonString(asset, "browser_download_url");
+            });
     }
+    info.github_asset_name = info.asset_name;
     info.github_download_url = info.download_url;
     info.github_release_url = info.release_url;
     info.github_asset_size = info.asset_size;
@@ -318,37 +375,57 @@ std::optional<UpdateChecker::ReleaseInfo> ParseSgwRelease(const nlohmann::json& 
     info.release_url = base_host + "/programs?repo=STORM_3DS&tag=" + ver;
     info.source_name = "STORM GAMES WORLD";
 
-    if (rel.contains("assets")) {
-        SelectBestWindowsAsset(rel["assets"], info, [&base_host](const nlohmann::json& asset) {
-            std::string dl = JsonString(asset, "downloadUrl");
-            if (!dl.empty() && dl.rfind("http", 0) != 0) {
-                if (dl[0] != '/') {
-                    dl = "/" + dl;
-                }
-                dl = base_host + dl;
-            }
-            return dl;
-        });
+    if (rel.contains("assets") && rel["assets"].is_array() && !rel["assets"].empty()) {
+        SelectBestWindowsAsset(
+            rel["assets"], info,
+            [&base_host](const nlohmann::json& asset, const std::string& aname) {
+                return NormalizeSgwDownloadUrl(JsonString(asset, "downloadUrl"), aname, base_host);
+            });
     }
+    if (info.download_url.empty()) {
+        const std::string fallback_name = IsPortableWindowsInstall()
+                                              ? ("STORM_3DS_" + ver + "_Windows_x64.zip")
+                                              : ("STORM_3DS_" + ver + "_Setup.exe");
+        info.asset_name = fallback_name;
+        info.download_url = NormalizeSgwDownloadUrl("", fallback_name, base_host);
+    }
+    info.sgw_asset_name = info.asset_name;
     info.sgw_download_url = info.download_url;
     info.sgw_release_url = info.release_url;
     info.sgw_asset_size = info.asset_size;
     return info;
 }
 
-std::tuple<int, int, int> ParseReleaseSemVer(const std::string& ver) {
+std::tuple<int, int, int, int, int, int> ParseReleaseSemVer(const std::string& ver) {
     int major = 0;
     int minor = 0;
     int patch = 0;
+    int stage_rank = 3; // 0=alpha, 1=beta, 2=rc, 3=final
+    int qualifier_num = 0;
+    int fix_num = 0;
     const std::string clean = CleanVersionTag(ver);
     for (std::size_t i = 0; i < clean.size(); ++i) {
         if (std::isdigit(static_cast<unsigned char>(clean[i]))) {
             if (std::sscanf(clean.c_str() + i, "%d.%d.%d", &major, &minor, &patch) >= 2) {
-                return {major, minor, patch};
+                const std::string low = ToLowerAscii(clean.substr(i));
+                if (const auto p = low.find("alpha"); p != std::string::npos) {
+                    stage_rank = 0;
+                    std::sscanf(low.c_str() + p + 5, "%d", &qualifier_num);
+                } else if (const auto p2 = low.find("beta"); p2 != std::string::npos) {
+                    stage_rank = 1;
+                    std::sscanf(low.c_str() + p2 + 4, "%d", &qualifier_num);
+                } else if (const auto p3 = low.find("rc"); p3 != std::string::npos) {
+                    stage_rank = 2;
+                    std::sscanf(low.c_str() + p3 + 2, "%d", &qualifier_num);
+                }
+                if (const auto pf = low.find("fix"); pf != std::string::npos) {
+                    std::sscanf(low.c_str() + pf + 3, "%d", &fix_num);
+                }
+                return {major, minor, patch, stage_rank, qualifier_num, fix_num};
             }
         }
     }
-    return {0, 0, 0};
+    return {0, 0, 0, 3, 0, 0};
 }
 
 bool IsBetterCandidate(const UpdateChecker::ReleaseInfo& candidate,
@@ -463,9 +540,11 @@ std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(
     // Both sources have the same latest version: merge URLs and pick preferred primary source
     const bool prefer_github = (preferred_source == "github");
     UpdateChecker::ReleaseInfo merged = prefer_github ? *gh_best : *sgw_best;
+    merged.github_asset_name = gh_best->github_asset_name;
     merged.github_download_url = gh_best->github_download_url;
     merged.github_release_url = gh_best->github_release_url;
     merged.github_asset_size = gh_best->github_asset_size;
+    merged.sgw_asset_name = sgw_best->sgw_asset_name;
     merged.sgw_download_url = sgw_best->sgw_download_url;
     merged.sgw_release_url = sgw_best->sgw_release_url;
     merged.sgw_asset_size = sgw_best->sgw_asset_size;
@@ -477,6 +556,7 @@ std::optional<UpdateChecker::ReleaseInfo> UpdateChecker::GetLatestRelease(
         merged.download_url = fallback.download_url;
         merged.release_url = fallback.release_url;
         merged.source_name = fallback.source_name;
+        merged.asset_name = fallback.asset_name;
         merged.asset_size = fallback.asset_size;
     }
     return merged;

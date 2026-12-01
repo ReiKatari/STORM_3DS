@@ -7,10 +7,11 @@ import kotlin.time.Instant
 
 data class UpdateSourceOption(
     val source: UpdateDownloadSource,
-    val label: String,
+    val id: Long,
     val downloadUri: Uri,
-    val releaseUrl: String,
     val binarySize: Long,
+    val sourceReleaseUrl: String,
+    val releaseTag: String,
 )
 
 data class AppUpdate(
@@ -23,8 +24,19 @@ data class AppUpdate(
     val updateDate: Instant,
     val releaseTag: String,
     val sourceReleaseUrl: String,
-    val availableSources: List<UpdateSourceOption> = emptyList(),
+    val mirrorSources: Map<UpdateDownloadSource, UpdateSourceOption> = emptyMap(),
 ) {
+
+    fun withSelectedSource(source: UpdateDownloadSource): AppUpdate {
+        val option = mirrorSources[source] ?: return this
+        return copy(
+            id = option.id,
+            downloadUri = option.downloadUri,
+            binarySize = option.binarySize,
+            sourceReleaseUrl = option.sourceReleaseUrl,
+            releaseTag = option.releaseTag,
+        )
+    }
 
     enum class Type {
         PRODUCTION,

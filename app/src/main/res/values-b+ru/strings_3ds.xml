@@ -551,4 +551,9 @@ SDMC: %7$s</string>
     <string name="sgw_library_updates_banner">Найдены обновления или русификации игр на сайте: %1$d</string>
     <string name="sgw_library_updates_open">Открыть</string>
     <string name="sgw_rom_update_badge">Обновление</string>
+    <string name="update_download_source_ask">Спрашивать каждый раз</string>
+    <string name="update_download_source_github">GitHub</string>
+    <string name="update_download_source_sgw">STORM GAMES WORLD</string>
+    <string name="update_download_source_picker_label">Источник скачивания</string>
+    <string name="video_fsr_sharpness_summary">Интенсивность резкости: %1$d%%</string>
 </resources>

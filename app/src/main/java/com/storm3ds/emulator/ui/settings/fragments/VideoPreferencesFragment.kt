@@ -2762,6 +2762,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             if (fsrQualityPref != null) {
                 updateListPreferenceSummary(fsrQualityPref)
             }
+            if (fsrSharpnessPref != null) {
+                fsrSharpnessPref.summary = getString(R.string.video_fsr_sharpness_summary, fsrSharpnessPref.value)
+            }
         }
 
         fsrModePref?.let { pref ->
@@ -2800,6 +2803,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 if (v != "4") {
                     val targetSharp = presetSharpnessValue(v)
                     fsrSharpnessPref?.value = targetSharp
+                    fsrSharpnessPref?.summary = getString(R.string.video_fsr_sharpness_summary, targetSharp)
                     preferenceManager.sharedPreferences?.edit()?.putInt("video_fsr_sharpness", targetSharp)?.apply()
                 }
                 pushFsrSettingsToNative()
@@ -2810,6 +2814,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         fsrSharpnessPref?.setOnPreferenceChangeListener { _, newValue ->
             val v = (newValue as? Int ?: 50).coerceIn(0, 100)
             fsrSharpnessPref.value = v
+            fsrSharpnessPref.summary = getString(R.string.video_fsr_sharpness_summary, v)
             preferenceManager.sharedPreferences?.edit()?.putInt("video_fsr_sharpness", v)?.apply()
             fsrQualityPref?.let { qPref ->
                 if (qPref.value != "4") {

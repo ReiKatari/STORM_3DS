@@ -39,8 +39,8 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
         findPreference<androidx.preference.ListPreference>("update_download_source")?.let { sourcePref ->
-            if (sourcePref.value.isNullOrBlank()) {
-                sourcePref.value = "auto"
+            if (sourcePref.value.isNullOrBlank() || sourcePref.value == "auto") {
+                sourcePref.value = com.storm3ds.emulator.github.UpdateDownloadSource.ASK.preferenceValue
             }
         }
 

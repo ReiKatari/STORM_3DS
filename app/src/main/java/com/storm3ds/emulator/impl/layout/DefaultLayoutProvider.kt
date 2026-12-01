@@ -26,15 +26,22 @@ import kotlin.math.max
 import kotlin.math.min
 
 class DefaultLayoutProvider(
-    private val context: Context,
-    private val screenUnitsConverter: ScreenUnitsConverter,
+    private val context: Context?,
+    private val screenUnitsConverter: ScreenUnitsConverter?,
+    private val dpOverride: ((Float) -> Int)? = null,
 ) {
+    constructor(context: Context, screenUnitsConverter: ScreenUnitsConverter) : this(context, screenUnitsConverter, null)
 
-    private fun dp(value: Float): Int = screenUnitsConverter.dpToPixels(value).toInt()
+    internal constructor(dpScale: Float) : this(null, null, { (it * dpScale).toInt() })
 
-    private fun isConsoleSkinEnabled(): Boolean = runCatching {
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean("video_console_skin_enabled", false)
-    }.getOrDefault(false)
+    private fun dp(value: Float): Int = dpOverride?.invoke(value) ?: screenUnitsConverter!!.dpToPixels(value).toInt()
+
+    private fun isConsoleSkinEnabled(): Boolean {
+        val ctx = context ?: return false
+        return runCatching {
+            PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean("video_console_skin_enabled", false)
+        }.getOrDefault(false)
+    }
 
     private fun effectiveInsets(insets: Insets): Insets {
         val minBottom = dp(4f)
@@ -67,7 +74,7 @@ class DefaultLayoutProvider(
     }
 
     /**
-     * Builds ergonomic New 3DS portrait controls below [deckTopY] down to [bottomAnchor].
+     * Builds enlarged, symmetrically aligned New 3DS portrait controls below [deckTopY] down to [bottomAnchor].
      */
     private fun buildPortraitControls(
         width: Int,
@@ -80,43 +87,41 @@ class DefaultLayoutProvider(
         val availableHeight = (bottomAnchor - deckTopY).coerceAtLeast(dp(200f))
         val availableWidth = (width - safeLeft - safeRight).coerceAtLeast(dp(300f))
         val narrow = availableWidth < dp(380f)
-        val compact = availableHeight < dp(290f)
+        val compact = availableHeight < dp(330f)
 
-        val dpadSize = dp(if (narrow || compact) 106f else 114f)
-        val circlePadSize = dp(if (compact) 88f else 98f)
-        val faceButtonsSize = dp(if (narrow || compact) 114f else 122f)
-        val cStickSize = dp(if (compact) 48f else 54f)
+        val dpadSize = dp(if (narrow || compact) 120f else 132f)
+        val faceButtonsSize = dpadSize
+        val circlePadSize = dp(if (compact) 96f else 108f)
+        val cStickSize = dp(if (compact) 54f else 62f)
 
-        val lrWidth = dp(if (narrow) 48f else 54f)
-        val lrHeight = dp(32f)
-        val zlWidth = dp(if (narrow) 40f else 44f)
-        val zlHeight = dp(28f)
+        val lrWidth = dp(if (narrow) 54f else 62f)
+        val lrHeight = dp(38f)
+        val zlWidth = dp(if (narrow) 44f else 50f)
+        val zlHeight = dp(34f)
 
-        val selectStartWidth = dp(if (narrow) 44f else 48f)
-        val selectStartHeight = dp(32f)
-        val homeW = dp(38f)
-        val homeH = dp(30f)
-        val utilSize = dp(if (narrow || compact) 30f else 32f)
-        val utilGap = dp(if (narrow) 4f else 5f)
+        val selectStartWidth = dp(if (narrow) 46f else 54f)
+        val selectStartHeight = dp(34f)
+        val homeW = dp(if (narrow) 44f else 48f)
+        val homeH = dp(32f)
+        val utilSize = dp(if (narrow || compact) 34f else 38f)
+        val utilGap = dp(if (narrow) 5f else 6f)
         val centerX = safeLeft + availableWidth / 2
 
         val controls = mutableListOf<PositionedLayoutComponent>()
 
-        // 1. Bottom tier flush to bottomAnchor (STORM DS style): DPAD, ABXY, SELECT, START, HOME
+        // 1. Bottom tier flush to bottomAnchor: symmetric DPAD & ABXY, SELECT / START + HOME centered
         val dpadY = bottomAnchor - dpadSize
         val faceButtonsY = bottomAnchor - faceButtonsSize
         val selectStartY = bottomAnchor - selectStartHeight
         val startStopGap = dp(6f)
-        val homeY = selectStartY - homeH - dp(6f)
+        val homeY = selectStartY - homeH - dp(8f)
 
         // 2. Sticks cleanly above D-Pad / ABXY
         val baseCirclePadY = dpadY - circlePadSize - dp(6f)
-        val baseCStickY = faceButtonsY - cStickSize - dp(8f)
-        val sticksTopY = min(baseCirclePadY, baseCStickY)
 
-        // 3. Dedicated L/ZL and ZR/R shoulder row cleanly below hotkeys & above sticks (no hotkey overlap)
+        // 3. Utility strips and L/ZL + ZR/R shoulder row above sticks
         val minSkinY = deckTopY + (if (skinEnabled) dp(30f) else dp(8f))
-        val desiredShoulderY = sticksTopY - lrHeight - dp(8f)
+        val desiredShoulderY = baseCirclePadY - lrHeight - dp(8f)
         val desiredExtraBarY = desiredShoulderY - utilSize - dp(6f)
         val desiredCoreBarY = desiredExtraBarY - utilSize - dp(5f)
 
@@ -141,7 +146,7 @@ class DefaultLayoutProvider(
         )
         controls += centeredStrip(centerX, extraBarY, utilSize, utilGap, extraStrip)
 
-        val triggerGap = dp(4f)
+        val triggerGap = dp(6f)
         controls += PositionedLayoutComponent(Rect(safeLeft, shoulderY, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
         controls += PositionedLayoutComponent(Rect(safeLeft + lrWidth + triggerGap, shoulderY + (lrHeight - zlHeight) / 2, zlWidth, zlHeight), LayoutComponent.BUTTON_ZL)
 
@@ -150,14 +155,16 @@ class DefaultLayoutProvider(
         controls += PositionedLayoutComponent(Rect(rightRLeft - triggerGap - zlWidth, shoulderY + (lrHeight - zlHeight) / 2, zlWidth, zlHeight), LayoutComponent.BUTTON_ZR)
 
         val minStickY = shoulderY + lrHeight + dp(4f)
-        val circlePadY = baseCirclePadY.coerceAtLeast(minStickY).coerceAtMost(dpadY - dp(4f))
+        val maxCirclePadY = (dpadY - circlePadSize - dp(4f)).coerceAtLeast(minStickY)
+        val circlePadY = baseCirclePadY.coerceIn(minStickY, maxCirclePadY)
         val circlePadX = safeLeft + (dpadSize - circlePadSize) / 2
         controls += PositionedLayoutComponent(Rect(circlePadX, circlePadY, circlePadSize, circlePadSize), LayoutComponent.CIRCLE_PAD)
         controls += PositionedLayoutComponent(Rect(safeLeft, dpadY, dpadSize, dpadSize), LayoutComponent.DPAD)
 
         val faceButtonsX = width - safeRight - faceButtonsSize
-        val cStickX = (faceButtonsX - cStickSize / 2 - dp(4f)).coerceAtLeast(centerX + dp(18f))
-        val cStickY = baseCStickY.coerceAtLeast(minStickY).coerceAtMost(faceButtonsY - dp(4f))
+        val cStickX = faceButtonsX + (faceButtonsSize - cStickSize) / 2
+        val maxCStickY = (faceButtonsY - cStickSize - dp(4f)).coerceAtLeast(minStickY)
+        val cStickY = (circlePadY + (circlePadSize - cStickSize) / 2).coerceIn(minStickY, maxCStickY)
         controls += PositionedLayoutComponent(Rect(cStickX, cStickY, cStickSize, cStickSize), LayoutComponent.C_STICK)
         controls += PositionedLayoutComponent(Rect(faceButtonsX, faceButtonsY, faceButtonsSize, faceButtonsSize), LayoutComponent.BUTTONS)
 
@@ -178,7 +185,7 @@ class DefaultLayoutProvider(
     }
 
     /**
-     * Builds ergonomic Switch/Backbone-style side-rail landscape controls within [safeInsets].
+     * Builds enlarged, symmetrically aligned side-rail landscape controls within [safeInsets].
      */
     private fun buildLandscapeControls(
         width: Int,
@@ -194,22 +201,22 @@ class DefaultLayoutProvider(
         val bottomAnchor = height - safeBottom
 
         val compactHeight = (bottomAnchor - safeTop) < dp(350f)
-        val dpadSize = dp(if (compactHeight) 100f else 108f)
-        val circlePadSize = dp(if (compactHeight) 86f else 94f)
-        val faceButtonsSize = dp(if (compactHeight) 108f else 116f)
-        val cStickSize = dp(if (compactHeight) 46f else 52f)
+        val dpadSize = dp(if (compactHeight) 114f else 126f)
+        val faceButtonsSize = dpadSize
+        val circlePadSize = dp(if (compactHeight) 94f else 104f)
+        val cStickSize = dp(if (compactHeight) 52f else 58f)
 
-        val lrWidth = dp(54f)
-        val lrHeight = dp(34f)
-        val zlWidth = dp(42f)
-        val zlHeight = dp(30f)
-        val utilSize = dp(30f)
-        val utilGap = dp(5f)
-        val trigGap = dp(4f)
+        val lrWidth = dp(60f)
+        val lrHeight = dp(38f)
+        val zlWidth = dp(48f)
+        val zlHeight = dp(34f)
+        val utilSize = dp(36f)
+        val utilGap = dp(6f)
+        val trigGap = dp(6f)
 
         val controls = mutableListOf<PositionedLayoutComponent>()
 
-        // Upper shoulder triggers: L + ZL fit inside left rail (98dp), ZR + R fit inside right rail (98dp)
+        // Upper shoulder triggers: symmetric L + ZL (114dp) on left rail, ZR + R (114dp) on right rail
         controls += PositionedLayoutComponent(Rect(safeLeft, safeTop, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
         controls += PositionedLayoutComponent(Rect(safeLeft + lrWidth + trigGap, safeTop + (lrHeight - zlHeight) / 2, zlWidth, zlHeight), LayoutComponent.BUTTON_ZL)
 
@@ -217,14 +224,15 @@ class DefaultLayoutProvider(
         controls += PositionedLayoutComponent(Rect(rLeft, safeTop, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
         controls += PositionedLayoutComponent(Rect(rLeft - trigGap - zlWidth, safeTop + (lrHeight - zlHeight) / 2, zlWidth, zlHeight), LayoutComponent.BUTTON_ZR)
 
-        // Compact top utility bar within topReserve (38dp), secondary strip tucked below when toggled on
+        // Top utility bar vertically centered with L/R triggers; secondary strip tucked cleanly below
+        val coreBarTopY = safeTop + ((lrHeight - utilSize) / 2).coerceAtLeast(0)
         val coreStrip = listOf(
             LayoutComponent.BUTTON_PAUSE,
             LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
             LayoutComponent.BUTTON_SWAP_SCREENS,
             LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
         )
-        controls += centeredStrip(centerX, safeTop, utilSize, utilGap, coreStrip)
+        controls += centeredStrip(centerX, coreBarTopY, utilSize, utilGap, coreStrip)
 
         val extraStrip = listOf(
             LayoutComponent.BUTTON_QUICK_SAVE,
@@ -233,39 +241,44 @@ class DefaultLayoutProvider(
             LayoutComponent.BUTTON_HINGE,
             LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
         )
-        controls += centeredStrip(centerX, safeTop + utilSize + dp(4f), utilSize, utilGap, extraStrip)
+        controls += centeredStrip(centerX, safeTop + lrHeight + dp(6f), utilSize, utilGap, extraStrip)
 
-        // Left grip rail: Circle Pad above D-Pad (stays inside leftRail = 114dp)
+        // Left grip rail: Circle Pad centered directly above D-Pad
+        val minStickY = safeTop + lrHeight + dp(6f)
         val dpadY = bottomAnchor - dpadSize
-        val circlePadY = (dpadY - circlePadSize - dp(8f)).coerceAtLeast(safeTop + lrHeight + dp(6f))
+        val maxCirclePadY = (dpadY - circlePadSize - dp(8f)).coerceAtLeast(minStickY)
+        val circlePadY = (dpadY - circlePadSize - dp(8f)).coerceIn(minStickY, maxCirclePadY)
         val circlePadX = safeLeft + (dpadSize - circlePadSize) / 2
         controls += PositionedLayoutComponent(Rect(circlePadX, circlePadY, circlePadSize, circlePadSize), LayoutComponent.CIRCLE_PAD)
         controls += PositionedLayoutComponent(Rect(safeLeft, dpadY, dpadSize, dpadSize), LayoutComponent.DPAD)
 
-        // Right grip rail: ABXY + C-Stick kept inside rightRail (122dp) so gameplay screen stays uncovered
+        // Right grip rail: C-Stick centered directly above ABXY and aligned to Circle Pad vertical center
         val faceButtonsX = width - safeRight - faceButtonsSize
         val faceButtonsY = bottomAnchor - faceButtonsSize
-        val rightRailMinX = width - safeRight - dp(122f)
-        val cStickX = (faceButtonsX - cStickSize / 3).coerceAtLeast(rightRailMinX)
-        val cStickY = (faceButtonsY - cStickSize - dp(8f)).coerceAtLeast(safeTop + lrHeight + dp(6f))
+        val cStickX = faceButtonsX + (faceButtonsSize - cStickSize) / 2
+        val maxCStickY = (faceButtonsY - cStickSize - dp(6f)).coerceAtLeast(minStickY)
+        val cStickY = (circlePadY + (circlePadSize - cStickSize) / 2).coerceIn(minStickY, maxCStickY)
         controls += PositionedLayoutComponent(Rect(cStickX, cStickY, cStickSize, cStickSize), LayoutComponent.C_STICK)
         controls += PositionedLayoutComponent(Rect(faceButtonsX, faceButtonsY, faceButtonsSize, faceButtonsSize), LayoutComponent.BUTTONS)
 
-        // Bottom row: SELECT - HOME - START (placed under bottom screen pocket in uneven landscape when provided)
-        val selectStartWidth = dp(46f)
-        val selectStartHeight = dp(30f)
-        val homeSize = dp(32f)
-        val bottomGap = dp(6f)
+        // Bottom row: SELECT - HOME - START vertically aligned inside [..bottomAnchor]
+        val selectStartWidth = dp(54f)
+        val selectStartHeight = dp(34f)
+        val homeSize = dp(36f)
+        val bottomGap = dp(8f)
         val bottomGroupWidth = selectStartWidth * 2 + homeSize + bottomGap * 2
         val targetBottomCenterX = (bottomSystemCenterX ?: centerX).coerceIn(
             safeLeft + bottomGroupWidth / 2,
             width - safeRight - bottomGroupWidth / 2,
         )
         val bottomStartX = targetBottomCenterX - bottomGroupWidth / 2
-        val bottomRowY = bottomAnchor - selectStartHeight
-        controls += PositionedLayoutComponent(Rect(bottomStartX, bottomRowY, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_SELECT)
-        controls += PositionedLayoutComponent(Rect(bottomStartX + selectStartWidth + bottomGap, bottomRowY, homeSize, homeSize), LayoutComponent.BUTTON_HOME)
-        controls += PositionedLayoutComponent(Rect(bottomStartX + selectStartWidth + homeSize + bottomGap * 2, bottomRowY, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_START)
+        val bottomRowHeight = max(selectStartHeight, homeSize)
+        val bottomRowCenterY = bottomAnchor - bottomRowHeight / 2
+        val selectStartY = bottomRowCenterY - selectStartHeight / 2
+        val homeY = bottomRowCenterY - homeSize / 2
+        controls += PositionedLayoutComponent(Rect(bottomStartX, selectStartY, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_SELECT)
+        controls += PositionedLayoutComponent(Rect(bottomStartX + selectStartWidth + bottomGap, homeY, homeSize, homeSize), LayoutComponent.BUTTON_HOME)
+        controls += PositionedLayoutComponent(Rect(bottomStartX + selectStartWidth + homeSize + bottomGap * 2, selectStartY, selectStartWidth, selectStartHeight), LayoutComponent.BUTTON_START)
 
         return controls
     }
@@ -363,7 +376,7 @@ class DefaultLayoutProvider(
         val skinHingeGap = if (skinEnabled && singleScreenComponent == null) dp(20f) else 0
 
         // Reserve ergonomic lower deck height + 3D skin hinge/pill-bar clearance
-        val minDeckHeight = dp(if (skinEnabled) 356f else 334f)
+        val minDeckHeight = dp(if (skinEnabled) 392f else 376f)
         val minScreensTotalHeight = (safeHeight * 0.44f).toInt()
         val maxScreenBudget = (safeHeight - minDeckHeight - skinHingeGap).coerceAtLeast(minScreensTotalHeight)
 
@@ -439,14 +452,14 @@ class DefaultLayoutProvider(
         val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(240)
         val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(180)
 
-        // Dedicated side grip rails (114dp left / 122dp right) so screens stay cleanly inside middle window
-        val leftRail = if (safeWidth >= dp(480f)) dp(114f) else 0
-        val rightRail = if (safeWidth >= dp(480f)) dp(122f) else 0
+        // Symmetric side grip rails (130dp left / 130dp right) so screens stay centered & unobstructed
+        val leftRail = if (safeWidth >= dp(480f)) dp(130f) else 0
+        val rightRail = if (safeWidth >= dp(480f)) dp(130f) else 0
         val railWidth = leftRail
         val centerAreaWidth = (safeWidth - leftRail - rightRail).coerceAtLeast(dp(240f))
-        val topBarReserve = dp(38f)
-        val bottomBarReserve = dp(38f)
-        val centerAreaHeight = (safeHeight - topBarReserve - bottomBarReserve).coerceAtLeast((safeHeight * 0.68f).toInt())
+        val topBarReserve = dp(42f)
+        val bottomBarReserve = dp(42f)
+        val centerAreaHeight = (safeHeight - topBarReserve - bottomBarReserve).coerceAtLeast((safeHeight * 0.66f).toInt())
         val centerAreaTop = safeTop + topBarReserve
 
         val screenComponents = if (singleScreenComponent == null) {
@@ -590,11 +603,12 @@ class DefaultLayoutProvider(
     }
 
     private fun getDisplaySafeInsets(display: LayoutDisplay): Insets {
+        val ctx = context ?: return Insets.Zero
         if (!display.isDefaultDisplay) {
             return Insets.Zero
         }
 
-        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(ctx)
         if (prefs.getBoolean("system_ignore_display_cutout_in_layouts", false)) {
             return Insets.Zero
         }
@@ -603,7 +617,7 @@ class DefaultLayoutProvider(
             return Insets.Zero
         }
 
-        val windowManager = context.getSystemService<WindowManager>() ?: return Insets.Zero
+        val windowManager = ctx.getSystemService<WindowManager>() ?: return Insets.Zero
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val cutoutInsets = windowManager.currentWindowMetrics.windowInsets.getInsets(
@@ -626,11 +640,11 @@ class DefaultLayoutProvider(
         val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(240)
         val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(180)
 
-        // Keep both screens inside the clear middle window between the left & right grip rails
-        val leftRail = if (safeWidth >= dp(480f)) dp(114f) else 0
-        val rightRail = if (safeWidth >= dp(480f)) dp(122f) else 0
+        // Keep both screens inside the clear middle window between the symmetric left & right grip rails
+        val leftRail = if (safeWidth >= dp(480f)) dp(130f) else 0
+        val rightRail = if (safeWidth >= dp(480f)) dp(130f) else 0
         val centerAreaWidth = (safeWidth - leftRail - rightRail).coerceAtLeast(dp(240f))
-        val topReserve = dp(38f)
+        val topReserve = dp(42f)
         val bottomReserve = dp(6f)
         val centerAreaHeight = (safeHeight - topReserve - bottomReserve).coerceAtLeast((safeHeight * 0.72f).toInt())
         val centerAreaTop = safeTop + topReserve
@@ -653,7 +667,7 @@ class DefaultLayoutProvider(
         val startX = safeLeft + leftRail + ((centerAreaWidth - combinedW) / 2).coerceAtLeast(0)
         val mainRect = Rect(startX, centerAreaTop + (centerAreaHeight - mainH) / 2, mainW, mainH)
         val subRect = Rect(startX + mainW + gapBetweenScreens, mainRect.y, subW, subH)
-        val hasBottomRightPocket = (subRect.width >= dp(136f)) && (safeTop + safeHeight - subRect.bottom >= dp(36f))
+        val hasBottomRightPocket = (subRect.width >= dp(164f)) && (safeTop + safeHeight - subRect.bottom >= dp(40f))
 
         val controls = buildLandscapeControls(
             width = width,
@@ -678,12 +692,12 @@ class DefaultLayoutProvider(
         val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(240)
         val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(180)
 
-        val leftRail = if (safeWidth >= dp(480f)) dp(114f) else 0
-        val rightRail = if (safeWidth >= dp(480f)) dp(122f) else 0
+        val leftRail = if (safeWidth >= dp(480f)) dp(130f) else 0
+        val rightRail = if (safeWidth >= dp(480f)) dp(130f) else 0
         val centerAreaWidth = (safeWidth - leftRail - rightRail).coerceAtLeast(dp(240f))
-        val topReserve = dp(38f)
-        val bottomReserve = dp(38f)
-        val centerAreaHeight = (safeHeight - topReserve - bottomReserve).coerceAtLeast((safeHeight * 0.72f).toInt())
+        val topReserve = dp(42f)
+        val bottomReserve = dp(42f)
+        val centerAreaHeight = (safeHeight - topReserve - bottomReserve).coerceAtLeast((safeHeight * 0.70f).toInt())
         val centerAreaTop = safeTop + topReserve
 
         var sWidth = (centerAreaHeight * consoleAspectRatio).toInt()
