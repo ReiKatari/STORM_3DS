@@ -3,12 +3,15 @@ package com.storm3ds.emulator.ui.settings.fragments
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Restore
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreference
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +23,11 @@ import com.storm3ds.emulator.common.UriPermissionManager
 import com.storm3ds.emulator.impl.SettingsBackupManager
 import com.storm3ds.emulator.ui.settings.PreferenceFragmentHelper
 import com.storm3ds.emulator.ui.settings.PreferenceFragmentTitleProvider
+import com.storm3ds.emulator.ui.settings.dialogs.SettingsChoiceDialogContent
+import com.storm3ds.emulator.ui.settings.dialogs.SettingsConfirmDialogContent
+import com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog
 import com.storm3ds.emulator.ui.settings.preferences.StoragePickerPreference
+import com.storm3ds.emulator.ui.settings.showThreeDsSystemFilesCheckDialog
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -40,10 +47,16 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                     .onSuccess {
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.internal_layout_backup_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
+                            showSettingsComposeDialog(requireContext()) { dismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.backup_internal_layout),
+                                    message = getString(R.string.internal_layout_backup_success),
+                                    confirmText = getString(R.string.ok),
+                                    icon = Icons.Filled.CheckCircle,
+                                    onConfirm = {},
+                                    onDismiss = dismiss,
+                                )
+                            }
                         }
                     }
                     .onFailure {
@@ -63,10 +76,16 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                     .onSuccess {
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.external_layout_backup_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
+                            showSettingsComposeDialog(requireContext()) { dismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.backup_external_layout),
+                                    message = getString(R.string.external_layout_backup_success),
+                                    confirmText = getString(R.string.ok),
+                                    icon = Icons.Filled.CheckCircle,
+                                    onConfirm = {},
+                                    onDismiss = dismiss,
+                                )
+                            }
                         }
                     }
                     .onFailure {
@@ -86,10 +105,16 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                     .onSuccess {
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.internal_layout_restore_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
+                            showSettingsComposeDialog(requireContext()) { dismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.restore_internal_layout),
+                                    message = getString(R.string.internal_layout_restore_success),
+                                    confirmText = getString(R.string.ok),
+                                    icon = Icons.Filled.Restore,
+                                    onConfirm = {},
+                                    onDismiss = dismiss,
+                                )
+                            }
                         }
                     }
                     .onFailure {
@@ -109,10 +134,16 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                     .onSuccess {
                         withContext(Dispatchers.Main) {
                             if (!isAdded) return@withContext
-                            AlertDialog.Builder(requireContext())
-                                .setMessage(R.string.external_layout_restore_success)
-                                .setPositiveButton(android.R.string.ok, null)
-                                .show()
+                            showSettingsComposeDialog(requireContext()) { dismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.restore_external_layout),
+                                    message = getString(R.string.external_layout_restore_success),
+                                    confirmText = getString(R.string.ok),
+                                    icon = Icons.Filled.Restore,
+                                    onConfirm = {},
+                                    onDismiss = dismiss,
+                                )
+                            }
                         }
                     }
                     .onFailure {
@@ -339,42 +370,58 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                             setMirrorEnabled(mirrorPreference)
                             settingsBackupManager.requestMirrorWrite()
                         } else {
-                            AlertDialog.Builder(ctx)
-                                .setTitle(R.string.settings_mirror_detected_title)
-                                .setMessage(R.string.settings_mirror_detected_message)
-                                .setPositiveButton(R.string.settings_mirror_restore) { _, _ ->
-                                    setMirrorEnabled(mirrorPreference)
-                                    lifecycleScope.launch(Dispatchers.IO) {
-                                        val restored = runCatching {
-                                            settingsBackupManager.restoreMirrorFrom(mirrorDirectory)
-                                            settingsBackupManager.requestMirrorWrite()
-                                            true
-                                        }.getOrDefault(false)
-                                        if (restored) {
-                                            withContext(Dispatchers.Main) {
-                                                if (isAdded) {
-                                                    activity?.recreate()
+                            var decisionHandled = false
+                            showSettingsComposeDialog(
+                                ctx,
+                                onDismiss = {
+                                    if (!decisionHandled) {
+                                        updatingMirrorPreference = true
+                                        mirrorPreference.isChecked = false
+                                        preferenceManager.sharedPreferences?.edit()?.putBoolean("save_internal_config_as_file", false)?.apply()
+                                        updatingMirrorPreference = false
+                                    }
+                                },
+                            ) { dismiss ->
+                                SettingsChoiceDialogContent(
+                                    title = getString(R.string.settings_mirror_detected_title),
+                                    subtitle = getString(R.string.settings_mirror_detected_message),
+                                    icon = Icons.Filled.Backup,
+                                    options = listOf(
+                                        getString(R.string.settings_mirror_restore),
+                                        getString(R.string.settings_mirror_ignore),
+                                    ),
+                                    values = listOf("restore", "overwrite"),
+                                    selectedValue = "restore",
+                                    onSelect = { choice ->
+                                        decisionHandled = true
+                                        setMirrorEnabled(mirrorPreference)
+                                        if (choice == "restore") {
+                                            lifecycleScope.launch(Dispatchers.IO) {
+                                                val restored = runCatching {
+                                                    settingsBackupManager.restoreMirrorFrom(mirrorDirectory)
+                                                    settingsBackupManager.requestMirrorWrite()
+                                                    true
+                                                }.getOrDefault(false)
+                                                if (restored) {
+                                                    withContext(Dispatchers.Main) {
+                                                        if (isAdded) {
+                                                            activity?.recreate()
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            lifecycleScope.launch(Dispatchers.IO) {
+                                                runCatching {
+                                                    settingsBackupManager.overwriteMirrorAt(mirrorDirectory)
+                                                    settingsBackupManager.requestMirrorWrite()
                                                 }
                                             }
                                         }
-                                    }
-                                }
-                                .setNegativeButton(R.string.settings_mirror_ignore) { _, _ ->
-                                    setMirrorEnabled(mirrorPreference)
-                                    lifecycleScope.launch(Dispatchers.IO) {
-                                        runCatching {
-                                            settingsBackupManager.overwriteMirrorAt(mirrorDirectory)
-                                            settingsBackupManager.requestMirrorWrite()
-                                        }
-                                    }
-                                }
-                                .setOnCancelListener {
-                                    updatingMirrorPreference = true
-                                    mirrorPreference.isChecked = false
-                                    preferenceManager.sharedPreferences?.edit()?.putBoolean("save_internal_config_as_file", false)?.apply()
-                                    updatingMirrorPreference = false
-                                }
-                                .show()
+                                    },
+                                    onDismiss = dismiss,
+                                )
+                            }
                         }
                     }
                 } catch (e: Exception) {
@@ -428,58 +475,8 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
     }
 
     private fun showThreeDsSystemFilesDialog() {
-        val ctx = context ?: return
-        lifecycleScope.launch(Dispatchers.IO) {
-            val report = runCatching {
-                com.storm3ds.emulator.NativeCoreLoader.load()
-                val userDir = com.storm3ds.emulator.nativebridge.NativeBridgeHost.resolveUserDirectoryPath()
-                com.storm3ds.emulator.nativebridge.NativeLibrary.setUserDirectory(userDir)
-                val sysDir = java.io.File(userDir, "sysdata")
-                val sdmcDir = java.io.File(userDir, "sdmc/Nintendo 3DS")
-                val nandDir = java.io.File(userDir, "nand")
-                val boot9Ok = java.io.File(sysDir, "boot9.bin").let { it.exists() && it.length() > 0 }
-                val aesOk = java.io.File(sysDir, "aes_keys.txt").let { it.exists() && it.length() > 0 } ||
-                    java.io.File(sysDir, "keys.txt").let { it.exists() && it.length() > 0 }
-                val seedOk = java.io.File(sysDir, "seeddb.bin").let { it.exists() && it.length() > 0 }
-                val homeMenuPath = runCatching {
-                    com.storm3ds.emulator.nativebridge.NativeLibrary.getHomeMenuPath(-1)
-                }.getOrDefault("")
-                val installed = if (homeMenuPath.isNotBlank()) getString(R.string.setup_3ds_key_ok) else getString(R.string.setup_3ds_key_missing)
-                val sysTitles = runCatching {
-                    com.storm3ds.emulator.nativebridge.NativeLibrary.areSystemTitlesInstalled()
-                }.getOrElse { booleanArrayOf(false, false) }
-                val yes = getString(R.string.setup_3ds_key_ok)
-                val no = getString(R.string.setup_3ds_key_missing)
-                val baseReport = getString(
-                    R.string.pref_3ds_system_files_report,
-                    userDir,
-                    if (boot9Ok) yes else no,
-                    if (aesOk) yes else no,
-                    if (seedOk) yes else no,
-                    installed,
-                    if (nandDir.exists()) nandDir.absolutePath else "-",
-                    if (sdmcDir.exists()) sdmcDir.absolutePath else java.io.File(userDir, "sdmc").absolutePath,
-                )
-                val sysStatus = getString(
-                    R.string.pref_3ds_system_titles_status_fmt,
-                    if (sysTitles.getOrElse(0) { false }) yes else no,
-                    if (sysTitles.getOrElse(1) { false }) yes else no,
-                )
-                "$baseReport\n$sysStatus"
-            }.getOrElse { it.localizedMessage ?: "Error" }
-
-            withContext(Dispatchers.Main) {
-                if (!isAdded) return@withContext
-                AlertDialog.Builder(ctx)
-                    .setTitle(R.string.pref_3ds_check_system_files_title)
-                    .setMessage(report)
-                    .setPositiveButton(R.string.home_menu_3ds_open_setup) { _, _ ->
-                        com.storm3ds.emulator.ui.settings.showSystem3dsSetupDialog(requireActivity())
-                    }
-                    .setNegativeButton(R.string.ok, null)
-                    .show()
-            }
-        }
+        val act = activity ?: return
+        showThreeDsSystemFilesCheckDialog(act)
     }
 
     private data class InstalledTitleEntry(
@@ -513,42 +510,61 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             withContext(Dispatchers.Main) {
                 if (!isAdded) return@withContext
                 if (entries.isEmpty()) {
-                    AlertDialog.Builder(ctx)
-                        .setTitle(R.string.pref_3ds_installed_titles_title)
-                        .setMessage(R.string.pref_3ds_installed_titles_empty)
-                        .setPositiveButton(R.string.ok, null)
-                        .show()
+                    showSettingsComposeDialog(ctx) { dismiss ->
+                        SettingsConfirmDialogContent(
+                            title = getString(R.string.pref_3ds_installed_titles_title),
+                            message = getString(R.string.pref_3ds_installed_titles_empty),
+                            confirmText = getString(R.string.ok),
+                            icon = Icons.Filled.Apps,
+                            onConfirm = {},
+                            onDismiss = dismiss,
+                        )
+                    }
                     return@withContext
                 }
-                val labels = entries.map { "${it.title} (${it.titleIdHex} • ${it.mediaType.name})" }.toTypedArray()
-                AlertDialog.Builder(ctx)
-                    .setTitle(R.string.pref_3ds_installed_titles_title)
-                    .setItems(labels) { _, which ->
-                        val picked = entries.getOrNull(which) ?: return@setItems
-                        AlertDialog.Builder(ctx)
-                            .setTitle(R.string.pref_3ds_uninstall_title_confirm_title)
-                            .setMessage(getString(R.string.pref_3ds_uninstall_title_confirm_msg, picked.title, picked.titleIdHex))
-                            .setPositiveButton(R.string.pref_3ds_uninstall_title_action) { _, _ ->
-                                lifecycleScope.launch(Dispatchers.IO) {
-                                    val ok = runCatching {
-                                        com.storm3ds.emulator.nativebridge.NativeLibrary.uninstallTitle(picked.titleId, picked.mediaType)
-                                    }.getOrDefault(false)
-                                    withContext(Dispatchers.Main) {
-                                        if (!isAdded) return@withContext
-                                        Toast.makeText(
-                                            ctx,
-                                            if (ok) R.string.pref_3ds_uninstall_title_success else R.string.pref_3ds_uninstall_title_failed,
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                        if (ok) showInstalledTitlesManagerDialog()
-                                    }
-                                }
+                val labels = entries.map { "${it.title} (${it.titleIdHex} • ${it.mediaType.name})" }
+                val values = entries.indices.map { it.toString() }
+                showSettingsComposeDialog(ctx) { dismiss ->
+                    SettingsChoiceDialogContent(
+                        title = getString(R.string.pref_3ds_installed_titles_title),
+                        subtitle = getString(R.string.pref_3ds_installed_titles_summary),
+                        icon = Icons.Filled.Apps,
+                        options = labels,
+                        values = values,
+                        selectedValue = null,
+                        onSelect = { selected ->
+                            val picked = selected.toIntOrNull()?.let { entries.getOrNull(it) } ?: return@SettingsChoiceDialogContent
+                            showSettingsComposeDialog(ctx) { confirmDismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.pref_3ds_uninstall_title_confirm_title),
+                                    message = getString(R.string.pref_3ds_uninstall_title_confirm_msg, picked.title, picked.titleIdHex),
+                                    confirmText = getString(R.string.pref_3ds_uninstall_title_action),
+                                    cancelText = getString(R.string.cancel),
+                                    icon = Icons.Filled.Apps,
+                                    isDestructive = true,
+                                    onConfirm = {
+                                        lifecycleScope.launch(Dispatchers.IO) {
+                                            val ok = runCatching {
+                                                com.storm3ds.emulator.nativebridge.NativeLibrary.uninstallTitle(picked.titleId, picked.mediaType)
+                                            }.getOrDefault(false)
+                                            withContext(Dispatchers.Main) {
+                                                if (!isAdded) return@withContext
+                                                Toast.makeText(
+                                                    ctx,
+                                                    if (ok) R.string.pref_3ds_uninstall_title_success else R.string.pref_3ds_uninstall_title_failed,
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
+                                                if (ok) showInstalledTitlesManagerDialog()
+                                            }
+                                        }
+                                    },
+                                    onDismiss = confirmDismiss,
+                                )
                             }
-                            .setNegativeButton(R.string.cancel, null)
-                            .show()
-                    }
-                    .setNegativeButton(R.string.ok, null)
-                    .show()
+                        },
+                        onDismiss = dismiss,
+                    )
+                }
             }
         }
     }

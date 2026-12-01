@@ -31,8 +31,8 @@
     <string name="v792_stats_chart_empty">当前时段无游戏记录</string>
     <string name="v792_stats_search_hint">搜索游戏或代号...</string>
     <string name="v792_stats_filter_platform_all">全部</string>
-    <string name="v792_stats_filter_platform_nds">NDS</string>
-    <string name="v792_stats_filter_platform_dsi">DSi</string>
+    <string name="v792_stats_filter_platform_nds">Nintendo 3DS</string>
+    <string name="v792_stats_filter_platform_dsi">Nintendo 3DS (Homebrew)</string>
     <string name="v792_stats_sort_time">按时长</string>
     <string name="v792_stats_sort_launches">按启动数</string>
     <string name="v792_stats_sort_recent">最近游玩</string>
@@ -48,7 +48,7 @@
     <string name="v792_stats_biorhythm_peak">活跃峰值时段：%1$s</string>
     <string name="v792_stats_platform_title">平台分布</string>
     <string name="v792_stats_platform_nds_label">Nintendo 3DS</string>
-    <string name="v792_stats_platform_dsi_label">Nintendo 3DS</string>
+    <string name="v792_stats_platform_dsi_label">Nintendo 3DS (Homebrew)</string>
     <string name="v792_stats_platform_games_count">%1$d款游戏</string>
     <string name="v792_stats_milestones_title">里程碑与纪录</string>
     <string name="v792_stats_milestones_unlocked_count">已达成 %1$d / %2$d</string>
@@ -71,4 +71,6 @@
     <string name="v792_stats_ms_sessions_50_title">百战老手</string>
     <string name="v792_stats_ms_sessions_50_desc">完成50次游戏会话</string>
     <string name="v792_stats_export_tooltip">导出扩展统计数据</string>
+    <string name="v792_stats_filter_platform_new_3ds">New Nintendo 3DS</string>
+    <string name="v792_stats_filter_platform_vb">Nintendo Virtual Boy</string>
 </resources>

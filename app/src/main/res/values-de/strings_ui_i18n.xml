@@ -273,4 +273,8 @@
         <item quantity="one">%1$d Schritt</item>
         <item quantity="other">%1$d Schritte</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">Gyroskop-Modus</string>
+    <string name="v870_input_gyro_stylus">Touchscreen-Zielen (FPS / Shooter)</string>
+    <string name="v870_input_gyro_dpad">D-Pad-Lenkung (Rennen)</string>
+    <string name="v870_input_gyro_paddle">Circle Pad / Analogsteuerung</string>
 </resources>

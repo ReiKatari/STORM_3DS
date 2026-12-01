@@ -42,6 +42,7 @@ object SgwRomInstaller {
         "cci", "3ds", "cxi", "cia", "app", "3dsx",
         "zcci", "z3ds", "zcxi", "zcia", "z3dsx",
         "bcci", "bcxi", "bcia", "elf", "axf",
+        "vb", "vboy",
     )
 
     /**
@@ -248,7 +249,8 @@ object SgwRomInstaller {
         val variants = if (item.gameId > 0) SgwApiClient.fetchDownloadVariants(item.gameId) else emptyList()
         val preferred = SgwApiClient.selectPreferredVariant(variants)
         val hasCatalogFile = item.catalogGame?.fileExists == true || item.catalogGame?.hasFile == true
-        val fallbackExt = preferred?.format?.takeIf { it.isNotBlank() } ?: "cci"
+        val defaultExt = if (item.platform == SgwPlatform.VIRTUAL_BOY) "vb" else "cci"
+        val fallbackExt = preferred?.format?.takeIf { it.isNotBlank() } ?: defaultExt
         val fallbackName = when {
             tr != null && tr.fileName.isNotBlank() -> tr.fileName
             tr != null -> "${item.title} [RUS].$fallbackExt"
@@ -351,10 +353,11 @@ object SgwRomInstaller {
             throw IllegalStateException("RAR archive contains no playable 3DS ROM file")
         }
 
+        val defaultExt = if (item.platform == SgwPlatform.VIRTUAL_BOY) "vb" else "cci"
         val rawCandidate = suggestedName?.trim()?.takeIf { it.isNotBlank() }
             ?: item.fileName?.trim()?.takeIf { it.isNotBlank() }
-            ?: "${item.title}.cci"
-        val cleanName = normalizeRomFilename(rawCandidate, "cci")
+            ?: "${item.title}.$defaultExt"
+        val cleanName = normalizeRomFilename(rawCandidate, defaultExt)
         return partFile to cleanName
     }
 

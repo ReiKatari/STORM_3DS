@@ -153,7 +153,7 @@
     <string name="category_general_summary">Tema, pengaturan umum</string>
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">Cari direktori, penyaringan ikon, pengaturan tembolok</string>
-    <string name="category_system">Sistem</string>
+    <string name="category_system">Sistem Nintendo 3DS</string>
     <string name="category_system_summary">Pengaturan firmware, BIOS kustom, JIT</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Maju-cepat kecepatan maks</string>
@@ -220,7 +220,7 @@
     <string name="external_display_screen">Layar tampil eksternal</string>
     <string name="external_display_rotate_left">Putar isi layar eksternal ke kiri</string>
     <string name="refresh_external_screen">Segarkan layar eksternal</string>
-    <string name="dsi_camera_image">Gambar Statis Kamera 3DS</string>
+    <string name="dsi_camera_image">Gambar Statis Kamera Nintendo 3DS</string>
     <string name="internal_screen_layout">Tata letak layar internal</string>
     <string name="input_refresh_external_screen">Segarkan layar eksternal</string>
     <string name="quick_settings">Pengaturan cepat</string>
@@ -269,7 +269,7 @@
     <string name="import_cheats">Mengimpor curang</string>
     <string name="import_cheats_summary">Mengimpor curang dari berkas basis data untuk membuatnya tersedia. Hanya basis data XML yang didukung untuk sekarang. Curang apa pun yang terpasang sebelumnya akan dihapus.</string>
     <string name="rom_shortcut">Pintasan ROM</string>
-    <string name="firmware_nickname">Nama Panggilan 3DS</string>
+    <string name="firmware_nickname">Nama Panggilan Nintendo 3DS</string>
     <string name="firmware_message">Pesan</string>
     <string name="firmware_language">Bahasa</string>
     <string name="firmware_favourite_colour">Warna favorit</string>
@@ -362,7 +362,7 @@
     <string name="aspect_ratio_4_3">4:3 (Asli)</string>
     <string name="aspect_ratio_16_9">16:9 (Layar lebar)</string>
     <string name="aspect_ratio_unrestricted">Tidak terbatas</string>
-    <string name="keep_ds_ratio">Pertahankan rasio layar 3DS (5:3 / 4:3)</string>
+    <string name="keep_ds_ratio">Pertahankan rasio layar Nintendo 3DS (5:3 / 4:3)</string>
     <string name="above_other_screen">Di atas layar yang lain</string>
     <string name="center_horizontal">Tengah secara horizontal</string>
     <string name="center_vertical">Tengah secara vertikal</string>
@@ -1322,7 +1322,7 @@ Impor ke STORM 3DS?</string>
     <string name="translator_tts_neural_title">TTS neural cloud (kualitas tinggi)</string>
     <string name="translator_tts_neural_summary">Suara aktor yang alami dan ekspresif melalui jaringan saraf streaming</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
-    <string name="video_console_skin_summary">Casing autentik Nintendo 3DS / New 3DS XL / 2DS dengan indikator LED</string>
+    <string name="video_console_skin_summary">Sasis Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy</string>
     <string name="video_console_skin_type_title">Model dan warna konsol</string>
     <string name="video_oled_battery_saver_title">Penghemat baterai OLED pintar</string>
     <string name="video_oled_battery_saver_summary">Menggunakan latar belakang hitam murni dan menonaktifkan skin konsol untuk menghemat daya pada layar OLED</string>
@@ -1531,7 +1531,7 @@ Impor ke STORM 3DS?</string>
     <string name="video_ai_upscale_install_action">Install now</string>
     <string name="video_ds_lcd_grid_title">Grid piksel LCD DS</string>
     <string name="video_ds_lcd_grid_off">Mati</string>
-    <string name="video_ds_lcd_grid_ds_lite">3DS TN pixel matrix</string>
+    <string name="video_ds_lcd_grid_ds_lite">Nintendo 3DS TN pixel matrix</string>
     <string name="video_ds_lcd_grid_dsi_xl">New 3DS XL IPS RGB subpixel LCD</string>
     <string name="video_low_battery_saver_title" formatted="false">Hemat daya otomatis baterai lemah (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">Menurunkan skala resolusi ke 1x-2x dan menonaktifkan SSAO secara otomatis saat baterai di bawah 20%</string>
@@ -1585,7 +1585,7 @@ Impor ke STORM 3DS?</string>
     <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
     <string name="about_fork_info_title">Architecture: Azahar + Borked3DS + Citra MMJ + WatermelonDS UI</string>
     <string name="about_fork_info_summary">STORM 3DS combines the Azahar C++20 Nintendo 3DS emulation core with Borked3DS SPIRV-Tools shader optimization, Citra MMJ performance speedhacks and cheat database, AzaharPlus decryption compatibility, RetroArch .slangp shaders, and an Android interface based on WatermelonDS.</string>
-    <string name="about_credits_azahar_title">Azahar &amp; Citra (3DS Core)</string>
+    <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
     <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
@@ -1620,8 +1620,8 @@ Impor ke STORM 3DS?</string>
     <string name="pref_3ds_console_model_n3ds">New Nintendo 3DS</string>
     <string name="pref_3ds_console_model_n3ds_xl">New Nintendo 3DS XL / LL</string>
     <string name="pref_3ds_console_model_n2ds_xl">New Nintendo 2DS XL (Tanpa 3D)</string>
-    <string name="pref_2ds_3d_notice_short">Output 3D dinonaktifkan pada profil 2DS</string>
-    <string name="pause_2ds_3d_disabled">3D dinonaktifkan pada Nintendo 2DS / New 2DS XL</string>
+    <string name="pref_2ds_3d_notice_short">3D dinonaktifkan di profil Nintendo 2DS / New Nintendo 2DS XL</string>
+    <string name="pause_2ds_3d_disabled">3D dinonaktifkan pada Nintendo 2DS / New Nintendo 2DS XL</string>
     <string name="pref_cat_virtual_boy">Nintendo Virtual Boy</string>
     <string name="vb_color_palette_title">Palet layar</string>
     <string name="vb_palette_classic_red">Merah Klasik / Hitam</string>
@@ -1636,9 +1636,9 @@ Impor ke STORM 3DS?</string>
     <string name="vb_anaglyph_red_blue">Merah / Biru</string>
     <string name="vb_anaglyph_green_magenta">Hijau / Magenta</string>
     <string name="vb_anaglyph_yellow_blue">Ambar / Biru (Trioskopik)</string>
-    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb">Nintendo Virtual Boy</string>
     <string name="rom_filter_vb_empty">Tidak ditemukan ROM Virtual Boy (.vb / .vboy / .zip)</string>
-    <string name="input_right_dpad">D-Pad Kanan (Virtual Boy)</string>
+    <string name="input_right_dpad">D-Pad Kanan (Nintendo Virtual Boy)</string>
     <string name="label_rom_config_dual_screen_keep_aspect">Pertahankan rasio aspek eksternal</string>
     <string name="label_rom_config_dual_screen_integer_scale">Skala bilangan bulat layar ganda</string>
     <string name="v870_cheats_hardcore_blocked_title">Mode Hardcore aktif - cheat terkunci</string>
@@ -1649,4 +1649,16 @@ Impor ke STORM 3DS?</string>
     <string name="about_foss_licenses_summary">Lisensi GPL-3.0 / GPL-2.0, komponen FOSS dan tautan sumber</string>
     <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Core Virtual Boy)</string>
     <string name="about_credits_mednafen_vb_summary">Emulasi presisi CPU V810, video stereoskopik VIP, dan audio VSU (GPLv2)</string>
+    <string name="hint_search_cheats">Cari kode cheat</string>
+    <string name="input_combo">Kombinasi</string>
+    <string name="input_combo_conflict">Kombinasi ini sudah ditetapkan ke %1$s. Hapus penetapan tersebut terlebih dahulu, atau pilih pasangan lain.</string>
+    <string name="input_exit_game">Keluar dari game</string>
+    <string name="input_group_system_special">Sistem dan khusus</string>
+    <string name="input_setup_auto_map_short">Petakan otomatis</string>
+    <string name="input_setup_clear_all_short">Hapus semua</string>
+    <string name="input_setup_mapped_count">%1$d / %2$d dipetakan</string>
+    <string name="input_setup_waiting_hint">Tekan tombol gamepad, tombol keyboard, sumbu stik, atau tahan 2 tombol untuk kombinasi</string>
+    <string name="no_cheats_found_from_search">Tidak ada kode cheat yang cocok</string>
+    <string name="pokewalker_input_toggle">Tampilkan Pokewalker</string>
+    <string name="waiting_for_combo">Tahan dua tombol berbeda pada kontroler yang sama. Tombol pertama dapat bereaksi sebelum kombinasi selesai; gunakan tombol yang belum ditetapkan sebagai pengubah untuk mencegahnya.</string>
 </resources>

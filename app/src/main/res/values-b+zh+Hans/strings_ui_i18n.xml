@@ -273,4 +273,8 @@
         <item quantity="one">%1$d 步</item>
         <item quantity="other">%1$d 步</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">陀螺仪模式</string>
+    <string name="v870_input_gyro_stylus">触控笔瞄准（FPS 射击）</string>
+    <string name="v870_input_gyro_dpad">十字键倾斜转向（赛车）</string>
+    <string name="v870_input_gyro_paddle">滑垫 / 模拟摇杆控制</string>
 </resources>

@@ -78,8 +78,8 @@ constexpr std::array<const char*, 2> SGW_HOSTS = {
     "storm-games.world",
 };
 
-constexpr std::array<const char*, 6> PLAYABLE_EXTS = {
-    ".cci", ".3ds", ".zcci", ".z3ds", ".cxi", ".cia",
+constexpr std::array<const char*, 8> PLAYABLE_EXTS = {
+    ".cci", ".3ds", ".zcci", ".z3ds", ".cxi", ".cia", ".vb", ".vboy",
 };
 
 constexpr const char* CDN_LIBRETRO_3DS_URL =
@@ -570,7 +570,11 @@ ParsedModInfo ParseModsTranslationInfo(const nlohmann::json& mods_json) {
 bool Is3dsPlatformName(const std::string& platform) {
     const std::string lower = ToLowerAscii(TrimAscii(platform));
     return (lower == "nintendo 3ds" || lower == "new nintendo 3ds" ||
-            (lower.find("3ds") != std::string::npos && lower.find("android") == std::string::npos));
+            lower == "nintendo 2ds" || lower == "new nintendo 2ds xl" ||
+            lower == "nintendo virtual boy" ||
+            lower.find("virtual boy") != std::string::npos ||
+            ((lower.find("3ds") != std::string::npos || lower.find("2ds") != std::string::npos) &&
+             lower.find("android") == std::string::npos));
 }
 
 std::string NormalizeTitleForMatch(std::string raw) {
@@ -2146,7 +2150,7 @@ private:
 } // namespace
 
 SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
-    setWindowTitle(tr("STORM GAMES WORLD - Nintendo 3DS & New 3DS"));
+    setWindowTitle(tr("STORM GAMES WORLD - Nintendo 3DS / New Nintendo 3DS / Nintendo 2DS / New Nintendo 2DS XL / Nintendo Virtual Boy"));
     resize(1320, 740);
     setMinimumSize(940, 560);
 
@@ -2161,7 +2165,7 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     title_col->setSpacing(2);
     auto* hdr_title = new QLabel(QStringLiteral("STORM GAMES WORLD"), this);
     hdr_title->setObjectName(QStringLiteral("sgwHeaderTitle"));
-    auto* hdr_sub = new QLabel(tr("Nintendo 3DS & New 3DS Catalog and Translations"), this);
+    auto* hdr_sub = new QLabel(tr("Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL and Nintendo Virtual Boy"), this);
     hdr_sub->setObjectName(QStringLiteral("sgwHeaderSubtitle"));
     title_col->addWidget(hdr_title);
     title_col->addWidget(hdr_sub);
@@ -2176,7 +2180,7 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     auto* top_row = new QHBoxLayout();
     top_row->setSpacing(8);
     search_edit = new QLineEdit(this);
-    search_edit->setPlaceholderText(tr("Search Nintendo 3DS and New Nintendo 3DS games..."));
+    search_edit->setPlaceholderText(tr("Search Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS and Nintendo Virtual Boy games..."));
     search_edit->setClearButtonEnabled(true);
 
     filter_combo = new QComboBox(this);
@@ -2194,12 +2198,16 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     top_row->addWidget(refresh_btn);
     root->addLayout(top_row);
 
-    // 4 Tabs with Counts
+    // 7 Tabs with Full Platform Names & Live Counts
     tab_bar = new QTabBar(this);
     tab_bar->setDrawBase(false);
-    tab_bar->setExpanding(true);
+    tab_bar->setExpanding(false);
+    tab_bar->setUsesScrollButtons(true);
     tab_bar->addTab(tr("Nintendo 3DS (%1)").arg(0));
     tab_bar->addTab(tr("New Nintendo 3DS (%1)").arg(0));
+    tab_bar->addTab(tr("Nintendo 2DS (%1)").arg(0));
+    tab_bar->addTab(tr("New Nintendo 2DS XL (%1)").arg(0));
+    tab_bar->addTab(tr("Nintendo Virtual Boy (%1)").arg(0));
     tab_bar->addTab(tr("Translations (%1)").arg(0));
     tab_bar->addTab(tr("Updates (%1)").arg(0));
     root->addWidget(tab_bar);
@@ -2447,10 +2455,31 @@ void SgwStoreDialog::StartCatalogLoad() {
             std::map<int, TrData> best_tr_by_game;
             std::set<int> consumed_tr_games;
 
-            const std::array<std::pair<int, const char*>, 2> platforms = {{
+            std::vector<std::pair<int, const char*>> platforms = {
                 {180, "Nintendo 3DS"},
                 {519, "New Nintendo 3DS"},
-            }};
+                {179, "Nintendo 2DS"},
+                {320, "Nintendo Virtual Boy"},
+            };
+            if (const auto plats_raw = FetchFirstHost("/api/platforms?all=true")) {
+                const auto plats_json = nlohmann::json::parse(*plats_raw, nullptr, false);
+                const nlohmann::json* parr = plats_json.is_array()
+                                                 ? &plats_json
+                                                 : ExtractJsonArray(plats_json, {"platforms", "data"});
+                if (parr) {
+                    for (const auto& p : *parr) {
+                        if (!p.is_object()) continue;
+                        const int id = p.value("id", 0);
+                        const std::string name = SafeJsonString(p, "name");
+                        if (id <= 0 || !Is3dsPlatformName(name)) continue;
+                        const bool already = std::any_of(platforms.begin(), platforms.end(),
+                                                         [id](const auto& kv) { return kv.first == id; });
+                        if (!already) {
+                            platforms.emplace_back(id, "New Nintendo 2DS XL");
+                        }
+                    }
+                }
+            }
 
             auto ingest_translation_games = [&](const nlohmann::json* games_arr,
                                                 const char* default_platform) {
@@ -3091,14 +3120,28 @@ void SgwStoreDialog::StartCatalogLoad() {
                     if (!self->user_selected_tab && self->tab_bar->currentIndex() == 0) {
                         bool has_3ds = false;
                         bool has_new3ds = false;
+                        bool has_2ds = false;
+                        bool has_new2ds = false;
+                        bool has_vb = false;
                         for (const auto& item : self->all_items) {
-                            if (item.is_new_3ds) has_new3ds = true;
+                            const std::string lower_p = ToLowerAscii(TrimAscii(item.platform_name));
+                            if (lower_p.find("virtual boy") != std::string::npos) has_vb = true;
+                            else if (lower_p.find("new") != std::string::npos && lower_p.find("2ds") != std::string::npos) has_new2ds = true;
+                            else if (lower_p.find("2ds") != std::string::npos) has_2ds = true;
+                            else if (item.is_new_3ds || lower_p == "new nintendo 3ds") has_new3ds = true;
                             else has_3ds = true;
                         }
-                        if (!has_3ds && has_new3ds) {
-                            self->updating_tabs = true;
-                            self->tab_bar->setCurrentIndex(1);
-                            self->updating_tabs = false;
+                        if (!has_3ds) {
+                            int fallback_idx = 0;
+                            if (has_new3ds) fallback_idx = 1;
+                            else if (has_2ds) fallback_idx = 2;
+                            else if (has_new2ds) fallback_idx = 3;
+                            else if (has_vb) fallback_idx = 4;
+                            if (fallback_idx != 0) {
+                                self->updating_tabs = true;
+                                self->tab_bar->setCurrentIndex(fallback_idx);
+                                self->updating_tabs = false;
+                            }
                         }
                     }
                     self->PopulateCatalogList();
@@ -3117,20 +3160,42 @@ void SgwStoreDialog::PopulateCatalogList() {
     const int tab_idx = tab_bar->currentIndex();
     int count_3ds = 0;
     int count_new_3ds = 0;
+    int count_2ds = 0;
+    int count_new_2ds_xl = 0;
+    int count_vb = 0;
     int count_translations = 0;
     int updates_count = 0;
 
     for (int i = 0; i < static_cast<int>(all_items.size()); ++i) {
         const auto& item = all_items[i];
-        if (item.is_new_3ds) ++count_new_3ds;
-        else ++count_3ds;
+        const std::string lower_p = ToLowerAscii(TrimAscii(item.platform_name));
+        int item_plat_tab = 0;
+        if (lower_p.find("virtual boy") != std::string::npos) {
+            item_plat_tab = 4;
+            ++count_vb;
+        } else if (lower_p.find("new") != std::string::npos && lower_p.find("2ds") != std::string::npos) {
+            item_plat_tab = 3;
+            ++count_new_2ds_xl;
+        } else if (lower_p.find("2ds") != std::string::npos) {
+            item_plat_tab = 2;
+            ++count_2ds;
+        } else if (item.is_new_3ds || lower_p == "new nintendo 3ds") {
+            item_plat_tab = 1;
+            ++count_new_3ds;
+        } else {
+            item_plat_tab = 0;
+            ++count_3ds;
+        }
         if (item.has_rus) ++count_translations;
         if (item.update_available) ++updates_count;
 
-        if (tab_idx == 0 && item.is_new_3ds) continue;
-        if (tab_idx == 1 && !item.is_new_3ds) continue;
-        if (tab_idx == 2 && !item.has_rus) continue;
-        if (tab_idx == 3 && !item.update_available) continue;
+        if (tab_idx == 0 && item_plat_tab != 0) continue;
+        if (tab_idx == 1 && item_plat_tab != 1) continue;
+        if (tab_idx == 2 && item_plat_tab != 2) continue;
+        if (tab_idx == 3 && item_plat_tab != 3) continue;
+        if (tab_idx == 4 && item_plat_tab != 4) continue;
+        if (tab_idx == 5 && !item.has_rus) continue;
+        if (tab_idx == 6 && !item.update_available) continue;
 
         if (quick_filter == 1 && !item.is_installed) continue;
         if (quick_filter == 2 && !item.update_available) continue;
@@ -3153,8 +3218,11 @@ void SgwStoreDialog::PopulateCatalogList() {
     updating_tabs = true;
     tab_bar->setTabText(0, tr("Nintendo 3DS (%1)").arg(count_3ds));
     tab_bar->setTabText(1, tr("New Nintendo 3DS (%1)").arg(count_new_3ds));
-    tab_bar->setTabText(2, tr("Translations (%1)").arg(count_translations));
-    tab_bar->setTabText(3, tr("Updates (%1)").arg(updates_count));
+    tab_bar->setTabText(2, tr("Nintendo 2DS (%1)").arg(count_2ds));
+    tab_bar->setTabText(3, tr("New Nintendo 2DS XL (%1)").arg(count_new_2ds_xl));
+    tab_bar->setTabText(4, tr("Nintendo Virtual Boy (%1)").arg(count_vb));
+    tab_bar->setTabText(5, tr("Translations (%1)").arg(count_translations));
+    tab_bar->setTabText(6, tr("Updates (%1)").arg(updates_count));
     updating_tabs = false;
 
     if (header_count_label) {

@@ -913,6 +913,10 @@ Result Module::UpdateConfigNANDSavegame() {
     if (load_savegame_res.IsError()) {
         return load_savegame_res;
     }
+    if (!cfg_system_save_data_archive) {
+        LOG_ERROR(Service_CFG, "CFG SystemSaveData archive is not initialized");
+        return ResultUnknown;
+    }
 
     LOG_DEBUG(Service_CFG, "Saving config file to NAND");
 
@@ -923,7 +927,10 @@ Result Module::UpdateConfigNANDSavegame() {
     FileSys::Path path("/config");
 
     auto config_result = cfg_system_save_data_archive->OpenFile(path, mode);
-    ASSERT_MSG(config_result.Succeeded(), "could not open file");
+    if (!config_result.Succeeded()) {
+        LOG_ERROR(Service_CFG, "Could not open /config in CFG SystemSaveData archive");
+        return config_result.Code();
+    }
 
     auto config = std::move(config_result).Unwrap();
     config->Write(0, CONFIG_SAVEFILE_SIZE, true, false, cfg_config_file_buffer.data());
@@ -1059,13 +1066,15 @@ Module::Module(Core::System& system_) : system(system_) {
     (void)GetMacAddress();
     // Check the config savegame EULA Version and update it to 0x7F7F if necessary
     // so users will never get a prompt to accept EULA
-    auto version = GetEULAVersion();
-    auto& default_version = GetDefaultEULAVersion();
-    if (version.major != default_version.major || version.minor != default_version.minor) {
-        LOG_INFO(Service_CFG, "Updating accepted EULA version to {}.{}", default_version.major,
-                 default_version.minor);
-        SetEULAVersion(default_version);
-        UpdateConfigNANDSavegame();
+    if (load_savegame_res.IsSuccess() && cfg_system_save_data_archive) {
+        auto version = GetEULAVersion();
+        auto& default_version = GetDefaultEULAVersion();
+        if (version.major != default_version.major || version.minor != default_version.minor) {
+            LOG_INFO(Service_CFG, "Updating accepted EULA version to {}.{}", default_version.major,
+                     default_version.minor);
+            SetEULAVersion(default_version);
+            UpdateConfigNANDSavegame();
+        }
     }
 }
 

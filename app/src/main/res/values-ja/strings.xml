@@ -301,7 +301,7 @@
     <string name="category_general_summary">テーマ、共通設定</string>
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">検索ディレクトリ、アイコンフィルタ、キャッシュ設定</string>
-    <string name="category_system">システム</string>
+    <string name="category_system">Nintendo 3DS システム</string>
     <string name="category_system_summary">ファームウェア設定、カスタムBIOS、JIT</string>
     <string name="theme">テーマ</string>
     <string name="fast_forward_max_speed">早送りの最大速度</string>
@@ -522,7 +522,7 @@
     <string name="external_display_mode">外部ディスプレイモード</string>
     <string name="external_display_rotate_left">外部画面の表示を左に回転</string>
     <string name="refresh_external_screen">外部画面を更新</string>
-    <string name="dsi_camera_image">3DSカメラ用静止画像</string>
+    <string name="dsi_camera_image">Nintendo 3DSカメラ用静止画像</string>
     <string name="internal_screen_layout">内蔵画面レイアウト</string>
     <string name="input_refresh_external_screen">外部画面を更新</string>
     <string name="quick_settings">クイック設定</string>
@@ -609,7 +609,7 @@
     <string name="import_cheats">チートをインポート</string>
     <string name="import_cheats_summary">データベースファイルからチートをインポートして利用可能にします。現在はXMLデータベースのみ対応しています。過去にインポートしたチートは削除されます。</string>
     <string name="rom_shortcut">ROMショートカット</string>
-    <string name="firmware_nickname">3DSニックネーム</string>
+    <string name="firmware_nickname">Nintendo 3DSニックネーム</string>
     <string name="firmware_message">メッセージ</string>
     <string name="firmware_language">言語</string>
     <string name="firmware_favourite_colour">お気に入りの色</string>
@@ -732,7 +732,7 @@
     <string name="aspect_ratio_4_3">4:3 (オリジナル)</string>
     <string name="aspect_ratio_16_9">16:9 (ワイドスクリーン)</string>
     <string name="aspect_ratio_unrestricted">無制限</string>
-    <string name="keep_ds_ratio">3DSのアスペクト比を維持 (5:3 / 4:3)</string>
+    <string name="keep_ds_ratio">Nintendo 3DSのアスペクト比を維持 (5:3 / 4:3)</string>
     <string name="dual_screen_presets">プリセット</string>
     <string name="dual_screen_presets_settings_title">デュアルスクリーンプリセット</string>
     <string name="dual_screen_presets_summary">プリセット: %1$s\n3DS比率維持: %2$s • 整数スケーリング: %3$s\n内蔵 縦: %4$s • 内蔵 横: %5$s\n外部 縦: %6$s • 外部 横: %7$s</string>
@@ -1154,7 +1154,7 @@
     <string name="translator_tts_neural_title">ニューラルクラウドTTS (高音質)</string>
     <string name="translator_tts_neural_summary">ストリーミングニューラルネットワークによる自然で表情豊かな声優ボイス</string>
     <string name="video_console_skin_title">3Dアニメーション本体スキン</string>
-    <string name="video_console_skin_summary">電源・3D LED表示付きのリアルな Nintendo 3DS / New 3DS XL / 2DS スキン</string>
+    <string name="video_console_skin_summary">Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy 本体スキン</string>
     <string name="video_console_skin_type_title">本体モデルとカラー</string>
     <string name="video_oled_battery_saver_title">スマートOLED省電力</string>
     <string name="video_oled_battery_saver_summary">OLED画面での節電のため、純黒の背景を使用し、本体スキンを無効にします</string>
@@ -1640,7 +1640,7 @@
     <string name="video_ai_upscale_install_action">インストール</string>
     <string name="video_ds_lcd_grid_title">DS LCDピクセルグリッド</string>
     <string name="video_ds_lcd_grid_off">オフ</string>
-    <string name="video_ds_lcd_grid_ds_lite">3DS TN ピクセル格子</string>
+    <string name="video_ds_lcd_grid_ds_lite">Nintendo 3DS TN ピクセル格子</string>
     <string name="video_ds_lcd_grid_dsi_xl">New 3DS XL IPS RGBサブピクセルLCD</string>
     <string name="video_low_battery_saver_title" formatted="false">低バッテリー自動省電力 (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">バッテリー20%未満で解像度を1x-2xに下げSSAOを自動オフ</string>
@@ -1694,7 +1694,7 @@
     <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
     <string name="about_fork_info_title">Architecture: Azahar + Borked3DS + Citra MMJ + WatermelonDS UI</string>
     <string name="about_fork_info_summary">STORM 3DS combines the Azahar C++20 Nintendo 3DS emulation core with Borked3DS SPIRV-Tools shader optimization, Citra MMJ performance speedhacks and cheat database, AzaharPlus decryption compatibility, RetroArch .slangp shaders, and an Android interface based on WatermelonDS.</string>
-    <string name="about_credits_azahar_title">Azahar &amp; Citra (3DS Core)</string>
+    <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
     <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
@@ -1729,8 +1729,8 @@
     <string name="pref_3ds_console_model_n3ds">New ニンテンドー3DS</string>
     <string name="pref_3ds_console_model_n3ds_xl">New ニンテンドー3DS LL</string>
     <string name="pref_3ds_console_model_n2ds_xl">New ニンテンドー2DS LL (3Dなし)</string>
-    <string name="pref_2ds_3d_notice_short">2DS プロファイルでは 3D 出力が無効です</string>
-    <string name="pause_2ds_3d_disabled">Nintendo 2DS / New 2DS XL では 3D 無効</string>
+    <string name="pref_2ds_3d_notice_short">Nintendo 2DS / New Nintendo 2DS XL プロファイルでは 3D 無効</string>
+    <string name="pause_2ds_3d_disabled">Nintendo 2DS / New Nintendo 2DS XL では 3D 無効</string>
     <string name="pref_cat_virtual_boy">バーチャルボーイ</string>
     <string name="vb_color_palette_title">カラーパレット</string>
     <string name="vb_palette_classic_red">クラシックレッド / ブラック</string>
@@ -1745,9 +1745,9 @@
     <string name="vb_anaglyph_red_blue">赤 / 青</string>
     <string name="vb_anaglyph_green_magenta">緑 / マゼンタ</string>
     <string name="vb_anaglyph_yellow_blue">アンバー / ブルー</string>
-    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb">Nintendo Virtual Boy</string>
     <string name="rom_filter_vb_empty">Virtual Boy の ROM が見つかりません (.vb / .vboy / .zip)</string>
-    <string name="input_right_dpad">右十字ボタン (Virtual Boy)</string>
+    <string name="input_right_dpad">右十字ボタン (Nintendo Virtual Boy)</string>
     <string name="label_rom_config_dual_screen_keep_aspect">外部ディスプレイの縦横比を維持</string>
     <string name="label_rom_config_dual_screen_integer_scale">デュアルディスプレイ整数スケーリング</string>
     <string name="v870_cheats_hardcore_blocked_title">ハードコアモード有効 - チート無効</string>
@@ -1758,4 +1758,16 @@
     <string name="about_foss_licenses_summary">GPL-3.0 / GPL-2.0 表記、OSS コンポーネントおよびソースリンク</string>
     <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Virtual Boy コア)</string>
     <string name="about_credits_mednafen_vb_summary">高精度 V810 CPU・立体視 VIP・VSU サウンドコア (GPLv2)</string>
+    <string name="hint_search_cheats">チートを検索</string>
+    <string name="input_combo">コンボ</string>
+    <string name="input_combo_conflict">この組み合わせは既に %1$s に割り当てられています。先にその割り当てを解除するか、別の組み合わせを選択してください。</string>
+    <string name="input_exit_game">ゲームを終了</string>
+    <string name="input_group_system_special">システムと特殊操作</string>
+    <string name="input_setup_auto_map_short">自動割当</string>
+    <string name="input_setup_clear_all_short">全解除</string>
+    <string name="input_setup_mapped_count">%1$d / %2$d 割当済み</string>
+    <string name="input_setup_waiting_hint">ゲームパッドのボタン・キー・スティック軸を入力、または2キー長押しでコンボ登録</string>
+    <string name="no_cheats_found_from_search">一致するチートがありません</string>
+    <string name="pokewalker_input_toggle">ポケウォーカー切替</string>
+    <string name="waiting_for_combo">同じコントローラー上の異なる2つのボタンを長押ししてください。組み合わせ完了前に1つ目のボタンが反応することがあるため、修飾キーには未割り当てのボタンの使用をおすすめします。</string>
 </resources>

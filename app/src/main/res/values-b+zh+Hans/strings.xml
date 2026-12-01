@@ -184,7 +184,7 @@
     <string name="category_general_summary">主题，通用设置</string>
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">搜索目录，图标过滤，缓存设置</string>
-    <string name="category_system">系统</string>
+    <string name="category_system">Nintendo 3DS 系统</string>
     <string name="category_system_summary">固件设置，自定义 BIOS，JIT</string>
     <string name="theme">主题</string>
     <string name="fast_forward_max_speed">快进最高速度</string>
@@ -309,7 +309,7 @@
     <string name="external_display_screen">外部显示屏幕</string>
     <string name="external_display_rotate_left">将外部屏幕内容向左旋转</string>
     <string name="refresh_external_screen">刷新外部屏幕</string>
-    <string name="dsi_camera_image">3DS 摄像头静态图像</string>
+    <string name="dsi_camera_image">Nintendo 3DS 摄像头静态图像</string>
     <string name="internal_screen_layout">内部屏幕布局</string>
     <string name="input_refresh_external_screen">刷新外部屏幕</string>
     <string name="quick_settings">快速设置</string>
@@ -383,7 +383,7 @@
     <string name="import_cheats">导入金手指</string>
     <string name="import_cheats_summary">从数据库文件导入金手指代码以使其可用。目前仅支持 XML 数据库。之前导入的任何金手指都将被删除。</string>
     <string name="rom_shortcut">ROM 快捷方式</string>
-    <string name="firmware_nickname">3DS 昵称</string>
+    <string name="firmware_nickname">Nintendo 3DS 昵称</string>
     <string name="firmware_message">消息</string>
     <string name="firmware_language">语言</string>
     <string name="firmware_favourite_colour">最喜欢的颜色</string>
@@ -487,7 +487,7 @@
     <string name="aspect_ratio_4_3">4:3（原始）</string>
     <string name="aspect_ratio_16_9">16:9（宽屏）</string>
     <string name="aspect_ratio_unrestricted">无限制</string>
-    <string name="keep_ds_ratio">保持 3DS 屏幕比例 (5:3 / 4:3)</string>
+    <string name="keep_ds_ratio">保持 Nintendo 3DS 屏幕比例 (5:3 / 4:3)</string>
     <string name="dual_screen_presets">预设</string>
     <string name="dual_screen_presets_settings_title">双屏预设</string>
     <string name="dual_screen_presets_summary">预设：%1$s\n保持 3DS 比例：%2$s • 整数缩放：%3$s\n内部高：%4$s • 内部宽：%5$s\n外部高：%6$s • 外部宽：%7$s</string>
@@ -1293,7 +1293,7 @@
     <string name="translator_tts_neural_title">云端神经网络语音（高音质）</string>
     <string name="translator_tts_neural_summary">通过流式神经网络生成自然且富有情感的角色配音</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
-    <string name="video_console_skin_summary">逼真的 Nintendo 3DS / New 3DS XL / 2DS 机身边框与状态指示灯</string>
+    <string name="video_console_skin_summary">Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy 机身外观</string>
     <string name="video_console_skin_type_title">掌机型号与外观颜色</string>
     <string name="video_oled_battery_saver_title">智能 OLED 省电模式</string>
     <string name="video_oled_battery_saver_summary">使用纯黑背景并禁用掌机外观边框，以在 OLED 屏幕上节省电量</string>
@@ -1549,7 +1549,7 @@
     <string name="video_ai_upscale_install_action">立即安装</string>
     <string name="video_ds_lcd_grid_title">DS LCD 像素网格</string>
     <string name="video_ds_lcd_grid_off">关闭</string>
-    <string name="video_ds_lcd_grid_ds_lite">3DS TN 像素点阵</string>
+    <string name="video_ds_lcd_grid_ds_lite">Nintendo 3DS TN 像素点阵</string>
     <string name="video_ds_lcd_grid_dsi_xl">New 3DS XL IPS RGB 子像素网格</string>
     <string name="video_low_battery_saver_title" formatted="false">低电量自动省电 (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">电量低于 20% 时自动降至 1x-2x 分辨率并关闭 SSAO</string>
@@ -1603,7 +1603,7 @@
     <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
     <string name="about_fork_info_title">Architecture: Azahar + Borked3DS + Citra MMJ + WatermelonDS UI</string>
     <string name="about_fork_info_summary">STORM 3DS combines the Azahar C++20 Nintendo 3DS emulation core with Borked3DS SPIRV-Tools shader optimization, Citra MMJ performance speedhacks and cheat database, AzaharPlus decryption compatibility, RetroArch .slangp shaders, and an Android interface based on WatermelonDS.</string>
-    <string name="about_credits_azahar_title">Azahar &amp; Citra (3DS Core)</string>
+    <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
     <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
@@ -1638,8 +1638,8 @@
     <string name="pref_3ds_console_model_n3ds">New Nintendo 3DS</string>
     <string name="pref_3ds_console_model_n3ds_xl">New Nintendo 3DS XL / LL</string>
     <string name="pref_3ds_console_model_n2ds_xl">New Nintendo 2DS XL (无 3D)</string>
-    <string name="pref_2ds_3d_notice_short">2DS 硬件配置下已禁用 3D 输出</string>
-    <string name="pause_2ds_3d_disabled">Nintendo 2DS / New 2DS XL 已禁用 3D</string>
+    <string name="pref_2ds_3d_notice_short">Nintendo 2DS / New Nintendo 2DS XL 配置已禁用 3D</string>
+    <string name="pause_2ds_3d_disabled">Nintendo 2DS / New Nintendo 2DS XL 已禁用 3D</string>
     <string name="pref_cat_virtual_boy">Nintendo Virtual Boy</string>
     <string name="vb_color_palette_title">显示调色板</string>
     <string name="vb_palette_classic_red">经典红 / 黑</string>
@@ -1654,9 +1654,9 @@
     <string name="vb_anaglyph_red_blue">红 / 蓝</string>
     <string name="vb_anaglyph_green_magenta">绿 / 品红</string>
     <string name="vb_anaglyph_yellow_blue">琥珀 / 蓝 (ColorCode)</string>
-    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb">Nintendo Virtual Boy</string>
     <string name="rom_filter_vb_empty">未找到 Virtual Boy 游戏镜像 (.vb / .vboy / .zip)</string>
-    <string name="input_right_dpad">右侧十字键 (Virtual Boy)</string>
+    <string name="input_right_dpad">右方向键 (Nintendo Virtual Boy)</string>
     <string name="label_rom_config_dual_screen_keep_aspect">外接显示器保持画面比例</string>
     <string name="label_rom_config_dual_screen_integer_scale">双屏整数倍缩放</string>
     <string name="v870_cheats_hardcore_blocked_title">硬核模式已开启 - 金手指已锁定</string>
@@ -1667,4 +1667,16 @@
     <string name="about_foss_licenses_summary">GPL-3.0 / GPL-2.0 授权说明、开源组件与上游仓库链接</string>
     <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Virtual Boy 核心)</string>
     <string name="about_credits_mednafen_vb_summary">高精度 V810 处理器、VIP 立体视觉与 VSU 音频核心 (GPLv2)</string>
+    <string name="hint_search_cheats">搜索金手指</string>
+    <string name="input_combo">组合键</string>
+    <string name="input_combo_conflict">此组合已分配给 %1$s。请先清除原分配，或选择其他按键组合。</string>
+    <string name="input_exit_game">退出游戏</string>
+    <string name="input_group_system_special">系统和特殊操作</string>
+    <string name="input_setup_auto_map_short">自动映射</string>
+    <string name="input_setup_clear_all_short">全部清除</string>
+    <string name="input_setup_mapped_count">已映射 %1$d / %2$d</string>
+    <string name="input_setup_waiting_hint">按下手柄按键、键盘按键、摇杆轴，或同时按住 2 个键设置组合键</string>
+    <string name="no_cheats_found_from_search">没有匹配的金手指</string>
+    <string name="pokewalker_input_toggle">切换 Pokewalker</string>
+    <string name="waiting_for_combo">同时按住同一控制器上的两个不同按键。组合完成前，第一个按键仍可能触发原有功能；使用未分配功能的按键作为修饰键可避免此情况。</string>
 </resources>

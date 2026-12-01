@@ -175,8 +175,8 @@ Open the RAM Search tab to create your own Gateway 3DS code or import a .txt fil
     <string name="ui_layout_comp_circle_pad">Nintendo 3DS analog Circle Pad</string>
     <string name="ui_layout_comp_c_stick">New Nintendo 3DS right C-Stick</string>
     <string name="ui_layout_comp_3d_slider">Stereoscopic 3D Depth Slider</string>
-    <string name="ui_layout_comp_zl">New 3DS left trigger (ZL)</string>
-    <string name="ui_layout_comp_zr">New 3DS right trigger (ZR)</string>
+    <string name="ui_layout_comp_zl">New Nintendo 3DS left trigger (ZL)</string>
+    <string name="ui_layout_comp_zr">New Nintendo 3DS right trigger (ZR)</string>
     <string name="ui_layout_comp_home">System HOME button</string>
     <string name="ui_layout_comp_combo1">Programmable Combo 1 macro button</string>
     <string name="ui_layout_comp_combo2">Programmable Combo 2 macro button</string>
@@ -275,5 +275,9 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
         <item quantity="one">%1$d step</item>
         <item quantity="other">%1$d steps</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">Gyroscope Mode</string>
+    <string name="v870_input_gyro_stylus">Stylus Aiming (FPS / Shooters)</string>
+    <string name="v870_input_gyro_dpad">D-Pad Wheel Tilt (Racing)</string>
+    <string name="v870_input_gyro_paddle">Circle Pad / Analog Steering</string>
 </resources>
 

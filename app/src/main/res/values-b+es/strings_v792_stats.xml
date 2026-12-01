@@ -31,8 +31,8 @@
     <string name="v792_stats_chart_empty">Sin actividad en este período</string>
     <string name="v792_stats_search_hint">Buscar juego o código...</string>
     <string name="v792_stats_filter_platform_all">Todos</string>
-    <string name="v792_stats_filter_platform_nds">NDS</string>
-    <string name="v792_stats_filter_platform_dsi">DSi</string>
+    <string name="v792_stats_filter_platform_nds">Nintendo 3DS</string>
+    <string name="v792_stats_filter_platform_dsi">Nintendo 3DS (Homebrew)</string>
     <string name="v792_stats_sort_time">Por tiempo</string>
     <string name="v792_stats_sort_launches">Por inicios</string>
     <string name="v792_stats_sort_recent">Recientes</string>
@@ -48,7 +48,7 @@
     <string name="v792_stats_biorhythm_peak">Hora pico de actividad: %1$s</string>
     <string name="v792_stats_platform_title">Distribución por plataformas</string>
     <string name="v792_stats_platform_nds_label">Nintendo 3DS</string>
-    <string name="v792_stats_platform_dsi_label">Nintendo 3DS</string>
+    <string name="v792_stats_platform_dsi_label">Nintendo 3DS (Homebrew)</string>
     <string name="v792_stats_platform_games_count">%1$d juegos</string>
     <string name="v792_stats_milestones_title">Hitos y récords</string>
     <string name="v792_stats_milestones_unlocked_count">Desbloqueados: %1$d de %2$d</string>
@@ -71,4 +71,6 @@
     <string name="v792_stats_ms_sessions_50_title">Veterano de combate</string>
     <string name="v792_stats_ms_sessions_50_desc">Completa 50 sesiones de juego</string>
     <string name="v792_stats_export_tooltip">Exportar estadísticas ampliadas</string>
+    <string name="v792_stats_filter_platform_new_3ds">New Nintendo 3DS</string>
+    <string name="v792_stats_filter_platform_vb">Nintendo Virtual Boy</string>
 </resources>

@@ -164,7 +164,7 @@
     <string name="pref_3ds_region_twn">Taïwan (TWN)</string>
     <string name="pref_3ds_region_usa">États-Unis (USA)</string>
     <string name="pref_3ds_setup_summary">Importer boot9/aes_keys/seeddb, speedhacks, SPIR-V, Artic Base et Pretendo</string>
-    <string name="pref_3ds_setup_title">Clés 3DS, Speedhacks, SPIR-V et 3D</string>
+    <string name="pref_3ds_setup_title">Clés Nintendo 3DS, speedhacks, SPIR-V et 3D</string>
     <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultrafast</string>
     <string name="pref_3ds_tex_filter_bicubic">Bicubique</string>
     <string name="pref_3ds_tex_filter_mmpx">MMPX</string>
@@ -172,8 +172,8 @@
     <string name="pref_3ds_tex_filter_scaleforce">ScaleForce</string>
     <string name="pref_3ds_tex_filter_xbrz">xBRZ Freescale</string>
     <string name="pref_3ds_texture_filter_title">Filtre de mise à l\'échelle des textures</string>
-    <string name="pref_model_new_3ds">New 3DS</string>
-    <string name="pref_model_old_3ds">Old 3DS</string>
+    <string name="pref_model_new_3ds">New Nintendo 3DS</string>
+    <string name="pref_model_old_3ds">Nintendo 3DS</string>
     <string name="pref_ram_gb_format">%.1f Go</string>
     <string name="pref_summary_cpu_clock">CPU %1$s%%</string>
     <string name="pref_summary_jit">JIT : %1$s</string>
@@ -261,9 +261,9 @@
     <string name="video_vulkan_3d_depth_mode_interlaced">Entrelacé</string>
     <string name="video_vulkan_3d_depth_mode_reverse_interlaced">Entrelacé inversé</string>
     <string name="video_vulkan_3d_depth_mode_sbs_full">Côte à côte (Complet)</string>
-    <string name="action_boot_3ds_home_menu">Lancer le menu HOME 3DS</string>
-    <string name="home_menu_3ds_not_installed_title">Menu HOME 3DS non installé</string>
-    <string name="home_menu_3ds_not_installed_message">Les jeux Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) se lancent directement sans BIOS ni menu HOME. Pour démarrer le menu HOME 3DS, installez les archives système 3DS (.cia) ou connectez Artic Base, et placez boot9.bin / aes_keys.txt dans STORM 3DS/sysdata si vos fichiers sont chiffrés.</string>
+    <string name="action_boot_3ds_home_menu">Lancer le menu HOME Nintendo 3DS</string>
+    <string name="home_menu_3ds_not_installed_title">Menu HOME Nintendo 3DS non installé</string>
+    <string name="home_menu_3ds_not_installed_message">Les jeux Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) se lancent directement sans BIOS ni menu HOME. Pour démarrer le menu HOME Nintendo 3DS, installez les archives système Nintendo 3DS (.cia) ou connectez Artic Base, et placez boot9.bin / aes_keys.txt dans STORM 3DS/sysdata si vos fichiers sont chiffrés.</string>
     <string name="home_menu_3ds_open_setup">Clés et configuration 3DS</string>
     <string name="pref_3ds_jit_mode_title">Profil du compilateur STORM</string>
     <string name="pref_3ds_low_end_preset_title">Optimiser pour appareils anciens ou faibles</string>
@@ -272,7 +272,7 @@
     <string name="pref_3ds_profile_nand_cat">Profil 3DS, fichiers système et réseau</string>
     <string name="pref_3ds_system_profile_title">Profil système Nintendo 3DS</string>
     <string name="pref_3ds_system_profile_summary">Pseudo 3DS, anniversaire, pièces de jeu (0-300), adresse MAC et ID console</string>
-    <string name="pref_3ds_check_system_files_title">Vérifier les fichiers système 3DS et NAND</string>
+    <string name="pref_3ds_check_system_files_title">Vérifier les fichiers système Nintendo 3DS et NAND</string>
     <string name="pref_3ds_check_system_files_summary">Vérifier boot9.bin, aes_keys.txt, seeddb.bin, le menu HOME 3DS et les dossiers SDMC</string>
     <string name="pref_3ds_system_files_report">Données STORM 3DS : %1$s
 
@@ -283,12 +283,12 @@ Menu HOME 3DS : %5$s
 
 NAND : %6$s
 SDMC : %7$s</string>
-    <string name="pref_3ds_profile_nickname">Nom d\'utilisateur 3DS</string>
-    <string name="pref_3ds_play_coins_title">Pièces de jeu 3DS</string>
-    <string name="pref_3ds_play_coins_summary">Solde de pièces stocké dans la NAND 3DS émulée (0-300)</string>
-    <string name="pref_3ds_regenerate_console_id_title">Régénérer l\'ID de console 3DS</string>
+    <string name="pref_3ds_profile_nickname">Nom d\'utilisateur Nintendo 3DS</string>
+    <string name="pref_3ds_play_coins_title">Pièces de jeu Nintendo 3DS</string>
+    <string name="pref_3ds_play_coins_summary">Solde de pièces stocké dans la NAND Nintendo 3DS émulée (0-300)</string>
+    <string name="pref_3ds_regenerate_console_id_title">Régénérer l\'ID de console Nintendo 3DS</string>
     <string name="pref_3ds_regenerate_console_id_summary">Génère un nouvel identifiant aléatoire de console Nintendo 3DS dans la NAND</string>
-    <string name="pref_3ds_console_id_regenerated">ID de console 3DS régénéré dans la NAND</string>
+    <string name="pref_3ds_console_id_regenerated">ID de console Nintendo 3DS régénéré dans la NAND</string>
     <string name="pref_3ds_audio_emulation_title">Émulation audio DSP</string>
     <string name="pref_3ds_realtime_audio_title">Synchronisation audio en temps réel</string>
     <string name="pref_3ds_realtime_audio_summary">Synchronise la cadence audio directement sur le rythme réel des images 3DS</string>
@@ -299,9 +299,9 @@ SDMC : %7$s</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Réduit la charge du GPU dans les jeux 3DS à 30 FPS sur appareils lents</string>
     <string name="v794_video_preset_weak_devices">Appareils anciens et modestes (Compilateur STORM, 1x)</string>
     <string name="input_group_face_dpad">Boutons d\'action et croix directionnelle</string>
-    <string name="input_group_shoulders_system">Gâchettes et boutons système 3DS</string>
+    <string name="input_group_shoulders_system">Gâchettes et boutons système Nintendo 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad et C-Stick</string>
-    <string name="input_3ds_analog_sticks_summary">Le stick gauche contrôle automatiquement le Circle Pad 3DS ; le stick droit contrôle le C-Stick New 3DS.</string>
+    <string name="input_3ds_analog_sticks_summary">Le stick gauche contrôle automatiquement le Circle Pad Nintendo 3DS ; le stick droit contrôle le C-Stick New Nintendo 3DS.</string>
     <string name="setup_3ds_pretendo_summary">Redirige les services en ligne Nintendo 3DS vers Pretendo / Nimbus (api.pretendo.cc)</string>
     <string name="setup_3ds_accurate_mul_summary">Améliore la précision des shaders dans certains jeux ; désactivez pour plus de FPS</string>
     <string name="setup_3ds_disable_right_eye_summary">Ignore le rendu du second œil lorsque la 3D stéréo est désactivée (+FPS)</string>
@@ -374,7 +374,7 @@ SDMC : %7$s</string>
     <string name="pref_3ds_angle_opengl_disabled_summary">OpenGL utilise le pilote standard car ANGLE est indisponible</string>
     <string name="pref_3ds_anime4k_vulkan_title">Anime4K incompatible avec Vulkan</string>
     <string name="pref_3ds_anime4k_vulkan_message">Anime4K requiert OpenGL. Passez sur OpenGL ou utilisez Bicubic/ScaleForce avec Vulkan.</string>
-    <string name="pref_3ds_system_titles_status_fmt">Titres système extraits - Old3DS: %1$s, New3DS: %2$s</string>
+    <string name="pref_3ds_system_titles_status_fmt">Titres système - Nintendo 3DS: %1$s, New Nintendo 3DS: %2$s</string>
     <string name="ui_ctx_delete_shader_cache_sub">Supprimer le cache de shaders compilés de ce jeu</string>
     <string name="rom_action_compress_z3ds">Compresser en Z3DS</string>
     <string name="rom_action_decompress_z3ds">Décompresser Z3DS</string>
@@ -431,7 +431,7 @@ SDMC : %7$s</string>
     <string name="pref_3ds_quicksaves_summary_path">Dossier des sauvegardes rapides: %1$s</string>
     <string name="quick_save">Sauvegarde rapide</string>
     <string name="quick_load">Chargement rapide</string>
-    <string name="rom_libretro_covers_enabled_title">Télécharger les jaquettes 3DS (Libretro)</string>
+    <string name="rom_libretro_covers_enabled_title">Télécharger les jaquettes Nintendo 3DS (Libretro)</string>
     <string name="rom_libretro_covers_enabled_summary">Récupérer les jaquettes Nintendo 3DS depuis Libretro via le réseau</string>
     <string name="rom_ra_badges_enabled_title">Télécharger les badges de succès (RetroAchievements)</string>
     <string name="rom_ra_badges_enabled_summary">Télécharger les icônes de badges en ligne; désactivé affiche des trophées intégrés</string>
@@ -522,7 +522,7 @@ SDMC : %7$s</string>
     <string name="sgw_filter_updates">Mises à jour</string>
     <string name="sgw_filter_updates_count">Mises à jour (%1$d)</string>
     <string name="sgw_loading_catalog">Chargement du catalogue STORM GAMES WORLD...</string>
-    <string name="sgw_empty_results">Aucun titre 3DS ne correspond à ce filtre.</string>
+    <string name="sgw_empty_results">Aucun jeu trouvé pour le filtre sélectionné.</string>
     <string name="sgw_installed_badge">Dans la bibliothèque</string>
     <string name="sgw_dialog_update_title">Mettre à jour %1$s</string>
     <string name="sgw_dialog_download_title">Télécharger %1$s</string>
@@ -547,4 +547,6 @@ SDMC : %7$s</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Source de téléchargement</string>
     <string name="video_fsr_sharpness_summary">Intensité de netteté : %1$d%%</string>
+    <string name="setup_3ds_checking_status">Vérification des clés Nintendo 3DS, HOME Menu et NAND...</string>
+    <string name="setup_3ds_check_directories_header">Dossiers et stockage</string>
 </resources>

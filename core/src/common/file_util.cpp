@@ -935,11 +935,22 @@ std::unordered_map<UserPath, std::string> g_default_paths;
 } // namespace
 
 void SetUserPath(const std::string& path) {
+    std::string normalized = path;
+    if (!normalized.empty() && normalized.back() != '/' && normalized.back() != '\\') {
+        normalized += DIR_SEP;
+    }
+
+    const bool has_explicit_path = !normalized.empty() && CreateFullPath(normalized);
+    if (has_explicit_path) {
+        // Clear any earlier fallback paths (e.g. "/" on Android if GetUserPath ran before SetUserPath)
+        // so emplace below genuinely binds UserDir/NANDDir/SysDataDir to the real user folder.
+        g_paths.clear();
+    }
     std::string& user_path = g_paths[UserPath::UserDir];
 
-    if (!path.empty() && CreateFullPath(path)) {
-        LOG_INFO(Common_Filesystem, "Using {} as the user directory", path);
-        user_path = path;
+    if (has_explicit_path) {
+        LOG_INFO(Common_Filesystem, "Using {} as the user directory", normalized);
+        user_path = normalized;
         g_paths.emplace(UserPath::ConfigDir, user_path + CONFIG_DIR DIR_SEP);
         g_paths.emplace(UserPath::CacheDir, user_path + CACHE_DIR DIR_SEP);
     } else {

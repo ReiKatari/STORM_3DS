@@ -67,7 +67,7 @@
     <string name="sgw_save_preserve_hint">Старый файл будет удалён, сохранения перенесутся автоматически</string>
     <string name="sgw_translation_ver_short">Перевод: %1$s</string>
     <string name="sgw_filter_storm_team">STORM TEAM</string>
-    <string name="sgw_catalog_count_summary">Всего: %1$d (3DS: %2$d, N3DS: %3$d)</string>
+    <string name="sgw_catalog_count_summary">Всего: %1$d (Nintendo 3DS: %2$d, New Nintendo 3DS: %3$d)</string>
     <string name="rom_details_overview_tab">Обзор</string>
     <string name="ui_rom_hdr_netplay_label">Сеть</string>
     <string name="ui_rom_hdr_saves_label">Сохранения</string>

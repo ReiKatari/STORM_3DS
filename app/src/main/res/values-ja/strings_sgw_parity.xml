@@ -75,7 +75,7 @@
     <string name="sgw_banner_updates_available">STORM GAMES WORLD に %1$d 件のゲーム更新があります</string>
     <string name="sgw_banner_open_updates">開く</string>
     <string name="sgw_filter_storm_team">STORM TEAM</string>
-    <string name="sgw_catalog_count_summary">合計: %1$d (3DS: %2$d, N3DS: %3$d)</string>
+    <string name="sgw_catalog_count_summary">合計: %1$d (Nintendo 3DS: %2$d, New Nintendo 3DS: %3$d)</string>
     <string name="rom_details_overview_tab">概要</string>
     <string name="ui_rom_hdr_netplay_label">通信</string>
     <string name="ui_rom_hdr_saves_label">セーブ</string>

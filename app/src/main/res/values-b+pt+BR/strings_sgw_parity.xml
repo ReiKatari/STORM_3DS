@@ -75,7 +75,7 @@
     <string name="sgw_banner_updates_available">%1$d atualizações de jogos disponíveis no STORM GAMES WORLD</string>
     <string name="sgw_banner_open_updates">Abrir</string>
     <string name="sgw_filter_storm_team">STORM TEAM</string>
-    <string name="sgw_catalog_count_summary">Total: %1$d (3DS: %2$d, N3DS: %3$d)</string>
+    <string name="sgw_catalog_count_summary">Total: %1$d (Nintendo 3DS: %2$d, New Nintendo 3DS: %3$d)</string>
     <string name="rom_details_overview_tab">Visão geral</string>
     <string name="ui_rom_hdr_netplay_label">Rede</string>
     <string name="ui_rom_hdr_saves_label">Saves</string>

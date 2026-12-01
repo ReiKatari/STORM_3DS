@@ -75,7 +75,7 @@
               </property>
               <item>
                <property name="text">
-                <string>Auto (based on New 3DS toggle)</string>
+                <string>Auto (based on New Nintendo 3DS toggle)</string>
                </property>
               </item>
               <item>
@@ -113,7 +113,7 @@
             <item row="1" column="0">
              <widget class="QCheckBox" name="toggle_new_3ds">
               <property name="text">
-               <string>Enable New 3DS mode</string>
+               <string>Enable New Nintendo 3DS mode</string>
               </property>
              </widget>
             </item>

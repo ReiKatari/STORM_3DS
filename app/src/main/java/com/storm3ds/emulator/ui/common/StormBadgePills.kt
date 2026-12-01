@@ -140,7 +140,7 @@ fun StormCoverPlatformPill(
     isVirtualBoy: Boolean = false,
 ) {
     val bgColor = when {
-        isVirtualBoy || text == "VB" -> Color(0xD9DC2626)
+        isVirtualBoy || text.contains("Virtual Boy", ignoreCase = true) || text == "VB" -> Color(0xD9DC2626)
         isAccentSecondary -> Color(0xD97C3AED)
         else -> Color(0xD90284C7)
     }
@@ -158,6 +158,8 @@ fun StormCoverPlatformPill(
             lineHeight = 10.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

@@ -120,7 +120,7 @@
     <string name="category_general_summary">Thème, paramètres généraux</string>
     <string name="category_roms">ROMs</string>
     <string name="category_roms_summary">Répertoire de recherche, filtrage des icônes, paramètres du cache</string>
-    <string name="category_system">Système</string>
+    <string name="category_system">Système Nintendo 3DS</string>
     <string name="category_system_summary">Paramètres du firmware, BIOS personnalisé, JAT</string>
     <string name="theme">Thème</string>
     <string name="fast_forward_max_speed">Vitesse maximale de l\'avance rapide</string>
@@ -161,7 +161,7 @@
     <string name="category_video_summary">Filtre, rendu fileté, compteur FPS</string>
     <string name="filter">Filtre</string>
     <string name="dsi_camera_source">Source caméra Nintendo 3DS</string>
-    <string name="dsi_camera_image">Image fixe de caméra 3DS</string>
+    <string name="dsi_camera_image">Image fixe de caméra Nintendo 3DS</string>
     <string name="category_audio">Audio</string>
     <string name="category_audio_summary">Volume, latence, source du microphone</string>
     <string name="enable_sound">Activer le son</string>
@@ -200,7 +200,7 @@
     <string name="import_cheats">Importer des triches</string>
     <string name="import_cheats_summary">Importer des triches depuis des fichiers de base de données pour les rendre disponibles. Seules les bases de données au format XML sont prises en charge pour le moment. Toutes les triches précédemment importées seront supprimées.</string>
     <string name="rom_shortcut">Raccourci de la ROM</string>
-    <string name="firmware_nickname">Surnom 3DS</string>
+    <string name="firmware_nickname">Surnom Nintendo 3DS</string>
     <string name="firmware_message">Devise</string>
     <string name="firmware_language">Langue</string>
     <string name="firmware_favourite_colour">Couleur préférée</string>
@@ -859,7 +859,7 @@
     <string name="aspect_ratio_4_3">4:3 (Original)</string>
     <string name="aspect_ratio_16_9">16:9 (Écran large)</string>
     <string name="aspect_ratio_unrestricted">Sans restriction</string>
-    <string name="keep_ds_ratio">Conserver le ratio d\'aspect 3DS (5:3 / 4:3)</string>
+    <string name="keep_ds_ratio">Conserver le ratio d\'aspect Nintendo 3DS (5:3 / 4:3)</string>
     <string name="dual_screen_presets">Préréglages</string>
     <string name="dual_screen_presets_settings_title">Préréglages double écran</string>
     <string name="dual_screen_presets_summary">Préréglage : %1$s\nProportions 3DS : %2$s • Échelle entière : %3$s\nH interne : %4$s • L interne : %5$s\nH externe : %6$s • L externe : %7$s</string>
@@ -1230,7 +1230,7 @@ Les importer dans STORM 3DS ?</string>
     <string name="translator_tts_neural_title">Synthèse vocale cloud neuronale (haute qualité)</string>
     <string name="translator_tts_neural_summary">Voix d\'acteurs naturelles et expressives via réseau neuronal en streaming</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
-    <string name="video_console_skin_summary">Coque réaliste Nintendo 3DS / New 3DS XL / 2DS avec témoins LED</string>
+    <string name="video_console_skin_summary">Châssis Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy</string>
     <string name="video_console_skin_type_title">Console Model et Color</string>
     <string name="video_oled_battery_saver_title">Économie d\'énergie OLED intelligente</string>
     <string name="video_oled_battery_saver_summary">Utilise un fond noir pur et désactive l\'habillage de la console pour économiser la batterie sur les écrans OLED</string>
@@ -1501,7 +1501,7 @@ Les importer dans STORM 3DS ?</string>
     <string name="video_ai_upscale_install_action">Installer</string>
     <string name="video_ds_lcd_grid_title">Grille LCD DS</string>
     <string name="video_ds_lcd_grid_off">Désactivé</string>
-    <string name="video_ds_lcd_grid_ds_lite">Matrice de pixels 3DS TN</string>
+    <string name="video_ds_lcd_grid_ds_lite">Matrice de pixels Nintendo 3DS TN</string>
     <string name="video_ds_lcd_grid_dsi_xl">Sous-pixels RGB New 3DS XL IPS</string>
     <string name="video_low_battery_saver_title" formatted="false">Économie batterie auto (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">Réduire l\'échelle à 1x-2x et couper SSAO sous 20% de batterie</string>
@@ -1555,7 +1555,7 @@ Les importer dans STORM 3DS ?</string>
     <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
     <string name="about_fork_info_title">Architecture: Azahar + Borked3DS + Citra MMJ + WatermelonDS UI</string>
     <string name="about_fork_info_summary">STORM 3DS combines the Azahar C++20 Nintendo 3DS emulation core with Borked3DS SPIRV-Tools shader optimization, Citra MMJ performance speedhacks and cheat database, AzaharPlus decryption compatibility, RetroArch .slangp shaders, and an Android interface based on WatermelonDS.</string>
-    <string name="about_credits_azahar_title">Azahar &amp; Citra (3DS Core)</string>
+    <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
     <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
@@ -1590,8 +1590,8 @@ Les importer dans STORM 3DS ?</string>
     <string name="pref_3ds_console_model_n3ds">New Nintendo 3DS</string>
     <string name="pref_3ds_console_model_n3ds_xl">New Nintendo 3DS XL / LL</string>
     <string name="pref_3ds_console_model_n2ds_xl">New Nintendo 2DS XL (sans 3D)</string>
-    <string name="pref_2ds_3d_notice_short">Sortie 3D désactivée sur profil 2DS</string>
-    <string name="pause_2ds_3d_disabled">3D désactivée sur Nintendo 2DS / New 2DS XL</string>
+    <string name="pref_2ds_3d_notice_short">3D désactivée sur le profil Nintendo 2DS / New Nintendo 2DS XL</string>
+    <string name="pause_2ds_3d_disabled">3D désactivée sur Nintendo 2DS / New Nintendo 2DS XL</string>
     <string name="pref_cat_virtual_boy">Nintendo Virtual Boy</string>
     <string name="vb_color_palette_title">Palette d\'écran</string>
     <string name="vb_palette_classic_red">Rouge classique / Noir</string>
@@ -1606,9 +1606,9 @@ Les importer dans STORM 3DS ?</string>
     <string name="vb_anaglyph_red_blue">Rouge / Bleu</string>
     <string name="vb_anaglyph_green_magenta">Vert / Magenta</string>
     <string name="vb_anaglyph_yellow_blue">Ambre / Bleu (Trioscopique)</string>
-    <string name="rom_filter_vb">Virtual Boy</string>
+    <string name="rom_filter_vb">Nintendo Virtual Boy</string>
     <string name="rom_filter_vb_empty">Aucune ROM Virtual Boy trouvée (.vb / .vboy / .zip)</string>
-    <string name="input_right_dpad">Croix droite (Virtual Boy)</string>
+    <string name="input_right_dpad">Croix directionnelle droite (Nintendo Virtual Boy)</string>
     <string name="label_rom_config_dual_screen_keep_aspect">Conserver le ratio d\'aspect externe</string>
     <string name="label_rom_config_dual_screen_integer_scale">Mise à l\'échelle entière</string>
     <string name="v870_cheats_hardcore_blocked_title">Mode Hardcore actif - codes verrouillés</string>
@@ -1619,4 +1619,16 @@ Les importer dans STORM 3DS ?</string>
     <string name="about_foss_licenses_summary">Licences GPL-3.0 / GPL-2.0, composants libres et dépôts</string>
     <string name="about_credits_mednafen_vb_title">Mednafen / Beetle VB (Coeur Virtual Boy)</string>
     <string name="about_credits_mednafen_vb_summary">Émulation précise du CPU V810, vidéo VIP stéréoscopique et audio VSU (GPLv2)</string>
+    <string name="hint_search_cheats">Rechercher des codes de triche</string>
+    <string name="input_combo">Combo</string>
+    <string name="input_combo_conflict">Cette combinaison est déjà attribuée à %1$s. Effacez d\'abord cette attribution ou choisissez une autre paire.</string>
+    <string name="input_exit_game">Quitter le jeu</string>
+    <string name="input_group_system_special">Système et spécial</string>
+    <string name="input_setup_auto_map_short">Config. auto</string>
+    <string name="input_setup_clear_all_short">Tout effacer</string>
+    <string name="input_setup_mapped_count">%1$d / %2$d attribués</string>
+    <string name="input_setup_waiting_hint">Appuyez sur un bouton de manette, une touche, un axe de stick ou maintenez 2 touches pour une combinaison</string>
+    <string name="no_cheats_found_from_search">Aucun code de triche correspondant</string>
+    <string name="pokewalker_input_toggle">Basculer Pokewalker</string>
+    <string name="waiting_for_combo">Maintenez deux boutons différents sur la même manette. Le premier bouton peut agir avant la fin du combo ; utilisez un bouton non attribué comme modificateur pour l\'éviter.</string>
 </resources>

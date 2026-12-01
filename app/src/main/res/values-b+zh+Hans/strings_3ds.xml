@@ -172,8 +172,8 @@
     <string name="pref_3ds_tex_filter_scaleforce">ScaleForce</string>
     <string name="pref_3ds_tex_filter_xbrz">xBRZ 自由缩放</string>
     <string name="pref_3ds_texture_filter_title">纹理放大滤镜</string>
-    <string name="pref_model_new_3ds">New 3DS</string>
-    <string name="pref_model_old_3ds">Old 3DS</string>
+    <string name="pref_model_new_3ds">New Nintendo 3DS</string>
+    <string name="pref_model_old_3ds">Nintendo 3DS</string>
     <string name="pref_ram_gb_format">%.1f GB</string>
     <string name="pref_summary_cpu_clock">CPU %1$s%%</string>
     <string name="pref_summary_jit">JIT：%1$s</string>
@@ -261,9 +261,9 @@
     <string name="video_vulkan_3d_depth_mode_interlaced">隔行扫描</string>
     <string name="video_vulkan_3d_depth_mode_reverse_interlaced">反向隔行扫描</string>
     <string name="video_vulkan_3d_depth_mode_sbs_full">左右并排（全宽）</string>
-    <string name="action_boot_3ds_home_menu">启动 3DS 主菜单 (HOME)</string>
-    <string name="home_menu_3ds_not_installed_title">尚未安装 3DS 主菜单</string>
-    <string name="home_menu_3ds_not_installed_message">Nintendo 3DS 游戏 (.3ds, .cci, .cia, .3dsx, .zcci) 可直接启动，无需 BIOS 或主菜单。如需启动 3DS 主菜单本身，请安装 3DS 系统档案 (.cia) 或连接 Artic Base；若游戏镜像已加密，请将 boot9.bin / aes_keys.txt 放入 STORM 3DS/sysdata。</string>
+    <string name="action_boot_3ds_home_menu">启动 Nintendo 3DS 主菜单 (HOME)</string>
+    <string name="home_menu_3ds_not_installed_title">尚未安装 Nintendo 3DS 主菜单</string>
+    <string name="home_menu_3ds_not_installed_message">Nintendo 3DS 游戏 (.3ds, .cci, .cia, .3dsx, .zcci) 可直接启动，无需 BIOS 或主菜单。如需启动 Nintendo 3DS 主菜单本身，请安装 Nintendo 3DS 系统档案 (.cia) 或连接 Artic Base；若游戏镜像已加密，请将 boot9.bin / aes_keys.txt 放入 STORM 3DS/sysdata。</string>
     <string name="home_menu_3ds_open_setup">3DS 密钥与设置</string>
     <string name="pref_3ds_jit_mode_title">STORM 编译器优化模式</string>
     <string name="pref_3ds_low_end_preset_title">为老旧及低配设备优化性能</string>
@@ -272,7 +272,7 @@
     <string name="pref_3ds_profile_nand_cat">3DS 个人资料、系统文件与联网</string>
     <string name="pref_3ds_system_profile_title">Nintendo 3DS 系统个人资料</string>
     <string name="pref_3ds_system_profile_summary">3DS 用户名、生日、游戏币 (0-300)、MAC 地址与主机 ID</string>
-    <string name="pref_3ds_check_system_files_title">检查 3DS 系统文件与 NAND</string>
+    <string name="pref_3ds_check_system_files_title">检查 Nintendo 3DS 系统文件与 NAND</string>
     <string name="pref_3ds_check_system_files_summary">检查 boot9.bin、aes_keys.txt、seeddb.bin、3DS 主菜单及 SDMC 目录</string>
     <string name="pref_3ds_system_files_report">STORM 3DS 数据目录: %1$s
 
@@ -283,12 +283,12 @@ seeddb.bin: %4$s
 
 NAND: %6$s
 SDMC: %7$s</string>
-    <string name="pref_3ds_profile_nickname">3DS 用户名</string>
-    <string name="pref_3ds_play_coins_title">3DS 游戏币 (Play Coins)</string>
-    <string name="pref_3ds_play_coins_summary">设置保存在虚拟 3DS NAND 中的游戏币数量 (0-300)</string>
-    <string name="pref_3ds_regenerate_console_id_title">重新生成 3DS 主机 ID</string>
+    <string name="pref_3ds_profile_nickname">Nintendo 3DS 用户名</string>
+    <string name="pref_3ds_play_coins_title">Nintendo 3DS 游戏币 (Play Coins)</string>
+    <string name="pref_3ds_play_coins_summary">设置保存在虚拟 Nintendo 3DS NAND 中的游戏币数量 (0-300)</string>
+    <string name="pref_3ds_regenerate_console_id_title">重新生成 Nintendo 3DS 主机 ID</string>
     <string name="pref_3ds_regenerate_console_id_summary">在 NAND 中生成新的随机 Nintendo 3DS 主机标识</string>
-    <string name="pref_3ds_console_id_regenerated">已在 NAND 中重新生成 3DS 主机 ID</string>
+    <string name="pref_3ds_console_id_regenerated">已在 NAND 中重新生成 Nintendo 3DS 主机 ID</string>
     <string name="pref_3ds_audio_emulation_title">DSP 音频模拟模式</string>
     <string name="pref_3ds_realtime_audio_title">实时音频同步</string>
     <string name="pref_3ds_realtime_audio_summary">使音频输出节拍与 3DS 实时帧率保持同步</string>
@@ -299,9 +299,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">在低性能设备上运行 30 FPS 3DS 游戏时降低 GPU 渲染负担</string>
     <string name="v794_video_preset_weak_devices">老旧与低配设备 (STORM 编译器, 1x)</string>
     <string name="input_group_face_dpad">功能键与十字键</string>
-    <string name="input_group_shoulders_system">肩键与 3DS 系统按键</string>
+    <string name="input_group_shoulders_system">肩键与 Nintendo 3DS 系统按键</string>
     <string name="input_3ds_analog_sticks_title">摇杆 (Circle Pad) 与 C-Stick</string>
-    <string name="input_3ds_analog_sticks_summary">左摇杆自动控制 3DS 主摇杆 (Circle Pad)；右摇杆自动控制 New 3DS 的 C-Stick。</string>
+    <string name="input_3ds_analog_sticks_summary">左摇杆自动控制 Nintendo 3DS 主摇杆 (Circle Pad)；右摇杆自动控制 New Nintendo 3DS 的 C-Stick。</string>
     <string name="setup_3ds_pretendo_summary">将 Nintendo 3DS 在线服务重定向至 Pretendo / Nimbus (api.pretendo.cc)</string>
     <string name="setup_3ds_accurate_mul_summary">提升部分游戏着色器精度；关闭可在移动 GPU 上获得更高帧率</string>
     <string name="setup_3ds_disable_right_eye_summary">关闭 3D 景深时跳过右眼画面渲染以提升帧率 (+FPS)</string>
@@ -374,7 +374,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_angle_opengl_disabled_summary">由于当前设备不支持 ANGLE，OpenGL 将使用系统驱动</string>
     <string name="pref_3ds_anime4k_vulkan_title">Anime4K 着色器不兼容 Vulkan</string>
     <string name="pref_3ds_anime4k_vulkan_message">Anime4K 仅支持 OpenGL 后端。请切换至 OpenGL，或在 Vulkan 下使用 Bicubic / ScaleForce。</string>
-    <string name="pref_3ds_system_titles_status_fmt">系统内置程序 - Old3DS: %1$s, New3DS: %2$s</string>
+    <string name="pref_3ds_system_titles_status_fmt">系统内置程序 - Nintendo 3DS: %1$s, New Nintendo 3DS: %2$s</string>
     <string name="ui_ctx_delete_shader_cache_sub">清除此游戏的已编译着色器缓存</string>
     <string name="rom_action_compress_z3ds">压缩为 Z3DS</string>
     <string name="rom_action_decompress_z3ds">解压 Z3DS</string>
@@ -431,7 +431,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_quicksaves_summary_path">即时存档目录: %1$s</string>
     <string name="quick_save">即时存档</string>
     <string name="quick_load">即时读档</string>
-    <string name="rom_libretro_covers_enabled_title">下载 3DS 封面图 (Libretro)</string>
+    <string name="rom_libretro_covers_enabled_title">下载 Nintendo 3DS 封面图 (Libretro)</string>
     <string name="rom_libretro_covers_enabled_summary">通过网络从 Libretro 图库获取 Nintendo 3DS 盒装封面</string>
     <string name="rom_ra_badges_enabled_title">下载成就徽章图标 (RetroAchievements)</string>
     <string name="rom_ra_badges_enabled_summary">联网下载 RetroAchievements 徽章图标; 关闭时显示本地奖杯图标</string>
@@ -522,7 +522,7 @@ SDMC: %7$s</string>
     <string name="sgw_filter_updates">更新</string>
     <string name="sgw_filter_updates_count">更新 (%1$d)</string>
     <string name="sgw_loading_catalog">正在从 STORM GAMES WORLD 加载目录...</string>
-    <string name="sgw_empty_results">当前筛选条件下没有 3DS 游戏。</string>
+    <string name="sgw_empty_results">未找到符合所选筛选条件的游戏。</string>
     <string name="sgw_installed_badge">已在库中</string>
     <string name="sgw_dialog_update_title">更新 %1$s</string>
     <string name="sgw_dialog_download_title">下载 %1$s</string>
@@ -547,4 +547,6 @@ SDMC: %7$s</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">下载源</string>
     <string name="video_fsr_sharpness_summary">锐化强度: %1$d%%</string>
+    <string name="setup_3ds_checking_status">正在检查 Nintendo 3DS 密钥、主菜单与 NAND...</string>
+    <string name="setup_3ds_check_directories_header">目录与存储</string>
 </resources>

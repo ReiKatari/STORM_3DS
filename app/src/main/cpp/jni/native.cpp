@@ -1402,12 +1402,20 @@ void Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setUserDirectory(JNIE
                                                               [[maybe_unused]] jobject obj,
                                                               jstring j_directory) {
     std::string user_dir = GetJString(env, j_directory);
-    FileUtil::SetCurrentDir(user_dir);
     if (!user_dir.empty() && user_dir.back() != '/') {
         user_dir += '/';
     }
-    FileUtil::UpdateUserPath(FileUtil::UserPath::SDMCDir, user_dir + "saves/");
-    FileUtil::UpdateUserPath(FileUtil::UserPath::StatesDir, user_dir + "quicksaves/");
+    FileUtil::SetCurrentDir(user_dir);
+    if (!user_dir.empty()) {
+        FileUtil::CreateFullPath(user_dir);
+        FileUtil::CreateFullPath(user_dir + "nand/");
+        FileUtil::CreateFullPath(user_dir + "sysdata/");
+        FileUtil::CreateFullPath(user_dir + "saves/");
+        FileUtil::CreateFullPath(user_dir + "quicksaves/");
+        FileUtil::SetUserPath(user_dir);
+        FileUtil::UpdateUserPath(FileUtil::UserPath::SDMCDir, user_dir + "saves/");
+        FileUtil::UpdateUserPath(FileUtil::UserPath::StatesDir, user_dir + "quicksaves/");
+    }
 }
 
 jobjectArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getInstalledGamePathsImpl(

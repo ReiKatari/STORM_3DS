@@ -1370,7 +1370,7 @@ Would you like to ignore the error and continue?</source>
             <source>Async custom texture loading</source>
             <translation type="unfinished" />
         </message>
-    <message><source>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</source><translation>Активен профиль Nintendo 2DS / New 2DS XL: стерео-3D отключено для игр 3DS (в Virtual Boy 3D по-прежнему работает).</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message><message><source>Display Palette</source><translation>Цветовая палитра</translation></message><message><source>Classic Virtual Boy Red</source><translation>Классический красный Virtual Boy</translation></message><message><source>Monochrome White</source><translation>Монохромный белый</translation></message><message><source>Amber Gold</source><translation>Янтарное золото</translation></message><message><source>Matrix Green</source><translation>Матричный зеленый</translation></message><message><source>Storm Cyan</source><translation>Ледяной циан STORM</translation></message><message><source>Virtual Blue</source><translation>Виртуальный синий</translation></message><message><source>Warm Sepia</source><translation>Теплая сепия</translation></message><message><source>Anaglyph Glasses Preset</source><translation>Пресет анаглиф-очков</translation></message><message><source>Red / Cyan</source><translation>Красный / Циан</translation></message><message><source>Red / Blue</source><translation>Красный / Синий</translation></message><message><source>Green / Magenta</source><translation>Зеленый / Пурпурный</translation></message><message><source>Yellow / Blue</source><translation>Желтый / Синий</translation></message></context>
+    <message><source>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</source><translation>Активен профиль Nintendo 2DS / New Nintendo 2DS XL: стерео-3D отключено для игр Nintendo 3DS (в Nintendo Virtual Boy 3D по-прежнему работает).</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message><message><source>Display Palette</source><translation>Цветовая палитра</translation></message><message><source>Classic Virtual Boy Red</source><translation>Классический красный Virtual Boy</translation></message><message><source>Monochrome White</source><translation>Монохромный белый</translation></message><message><source>Amber Gold</source><translation>Янтарное золото</translation></message><message><source>Matrix Green</source><translation>Матричный зеленый</translation></message><message><source>Storm Cyan</source><translation>Ледяной циан STORM</translation></message><message><source>Virtual Blue</source><translation>Виртуальный синий</translation></message><message><source>Warm Sepia</source><translation>Теплая сепия</translation></message><message><source>Anaglyph Glasses Preset</source><translation>Пресет анаглиф-очков</translation></message><message><source>Red / Cyan</source><translation>Красный / Циан</translation></message><message><source>Red / Blue</source><translation>Красный / Синий</translation></message><message><source>Green / Magenta</source><translation>Зеленый / Пурпурный</translation></message><message><source>Yellow / Blue</source><translation>Желтый / Синий</translation></message></context>
     <context>
         <name>ConfigureGeneral</name>
         <message>
@@ -2926,8 +2926,8 @@ Continuing will unbind the previous input. Proceed?</source>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_system.ui" line="67" />
-            <source>Enable New 3DS mode</source>
-            <translation>Включить режим New 3DS</translation>
+            <source>Enable New Nintendo 3DS mode</source>
+            <translation>Включить режим New Nintendo 3DS</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_system.ui" line="74" />
@@ -4090,7 +4090,7 @@ installed applications.</source>
             <source>This action will unlink your real console from STORM 3DS, with the following consequences:&lt;br&gt;&lt;ul&gt;&lt;li&gt;Your OTP, SecureInfo and LocalFriendCodeSeed will be removed from STORM 3DS.&lt;/li&gt;&lt;li&gt;Your friend list will reset and you will be logged out of your NNID/PNID account.&lt;/li&gt;&lt;li&gt;System files and eshop titles obtained through STORM 3DS will become inaccessible until the same console is linked again (save data will not be lost).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Continue?</source>
             <translation>Это действие отвяжет вашу реальную консоль от STORM 3DS:&lt;br&gt;&lt;ul&gt;&lt;li&gt;OTP, SecureInfo и LocalFriendCodeSeed будут удалены из STORM 3DS.&lt;/li&gt;&lt;li&gt;Список друзей сбросится, будет выполнен выход из NNID/PNID.&lt;/li&gt;&lt;li&gt;Системные файлы и игры eShop из STORM 3DS станут недоступны до повторной привязки (сохранения не пропадут).&lt;/li&gt;&lt;/ul&gt;&lt;br&gt;Продолжить?</translation>
         </message>
-    <message><source>Console Model</source><translation>Модель консоли</translation></message><message><source>Hardware profile reported to games. Nintendo 2DS and New Nintendo 2DS XL disable stereoscopic 3D output.</source><translation>Аппаратный профиль консоли для игр. Nintendo 2DS и New Nintendo 2DS XL отключают стереоскопический 3D-режим.</translation></message><message><source>Auto (Follow New 3DS Setting)</source><translation>Авто (по настройке New 3DS)</translation></message><message><source>Auto (Follow New 3DS Toggle)</source><translation>Авто (по флагу New 3DS)</translation></message><message><source>Nintendo 3DS (Old 3DS)</source><translation>Nintendo 3DS (Old 3DS)</translation></message><message><source>Nintendo 3DS XL / LL (Old 3DS XL)</source><translation>Nintendo 3DS XL / LL (Old 3DS XL)</translation></message><message><source>Nintendo 2DS (No 3D)</source><translation>Nintendo 2DS (без 3D)</translation></message><message><source>New Nintendo 3DS</source><translation>New Nintendo 3DS</translation></message><message><source>New Nintendo 3DS XL</source><translation>New Nintendo 3DS XL</translation></message><message><source>New Nintendo 2DS XL (No 3D)</source><translation>New Nintendo 2DS XL (без 3D)</translation></message><message><source>Auto (based on New 3DS toggle)</source><translation>Авто (по переключателю New 3DS)</translation></message><message><source>Nintendo 3DS</source><translation>Nintendo 3DS</translation></message><message><source>Nintendo 3DS XL</source><translation>Nintendo 3DS XL</translation></message></context>
+    <message><source>Console Model</source><translation>Модель консоли</translation></message><message><source>Hardware profile reported to games. Nintendo 2DS and New Nintendo 2DS XL disable stereoscopic 3D output.</source><translation>Аппаратный профиль консоли для игр. Nintendo 2DS и New Nintendo 2DS XL отключают стереоскопический 3D-режим.</translation></message><message><source>Auto (Follow New 3DS Setting)</source><translation>Авто (по настройке New Nintendo 3DS)</translation></message><message><source>Auto (Follow New 3DS Toggle)</source><translation>Авто (по флагу New Nintendo 3DS)</translation></message><message><source>Nintendo 3DS</source><translation>Nintendo 3DS</translation></message><message><source>Nintendo 3DS XL / LL</source><translation>Nintendo 3DS XL / LL</translation></message><message><source>Nintendo 2DS (No 3D)</source><translation>Nintendo 2DS (без 3D)</translation></message><message><source>New Nintendo 3DS</source><translation>New Nintendo 3DS</translation></message><message><source>New Nintendo 3DS XL</source><translation>New Nintendo 3DS XL</translation></message><message><source>New Nintendo 2DS XL (No 3D)</source><translation>New Nintendo 2DS XL (без 3D)</translation></message><message><source>Auto (based on New Nintendo 3DS toggle)</source><translation>Авто (по переключателю New Nintendo 3DS)</translation></message><message><source>Nintendo 3DS</source><translation>Nintendo 3DS</translation></message><message><source>Nintendo 3DS XL</source><translation>Nintendo 3DS XL</translation></message></context>
     <context>
         <name>ConfigureTouchFromButton</name>
         <message>
@@ -8450,7 +8450,7 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
             <translation>New Nintendo 3DS (%1)</translation>
         </message>
         <message>
-            <source>Nintendo 3DS &amp; New 3DS Catalog and Translations</source>
+            <source>Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL and Nintendo Virtual Boy</source>
             <translation>Каталог игр и переводов Nintendo 3DS и New 3DS</translation>
         </message>
         <message>
@@ -8502,12 +8502,12 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
             <translation>Русский</translation>
         </message>
         <message>
-            <source>STORM GAMES WORLD - Nintendo 3DS &amp; New 3DS</source>
+            <source>STORM GAMES WORLD - Nintendo 3DS / New Nintendo 3DS / Nintendo 2DS / New Nintendo 2DS XL / Nintendo Virtual Boy</source>
             <translation>STORM GAMES WORLD - Nintendo 3DS и New 3DS</translation>
         </message>
         <message>
-            <source>Search Nintendo 3DS and New Nintendo 3DS games...</source>
-            <translation>Поиск игр Nintendo 3DS и New Nintendo 3DS...</translation>
+            <source>Search Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS and Nintendo Virtual Boy games...</source>
+            <translation>Поиск игр Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS и Nintendo Virtual Boy...</translation>
         </message>
         <message>
             <source>Select Folder for Nintendo 3DS Games</source>
@@ -8609,5 +8609,10 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
             <source>Voiceover</source>
             <translation>Озвучка</translation>
         </message>
-    </context>
+        <message><source>Nintendo 2DS (%1)</source><translation>Nintendo 2DS (%1)</translation></message>
+    <message><source>New Nintendo 2DS XL (%1)</source><translation>New Nintendo 2DS XL (%1)</translation></message>
+    <message><source>Nintendo Virtual Boy (%1)</source><translation>Nintendo Virtual Boy (%1)</translation></message>
+    <message><source>Nintendo 3DS &amp; Nintendo Virtual Boy Executables</source><translation>Игры Nintendo 3DS и Nintendo Virtual Boy</translation></message>
+    <message><source>Nintendo Virtual Boy Load Error</source><translation>Ошибка загрузки Nintendo Virtual Boy</translation></message>
+</context>
 </TS>

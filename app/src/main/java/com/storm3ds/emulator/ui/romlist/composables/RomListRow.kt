@@ -142,7 +142,7 @@ fun RomListRow(
         // 1. Column 1: Box Art with fixed-position badges (STORM DS cover badge layout)
         val pills = rememberStormPillPalette()
         val platformText = romPlatformLabel(rom)
-        val isSecondaryPlatform = platformText != "3DS"
+        val isSecondaryPlatform = platformText != "Nintendo 3DS"
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -159,14 +159,6 @@ fun RomListRow(
                 initialsFontSize = 18.sp,
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
-            )
-            StormCoverPlatformPill(
-                text = platformText,
-                isAccentSecondary = isSecondaryPlatform,
-                isVirtualBoy = rom.isVirtualBoy,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(3.dp),
             )
             if (rom.isFavorite) {
                 Box(
@@ -198,7 +190,7 @@ fun RomListRow(
 
         Spacer(Modifier.width(10.dp))
 
-        // 2. Column 2: Title (up to 3 lines) & Developer/Subtitle
+        // 2. Column 2: Title (up to 3 lines), Full Platform Badge & Developer/Subtitle
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = romDisplayName(rom),
@@ -224,6 +216,12 @@ fun RomListRow(
                     modifier = Modifier.padding(top = 2.5.dp),
                 )
             }
+            StormCoverPlatformPill(
+                text = platformText,
+                isAccentSecondary = isSecondaryPlatform,
+                isVirtualBoy = rom.isVirtualBoy,
+                modifier = Modifier.padding(top = 3.dp),
+            )
         }
 
         Spacer(Modifier.width(8.dp))

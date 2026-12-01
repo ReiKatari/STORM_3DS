@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="decrypt_rom_replace_description">This DSi ROM uses Modcrypt encryption. Decryption will replace the file on disk with a decrypted copy.</string>
+    <string name="decrypt_rom_replace_description">This Nintendo 3DS ROM uses encryption. Decrypting will replace the file on your device with a decrypted copy.</string>
     <string name="decrypt_rom_replace_confirm">Decrypt and replace</string>
     <string name="decrypt_rom_result_success_title">ROM decrypted</string>
-    <string name="decrypt_rom_result_success_message">The DSi ROM has been decrypted successfully and is ready to play.</string>
+    <string name="decrypt_rom_result_success_message">Nintendo 3DS ROM decrypted successfully and is ready to play.</string>
     <string name="decrypt_rom_launch_now">Launch now</string>
     <string name="decrypt_rom_result_error_title">Decryption error</string>
     <string name="decrypt_rom_result_error_message">Could not decrypt ROM: %1$s</string>

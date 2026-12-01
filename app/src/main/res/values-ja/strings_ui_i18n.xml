@@ -273,4 +273,8 @@
         <item quantity="one">%1$d ステップ</item>
         <item quantity="other">%1$d ステップ</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">ジャイロモード</string>
+    <string name="v870_input_gyro_stylus">スタイラス照準（FPS・シューティング）</string>
+    <string name="v870_input_gyro_dpad">十字キー傾けハンドル（レース）</string>
+    <string name="v870_input_gyro_paddle">スライドパッド / アナログ操作</string>
 </resources>

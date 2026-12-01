@@ -91,6 +91,7 @@ class NoRomSearchDirectoriesFragment : Fragment() {
         val disabledFilePicker = if (directoryPickerComponent == null) findDisabledFilePicker() else null
         val pickerNotFound = directoryPickerComponent == null && disabledFilePicker == null
         val isPickerDisabled = disabledFilePicker != null
+        val isShortcutPickerMode = arguments?.getBoolean(KEY_SHORTCUT_PICKER_MODE, false) ?: false
 
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -99,7 +100,15 @@ class NoRomSearchDirectoriesFragment : Fragment() {
                     NoDirectoriesScreen(
                         isPickerDisabled = isPickerDisabled,
                         pickerNotFound = pickerNotFound,
-                        onOpenSettings = { (activity as? RomListActivity)?.openSettings() },
+                        isShortcutPickerMode = isShortcutPickerMode,
+                        onOpenSettings = {
+                            val host = activity
+                            if (host is RomListActivity) {
+                                host.openSettings()
+                            } else {
+                                startActivity(Intent(requireContext(), com.storm3ds.emulator.ui.settings.SettingsActivity::class.java))
+                            }
+                        },
                         onOpenSingleRom = { (activity as? RomListActivity)?.openSingleRom() },
                         onActionClick = {
                             if (isPickerDisabled && disabledFilePicker != null) {
@@ -136,6 +145,7 @@ class NoRomSearchDirectoriesFragment : Fragment() {
 private fun NoDirectoriesScreen(
     isPickerDisabled: Boolean,
     pickerNotFound: Boolean,
+    isShortcutPickerMode: Boolean = false,
     onOpenSettings: () -> Unit,
     onOpenSingleRom: () -> Unit = {},
     onActionClick: () -> Unit,
@@ -244,25 +254,27 @@ private fun NoDirectoriesScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(12.dp))
+                    if (!isShortcutPickerMode) {
+                        Spacer(Modifier.height(12.dp))
 
-                    androidx.compose.material.OutlinedButton(
-                        onClick = onOpenSingleRom,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            backgroundColor = Color.Transparent,
-                            contentColor = colors.text,
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_open_single_rom),
-                            fontFamily = SpaceGrotesk,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            color = colors.text,
-                        )
+                        androidx.compose.material.OutlinedButton(
+                            onClick = onOpenSingleRom,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                backgroundColor = Color.Transparent,
+                                contentColor = colors.text,
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.action_open_single_rom),
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                color = colors.text,
+                            )
+                        }
                     }
                 }
             }

@@ -40,6 +40,9 @@ data class SgwStoreUiState(
     val updates: List<SgwGameUpdateInfo> = emptyList(),
     val threeDsCount: Int = 0,
     val newThreeDsCount: Int = 0,
+    val twoDsCount: Int = 0,
+    val newTwoDsXlCount: Int = 0,
+    val virtualBoyCount: Int = 0,
     val translationsCount: Int = 0,
     val updatesCount: Int = 0,
     val entryStatusByKey: Map<String, SgwEntryInstallStatus> = emptyMap(),
@@ -125,8 +128,11 @@ class SgwStoreViewModel @Inject constructor(
         )
         val entryStatusByKey = catalogStatusPairs.mapValues { it.value.first }
 
-        val threeDsCount = catalog.count { !it.isNew3ds }
-        val newThreeDsCount = catalog.count { it.isNew3ds }
+        val threeDsCount = catalog.count { it.platform == SgwPlatform.THREEDS }
+        val newThreeDsCount = catalog.count { it.platform == SgwPlatform.NEW_THREEDS }
+        val twoDsCount = catalog.count { it.platform == SgwPlatform.TWODS }
+        val newTwoDsXlCount = catalog.count { it.platform == SgwPlatform.NEW_TWODS_XL }
+        val virtualBoyCount = catalog.count { it.platform == SgwPlatform.VIRTUAL_BOY }
         val translationsCount = catalog.count { it.hasTranslation || it.hasRussian }
         val updatesCount = allUpdates.size
 
@@ -150,10 +156,19 @@ class SgwStoreViewModel @Inject constructor(
         }
         val filteredItems = when (activeFilter) {
             SgwCatalogFilter.THREEDS -> catalog.filter {
-                !it.isNew3ds && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+                it.platform == SgwPlatform.THREEDS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
             SgwCatalogFilter.NEW_THREEDS -> catalog.filter {
-                it.isNew3ds && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+                it.platform == SgwPlatform.NEW_THREEDS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
+            SgwCatalogFilter.TWODS -> catalog.filter {
+                it.platform == SgwPlatform.TWODS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
+            SgwCatalogFilter.NEW_TWODS_XL -> catalog.filter {
+                it.platform == SgwPlatform.NEW_TWODS_XL && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
+            SgwCatalogFilter.VIRTUAL_BOY -> catalog.filter {
+                it.platform == SgwPlatform.VIRTUAL_BOY && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
             SgwCatalogFilter.TRANSLATIONS -> catalog.filter {
                 (it.hasTranslation || it.hasRussian) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
@@ -182,6 +197,9 @@ class SgwStoreViewModel @Inject constructor(
             updates = filteredUpdates,
             threeDsCount = threeDsCount,
             newThreeDsCount = newThreeDsCount,
+            twoDsCount = twoDsCount,
+            newTwoDsXlCount = newTwoDsXlCount,
+            virtualBoyCount = virtualBoyCount,
             translationsCount = translationsCount,
             updatesCount = updatesCount,
             entryStatusByKey = entryStatusByKey,
@@ -226,10 +244,17 @@ class SgwStoreViewModel @Inject constructor(
             }.onSuccess { list ->
                 rawCatalog.value = list
                 if (!userSelectedTab && filter.value == SgwCatalogFilter.THREEDS) {
-                    val hasThreeDs = list.any { !it.isNew3ds }
-                    val hasNewThreeDs = list.any { it.isNew3ds }
-                    if (!hasThreeDs && hasNewThreeDs) {
-                        filter.value = SgwCatalogFilter.NEW_THREEDS
+                    val hasThreeDs = list.any { it.platform == SgwPlatform.THREEDS }
+                    if (!hasThreeDs) {
+                        val fallbackTab = when {
+                            list.any { it.platform == SgwPlatform.NEW_THREEDS } -> SgwCatalogFilter.NEW_THREEDS
+                            list.any { it.platform == SgwPlatform.TWODS } -> SgwCatalogFilter.TWODS
+                            list.any { it.platform == SgwPlatform.NEW_TWODS_XL } -> SgwCatalogFilter.NEW_TWODS_XL
+                            list.any { it.platform == SgwPlatform.VIRTUAL_BOY } -> SgwCatalogFilter.VIRTUAL_BOY
+                            list.any { it.hasTranslation || it.hasRussian } -> SgwCatalogFilter.TRANSLATIONS
+                            else -> SgwCatalogFilter.THREEDS
+                        }
+                        filter.value = fallbackTab
                     }
                 }
                 isLoading.value = false

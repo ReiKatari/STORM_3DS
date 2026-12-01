@@ -29,6 +29,36 @@ import com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog
 
 abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
+    protected fun syncListPreferenceFromPrefs(key: String, defaultValue: String): androidx.preference.ListPreference? {
+        val pref = findPreference<androidx.preference.ListPreference>(key) ?: return null
+        val prefs = preferenceManager.sharedPreferences ?: return pref
+        val value = prefs.getString(key, defaultValue) ?: defaultValue
+        if (pref.value != value) {
+            pref.value = value
+        }
+        return pref
+    }
+
+    protected fun syncSwitchPreferenceFromPrefs(key: String, defaultValue: Boolean): TwoStatePreference? {
+        val pref = findPreference<TwoStatePreference>(key) ?: return null
+        val prefs = preferenceManager.sharedPreferences ?: return pref
+        val checked = if (prefs.contains(key)) prefs.getBoolean(key, defaultValue) else defaultValue
+        if (pref.isChecked != checked) {
+            pref.isChecked = checked
+        }
+        return pref
+    }
+
+    protected fun syncSeekBarPreferenceFromPrefs(key: String, defaultValue: Int): androidx.preference.SeekBarPreference? {
+        val pref = findPreference<androidx.preference.SeekBarPreference>(key) ?: return null
+        val prefs = preferenceManager.sharedPreferences ?: return pref
+        val value = if (prefs.contains(key)) prefs.getInt(key, defaultValue) else defaultValue
+        if (pref.value != value) {
+            pref.value = value
+        }
+        return pref
+    }
+
     protected fun isLaunchedInGame(): Boolean {
         return activity?.intent?.getBooleanExtra(com.storm3ds.emulator.ui.settings.SettingsActivity.KEY_IN_GAME, false) == true
     }

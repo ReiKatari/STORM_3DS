@@ -1828,4 +1828,114 @@ class Storm3dsCoreTest {
             assertFalse("Forbidden dash in ru.ts", dash in ruTxt)
         }
     }
+
+    @Test
+    fun `sgw platforms and catalog filters expose all five platforms with full labels`() {
+        val platforms = com.storm3ds.emulator.sgw.SgwPlatform.entries
+        assertEquals(5, platforms.size)
+        assertEquals("Nintendo 3DS", com.storm3ds.emulator.sgw.SgwPlatform.THREEDS.label)
+        assertEquals("New Nintendo 3DS", com.storm3ds.emulator.sgw.SgwPlatform.NEW_THREEDS.label)
+        assertEquals("Nintendo 2DS", com.storm3ds.emulator.sgw.SgwPlatform.TWODS.label)
+        assertEquals("New Nintendo 2DS XL", com.storm3ds.emulator.sgw.SgwPlatform.NEW_TWODS_XL.label)
+        assertEquals("Nintendo Virtual Boy", com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY.label)
+
+        assertEquals(180, com.storm3ds.emulator.sgw.SgwPlatform.THREEDS.platformId)
+        assertEquals(519, com.storm3ds.emulator.sgw.SgwPlatform.NEW_THREEDS.platformId)
+        assertEquals(179, com.storm3ds.emulator.sgw.SgwPlatform.TWODS.platformId)
+        assertEquals(320, com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY.platformId)
+
+        assertEquals(
+            com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY,
+            com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(320, null),
+        )
+        assertEquals(
+            com.storm3ds.emulator.sgw.SgwPlatform.NEW_TWODS_XL,
+            com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(999, "New Nintendo 2DS XL"),
+        )
+        assertEquals(
+            com.storm3ds.emulator.sgw.SgwPlatform.TWODS,
+            com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(179, "Nintendo 2DS"),
+        )
+        assertEquals(7, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
+    }
+
+    @Test
+    fun `system save game username sanitization and resolution work safely`() {
+        assertEquals(SystemSaveGame.DEFAULT_3DS_USERNAME, SystemSaveGame.sanitizeUsername(null))
+        assertEquals(SystemSaveGame.DEFAULT_3DS_USERNAME, SystemSaveGame.sanitizeUsername("   "))
+        assertEquals("ReiKa", SystemSaveGame.sanitizeUsername("  ReiKa  "))
+        assertEquals("1234567890", SystemSaveGame.sanitizeUsername("1234567890ABCDEF"))
+
+        assertEquals(
+            SystemSaveGame.DEFAULT_3DS_USERNAME,
+            SystemSaveGame.resolveEffectiveUsername("AZAHAR", "AZAHAR"),
+        )
+        assertEquals(
+            "PlayerOne",
+            SystemSaveGame.resolveEffectiveUsername(null, "PlayerOne"),
+        )
+        assertEquals(
+            "StormUser",
+            SystemSaveGame.resolveEffectiveUsername("StormUser", "OldName"),
+        )
+    }
+
+    @Test
+    fun `cheats search helper filters across all folders or current folder cleanly`() {
+        val cheat1 = com.storm3ds.emulator.domain.model.Cheat(1L, 1L, "Infinite HP", null, "00000001", false)
+        val cheat2 = com.storm3ds.emulator.domain.model.Cheat(2L, 1L, "Max Coins", null, "00000002", true)
+        val folderA = com.storm3ds.emulator.domain.model.CheatFolder(10L, "Player", listOf(cheat1))
+        val folderB = com.storm3ds.emulator.domain.model.CheatFolder(20L, "Coins", listOf(cheat2))
+        val folders = listOf(folderA, folderB)
+
+        val allMatches = com.storm3ds.emulator.ui.cheats.findMatchingCheats(
+            folders = folders,
+            query = "coins",
+            onlyCurrentFolder = false,
+            selectedFolderId = 10L,
+        )
+        assertEquals(1, allMatches.size)
+        assertEquals(cheat2, allMatches.first().second)
+
+        val scopedMatches = com.storm3ds.emulator.ui.cheats.findMatchingCheats(
+            folders = folders,
+            query = "coins",
+            onlyCurrentFolder = true,
+            selectedFolderId = 10L,
+        )
+        assertTrue(scopedMatches.isEmpty())
+
+        val scopedFound = com.storm3ds.emulator.ui.cheats.findMatchingCheats(
+            folders = folders,
+            query = "infinite",
+            onlyCurrentFolder = true,
+            selectedFolderId = 10L,
+        )
+        assertEquals(1, scopedFound.size)
+        assertEquals(cheat1, scopedFound.first().second)
+    }
+
+    @Test
+    fun `play stats default label and qt sgw dialog expose full platform names and vb extensions`() {
+        val statItem = PlayStatsStore.GameStatItem(
+            uriString = "file:///game.3ds",
+            displayName = "Test Game",
+            gameCode = "CTR-P-TEST",
+            playTimeMs = 1000L,
+            launchCount = 1,
+            lastPlayedEpochMs = 1L,
+            rom = null,
+        )
+        assertEquals("Nintendo 3DS", statItem.platformLabel)
+
+        val qtSgw = File("../core/src/citra_qt/sgw_store_dialog.cpp").takeIf { it.exists() }
+            ?: File("core/src/citra_qt/sgw_store_dialog.cpp")
+        assertTrue("Missing sgw_store_dialog.cpp", qtSgw.exists())
+        val qtTxt = qtSgw.readText()
+        for (name in listOf("Nintendo 3DS", "New Nintendo 3DS", "Nintendo 2DS", "New Nintendo 2DS XL", "Nintendo Virtual Boy")) {
+            assertTrue("Missing $name in sgw_store_dialog.cpp", name in qtTxt)
+        }
+        assertTrue("Missing .vb extension in sgw_store_dialog.cpp", "\".vb\"" in qtTxt)
+        assertTrue("Missing .vboy extension in sgw_store_dialog.cpp", "\".vboy\"" in qtTxt)
+    }
 }

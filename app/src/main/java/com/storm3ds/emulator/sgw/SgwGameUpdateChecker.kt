@@ -32,8 +32,12 @@ object SgwGameUpdateChecker {
         installedMeta: SgwInstalledEntry? = null,
     ): LocalRomDescriptor {
         val inferredPlatform = when {
+            rom.isVirtualBoy -> SgwPlatform.VIRTUAL_BOY
             installedMeta != null && installedMeta.platformId > 0 ->
                 SgwPlatform.fromPlatformId(installedMeta.platformId)
+            rom.fileName.contains("New Nintendo 2DS XL", ignoreCase = true) ||
+                rom.fileName.contains("New 2DS XL", ignoreCase = true) -> SgwPlatform.NEW_TWODS_XL
+            rom.fileName.contains("Nintendo 2DS", ignoreCase = true) -> SgwPlatform.TWODS
             rom.fileName.contains("KTR-", ignoreCase = true) ||
                 rom.fileName.contains("New Nintendo 3DS", ignoreCase = true) ||
                 rom.fileName.contains("New 3DS", ignoreCase = true) -> SgwPlatform.NEW_THREEDS

@@ -137,11 +137,12 @@ fun RomTechnicalInfoDialog(
             "3ds", "cci" -> "NCSD (.${extLower.uppercase()})"
             "cxi", "app" -> "NCCH Exe (.${extLower.uppercase()})"
             "cia" -> "CTR Archive (.CIA)"
-            "3dsx", "elf", "axf" -> "3DS Homebrew (.${extLower.uppercase()})"
+            "3dsx", "elf", "axf" -> "Nintendo 3DS Homebrew (.${extLower.uppercase()})"
             "z3ds", "zcci", "zcxi", "zcia", "z3dsx" -> "Z3DS Compressed (.${extLower.uppercase()})"
-            "bcci", "bcxi", "bcia" -> "3DS Bundle (.${extLower.uppercase()})"
+            "bcci", "bcxi", "bcia" -> "Nintendo 3DS Bundle (.${extLower.uppercase()})"
+            "vb", "vboy" -> "Nintendo Virtual Boy (.${extLower.uppercase()})"
             "artic" -> "Artic Base Stream (.ARTIC)"
-            else -> "CTR (.${extLower.uppercase().ifEmpty { "3DS" }})"
+            else -> "CTR (.${extLower.uppercase().ifEmpty { "Nintendo 3DS" }})"
         }
     }
 
@@ -177,7 +178,7 @@ fun RomTechnicalInfoDialog(
         if (rom.gameCode.isNotBlank()) {
             textBuilder.appendLine("${context.getString(R.string.rom_info_game_code_label)}: ${rom.gameCode}")
         }
-        textBuilder.appendLine("Format: ${extLower.uppercase().ifBlank { "3DS" }}")
+        textBuilder.appendLine("Format: ${extLower.uppercase().ifBlank { "Nintendo 3DS" }}")
         textBuilder.appendLine("${context.getString(R.string.rom_info_play_time_label)}: $playTimeStr")
         textBuilder.appendLine("${context.getString(R.string.rom_info_last_played_label)}: $lastPlayedStr")
         textBuilder.appendLine("========================================")
@@ -254,7 +255,7 @@ fun RomTechnicalInfoDialog(
                             )
                             HardwareBadge(
                                 label = stringResource(R.string.ui_tech_format_caps),
-                                value = extLower.uppercase().ifBlank { "3DS" },
+                                value = extLower.uppercase().ifBlank { "Nintendo 3DS" },
                             )
                         }
                     }

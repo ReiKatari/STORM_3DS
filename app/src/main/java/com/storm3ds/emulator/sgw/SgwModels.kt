@@ -5,11 +5,16 @@ import kotlinx.serialization.Serializable
 
 enum class SgwPlatform(val platformId: Int, val label: String) {
     THREEDS(180, "Nintendo 3DS"),
-    NEW_THREEDS(519, "New Nintendo 3DS");
+    NEW_THREEDS(519, "New Nintendo 3DS"),
+    TWODS(179, "Nintendo 2DS"),
+    NEW_TWODS_XL(0, "New Nintendo 2DS XL"),
+    VIRTUAL_BOY(320, "Nintendo Virtual Boy");
 
     companion object {
         fun fromPlatformId(id: Int): SgwPlatform = when (id) {
             519 -> NEW_THREEDS
+            179 -> TWODS
+            320 -> VIRTUAL_BOY
             else -> THREEDS
         }
 
@@ -17,9 +22,17 @@ enum class SgwPlatform(val platformId: Int, val label: String) {
             return when (platformId) {
                 180 -> THREEDS
                 519 -> NEW_THREEDS
+                179 -> TWODS
+                320 -> VIRTUAL_BOY
                 else -> {
                     val norm = platformName?.trim().orEmpty()
                     when {
+                        norm.equals("New Nintendo 2DS XL", ignoreCase = true) ||
+                            (norm.contains("New", ignoreCase = true) && norm.contains("2DS", ignoreCase = true)) -> NEW_TWODS_XL
+                        norm.equals("Nintendo 2DS", ignoreCase = true) ||
+                            (norm.contains("2DS", ignoreCase = true) && !norm.contains("Android", ignoreCase = true)) -> TWODS
+                        norm.equals("Nintendo Virtual Boy", ignoreCase = true) ||
+                            norm.contains("Virtual Boy", ignoreCase = true) -> VIRTUAL_BOY
                         norm.equals("New Nintendo 3DS", ignoreCase = true) -> NEW_THREEDS
                         norm.equals("Nintendo 3DS", ignoreCase = true) -> THREEDS
                         norm.contains("New", ignoreCase = true) && norm.contains("3DS", ignoreCase = true) -> NEW_THREEDS
@@ -58,6 +71,9 @@ enum class SgwUpdateKind {
 enum class SgwCatalogFilter {
     THREEDS,
     NEW_THREEDS,
+    TWODS,
+    NEW_TWODS_XL,
+    VIRTUAL_BOY,
     TRANSLATIONS,
     UPDATES,
 }

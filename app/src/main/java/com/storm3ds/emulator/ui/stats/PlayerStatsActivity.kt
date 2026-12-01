@@ -153,8 +153,10 @@ enum class StatsSortOption {
 
 enum class PlatformFilter {
     ALL,
-    NDS,
-    DSI,
+    THREEDS,
+    NEW_THREEDS,
+    VIRTUAL_BOY,
+    HOMEBREW,
 }
 
 enum class ChartPeriod {
@@ -515,8 +517,10 @@ private fun OverviewTabContent(
                     item.gameCode.contains(q, ignoreCase = true)
                 val matchesPlatform = when (selectedPlatform) {
                     PlatformFilter.ALL -> true
-                    PlatformFilter.NDS -> !item.isDsi
-                    PlatformFilter.DSI -> item.isDsi
+                    PlatformFilter.THREEDS -> item.platformLabel == "Nintendo 3DS"
+                    PlatformFilter.NEW_THREEDS -> item.platformLabel == "New Nintendo 3DS"
+                    PlatformFilter.VIRTUAL_BOY -> item.platformLabel == "Nintendo Virtual Boy"
+                    PlatformFilter.HOMEBREW -> item.isDsi || item.platformLabel.contains("Homebrew", ignoreCase = true)
                 }
                 matchesSearch && matchesPlatform
             }
@@ -622,26 +626,64 @@ private fun OverviewTabContent(
                     }
                 }
 
-                // Platform Filters & Sort Chips
+                // Platform Filters & Count
                 Row(
                     modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    StatsFilterPill(
-                        label = stringResource(R.string.v792_stats_filter_platform_all),
-                        isSelected = selectedPlatform == PlatformFilter.ALL,
-                        onClick = { selectedPlatform = PlatformFilter.ALL },
-                        accentColor = accentColor,
-                    )
+                    androidx.compose.foundation.lazy.LazyRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        item {
+                            StatsFilterPill(
+                                label = stringResource(R.string.v792_stats_filter_platform_all),
+                                isSelected = selectedPlatform == PlatformFilter.ALL,
+                                onClick = { selectedPlatform = PlatformFilter.ALL },
+                                accentColor = accentColor,
+                            )
+                        }
+                        item {
+                            StatsFilterPill(
+                                label = stringResource(R.string.v792_stats_filter_platform_nds),
+                                isSelected = selectedPlatform == PlatformFilter.THREEDS,
+                                onClick = { selectedPlatform = PlatformFilter.THREEDS },
+                                accentColor = accentColor,
+                            )
+                        }
+                        item {
+                            StatsFilterPill(
+                                label = stringResource(R.string.v792_stats_filter_platform_new_3ds),
+                                isSelected = selectedPlatform == PlatformFilter.NEW_THREEDS,
+                                onClick = { selectedPlatform = PlatformFilter.NEW_THREEDS },
+                                accentColor = accentColor,
+                            )
+                        }
+                        item {
+                            StatsFilterPill(
+                                label = stringResource(R.string.v792_stats_filter_platform_vb),
+                                isSelected = selectedPlatform == PlatformFilter.VIRTUAL_BOY,
+                                onClick = { selectedPlatform = PlatformFilter.VIRTUAL_BOY },
+                                accentColor = colors.red,
+                            )
+                        }
+                        item {
+                            StatsFilterPill(
+                                label = stringResource(R.string.v792_stats_filter_platform_dsi),
+                                isSelected = selectedPlatform == PlatformFilter.HOMEBREW,
+                                onClick = { selectedPlatform = PlatformFilter.HOMEBREW },
+                                accentColor = accentColor,
+                            )
+                        }
+                    }
 
-                    Spacer(Modifier.weight(1f))
                     Text(
                         text = "${filteredGames.size}",
                         color = colors.text3,
                         fontFamily = WatermelonMono,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
                 }
 
@@ -700,7 +742,12 @@ private fun OverviewTabContent(
                     item = item,
                     boxArtUrl = boxArtByUri[item.uriString]?.takeIf { it.isNotEmpty() },
                     progressFraction = (item.playTimeMs.toFloat() / maxPlayTimeMs.toFloat()).coerceIn(0.04f, 1f),
-                    barColor = if (item.isDsi) colors.green else accentColor,
+                    barColor = when {
+                        item.platformLabel == "Nintendo Virtual Boy" -> colors.red
+                        item.platformLabel == "New Nintendo 3DS" -> Color(0xFF7C3AED)
+                        item.isDsi -> colors.green
+                        else -> accentColor
+                    },
                 )
             }
         }
@@ -1876,21 +1923,27 @@ private fun StatGameCard(
                 )
                 Spacer(Modifier.width(6.dp))
 
-                // Platform Badge (NDS / DSi)
+                // Platform Badge
+                val badgeAccent = when {
+                    item.platformLabel == "Nintendo Virtual Boy" -> colors.red
+                    item.platformLabel == "New Nintendo 3DS" -> Color(0xFF7C3AED)
+                    item.isDsi -> colors.green
+                    else -> null
+                }
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
-                        .background(if (item.isDsi) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                        .background(badgeAccent?.copy(alpha = 0.16f) ?: colors.surface2)
                         .border(
                             1.dp,
-                            if (item.isDsi) colors.green.copy(alpha = 0.4f) else colors.line,
+                            badgeAccent?.copy(alpha = 0.4f) ?: colors.line,
                             RoundedCornerShape(4.dp)
                         )
                         .padding(horizontal = 5.dp, vertical = 2.dp),
                 ) {
                     Text(
                         text = item.platformLabel,
-                        color = if (item.isDsi) colors.green else colors.text2,
+                        color = badgeAccent ?: colors.text2,
                         fontFamily = WatermelonMono,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,

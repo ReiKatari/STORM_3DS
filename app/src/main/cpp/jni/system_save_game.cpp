@@ -68,7 +68,7 @@ void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_setUsername([[
 jshortArray Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getBirthday(
     [[maybe_unused]] JNIEnv* env, [[maybe_unused]] jobject obj) {
     jshortArray jbirthdayArray = env->NewShortArray(2);
-    auto birthday = cfg->GetBirthday();
+    auto birthday = cfg ? cfg->GetBirthday() : std::make_tuple<u8, u8>(1, 1);
     jshort birthdayArray[2]{static_cast<jshort>(get<0>(birthday)),
                             static_cast<jshort>(get<1>(birthday))};
     env->SetShortArrayRegion(jbirthdayArray, 0, 2, birthdayArray);
@@ -78,65 +78,72 @@ jshortArray Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getBirt
 void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_setBirthday([[maybe_unused]] JNIEnv* env,
                                                                 [[maybe_unused]] jobject obj,
                                                                 jshort jmonth, jshort jday) {
+    if (!cfg) return;
     cfg->SetBirthday(static_cast<u8>(jmonth), static_cast<u8>(jday));
     changes_pending = true;
 }
 
 jint Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getSystemLanguage(
     [[maybe_unused]] JNIEnv* env, [[maybe_unused]] jobject obj) {
-    return cfg->GetSystemLanguage();
+    return cfg ? cfg->GetSystemLanguage() : 0;
 }
 
 void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_setSystemLanguage([[maybe_unused]] JNIEnv* env,
                                                                       [[maybe_unused]] jobject obj,
                                                                       jint jsystemLanguage) {
+    if (!cfg) return;
     cfg->SetSystemLanguage(static_cast<Service::CFG::SystemLanguage>(jsystemLanguage));
     changes_pending = true;
 }
 
 jint Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getSoundOutputMode(
     [[maybe_unused]] JNIEnv* env, [[maybe_unused]] jobject obj) {
-    return cfg->GetSoundOutputMode();
+    return cfg ? cfg->GetSoundOutputMode() : 0;
 }
 
 void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_setSoundOutputMode([[maybe_unused]] JNIEnv* env,
                                                                        [[maybe_unused]] jobject obj,
                                                                        jint jmode) {
+    if (!cfg) return;
     cfg->SetSoundOutputMode(static_cast<Service::CFG::SoundOutputMode>(jmode));
     changes_pending = true;
 }
 
 jshort Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getCountryCode([[maybe_unused]] JNIEnv* env,
                                                                      [[maybe_unused]] jobject obj) {
-    return cfg->GetCountryCode();
+    return cfg ? cfg->GetCountryCode() : 0;
 }
 
 void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_setCountryCode([[maybe_unused]] JNIEnv* env,
                                                                    [[maybe_unused]] jobject obj,
                                                                    jshort jmode) {
+    if (!cfg) return;
     cfg->SetCountryCode(static_cast<u8>(jmode));
     changes_pending = true;
 }
 
 jint Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getPlayCoins([[maybe_unused]] JNIEnv* env,
                                                                  [[maybe_unused]] jobject obj) {
+    if (!cfg) return 300;
     return Service::PTM::Module::GetPlayCoins();
 }
 
 void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_setPlayCoins([[maybe_unused]] JNIEnv* env,
                                                                  [[maybe_unused]] jobject obj,
                                                                  jint jcoins) {
+    if (!cfg) return;
     Service::PTM::Module::SetPlayCoins(static_cast<u16>(jcoins));
     changes_pending = true;
 }
 
 jlong Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_getConsoleId([[maybe_unused]] JNIEnv* env,
                                                                   [[maybe_unused]] jobject obj) {
-    return cfg->GetConsoleUniqueId();
+    return cfg ? cfg->GetConsoleUniqueId() : 0;
 }
 
 void Java_com_storm3ds_emulator_nativebridge_utils_SystemSaveGame_regenerateConsoleId(
     [[maybe_unused]] JNIEnv* env, [[maybe_unused]] jobject obj) {
+    if (!cfg) return;
     const auto [random_number, console_id] = cfg->GenerateConsoleUniqueId();
     cfg->SetConsoleUniqueId(random_number, console_id);
     changes_pending = true;

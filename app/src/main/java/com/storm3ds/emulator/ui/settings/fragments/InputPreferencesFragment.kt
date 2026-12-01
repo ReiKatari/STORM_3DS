@@ -80,47 +80,13 @@ class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         findPreference<androidx.preference.ListPreference>("pref_motion_gyro_mode")?.apply {
-            val lang = resources.configuration.locales.get(0)?.language?.lowercase().orEmpty()
-            title = when (lang) {
-                "ru" -> "Режим работы гироскопа"
-                "de" -> "Gyroskop-Modus"
-                "fr" -> "Mode gyroscope"
-                "zh" -> "陀螺仪模式"
-                "ja" -> "ジャイロモード"
-                "es" -> "Modo de giroscopio"
-                "it" -> "Modalità giroscopio"
-                "pt" -> "Modo do giroscópio"
-                "id" -> "Mode giroskop"
-                else -> "Gyroscope mode"
-            }
-            entries = when (lang) {
-                "ru" -> arrayOf(
-                    "Прицеливание по экрану (FPS / Шутеры)",
-                    "Наклон руля D-Pad / Circle Pad (Гонки)"
-                )
-                "de" -> arrayOf(
-                    "Touchscreen-Zielen (FPS / Shooter)",
-                    "D-Pad / Schiebepad-Lenkung (Rennen)"
-                )
-                "fr" -> arrayOf(
-                    "Visée tactile (FPS / Tir)",
-                    "Direction D-Pad / Pad circulaire (Course)"
-                )
-                "zh" -> arrayOf(
-                    "触屏瞄准 (FPS / 射击)",
-                    "十字键 / 滑垫倾斜转向 (赛车)"
-                )
-                "ja" -> arrayOf(
-                    "タッチスクリーン照準 (FPS / シューティング)",
-                    "十字キー / スライドパッド傾き操作"
-                )
-                else -> arrayOf(
-                    "Touchscreen aiming (FPS)",
-                    "D-Pad / Circle Pad tilt steering (Racing)"
-                )
-            }
-            entryValues = arrayOf("touch_aim", "dpad_steer")
-            if (value == "slot2_analog") value = "touch_aim"
+            title = getString(R.string.v870_input_gyro_mode_title)
+            entries = arrayOf(
+                getString(R.string.v870_input_gyro_stylus),
+                getString(R.string.v870_input_gyro_dpad),
+                getString(R.string.v870_input_gyro_paddle),
+            )
+            entryValues = arrayOf("touch_aim", "dpad_steer", "slot2_analog")
             if (value == null) {
                 value = "touch_aim"
             }

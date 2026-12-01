@@ -290,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.15.0";
+    return "1.16.0";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -890,11 +890,11 @@ void GMainWindow::UpdateToolbarState() {
         if (toolbar_3d_label) {
             toolbar_3d_label->setText(blocked_by_2ds ? tr("2D") : QStringLiteral("3D"));
             toolbar_3d_label->setToolTip(
-                blocked_by_2ds ? tr("3D disabled on Nintendo 2DS / New 2DS XL profile")
+                blocked_by_2ds ? tr("3D disabled on Nintendo 2DS / New Nintendo 2DS XL profile")
                                : tr("Stereoscopic 3D Depth"));
         }
         toolbar_3d_slider->setToolTip(
-            blocked_by_2ds ? tr("3D disabled on Nintendo 2DS / New 2DS XL profile")
+            blocked_by_2ds ? tr("3D disabled on Nintendo 2DS / New Nintendo 2DS XL profile")
                            : tr("Stereoscopic 3D Depth"));
         if (toolbar_3d_value_label) {
             toolbar_3d_value_label->setText(QStringLiteral("%1%").arg(std::clamp(factor, 0, 100)));
@@ -2062,8 +2062,8 @@ bool GMainWindow::BootVirtualBoyGame(const QString& filename) {
     auto thread = std::make_unique<VirtualBoyEmuThread>(render_window);
     if (!thread->LoadRom(filename) || !vb_widget) {
         render_window->ReleaseRenderTarget();
-        QMessageBox::critical(this, tr("Virtual Boy Load Error"),
-                              tr("Failed to load Virtual Boy ROM:\n%1").arg(filename));
+        QMessageBox::critical(this, tr("Nintendo Virtual Boy Load Error"),
+                              tr("Failed to load Nintendo Virtual Boy ROM:\n%1").arg(filename));
         return false;
     }
 
@@ -2863,7 +2863,7 @@ void GMainWindow::OnGameListOpenPerGameProperties(const QString& file) {
 void GMainWindow::OnMenuLoadFile() {
     const QString extensions = QStringLiteral("*.").append(
         GameList::supported_file_extensions.join(QStringLiteral(" *.")));
-    const QString file_filter = tr("3DS & Virtual Boy Executables") +
+    const QString file_filter = tr("Nintendo 3DS & Nintendo Virtual Boy Executables") +
                                 QStringLiteral(" (%1)").arg(extensions) + QStringLiteral(";;") +
                                 tr("All Files") + QStringLiteral(" (*.*)");
     const QString filename = QFileDialog::getOpenFileName(

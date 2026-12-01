@@ -273,4 +273,8 @@
         <item quantity="one">%1$d étape</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">Mode gyroscope</string>
+    <string name="v870_input_gyro_stylus">Visée au stylet (FPS)</string>
+    <string name="v870_input_gyro_dpad">Inclinaison D-Pad (Course)</string>
+    <string name="v870_input_gyro_paddle">Circle Pad / Stick analogique</string>
 </resources>

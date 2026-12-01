@@ -175,8 +175,8 @@
     <string name="ui_layout_comp_circle_pad">Аналоговый стик Nintendo 3DS (Circle Pad)</string>
     <string name="ui_layout_comp_c_stick">Правый микро-стик New Nintendo 3DS (C-Stick)</string>
     <string name="ui_layout_comp_3d_slider">Слайдер глубины стереоскопического 3D</string>
-    <string name="ui_layout_comp_zl">Дополнительный левый шифт New 3DS (ZL)</string>
-    <string name="ui_layout_comp_zr">Дополнительный правый шифт New 3DS (ZR)</string>
+    <string name="ui_layout_comp_zl">Дополнительный левый шифт New Nintendo 3DS (ZL)</string>
+    <string name="ui_layout_comp_zr">Дополнительный правый шифт New Nintendo 3DS (ZR)</string>
     <string name="ui_layout_comp_home">Системная кнопка HOME</string>
     <string name="ui_layout_comp_combo1">Программируемая макро-кнопка Комбо 1</string>
     <string name="ui_layout_comp_combo2">Программируемая макро-кнопка Комбо 2</string>
@@ -281,4 +281,8 @@
         <item quantity="many">%1$d шагов</item>
         <item quantity="other">%1$d шагов</item>
         </plurals>
-    </resources>
+        <string name="v870_input_gyro_mode_title">Режим работы гироскопа</string>
+    <string name="v870_input_gyro_stylus">Прицеливание стилусом (FPS / Шутеры)</string>
+    <string name="v870_input_gyro_dpad">Наклон руля D-Pad (Гонки)</string>
+    <string name="v870_input_gyro_paddle">Аналоговый Circle Pad / Стик</string>
+</resources>

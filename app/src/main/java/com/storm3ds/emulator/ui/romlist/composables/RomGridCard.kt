@@ -206,7 +206,7 @@ fun RomGridCard(
         }
 
         val platformText = romPlatformLabel(rom)
-        val isSecondaryPlatform = platformText != "3DS"
+        val isSecondaryPlatform = platformText != "Nintendo 3DS"
         val modLabel = remember(rom.fileName, rom.name, rom.config.customName) {
             RomModTagExtractor.primaryModTag(rom)
         }
@@ -260,22 +260,17 @@ fun RomGridCard(
                     .padding(end = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    StormCoverPlatformPill(
-                        text = platformText,
-                        isAccentSecondary = isSecondaryPlatform,
-                        isVirtualBoy = rom.isVirtualBoy,
+                StormCoverPlatformPill(
+                    text = platformText,
+                    isAccentSecondary = isSecondaryPlatform,
+                    isVirtualBoy = rom.isVirtualBoy,
+                )
+                val regionBadge = resolveRomRegionBadge(rom)
+                if (regionBadge != null) {
+                    RegionBadge(
+                        flag = regionBadge.first,
+                        code = regionBadge.second,
                     )
-                    val regionBadge = resolveRomRegionBadge(rom)
-                    if (regionBadge != null) {
-                        RegionBadge(
-                            flag = regionBadge.first,
-                            code = regionBadge.second,
-                        )
-                    }
                 }
                 if (modLabel != null) {
                     StormCoverModPill(

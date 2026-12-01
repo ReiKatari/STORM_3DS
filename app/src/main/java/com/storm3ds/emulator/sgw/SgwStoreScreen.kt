@@ -96,7 +96,6 @@ import coil.size.Precision
 import com.storm3ds.emulator.BuildConfig
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.ui.common.StormColorPill
-import com.storm3ds.emulator.ui.common.StormCoverPlatformPill
 import com.storm3ds.emulator.ui.common.StormPillPalette
 import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import com.storm3ds.emulator.ui.common.WatermelonRowSeparator
@@ -249,6 +248,9 @@ fun SgwStoreScreen(
     val rawTotalForTab = when (state.filter) {
         SgwCatalogFilter.THREEDS -> state.threeDsCount
         SgwCatalogFilter.NEW_THREEDS -> state.newThreeDsCount
+        SgwCatalogFilter.TWODS -> state.twoDsCount
+        SgwCatalogFilter.NEW_TWODS_XL -> state.newTwoDsXlCount
+        SgwCatalogFilter.VIRTUAL_BOY -> state.virtualBoyCount
         SgwCatalogFilter.TRANSLATIONS -> state.translationsCount
         SgwCatalogFilter.UPDATES -> state.updatesCount
     }
@@ -257,7 +259,11 @@ fun SgwStoreScreen(
     } else {
         sortedCatalogItems.size
     }
-    val totalCatalogCount = state.threeDsCount + state.newThreeDsCount
+    val totalCatalogCount = state.threeDsCount +
+        state.newThreeDsCount +
+        state.twoDsCount +
+        state.newTwoDsXlCount +
+        state.virtualBoyCount
 
     val selectedItem: SgwSelectedItem? = remember(
         selectedItemKey,
@@ -376,12 +382,20 @@ fun SgwStoreScreen(
                                 "${dl.stageLabel}: ${dl.title}"
                             }
                         }
-                        totalCatalogCount > 0 -> stringResource(
-                            R.string.sgw_catalog_count_summary,
-                            totalCatalogCount,
-                            state.threeDsCount,
-                            state.newThreeDsCount,
-                        )
+                        totalCatalogCount > 0 -> {
+                            val parts = buildList {
+                                if (state.threeDsCount > 0) add("Nintendo 3DS: ${state.threeDsCount}")
+                                if (state.newThreeDsCount > 0) add("New Nintendo 3DS: ${state.newThreeDsCount}")
+                                if (state.twoDsCount > 0) add("Nintendo 2DS: ${state.twoDsCount}")
+                                if (state.newTwoDsXlCount > 0) add("New Nintendo 2DS XL: ${state.newTwoDsXlCount}")
+                                if (state.virtualBoyCount > 0) add("Nintendo Virtual Boy: ${state.virtualBoyCount}")
+                            }.joinToString(", ")
+                            if (parts.isNotEmpty()) {
+                                "${stringResource(R.string.sgw_filter_all)}: $totalCatalogCount ($parts)"
+                            } else {
+                                stringResource(R.string.sgw_store_subtitle)
+                            }
+                        }
                         else -> stringResource(R.string.sgw_store_subtitle)
                     }
                     Text(
@@ -472,81 +486,63 @@ fun SgwStoreScreen(
                 }
             }
 
-            // Platform & Section Segmented Tabs with Live Counts
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp),
+            // Platform & Section Segmented Tabs with Live Counts (Full Platform Names)
+            val tabs = listOf(
+                SgwCatalogFilter.THREEDS to "Nintendo 3DS (${state.threeDsCount})",
+                SgwCatalogFilter.NEW_THREEDS to "New Nintendo 3DS (${state.newThreeDsCount})",
+                SgwCatalogFilter.TWODS to "Nintendo 2DS (${state.twoDsCount})",
+                SgwCatalogFilter.NEW_TWODS_XL to "New Nintendo 2DS XL (${state.newTwoDsXlCount})",
+                SgwCatalogFilter.VIRTUAL_BOY to "Nintendo Virtual Boy (${state.virtualBoyCount})",
+                SgwCatalogFilter.TRANSLATIONS to stringResource(R.string.sgw_tab_translations_count, state.translationsCount),
+                SgwCatalogFilter.UPDATES to stringResource(R.string.sgw_tab_updates, state.updatesCount),
+            )
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                val isWideTabs = maxWidth >= 460.dp
-                val tabs = listOf(
-                    Triple(
-                        SgwCatalogFilter.THREEDS,
-                        if (isWideTabs) "Nintendo 3DS (${state.threeDsCount})" else "3DS (${state.threeDsCount})",
-                        0.92f,
-                    ),
-                    Triple(
-                        SgwCatalogFilter.NEW_THREEDS,
-                        if (isWideTabs) "New 3DS (${state.newThreeDsCount})" else "N3DS (${state.newThreeDsCount})",
-                        0.92f,
-                    ),
-                    Triple(
-                        SgwCatalogFilter.TRANSLATIONS,
-                        stringResource(R.string.sgw_tab_translations_count, state.translationsCount),
-                        1.15f,
-                    ),
-                    Triple(
-                        SgwCatalogFilter.UPDATES,
-                        stringResource(R.string.sgw_tab_updates, state.updatesCount),
-                        1.25f,
-                    ),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                ) {
-                    tabs.forEach { (tab, label, weightVal) ->
-                        val selected = state.filter == tab
-                        val activeBorder = when {
-                            selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
-                            selected -> colors.green
-                            else -> colors.line
-                        }
-                        val activeBg = when {
-                            selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleBg
-                            selected -> colors.red
-                            else -> colors.surface
-                        }
-                        val activeTextColor = when {
-                            selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
-                            selected -> Color.White
-                            else -> colors.text2
-                        }
-                        Box(
-                            modifier = Modifier
-                                .weight(weightVal)
-                                .height(34.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(activeBg)
-                                .border(1.dp, activeBorder, RoundedCornerShape(10.dp))
-                                .clickable {
-                                    selectedItemKey = null
-                                    onFilterChanged(tab)
-                                }
-                                .padding(horizontal = 4.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = label,
-                                color = activeTextColor,
-                                fontFamily = Manrope,
-                                fontSize = 11.sp,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                items(tabs, key = { it.first.name }) { (tab, label) ->
+                    val selected = state.filter == tab
+                    val activeBorder = when {
+                        selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
+                        selected && tab == SgwCatalogFilter.VIRTUAL_BOY -> Color(0xFFF87171)
+                        selected -> colors.green
+                        else -> colors.line
+                    }
+                    val activeBg = when {
+                        selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleBg
+                        selected && tab == SgwCatalogFilter.VIRTUAL_BOY -> Color(0xFF991B1B)
+                        selected -> colors.red
+                        else -> colors.surface
+                    }
+                    val activeTextColor = when {
+                        selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
+                        selected -> Color.White
+                        else -> colors.text2
+                    }
+                    Box(
+                        modifier = Modifier
+                            .height(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(activeBg)
+                            .border(1.dp, activeBorder, RoundedCornerShape(10.dp))
+                            .clickable {
+                                selectedItemKey = null
+                                onFilterChanged(tab)
+                            }
+                            .padding(horizontal = 11.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            color = activeTextColor,
+                            fontFamily = Manrope,
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
             }
@@ -1110,7 +1106,7 @@ private fun SgwGameCard(
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left: Box Art + Platform corner pill
+        // Left: Box Art
         Box(
             modifier = Modifier
                 .width(68.dp)
@@ -1123,13 +1119,6 @@ private fun SgwGameCard(
                 resolveCoverCandidates = resolveCoverCandidates,
                 isUpdate = installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                 modifier = Modifier.fillMaxSize(),
-            )
-            StormCoverPlatformPill(
-                text = if (entry.isNew3ds) "N3DS" else "3DS",
-                isAccentSecondary = entry.isNew3ds,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(3.dp),
             )
         }
 
@@ -1151,11 +1140,23 @@ private fun SgwGameCard(
                 overflow = TextOverflow.Ellipsis,
             )
 
-            // Row 1: Version, Translation Version / CodeName, Size
+            // Row 1: Platform, Version, Translation Version / CodeName, Size
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
+                val (platBg, platTextColor) = when (entry.platform) {
+                    SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
+                    SgwPlatform.NEW_THREEDS, SgwPlatform.NEW_TWODS_XL -> pills.purpleBg to pills.purpleText
+                    SgwPlatform.TWODS -> pills.blueBg to pills.blueText
+                    else -> pills.cyanBg to pills.cyanText
+                }
+                StormColorPill(
+                    text = entry.platform.label,
+                    bg = platBg,
+                    textColor = platTextColor,
+                    fontSize = 9.5.sp,
+                )
                 val versionBadgeText = if (updateCandidate != null && !localVerClean.isNullOrBlank()) {
                     "$localVerClean -> $remoteVerClean"
                 } else {
@@ -1440,13 +1441,6 @@ private fun SgwSelectedDetailsCard(
                     isUpdate = item.installStatus == SgwEntryInstallStatus.UPDATE_AVAILABLE,
                     modifier = Modifier.fillMaxSize(),
                 )
-                StormCoverPlatformPill(
-                    text = if (entry.isNew3ds) "N3DS" else "3DS",
-                    isAccentSecondary = entry.isNew3ds,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(3.dp),
-                )
             }
 
             Spacer(Modifier.width(12.dp))
@@ -1562,10 +1556,16 @@ private fun SgwSelectedDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    val (detailPlatBg, detailPlatText) = when (entry.platform) {
+                        SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
+                        SgwPlatform.NEW_THREEDS, SgwPlatform.NEW_TWODS_XL -> pills.purpleBg to pills.purpleText
+                        SgwPlatform.TWODS -> pills.blueBg to pills.blueText
+                        else -> pills.cyanBg to pills.cyanText
+                    }
                     StormColorPill(
                         text = entry.platform.label,
-                        bg = if (entry.isNew3ds) pills.purpleBg else pills.cyanBg,
-                        textColor = if (entry.isNew3ds) pills.purpleText else pills.cyanText,
+                        bg = detailPlatBg,
+                        textColor = detailPlatText,
                         fontSize = 9.5.sp,
                     )
                     if (copyTarget != null) {

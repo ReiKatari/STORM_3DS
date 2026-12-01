@@ -273,4 +273,8 @@
         <item quantity="one">%1$d passaggio</item>
         <item quantity="other">%1$d passaggi</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">Modalità giroscopio</string>
+    <string name="v870_input_gyro_stylus">Mira con stilo (FPS)</string>
+    <string name="v870_input_gyro_dpad">Inclinazione D-Pad (Corse)</string>
+    <string name="v870_input_gyro_paddle">Circle Pad / Stick analogico</string>
 </resources>

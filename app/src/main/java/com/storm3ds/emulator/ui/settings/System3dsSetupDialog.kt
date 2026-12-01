@@ -93,6 +93,312 @@ fun showSystem3dsSetupDialog(context: Context): Dialog {
     }
 }
 
+fun showThreeDsSystemFilesCheckDialog(context: Context): Dialog {
+    return showSettingsComposeDialog(context) { dismiss ->
+        ThreeDsSystemFilesCheckContent(context = context, onDismiss = dismiss)
+    }
+}
+
+private data class SystemFilesCheckSnapshot(
+    val userDir: String = "",
+    val sysdataDir: String = "",
+    val nandDir: String = "",
+    val sdmcDir: String = "",
+    val boot9Present: Boolean = false,
+    val boot9SizeKb: Long = 0L,
+    val aesKeysPresent: Boolean = false,
+    val aesKeysFileName: String = "aes_keys.txt",
+    val seeddbPresent: Boolean = false,
+    val homeMenuPath: String = "",
+    val old3dsTitlesInstalled: Boolean = false,
+    val new3dsTitlesInstalled: Boolean = false,
+    val nandFilesCount: Int = 0,
+    val error: String? = null,
+)
+
+private fun countDirFilesShallow(dir: File): Int {
+    if (!dir.isDirectory) return 0
+    return runCatching {
+        dir.walkTopDown().maxDepth(5).count { it.isFile }
+    }.getOrDefault(0)
+}
+
+@Composable
+private fun ThreeDsSystemFilesCheckContent(context: Context, onDismiss: () -> Unit) {
+    val colors = LocalWatermelonColors.current
+    var isScanning by remember { mutableStateOf(true) }
+    var refreshTick by remember { mutableIntStateOf(0) }
+    var snapshot by remember { mutableStateOf<SystemFilesCheckSnapshot?>(null) }
+
+    LaunchedEffect(refreshTick) {
+        isScanning = true
+        val res = withContext(Dispatchers.IO) {
+            runCatching {
+                NativeCoreLoader.load()
+                val userDir = NativeBridgeHost.resolveUserDirectoryPath()
+                NativeLibrary.setUserDirectory(userDir)
+
+                val sysDir = File(userDir, "sysdata").apply { mkdirs() }
+                val nandDir = File(userDir, "nand").apply { mkdirs() }
+                val savesSdmc = File(userDir, "saves/Nintendo 3DS")
+                val legacySdmc = File(userDir, "sdmc/Nintendo 3DS")
+                val effectiveSdmc = when {
+                    savesSdmc.exists() -> savesSdmc
+                    legacySdmc.exists() -> legacySdmc
+                    else -> File(userDir, "saves")
+                }
+
+                val boot9File = File(sysDir, "boot9.bin")
+                val boot9Ok = boot9File.isFile && boot9File.length() > 0L
+
+                val aesFile = File(sysDir, "aes_keys.txt")
+                val legacyKeysFile = File(sysDir, "keys.txt")
+                val activeKeysFile = when {
+                    aesFile.isFile && aesFile.length() > 0L -> aesFile
+                    legacyKeysFile.isFile && legacyKeysFile.length() > 0L -> legacyKeysFile
+                    else -> null
+                }
+
+                val seedFile = File(sysDir, "seeddb.bin")
+                val seedOk = seedFile.isFile && seedFile.length() > 0L
+
+                val homeMenuPath = runCatching {
+                    NativeLibrary.getHomeMenuPath(-1)
+                }.getOrDefault("")
+
+                val titlesStatus = runCatching {
+                    NativeLibrary.areSystemTitlesInstalled()
+                }.getOrElse { booleanArrayOf(false, false) }
+
+                SystemFilesCheckSnapshot(
+                    userDir = userDir,
+                    sysdataDir = sysDir.absolutePath,
+                    nandDir = nandDir.absolutePath,
+                    sdmcDir = effectiveSdmc.absolutePath,
+                    boot9Present = boot9Ok,
+                    boot9SizeKb = if (boot9Ok) (boot9File.length() / 1024L).coerceAtLeast(1L) else 0L,
+                    aesKeysPresent = activeKeysFile != null,
+                    aesKeysFileName = activeKeysFile?.name ?: "aes_keys.txt",
+                    seeddbPresent = seedOk,
+                    homeMenuPath = homeMenuPath,
+                    old3dsTitlesInstalled = titlesStatus.getOrElse(0) { false },
+                    new3dsTitlesInstalled = titlesStatus.getOrElse(1) { false },
+                    nandFilesCount = countDirFilesShallow(nandDir),
+                    error = null,
+                )
+            }.getOrElse { ex ->
+                SystemFilesCheckSnapshot(
+                    error = ex.localizedMessage ?: "Unknown error",
+                )
+            }
+        }
+        snapshot = res
+        isScanning = false
+    }
+
+    SettingsDialogScaffold(
+        title = stringResource(R.string.pref_3ds_check_system_files_title),
+        subtitle = stringResource(R.string.pref_3ds_check_system_files_summary),
+        icon = Icons.Filled.Layers,
+        onDismiss = onDismiss,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            val snap = snapshot
+            if (isScanning && snap == null) {
+                SetupSectionCard {
+                    Text(
+                        text = stringResource(R.string.setup_3ds_checking_status),
+                        color = colors.text2,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(14.dp),
+                    )
+                }
+            } else if (snap != null) {
+                val okLabel = stringResource(R.string.setup_3ds_key_ok)
+                val missingLabel = stringResource(R.string.setup_3ds_key_missing)
+
+                if (snap.error != null) {
+                    SetupSectionCard {
+                        Text(
+                            text = snap.error,
+                            color = colors.red,
+                            fontFamily = WatermelonMono,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(14.dp),
+                        )
+                    }
+                } else {
+                    SetupSectionHeader(stringResource(R.string.setup_3ds_keys_header))
+                    SetupSectionCard {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                KeyBadge(
+                                    label = if (snap.boot9Present) "boot9.bin (${snap.boot9SizeKb} KB)" else "boot9.bin",
+                                    present = snap.boot9Present,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                KeyBadge(
+                                    label = snap.aesKeysFileName,
+                                    present = snap.aesKeysPresent,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                KeyBadge(
+                                    label = "seeddb.bin",
+                                    present = snap.seeddbPresent,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                KeyBadge(
+                                    label = "Nintendo 3DS NAND",
+                                    present = snap.old3dsTitlesInstalled,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                KeyBadge(
+                                    label = "New Nintendo 3DS NAND",
+                                    present = snap.new3dsTitlesInstalled,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+
+                    SetupSectionHeader(stringResource(R.string.pref_3ds_profile_nand_cat))
+                    SetupSectionCard {
+                        SystemCheckDetailRow(
+                            label = "HOME Menu (Nintendo 3DS)",
+                            value = if (snap.homeMenuPath.isNotBlank()) "$okLabel (${File(snap.homeMenuPath).name})" else missingLabel,
+                            ok = snap.homeMenuPath.isNotBlank(),
+                        )
+                        SetupCardDivider()
+                        SystemCheckDetailRow(
+                            label = "Nintendo 3DS",
+                            value = if (snap.old3dsTitlesInstalled) okLabel else missingLabel,
+                            ok = snap.old3dsTitlesInstalled,
+                        )
+                        SetupCardDivider()
+                        SystemCheckDetailRow(
+                            label = "New Nintendo 3DS",
+                            value = if (snap.new3dsTitlesInstalled) okLabel else missingLabel,
+                            ok = snap.new3dsTitlesInstalled,
+                        )
+                    }
+
+                    SetupSectionHeader(stringResource(R.string.setup_3ds_check_directories_header))
+                    SetupSectionCard {
+                        SystemCheckDetailRow(label = "STORM 3DS", value = snap.userDir, ok = snap.userDir.isNotBlank())
+                        SetupCardDivider()
+                        SystemCheckDetailRow(label = "sysdata", value = snap.sysdataDir, ok = File(snap.sysdataDir).exists())
+                        SetupCardDivider()
+                        SystemCheckDetailRow(
+                            label = "NAND (${snap.nandFilesCount})",
+                            value = snap.nandDir,
+                            ok = File(snap.nandDir).exists(),
+                        )
+                        SetupCardDivider()
+                        SystemCheckDetailRow(label = "SDMC / Saves", value = snap.sdmcDir, ok = File(snap.sdmcDir).exists())
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .clickable { refreshTick++ }
+                        .padding(vertical = 11.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.retry),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1.4f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.green)
+                        .clickable {
+                            onDismiss()
+                            showSystem3dsSetupDialog(context)
+                        }
+                        .padding(vertical = 11.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_menu_3ds_open_setup),
+                        color = colors.bg,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SystemCheckDetailRow(
+    label: String,
+    value: String,
+    ok: Boolean,
+) {
+    val colors = LocalWatermelonColors.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = label,
+            color = colors.text,
+            fontFamily = SpaceGrotesk,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            text = value,
+            color = if (ok) colors.green else colors.text2,
+            fontFamily = WatermelonMono,
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+        )
+    }
+}
+
 private fun resolveDisplayName(context: Context, uri: Uri): String {
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
         if (c.moveToFirst()) {
@@ -277,8 +583,8 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        KeyBadge("Old 3DS NAND", sysTitlesStatus.getOrElse(0) { false }, Modifier.weight(1f))
-                        KeyBadge("New 3DS NAND", sysTitlesStatus.getOrElse(1) { false }, Modifier.weight(1f))
+                        KeyBadge("Nintendo 3DS NAND", sysTitlesStatus.getOrElse(0) { false }, Modifier.weight(1f))
+                        KeyBadge("New Nintendo 3DS NAND", sysTitlesStatus.getOrElse(1) { false }, Modifier.weight(1f))
                     }
                     SetupActionButton(
                         text = stringResource(R.string.setup_3ds_import_key_btn),

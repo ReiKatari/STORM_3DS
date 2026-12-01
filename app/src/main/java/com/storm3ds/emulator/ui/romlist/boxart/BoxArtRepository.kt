@@ -666,10 +666,16 @@ class BoxArtRepository @Inject constructor(
         apiCoverUrl: String? = null,
     ): List<String> = withContext(Dispatchers.IO) {
         val candidates = LinkedHashSet<String>()
-        SgwApiClient.expandCoverUrls(apiCoverUrl).forEach { candidates.add(it) }
-        buildGameTdbCandidates(serialId, regions).forEach { candidates.add(it) }
-
         val preferredRegions = mapSgwRegionsToLibretro(regions)
+        SgwApiClient.expandCoverUrls(apiCoverUrl).forEach { candidates.add(it) }
+        if (platformId != SgwPlatform.VIRTUAL_BOY.platformId) {
+            buildGameTdbCandidates(serialId, regions).forEach { candidates.add(it) }
+        } else {
+            val reg = preferredRegions.firstOrNull() ?: "USA"
+            val vbFile = java.net.URLEncoder.encode("${title.trim()} ($reg).png", "UTF-8").replace("+", "%20")
+            candidates.add("$CDN_BASE_URL_VB$vbFile")
+        }
+
         val baseNorm = normalizeSgwCoverTitle(title)
         if (title.isNotBlank() && baseNorm.isNotBlank()) {
             val cacheKey = "$platformId|${preferredRegions.joinToString(",")}|$baseNorm"

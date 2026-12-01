@@ -74,7 +74,7 @@ object PlayStatsStore {
         val sharePercent: Float = 0f,
         val avgSessionMs: Long = 0L,
         val isDsi: Boolean = false,
-        val platformLabel: String = "NDS",
+        val platformLabel: String = "Nintendo 3DS",
     )
 
     data class DailySessionLog(
@@ -456,12 +456,26 @@ object PlayStatsStore {
                 0f
             }
             val avg = item.playTimeMs / item.launchCount.coerceAtLeast(1)
-            val isHomebrew = isDsiGame(item.gameCode, item.displayName) || item.uriString.lowercase(Locale.US).endsWith(".3dsx")
+            val isVb = item.uriString.lowercase(Locale.US).let { u ->
+                u.endsWith(".vb") || u.endsWith(".vboy")
+            }
+            val isNew3ds = !isVb && (
+                item.displayName.contains("New Nintendo 3DS", ignoreCase = true) ||
+                    item.uriString.contains("New Nintendo 3DS", ignoreCase = true) ||
+                    item.gameCode.startsWith("KTR-", ignoreCase = true)
+                )
+            val isHomebrew = !isVb && (isDsiGame(item.gameCode, item.displayName) || item.uriString.lowercase(Locale.US).endsWith(".3dsx"))
+            val fullPlatLabel = when {
+                isVb -> "Nintendo Virtual Boy"
+                isHomebrew -> "Nintendo 3DS (Homebrew)"
+                isNew3ds -> "New Nintendo 3DS"
+                else -> "Nintendo 3DS"
+            }
             item.copy(
                 sharePercent = share,
                 avgSessionMs = avg,
                 isDsi = isHomebrew,
-                platformLabel = if (isHomebrew) "3DS HB" else "3DS",
+                platformLabel = fullPlatLabel,
             )
         }
 

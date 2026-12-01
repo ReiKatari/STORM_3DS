@@ -661,15 +661,19 @@ class RomListViewModel @Inject constructor(
         if (!isRomAllowedByDsiStorage(rom)) {
             return false
         }
-        val label = com.storm3ds.emulator.ui.romlist.composables.romPlatformLabel(rom)
+        val ext = rom.fileName.substringAfterLast('.', "").lowercase()
+        val isCia = !rom.isVirtualBoy && ext in setOf("cia", "zcia", "bcia")
+        val isHomebrew = !rom.isVirtualBoy && ext in setOf("3dsx", "elf", "axf", "z3dsx")
+        val isNew3ds = !rom.isVirtualBoy && !isCia && !isHomebrew &&
+            com.storm3ds.emulator.ui.romlist.composables.isNew3dsRom(rom)
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.THREEDS_ONLY -> label == "3DS"
-            RomFilter.NEW_THREEDS_ONLY -> label == "N3DS"
-            RomFilter.VIRTUAL_BOY_ONLY -> label == "VB"
-            RomFilter.CIA_ONLY -> label == "3DS CIA"
-            RomFilter.HOMEBREW_ONLY -> label == "3DS HB"
+            RomFilter.THREEDS_ONLY -> !rom.isVirtualBoy && !isCia && !isHomebrew && !isNew3ds
+            RomFilter.NEW_THREEDS_ONLY -> isNew3ds
+            RomFilter.VIRTUAL_BOY_ONLY -> rom.isVirtualBoy
+            RomFilter.CIA_ONLY -> isCia
+            RomFilter.HOMEBREW_ONLY -> isHomebrew
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotBlank() && (rom.retroAchievementsHash in knownRaHashes)
             RomFilter.RECENTLY_PLAYED -> rom.lastPlayed != null
             RomFilter.UNPLAYED -> rom.lastPlayed == null && rom.totalPlayTime.inWholeSeconds <= 0L

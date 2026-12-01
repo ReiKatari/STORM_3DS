@@ -172,8 +172,8 @@
     <string name="pref_3ds_tex_filter_scaleforce">ScaleForce</string>
     <string name="pref_3ds_tex_filter_xbrz">xBRZ フリースケール</string>
     <string name="pref_3ds_texture_filter_title">テクスチャ拡大フィルター</string>
-    <string name="pref_model_new_3ds">New 3DS</string>
-    <string name="pref_model_old_3ds">Old 3DS</string>
+    <string name="pref_model_new_3ds">New Nintendo 3DS</string>
+    <string name="pref_model_old_3ds">Nintendo 3DS</string>
     <string name="pref_ram_gb_format">%.1f GB</string>
     <string name="pref_summary_cpu_clock">CPU %1$s%%</string>
     <string name="pref_summary_jit">JIT: %1$s</string>
@@ -261,9 +261,9 @@
     <string name="video_vulkan_3d_depth_mode_interlaced">インターレース</string>
     <string name="video_vulkan_3d_depth_mode_reverse_interlaced">リバースインターレース</string>
     <string name="video_vulkan_3d_depth_mode_sbs_full">サイドバイサイド（フル）</string>
-    <string name="action_boot_3ds_home_menu">3DS HOMEメニューを起動</string>
-    <string name="home_menu_3ds_not_installed_title">3DS HOMEメニューが未インストールです</string>
-    <string name="home_menu_3ds_not_installed_message">Nintendo 3DSソフト(.3ds, .cci, .cia, .3dsx, .zcci)はBIOSやHOMEメニューなしで直接起動できます。3DS HOMEメニュー自体を起動するには3DSシステムアーカイブ(.cia)をインストールするかArtic Baseを接続し、暗号化済みの場合はboot9.bin / aes_keys.txtをSTORM 3DS/sysdataに配置してください。</string>
+    <string name="action_boot_3ds_home_menu">Nintendo 3DS HOMEメニューを起動</string>
+    <string name="home_menu_3ds_not_installed_title">Nintendo 3DS HOMEメニューが未インストールです</string>
+    <string name="home_menu_3ds_not_installed_message">Nintendo 3DSソフト(.3ds, .cci, .cia, .3dsx, .zcci)はBIOSやHOMEメニューなしで直接起動できます。Nintendo 3DS HOMEメニュー自体を起動するにはNintendo 3DSシステムアーカイブ(.cia)をインストールするかArtic Baseを接続し、暗号化済みの場合はboot9.bin / aes_keys.txtをSTORM 3DS/sysdataに配置してください。</string>
     <string name="home_menu_3ds_open_setup">3DSキーと設定</string>
     <string name="pref_3ds_jit_mode_title">STORM コンパイラ最適化プロファイル</string>
     <string name="pref_3ds_low_end_preset_title">低スペック・旧型端末向けに最適化</string>
@@ -272,7 +272,7 @@
     <string name="pref_3ds_profile_nand_cat">3DSプロフィール・システムファイル・通信</string>
     <string name="pref_3ds_system_profile_title">Nintendo 3DS システムプロフィール</string>
     <string name="pref_3ds_system_profile_summary">3DSユーザー名、誕生日、ゲームコイン(0-300)、MACアドレスと本体ID</string>
-    <string name="pref_3ds_check_system_files_title">3DSシステムファイルとNANDを確認</string>
+    <string name="pref_3ds_check_system_files_title">Nintendo 3DS システムファイルと NAND を確認</string>
     <string name="pref_3ds_check_system_files_summary">boot9.bin、aes_keys.txt、seeddb.bin、3DS HOMEメニューとSDMCフォルダを確認します</string>
     <string name="pref_3ds_system_files_report">STORM 3DS データ: %1$s
 
@@ -283,12 +283,12 @@ seeddb.bin: %4$s
 
 NAND: %6$s
 SDMC: %7$s</string>
-    <string name="pref_3ds_profile_nickname">3DSユーザー名</string>
-    <string name="pref_3ds_play_coins_title">3DS ゲームコイン</string>
-    <string name="pref_3ds_play_coins_summary">エミュレートされた3DS NAND内のゲームコイン数 (0-300)</string>
-    <string name="pref_3ds_regenerate_console_id_title">3DS本体IDを再生成</string>
+    <string name="pref_3ds_profile_nickname">Nintendo 3DSユーザー名</string>
+    <string name="pref_3ds_play_coins_title">Nintendo 3DS ゲームコイン</string>
+    <string name="pref_3ds_play_coins_summary">エミュレートされたNintendo 3DS NAND内のゲームコイン数 (0-300)</string>
+    <string name="pref_3ds_regenerate_console_id_title">Nintendo 3DS本体IDを再生成</string>
     <string name="pref_3ds_regenerate_console_id_summary">NAND内に新しいランダムなNintendo 3DS本体IDを生成します</string>
-    <string name="pref_3ds_console_id_regenerated">3DS本体IDをNANDに再生成しました</string>
+    <string name="pref_3ds_console_id_regenerated">Nintendo 3DS本体IDをNANDに再生成しました</string>
     <string name="pref_3ds_audio_emulation_title">DSPオーディオエミュレーション</string>
     <string name="pref_3ds_realtime_audio_title">リアルタイム音声同期</string>
     <string name="pref_3ds_realtime_audio_summary">音声出力を3DSの実時間フレーム進行に直接同期させます</string>
@@ -299,9 +299,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">30 FPSタイトルでGPUの描画負荷を軽減し、低スペック端末での動作を安定させます</string>
     <string name="v794_video_preset_weak_devices">低スペック・旧型端末 (STORM コンパイラ, 1x)</string>
     <string name="input_group_face_dpad">アクションボタンと十字キー</string>
-    <string name="input_group_shoulders_system">ショルダーと3DSシステムボタン</string>
+    <string name="input_group_shoulders_system">ショルダーとNintendo 3DSシステムボタン</string>
     <string name="input_3ds_analog_sticks_title">スライドパッドとCスティック</string>
-    <string name="input_3ds_analog_sticks_summary">左スティックは自動的に3DSスライドパッドに、右スティックはNew 3DS Cスティックに割り当てられます。</string>
+    <string name="input_3ds_analog_sticks_summary">左スティックは自動的にNintendo 3DSスライドパッドに、右スティックはNew Nintendo 3DS Cスティックに割り当てられます。</string>
     <string name="setup_3ds_pretendo_summary">Nintendo 3DSのオンライン機能をPretendo / Nimbus (api.pretendo.cc) に接続します</string>
     <string name="setup_3ds_accurate_mul_summary">一部タイトルのシェーダー精度を向上します。オフにするとFPSが向上します</string>
     <string name="setup_3ds_disable_right_eye_summary">3D立体視オフ時に右目用バッファの描画を省き、パフォーマンスを向上させます</string>
@@ -374,7 +374,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_angle_opengl_disabled_summary">この端末ではANGLE非対応のため標準OpenGLドライバを使用します</string>
     <string name="pref_3ds_anime4k_vulkan_title">Anime4KシェーダーはVulkanに非対応です</string>
     <string name="pref_3ds_anime4k_vulkan_message">Anime4KはOpenGL専用です。OpenGLへ切り替えるかVulkanではBicubic/ScaleForceをご利用ください。</string>
-    <string name="pref_3ds_system_titles_status_fmt">システムタイトル - Old3DS: %1$s, New3DS: %2$s</string>
+    <string name="pref_3ds_system_titles_status_fmt">システムタイトル - Nintendo 3DS: %1$s, New Nintendo 3DS: %2$s</string>
     <string name="ui_ctx_delete_shader_cache_sub">このゲームのコンパイル済みシェーダーキャッシュを削除</string>
     <string name="rom_action_compress_z3ds">Z3DSに圧縮</string>
     <string name="rom_action_decompress_z3ds">Z3DSを展開</string>
@@ -431,7 +431,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_quicksaves_summary_path">クイックセーブフォルダ: %1$s</string>
     <string name="quick_save">クイックセーブ</string>
     <string name="quick_load">クイックロード</string>
-    <string name="rom_libretro_covers_enabled_title">3DSボックスアートをダウンロード (Libretro)</string>
+    <string name="rom_libretro_covers_enabled_title">Nintendo 3DSボックスアートをダウンロード (Libretro)</string>
     <string name="rom_libretro_covers_enabled_summary">ネットワーク経由でLibretroからNintendo 3DSパッケージを取得します</string>
     <string name="rom_ra_badges_enabled_title">実績バッジ画像をダウンロード (RetroAchievements)</string>
     <string name="rom_ra_badges_enabled_summary">ネットワーク経由で実績バッジを取得; オフ時は標準トロフィーアイコンを表示</string>
@@ -522,7 +522,7 @@ SDMC: %7$s</string>
     <string name="sgw_filter_updates">アップデート</string>
     <string name="sgw_filter_updates_count">アップデート (%1$d)</string>
     <string name="sgw_loading_catalog">STORM GAMES WORLD からカタログを読み込み中...</string>
-    <string name="sgw_empty_results">条件に一致する 3DS タイトルがありません。</string>
+    <string name="sgw_empty_results">選択したフィルターに一致するゲームが見つかりません。</string>
     <string name="sgw_installed_badge">ライブラリ済み</string>
     <string name="sgw_dialog_update_title">%1$s を更新</string>
     <string name="sgw_dialog_download_title">%1$s をダウンロード</string>
@@ -547,4 +547,6 @@ SDMC: %7$s</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">ダウンロード元</string>
     <string name="video_fsr_sharpness_summary">シャープネス強度: %1$d%%</string>
+    <string name="setup_3ds_checking_status">Nintendo 3DS キー・HOMEメニュー・NAND を確認中...</string>
+    <string name="setup_3ds_check_directories_header">フォルダとストレージ</string>
 </resources>

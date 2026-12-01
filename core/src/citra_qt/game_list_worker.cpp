@@ -83,7 +83,7 @@ void GameListWorker::AddFstEntriesToGameList(const std::string& dir_path, unsign
                                              vb_title, vb_title, vb_program_id, media_type),
                         new GameListItemCompat(QStringLiteral("0")),
                         new GameListItemRegion(vb_region),
-                        new GameListItem(QStringLiteral("Virtual Boy")),
+                        new GameListItem(QStringLiteral("Nintendo Virtual Boy")),
                         new GameListItemSize(FileUtil::GetSize(physical_name)),
                         new GameListItemPlayTime(play_time_manager.GetPlayTime(vb_program_id)),
                     },

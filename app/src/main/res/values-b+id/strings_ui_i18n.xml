@@ -273,4 +273,8 @@
         <item quantity="one">%1$d langkah</item>
         <item quantity="other">%1$d langkah</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">Mode Giroskop</string>
+    <string name="v870_input_gyro_stylus">Bidik Stylus (FPS / Shooter)</string>
+    <string name="v870_input_gyro_dpad">Kemiringan D-Pad (Balap)</string>
+    <string name="v870_input_gyro_paddle">Circle Pad / Stick Analog</string>
 </resources>

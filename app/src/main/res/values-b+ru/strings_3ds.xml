@@ -78,26 +78,26 @@
     <string name="input_combo_1">Макрос Combo 1</string>
     <string name="input_combo_2">Макрос Combo 2</string>
     <string name="pref_3ds_hardware_cat">Система и железо Nintendo 3DS</string>
-    <string name="pref_3ds_setup_title">Ключи 3DS, спидхаки, SPIR-V и 3D</string>
+    <string name="pref_3ds_setup_title">Ключи Nintendo 3DS, спидхаки, SPIR-V и 3D</string>
     <string name="pref_3ds_setup_summary">Импорт boot9/aes_keys/seeddb, спидхаки, SPIR-V, Artic Base и Pretendo</string>
     <string name="pref_3ds_new3ds_title">Режим New Nintendo 3DS</string>
     <string name="pref_3ds_new3ds_summary">Увеличенная память, дополнительные ядра ЦП и кнопки C-Stick/ZL/ZR</string>
     <string name="pref_3ds_cpu_clock_title">Частота ЦП эмулятора</string>
-    <string name="pref_3ds_region_title">Регион консоли 3DS</string>
-    <string name="pref_3ds_language_title">Язык системы 3DS</string>
+    <string name="pref_3ds_region_title">Регион консоли Nintendo 3DS</string>
+    <string name="pref_3ds_language_title">Язык системы Nintendo 3DS</string>
     <string name="pref_3ds_region_free_title">Патч Region-Free</string>
     <string name="pref_3ds_region_free_summary">Запуск игр и CIA любого региона Nintendo 3DS</string>
     <string name="pref_3ds_async_shader_title">Асинхронная компиляция шейдеров</string>
     <string name="pref_3ds_async_shader_summary">Устраняет фризы при компиляции шейдеров (Vulkan / GLES)</string>
     <string name="pref_3ds_texture_filter_title">Фильтр апскейлинга текстур</string>
-    <string name="pref_3ds_dump_textures_title">Дамп текстур 3DS</string>
+    <string name="pref_3ds_dump_textures_title">Дамп текстур Nintendo 3DS</string>
     <string name="pref_3ds_dump_textures_summary">Сохранять оригинальные текстуры игры в STORM 3DS/dump/textures/</string>
     <string name="pref_3ds_preload_textures_title">Предзагрузка HD-текстур в ОЗУ</string>
     <string name="pause_menu_load_amiibo">Загрузить Amiibo (.bin)</string>
     <string name="pause_menu_remove_amiibo">Убрать Amiibo</string>
     <string name="action_install_cia">Установить CIA</string>
     <string name="cia_installing_progress">Установка пакета CIA...</string>
-    <string name="aspect_ratio_5_3">5:3 (Верхний экран 3DS)</string>
+    <string name="aspect_ratio_5_3">5:3 (Верхний экран Nintendo 3DS)</string>
     <string name="pref_3ds_preload_textures_summary">Загружать пакеты HD-текстур в оперативную память при запуске</string>
     <string name="netplay_lobby_title">Сетевая игра (NetPlay)</string>
     <string name="pref_3ds_audio_stretch_title">Растяжение звука (Time-Stretch)</string>
@@ -105,7 +105,7 @@
     <string name="cpu_clock_25">25% (Экономия батареи)</string>
     <string name="cpu_clock_50">50%</string>
     <string name="cpu_clock_75">75%</string>
-    <string name="cpu_clock_100">100% (Нативная 3DS)</string>
+    <string name="cpu_clock_100">100% (Нативная Nintendo 3DS)</string>
     <string name="cpu_clock_125">125%</string>
     <string name="cpu_clock_150">150%</string>
     <string name="cpu_clock_200">200% (Разгон)</string>
@@ -161,7 +161,7 @@
     <string name="setup_3ds_place_keys_toast">Поместите boot9.bin / aes_keys.txt / seeddb.bin в STORM 3DS/sysdata/</string>
     <string name="setup_3ds_imported_toast">Файл %1$s импортирован в STORM 3DS/sysdata/</string>
     <string name="setup_3ds_import_failed_toast">Ошибка импорта ключа: %1$s</string>
-    <string name="setup_3ds_dialog_title">Настройка системы и оборудования 3DS</string>
+    <string name="setup_3ds_dialog_title">Настройка системы и оборудования Nintendo 3DS</string>
     <string name="setup_3ds_dialog_subtitle">Ключи, спидхаки, SPIR-V, 3D-стерео, Artic Base, Pretendo и логи</string>
     <string name="setup_3ds_keys_header">Ключи дешифрования (STORM 3DS/sysdata)</string>
     <string name="setup_3ds_import_key_btn">Импортировать ключ (boot9.bin / aes_keys.txt / seeddb.bin)</string>
@@ -185,7 +185,7 @@
     <string name="setup_3ds_log_filter_label">Фильтр логов (*:Info, *:Debug)</string>
     <string name="setup_3ds_log_regex_label">Регулярное выражение (Regex)</string>
     <string name="setup_3ds_saved_toast">Настройки STORM 3DS применены</string>
-    <string name="setup_3ds_save_apply_btn">Сохранить и применить конфигурацию ядра 3DS</string>
+    <string name="setup_3ds_save_apply_btn">Сохранить и применить конфигурацию Nintendo 3DS</string>
     <string name="rom_tools_3ds_cia_queued">Установка обновления/DLC (.cia) добавлена в очередь</string>
     <string name="rom_tools_3ds_amiibo_loaded">Amiibo загружен в активную игру</string>
     <string name="rom_tools_3ds_amiibo_staged">Amiibo подготовлен! В игре откройте Паузу -&gt; Загрузить Amiibo</string>
@@ -202,8 +202,8 @@
     <string name="rom_tools_3ds_install_cheats_btn_fmt">Установить %1$d читов (%2$s)</string>
     <string name="netplay_3ds_no_wifi">Не подключено к Wi-Fi</string>
     <string name="netplay_3ds_unknown">Неизвестно</string>
-    <string name="netplay_3ds_host_default">Хост 3DS</string>
-    <string name="netplay_3ds_room_default">Комната 3DS</string>
+    <string name="netplay_3ds_host_default">Хост Nintendo 3DS</string>
+    <string name="netplay_3ds_room_default">Комната Nintendo 3DS</string>
     <string name="netplay_3ds_status_playing_fmt">В игре (%1$s)</string>
     <string name="netplay_3ds_status_waiting_fmt">Ожидание (%1$s)</string>
     <string name="netplay_3ds_pretendo_title">Pretendo Network (Рекомендуется для 3DS)</string>
@@ -235,11 +235,11 @@
     <string name="netplay_3ds_online_title">Онлайн-сервер Nintendo 3DS (Pretendo / Nimbus)</string>
     <string name="netplay_3ds_online_desc">Выберите режим Pretendo Network. STORM 3DS автоматически настраивает Web API (api.pretendo.cc) и LLE-модули ядра для сетевой игры Nintendo 3DS.</string>
     <string name="netplay_3ds_profile_selected_fmt">Выбран профиль: %1$s</string>
-    <string name="netplay_3ds_launch_online_btn">Запустить игру с выбранным профилем 3DS</string>
+    <string name="netplay_3ds_launch_online_btn">Запустить игру с профилем Nintendo 3DS</string>
     <string name="netplay_3ds_room_players_fmt">Игроки: %1$d/%2$d</string>
     <string name="netplay_3ds_join_btn">Войти</string>
-    <string name="pref_model_new_3ds">Новая 3DS (New 3DS)</string>
-    <string name="pref_model_old_3ds">Обычная 3DS (Old 3DS)</string>
+    <string name="pref_model_new_3ds">New Nintendo 3DS</string>
+    <string name="pref_model_old_3ds">Nintendo 3DS</string>
     <string name="pref_summary_cpu_clock">ЦП %1$s%%</string>
     <string name="pref_summary_jit">JIT: %1$s</string>
     <string name="pref_ram_gb_format">%.1f ГБ</string>
@@ -262,19 +262,19 @@
     <string name="dual_screen_scaling_options_header">ПАРАМЕТРЫ МАСШТАБИРОВАНИЯ</string>
     <string name="update_dialog_title_storm3ds">Доступно обновление STORM 3DS</string>
     <string name="update_dialog_whats_new">Что нового:</string>
-    <string name="action_boot_3ds_home_menu">Запустить HOME Menu 3DS</string>
-    <string name="home_menu_3ds_not_installed_title">HOME Menu 3DS не установлено</string>
-    <string name="home_menu_3ds_not_installed_message">Игры Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) запускаются напрямую без BIOS и HOME Menu. Чтобы запустить само HOME Menu 3DS, установите системные архивы 3DS (.cia) или подключите Artic Base, а для зашифрованных дампов добавьте boot9.bin / aes_keys.txt в STORM 3DS/sysdata.</string>
-    <string name="home_menu_3ds_open_setup">Ключи и настройки 3DS</string>
+    <string name="action_boot_3ds_home_menu">Запустить HOME Menu Nintendo 3DS</string>
+    <string name="home_menu_3ds_not_installed_title">HOME Menu Nintendo 3DS не установлено</string>
+    <string name="home_menu_3ds_not_installed_message">Игры Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) запускаются напрямую без BIOS и HOME Menu. Чтобы запустить само HOME Menu Nintendo 3DS, установите системные архивы Nintendo 3DS (.cia) или подключите Artic Base, а для зашифрованных дампов добавьте boot9.bin / aes_keys.txt в STORM 3DS/sysdata.</string>
+    <string name="home_menu_3ds_open_setup">Ключи и настройки Nintendo 3DS</string>
     <string name="pref_3ds_jit_mode_title">Профиль STORM-компилятора</string>
     <string name="pref_3ds_low_end_preset_title">Оптимизация для слабых и старых устройств</string>
     <string name="pref_3ds_low_end_preset_summary">Включает 1x масштаб, STORM-компилятор (100% ЦП), линейную фильтрацию, пропуск правого глаза, тяжёлых вызовов и дубликатов кадров для слабых устройств</string>
     <string name="pref_3ds_low_end_preset_applied">Режим слабых устройств ВКЛЮЧЕН (1x, STORM-компилятор, линейный фильтр)</string>
-    <string name="pref_3ds_profile_nand_cat">Профиль 3DS, системные файлы и сеть</string>
+    <string name="pref_3ds_profile_nand_cat">Профиль Nintendo 3DS, системные файлы и сеть</string>
     <string name="pref_3ds_system_profile_title">Профиль системы Nintendo 3DS</string>
-    <string name="pref_3ds_system_profile_summary">Имя в 3DS, дата рождения, Play Coins (0-300), MAC-адрес и Console ID</string>
-    <string name="pref_3ds_check_system_files_title">Проверка системных файлов 3DS и NAND</string>
-    <string name="pref_3ds_check_system_files_summary">Проверить наличие boot9.bin, aes_keys.txt, seeddb.bin, HOME Menu 3DS и папок SDMC</string>
+    <string name="pref_3ds_system_profile_summary">Имя в Nintendo 3DS, дата рождения, Play Coins (0-300), MAC-адрес и Console ID</string>
+    <string name="pref_3ds_check_system_files_title">Проверка системных файлов Nintendo 3DS и NAND</string>
+    <string name="pref_3ds_check_system_files_summary">Проверить наличие boot9.bin, aes_keys.txt, seeddb.bin, HOME Menu Nintendo 3DS, NAND и SDMC</string>
     <string name="pref_3ds_system_files_report">Папка STORM 3DS: %1$s
 
 boot9.bin: %2$s
@@ -284,8 +284,8 @@ HOME Menu 3DS: %5$s
 
 NAND: %6$s
 SDMC: %7$s</string>
-    <string name="pref_3ds_profile_nickname">Имя пользователя 3DS</string>
-    <string name="pref_3ds_play_coins_title">Игровые монеты 3DS (Play Coins)</string>
+    <string name="pref_3ds_profile_nickname">Имя пользователя Nintendo 3DS</string>
+    <string name="pref_3ds_play_coins_title">Игровые монеты Nintendo 3DS (Play Coins)</string>
     <string name="pref_3ds_play_coins_summary">Баланс монет в эмулируемой NAND Nintendo 3DS (0-300)</string>
     <string name="pref_3ds_regenerate_console_id_title">Пересоздать Console ID Nintendo 3DS</string>
     <string name="pref_3ds_regenerate_console_id_summary">Создает новый случайный идентификатор консоли Nintendo 3DS в NAND</string>
@@ -300,9 +300,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Снижает нагрузку на ГПУ в играх 30 FPS на слабых и старых устройствах</string>
     <string name="v794_video_preset_weak_devices">Слабые и старые устройства (STORM-компилятор, 1x)</string>
     <string name="input_group_face_dpad">Кнопки действий и крестовина (D-Pad)</string>
-    <string name="input_group_shoulders_system">Курки и системные кнопки 3DS</string>
+    <string name="input_group_shoulders_system">Курки и системные кнопки Nintendo 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad и C-Stick</string>
-    <string name="input_3ds_analog_sticks_summary">Левый стик геймпада автоматически управляет 3DS Circle Pad; правый стик управляет C-Stick (New 3DS).</string>
+    <string name="input_3ds_analog_sticks_summary">Левый стик геймпада автоматически управляет Nintendo 3DS Circle Pad; правый стик управляет C-Stick (New Nintendo 3DS).</string>
     <string name="setup_3ds_pretendo_summary">Перенаправляет онлайн-сервисы Nintendo 3DS на Pretendo / Nimbus (api.pretendo.cc)</string>
     <string name="setup_3ds_accurate_mul_summary">Повышает точность шейдеров в редких играх; отключите для максимального FPS на слабых ГПУ</string>
     <string name="setup_3ds_disable_right_eye_summary">Отключает рендер буфера второго глаза в режиме без 3D-стерео (+FPS)</string>
@@ -375,7 +375,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_angle_opengl_disabled_summary">OpenGL использует системный драйвер: ANGLE недоступен на устройстве</string>
     <string name="pref_3ds_anime4k_vulkan_title">Фильтр Anime4K несовместим с Vulkan</string>
     <string name="pref_3ds_anime4k_vulkan_message">Ультрабыстрый Anime4K работает только в OpenGL. Для Vulkan выбрана безопасная замена или переключите рендер на OpenGL.</string>
-    <string name="pref_3ds_system_titles_status_fmt">Системные титулы - Old3DS: %1$s, New3DS: %2$s</string>
+    <string name="pref_3ds_system_titles_status_fmt">Системные титулы - Nintendo 3DS: %1$s, New Nintendo 3DS: %2$s</string>
     <string name="ui_ctx_delete_shader_cache_sub">Очистить скомпилированные шейдеры игры (помогает от артефактов)</string>
     <string name="rom_action_compress_z3ds">Сжать в Z3DS</string>
     <string name="rom_action_decompress_z3ds">Распаковать из Z3DS</string>
@@ -432,7 +432,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_quicksaves_summary_path">Папка быстрых сохранений: %1$s</string>
     <string name="quick_save">Быстрое сохранение</string>
     <string name="quick_load">Быстрая загрузка</string>
-    <string name="rom_libretro_covers_enabled_title">Загружать обложки 3DS (Libretro)</string>
+    <string name="rom_libretro_covers_enabled_title">Загружать обложки Nintendo 3DS (Libretro)</string>
     <string name="rom_libretro_covers_enabled_summary">Загружать обложки коробок Nintendo 3DS из базы Libretro по сети</string>
     <string name="rom_ra_badges_enabled_title">Загружать бейджи достижений (RetroAchievements)</string>
     <string name="rom_ra_badges_enabled_summary">Загружать значки достижений по сети; если выключено, используются встроенные иконки кубков</string>
@@ -530,7 +530,7 @@ SDMC: %7$s</string>
     <string name="sgw_tab_translations">Переводы</string>
     <string name="sgw_tab_updates">Обновления (%1$d)</string>
     <string name="sgw_loading_catalog">Загрузка каталога STORM GAMES WORLD...</string>
-    <string name="sgw_empty_results">По выбранному фильтру игры 3DS не найдены.</string>
+    <string name="sgw_empty_results">По выбранному фильтру игры не найдены.</string>
     <string name="sgw_installed_badge">В библиотеке</string>
     <string name="sgw_dialog_update_title">Обновление: %1$s</string>
     <string name="sgw_dialog_download_title">Скачивание: %1$s</string>
@@ -556,4 +556,6 @@ SDMC: %7$s</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>
     <string name="update_download_source_picker_label">Источник скачивания</string>
     <string name="video_fsr_sharpness_summary">Интенсивность резкости: %1$d%%</string>
+    <string name="setup_3ds_checking_status">Проверка ключей Nintendo 3DS, HOME Menu и NAND...</string>
+    <string name="setup_3ds_check_directories_header">Папки и хранилище</string>
 </resources>

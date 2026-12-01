@@ -309,6 +309,43 @@ object SgwApiClient {
         return ParsedModTranslation(null, null, null, false, modNames)
     }
 
+    private fun resolveDynamicPlatformIds(context: Context, forceRefresh: Boolean): Map<SgwPlatform, Int> {
+        val resolved = linkedMapOf<SgwPlatform, Int>()
+        for (p in SgwPlatform.entries) {
+            if (p.platformId > 0) {
+                resolved[p] = p.platformId
+            }
+        }
+        runCatching {
+            val platformsJson = fetchWithCache(
+                cacheFile = File(context.cacheDir, "sgw_3ds_platforms_all.json"),
+                path = "/api/platforms?all=true",
+                forceRefresh = forceRefresh,
+            )
+            val root = platformsJson.trim()
+            val arr = when {
+                root.startsWith("[") -> JSONArray(root)
+                root.startsWith("{") -> {
+                    val obj = JSONObject(root)
+                    obj.optJSONArray("platforms") ?: obj.optJSONArray("data") ?: JSONArray()
+                }
+                else -> JSONArray()
+            }
+            for (i in 0 until arr.length()) {
+                val item = arr.optJSONObject(i) ?: continue
+                val id = item.optInt("id", 0)
+                val name = item.optCleanString("name")
+                if (id > 0 && name.isNotBlank()) {
+                    val matched = SgwPlatform.fromPlatformIdOrName(id, name)
+                    if (matched != null && resolved[matched] == null) {
+                        resolved[matched] = id
+                    }
+                }
+            }
+        }
+        return resolved
+    }
+
     suspend fun fetchStoreCatalog(
         context: Context,
         forceRefresh: Boolean = false,
@@ -318,11 +355,14 @@ object SgwApiClient {
         var anyPlatformSuccess = false
         var lastError: Throwable? = null
 
-        for (platform in SgwPlatform.entries) {
+        val platformIds = resolveDynamicPlatformIds(context, forceRefresh)
+
+        for ((platform, pid) in platformIds) {
+            if (pid <= 0) continue
             runCatching {
                 val gamesJson = fetchWithCache(
-                    cacheFile = File(context.cacheDir, "sgw_3ds_games_${platform.platformId}.json"),
-                    path = "/api/games?platformId=${platform.platformId}",
+                    cacheFile = File(context.cacheDir, "sgw_3ds_games_$pid.json"),
+                    path = "/api/games?platformId=$pid",
                     forceRefresh = forceRefresh,
                 )
                 catalogGames.addAll(parseCatalogGames(gamesJson, platform))
@@ -333,8 +373,8 @@ object SgwApiClient {
 
             runCatching {
                 val trJson = fetchWithCache(
-                    cacheFile = File(context.cacheDir, "sgw_3ds_tr_${platform.platformId}.json"),
-                    path = "/api/translations?mode=games&platformId=${platform.platformId}&onlyTranslated=true",
+                    cacheFile = File(context.cacheDir, "sgw_3ds_tr_$pid.json"),
+                    path = "/api/translations?mode=games&platformId=$pid&onlyTranslated=true",
                     forceRefresh = forceRefresh,
                 )
                 val parsed = parseTranslations(trJson, platform)
@@ -348,7 +388,7 @@ object SgwApiClient {
                     )
                     translations.addAll(
                         parseTranslations(overviewJson, forcedPlatform = null)
-                            .filter { it.platformId == platform.platformId },
+                            .filter { it.platformId == pid },
                     )
                 }
             }
@@ -1052,7 +1092,7 @@ object SgwApiClient {
             val title = gameRef?.title?.takeIf { it.isNotBlank() }
                 ?: gameRef?.correctTitle?.takeIf { it.isNotBlank() }
                 ?: best.title.takeIf { it.isNotBlank() }
-                ?: "Nintendo 3DS Game"
+                ?: "${platform.label} Game"
             val finalTitle = gameRef?.finalTitle?.takeIf { it.isNotBlank() } ?: title
             val translator = best.author
             val isStormTeam = translator.contains("STORM", ignoreCase = true)
@@ -1258,7 +1298,7 @@ object SgwApiClient {
     private fun inferFilenameFromUrl(url: String): String? {
         val tail = url.substringBefore('?').substringAfterLast('/').trim()
         val ext = tail.substringAfterLast('.', "").lowercase(Locale.ROOT)
-        return if (ext in setOf("cci", "3ds", "cxi", "cia", "app", "zcci", "z3ds", "zcxi", "zcia", "3dsx", "zip", "7z", "rar")) tail else null
+        return if (ext in setOf("cci", "3ds", "cxi", "cia", "app", "zcci", "z3ds", "zcxi", "zcia", "3dsx", "vb", "vboy", "zip", "7z", "rar")) tail else null
     }
 
     private fun parseTotalBytesFromContentRange(header: String?): Long? {

@@ -273,4 +273,8 @@
         <item quantity="one">%1$d paso</item>
         <item quantity="other">%1$d pasos</item>
     </plurals>
+    <string name="v870_input_gyro_mode_title">Modo giroscopio</string>
+    <string name="v870_input_gyro_stylus">Apuntado con lápiz (FPS)</string>
+    <string name="v870_input_gyro_dpad">Inclinación D-Pad (Carreras)</string>
+    <string name="v870_input_gyro_paddle">Circle Pad / Stick analógico</string>
 </resources>
