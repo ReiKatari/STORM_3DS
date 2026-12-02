@@ -71,7 +71,7 @@ class VirtualBoyRomFileProcessor(
                     title = stemFromFileName(fallbackFileName).ifBlank { "Virtual Boy Game" },
                     publisherCode = "",
                     romCode = "",
-                    regionCode = "WLD",
+                    regionCode = "WW",
                     crc32 = 0L,
                     programId = VB_TITLE_ID_PREFIX,
                     formattedProgramId = String.format("%016X", VB_TITLE_ID_PREFIX),
@@ -91,7 +91,7 @@ class VirtualBoyRomFileProcessor(
                     title = fallbackTitle,
                     publisherCode = "",
                     romCode = "",
-                    regionCode = "WLD",
+                    regionCode = "WW",
                     crc32 = crc,
                     programId = programId,
                     formattedProgramId = formattedProgramId,
@@ -115,7 +115,7 @@ class VirtualBoyRomFileProcessor(
                 'E' -> "USA"
                 'J' -> "JPN"
                 'P' -> "EUR"
-                else -> "WLD"
+                else -> "WW"
             }
 
             return ParsedVirtualBoyHeader(

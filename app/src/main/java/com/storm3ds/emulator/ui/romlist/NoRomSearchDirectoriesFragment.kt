@@ -38,10 +38,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.bundleOf
@@ -154,6 +159,7 @@ private fun NoDirectoriesScreen(
 
     Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+            val isCompactWidth = LocalConfiguration.current.screenWidthDp < 360
             // Unified Top Header identical to RomBrowserScreen
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -161,29 +167,28 @@ private fun NoDirectoriesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = if (isCompactWidth) 10.dp else 14.dp),
                 ) {
-                    WatermelonMark(height = 24.dp)
-                    Spacer(Modifier.width(9.dp))
-                    Row(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "STORM ",
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 21.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.3).sp,
-                        )
-                        Text(
-                            text = "3DS",
-                            color = Color(0xFF00E5FF),
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 21.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.3).sp,
-                        )
-                    }
-                    IconButton(onClick = onOpenSettings, modifier = Modifier.size(42.dp)) {
+                    WatermelonMark(height = if (isCompactWidth) 20.dp else 24.dp)
+                    Spacer(Modifier.width(if (isCompactWidth) 7.dp else 9.dp))
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(SpanStyle(color = colors.text, fontWeight = FontWeight.Bold)) {
+                                append("STORM ")
+                            }
+                            withStyle(SpanStyle(color = Color(0xFF00E5FF), fontWeight = FontWeight.Bold)) {
+                                append("3DS")
+                            }
+                        },
+                        fontFamily = SpaceGrotesk,
+                        fontSize = if (isCompactWidth) 17.sp else 21.sp,
+                        letterSpacing = (-0.3).sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onOpenSettings, modifier = Modifier.size(if (isCompactWidth) 36.dp else 42.dp)) {
                         Icon(
                             Icons.Filled.Tune,
                             contentDescription = stringResource(R.string.settings),

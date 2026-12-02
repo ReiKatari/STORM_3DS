@@ -56,30 +56,75 @@ public:
         return memory.Read32OrNullopt(vaddr);
     }
 
+    template <typename T>
+    T FastRead(VAddr vaddr) {
+        if (parent.current_page_table &&
+            (vaddr & Memory::CITRA_PAGE_MASK) <= (Memory::CITRA_PAGE_SIZE - sizeof(T))) [[likely]] {
+            const u8* const page =
+                parent.current_page_table->GetPointerArray()[vaddr >> Memory::CITRA_PAGE_BITS];
+            if (page) [[likely]] {
+                T value{};
+                std::memcpy(&value, page + (vaddr & Memory::CITRA_PAGE_MASK), sizeof(T));
+                return value;
+            }
+        }
+        if constexpr (sizeof(T) == 1) {
+            return memory.Read8(vaddr);
+        } else if constexpr (sizeof(T) == 2) {
+            return memory.Read16(vaddr);
+        } else if constexpr (sizeof(T) == 4) {
+            return memory.Read32(vaddr);
+        } else {
+            return memory.Read64(vaddr);
+        }
+    }
+
+    template <typename T>
+    void FastWrite(VAddr vaddr, T value) {
+        if (parent.current_page_table &&
+            (vaddr & Memory::CITRA_PAGE_MASK) <= (Memory::CITRA_PAGE_SIZE - sizeof(T))) [[likely]] {
+            u8* const page =
+                parent.current_page_table->GetPointerArray()[vaddr >> Memory::CITRA_PAGE_BITS];
+            if (page) [[likely]] {
+                std::memcpy(page + (vaddr & Memory::CITRA_PAGE_MASK), &value, sizeof(T));
+                return;
+            }
+        }
+        if constexpr (sizeof(T) == 1) {
+            memory.Write8(vaddr, value);
+        } else if constexpr (sizeof(T) == 2) {
+            memory.Write16(vaddr, value);
+        } else if constexpr (sizeof(T) == 4) {
+            memory.Write32(vaddr, value);
+        } else {
+            memory.Write64(vaddr, value);
+        }
+    }
+
     std::uint8_t MemoryRead8(VAddr vaddr) override {
-        return memory.Read8(vaddr);
+        return FastRead<std::uint8_t>(vaddr);
     }
     std::uint16_t MemoryRead16(VAddr vaddr) override {
-        return memory.Read16(vaddr);
+        return FastRead<std::uint16_t>(vaddr);
     }
     std::uint32_t MemoryRead32(VAddr vaddr) override {
-        return memory.Read32(vaddr);
+        return FastRead<std::uint32_t>(vaddr);
     }
     std::uint64_t MemoryRead64(VAddr vaddr) override {
-        return memory.Read64(vaddr);
+        return FastRead<std::uint64_t>(vaddr);
     }
 
     void MemoryWrite8(VAddr vaddr, std::uint8_t value) override {
-        memory.Write8(vaddr, value);
+        FastWrite<std::uint8_t>(vaddr, value);
     }
     void MemoryWrite16(VAddr vaddr, std::uint16_t value) override {
-        memory.Write16(vaddr, value);
+        FastWrite<std::uint16_t>(vaddr, value);
     }
     void MemoryWrite32(VAddr vaddr, std::uint32_t value) override {
-        memory.Write32(vaddr, value);
+        FastWrite<std::uint32_t>(vaddr, value);
     }
     void MemoryWrite64(VAddr vaddr, std::uint64_t value) override {
-        memory.Write64(vaddr, value);
+        FastWrite<std::uint64_t>(vaddr, value);
     }
 
     bool MemoryWriteExclusive8(u32 vaddr, u8 value, u8 expected) override {
@@ -221,7 +266,7 @@ public:
                             area.permissions == Kernel::VMAPermission::ReadExecute);
         if (gen != 0) {
             ro_cache[ro_cache_next] = RoRangeSlot{area.base, area.base + area.size, gen, is_ro};
-            ro_cache_next = (ro_cache_next + 1) & 3u;
+            ro_cache_next = (ro_cache_next + 1) & 15u;
         }
         return is_ro;
     }
@@ -232,7 +277,7 @@ public:
         u64 generation = 0;
         bool is_ro = false;
     };
-    std::array<RoRangeSlot, 4> ro_cache{};
+    std::array<RoRangeSlot, 16> ro_cache{};
     std::size_t ro_cache_next = 0;
 
     ARM_Dynarmic& parent;
@@ -427,7 +472,7 @@ std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
     config.callbacks = cb.get();
     const u32 jit_mode = std::min<u32>(Settings::values.storm_jit_mode, 3u);
     if (current_page_table) {
-#if CITRA_ARCH(arm64)
+#if CITRA_ARCH(arm64) || CITRA_ARCH(x86_64)
         if (jit_mode >= 1) {
             config.page_table = &current_page_table->GetAbsolutePointerArray();
             config.absolute_offset_page_table = true;
@@ -450,7 +495,7 @@ std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
 
 #if CITRA_ARCH(x86_64)
     constexpr u32 kMaxCacheMb = 256u;
-    const u32 default_mb = (jit_mode == 3) ? 192u : ((jit_mode == 2) ? 64u : 96u);
+    const u32 default_mb = (jit_mode == 3) ? 256u : ((jit_mode == 2) ? 64u : 96u);
 #else
     constexpr u32 kMaxCacheMb = 128u;
     const u32 default_mb = (jit_mode == 3) ? 128u : ((jit_mode == 2) ? 96u : 64u);
@@ -467,7 +512,7 @@ std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
                     Dynarmic::OptimizationFlag::Unsafe_UnfuseFMA |
                     Dynarmic::OptimizationFlag::Unsafe_ReducedErrorFP |
                     Dynarmic::OptimizationFlag::Unsafe_InaccurateNaN;
-        if (jit_mode == 2) {
+        if (jit_mode >= 2) {
             opts |= Dynarmic::OptimizationFlag::Unsafe_IgnoreStandardFPCRValue;
         }
         config.unsafe_optimizations = true;

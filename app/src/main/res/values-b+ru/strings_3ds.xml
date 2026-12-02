@@ -110,13 +110,13 @@
     <string name="cpu_clock_150">150%</string>
     <string name="cpu_clock_200">200% (Разгон)</string>
     <string name="pref_3ds_region_auto">Автовыбор</string>
-    <string name="pref_3ds_region_jpn">Япония (JPN)</string>
-    <string name="pref_3ds_region_usa">США (USA)</string>
-    <string name="pref_3ds_region_eur">Европа (EUR)</string>
-    <string name="pref_3ds_region_aus">Австралия (AUS)</string>
-    <string name="pref_3ds_region_chn">Китай (CHN)</string>
-    <string name="pref_3ds_region_kor">Корея (KOR)</string>
-    <string name="pref_3ds_region_twn">Тайвань (TWN)</string>
+    <string name="pref_3ds_region_jpn">JPN</string>
+    <string name="pref_3ds_region_usa">USA</string>
+    <string name="pref_3ds_region_eur">EUR</string>
+    <string name="pref_3ds_region_aus">AUS</string>
+    <string name="pref_3ds_region_chn">CHN</string>
+    <string name="pref_3ds_region_kor">KOR</string>
+    <string name="pref_3ds_region_twn">TWN</string>
     <string name="pref_3ds_lang_system_default">Как в системе</string>
     <string name="pref_3ds_lang_jp">Японский</string>
     <string name="pref_3ds_lang_en">Английский</string>
@@ -146,18 +146,18 @@
     <string name="res_hud_pos_top_right">Верхний правый угол</string>
     <string name="res_hud_pos_bottom_left">Нижний левый угол</string>
     <string name="res_hud_pos_bottom_right">Нижний правый угол</string>
-    <string name="video_skin_type_aurora">STORM Аврора (Автотема)</string>
+    <string name="video_skin_type_aurora">STORM АВРОРА (Автотема)</string>
     <string name="video_skin_type_cosmo_black">Nintendo 3DS (Чёрный космос)</string>
     <string name="video_skin_type_aqua_blue">Nintendo 3DS (Аквамарин)</string>
     <string name="video_skin_type_flare_red">Nintendo 3DS (Огненно-красный)</string>
     <string name="video_skin_type_galaxy">New Nintendo 3DS XL (Галактика)</string>
     <string name="video_skin_type_hyrule_gold">New Nintendo 3DS XL (Золото Хайрула)</string>
     <string name="video_skin_type_snes">New Nintendo 3DS XL (Стиль SNES)</string>
-    <string name="video_skin_type_obsidian_pro">STORM 3DS Обсидиан Про</string>
+    <string name="video_skin_type_obsidian_pro">STORM 3DS ОБСИДИАН ПРО</string>
     <string name="video_ai_scale_2x">2x (512x384)</string>
     <string name="video_ai_scale_4x">4x (1024x768 - HD)</string>
     <string name="video_ai_scale_8x">8x (2048x1536 - Ультра HD)</string>
-    <string name="video_res_1x_native">1x оригинал (400x240)</string>
+    <string name="video_res_1x_native">1x Нативное (400x240)</string>
     <string name="setup_3ds_place_keys_toast">Поместите boot9.bin / aes_keys.txt / seeddb.bin в STORM 3DS/sysdata/</string>
     <string name="setup_3ds_imported_toast">Файл %1$s импортирован в STORM 3DS/sysdata/</string>
     <string name="setup_3ds_import_failed_toast">Ошибка импорта ключа: %1$s</string>
@@ -266,10 +266,10 @@
     <string name="home_menu_3ds_not_installed_title">HOME Menu Nintendo 3DS не установлено</string>
     <string name="home_menu_3ds_not_installed_message">Игры Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) запускаются напрямую без BIOS и HOME Menu. Чтобы запустить само HOME Menu Nintendo 3DS, установите системные архивы Nintendo 3DS (.cia) или подключите Artic Base, а для зашифрованных дампов добавьте boot9.bin / aes_keys.txt в STORM 3DS/sysdata.</string>
     <string name="home_menu_3ds_open_setup">Ключи и настройки Nintendo 3DS</string>
-    <string name="pref_3ds_jit_mode_title">Профиль STORM-компилятора</string>
+    <string name="pref_3ds_jit_mode_title">Профиль оптимизации STORM COMPILER</string>
     <string name="pref_3ds_low_end_preset_title">Оптимизация для слабых и старых устройств</string>
-    <string name="pref_3ds_low_end_preset_summary">Включает 1x масштаб, STORM-компилятор (100% ЦП), линейную фильтрацию, пропуск правого глаза, тяжёлых вызовов и дубликатов кадров для слабых устройств</string>
-    <string name="pref_3ds_low_end_preset_applied">Режим слабых устройств ВКЛЮЧЕН (1x, STORM-компилятор, линейный фильтр)</string>
+    <string name="pref_3ds_low_end_preset_summary">Включает 1x масштаб, STORM COMPILER (100% ЦП), линейную фильтрацию, пропуск правого глаза, тяжёлых вызовов и дубликатов кадров для слабых устройств</string>
+    <string name="pref_3ds_low_end_preset_applied">Режим слабых устройств ВКЛЮЧЕН (1x, STORM COMPILER, линейный фильтр)</string>
     <string name="pref_3ds_profile_nand_cat">Профиль Nintendo 3DS, системные файлы и сеть</string>
     <string name="pref_3ds_system_profile_title">Профиль системы Nintendo 3DS</string>
     <string name="pref_3ds_system_profile_summary">Имя в Nintendo 3DS, дата рождения, Play Coins (0-300), MAC-адрес и Console ID</string>
@@ -298,7 +298,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">Активный путь: %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">Пропуск дублирующихся кадров</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Снижает нагрузку на ГПУ в играх 30 FPS на слабых и старых устройствах</string>
-    <string name="v794_video_preset_weak_devices">Слабые и старые устройства (STORM-компилятор, 1x)</string>
+    <string name="v794_video_preset_weak_devices">Слабые и старые устройства (STORM COMPILER, 1x)</string>
     <string name="input_group_face_dpad">Кнопки действий и крестовина (D-Pad)</string>
     <string name="input_group_shoulders_system">Курки и системные кнопки Nintendo 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad и C-Stick</string>
@@ -328,7 +328,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_disable_right_eye_title">Отключить рендер правого глаза</string>
     <string name="pref_3ds_simulate_gpu_timings_title">Симуляция таймингов ГПУ 3DS</string>
     <string name="pref_3ds_simulate_gpu_timings_summary">Имитирует реальные задержки завершения кадра PICA200</string>
-    <string name="pref_3ds_adreno_turbo_title">Турбо-режим Adreno</string>
+    <string name="pref_3ds_adreno_turbo_title">STORM TURBO</string>
     <string name="pref_3ds_adreno_turbo_summary">Снимает ограничения частот ГПУ через AdrenoTools</string>
     <string name="pref_3ds_adreno_turbo_unavailable">Доступно только на ГПУ Qualcomm Adreno с Vulkan</string>
     <string name="pref_3ds_delay_render_thread_title">Задержка запуска потока рендера</string>
@@ -480,8 +480,8 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_streetpass_title">Локальная связь и StreetPass (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">Активных почтовых ящиков CECD: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">Файл %1$s сохранён в папке данных</string>
-        <string name="pref_3ds_low_end_preset_summary_on">ВКЛЮЧЕН: 1x масштаб, STORM-компилятор (100% ЦП), линейная фильтрация, пропуск 2-го глаза, тяжёлых вызовов и дублей кадров</string>
-    <string name="pref_3ds_low_end_preset_summary_off">ВЫКЛЮЧЕН: нажмите для ускорения слабых устройств (1x масштаб, STORM-компилятор, линейный фильтр, пропуск правого глаза)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">ВКЛЮЧЕН: 1x масштаб, STORM COMPILER (100% ЦП), линейная фильтрация, пропуск 2-го глаза, тяжёлых вызовов и дублей кадров</string>
+    <string name="pref_3ds_low_end_preset_summary_off">ВЫКЛЮЧЕН: нажмите для ускорения слабых устройств (1x масштаб, STORM COMPILER, линейный фильтр, пропуск правого глаза)</string>
     <string name="pref_3ds_low_end_preset_disabled">Режим слабых устройств ВЫКЛЮЧЕН, прежние настройки восстановлены</string>
     <string name="layout_custom_touch_title">Ручная настройка экранов</string>
     <string name="layout_custom_touch_summary">Свободно перемещайте и растягивайте оба экрана 3DS пальцем прямо на экране</string>
@@ -558,4 +558,47 @@ SDMC: %7$s</string>
     <string name="video_fsr_sharpness_summary">Интенсивность резкости: %1$d%%</string>
     <string name="setup_3ds_checking_status">Проверка ключей Nintendo 3DS, HOME Menu и NAND...</string>
     <string name="setup_3ds_check_directories_header">Папки и хранилище</string>
+    <string name="mp_invite_title">%1$s открыл комнату рядом</string>
+    <string name="mp_join">Войти</string>
+    <string name="multiplayer_title">Мультиплеер</string>
+    <string name="video_gpu_api_info_title">Графический API и требования</string>
+    <string name="video_gpu_api_info_summary">Vulkan: %1$s (мин. %2$s) • OpenGL ES: %3$s (мин. %4$s)</string>
+    <string name="video_gpu_api_not_supported">Не поддерживается</string>
+    <string-array name="jit_perf_mode_descriptions">
+        <item>Максимальная точность с полными проверками памяти и таймингов; ниже скорость.</item>
+        <item>Сбалансированная оптимизация Dynarmic для стабильного FPS на средних устройствах.</item>
+        <item>Агрессивная связка блоков и fastmem для слабых и старых устройств.</item>
+        <item>Аппаратная таблица FastDispatch и прямые переходы; максимальная скорость.</item>
+    </string-array>
+    <string-array name="console_model_descriptions">
+        <item>Автоматически выбирает Old 3DS или New 3DS по заголовку игры.</item>
+        <item>Базовый профиль Nintendo 3DS (стерео 3D, стандартная частота).</item>
+        <item>Профиль Nintendo 3DS XL / LL (большие экраны, стандартная частота).</item>
+        <item>Профиль New Nintendo 3DS (804 МГц ЦП, доп. ОЗУ, C-Stick и ZL/ZR).</item>
+        <item>Профиль Nintendo 2DS без стереоскопического 3D.</item>
+        <item>Профиль New Nintendo 3DS XL / LL (804 МГц ЦП, доп. ОЗУ, C-Stick и ZL/ZR).</item>
+        <item>Профиль New Nintendo 2DS XL (804 МГц ЦП, доп. ОЗУ, без 3D).</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>Сильное снижение частоты (25%); экономит заряд, возможны тормоза.</item>
+        <item>Умеренное снижение (50%); меньше нагрузка и нагрев в простых играх.</item>
+        <item>Легкое снижение (75%); немного снижает нагрузку на процессор.</item>
+        <item>Родная частота Nintendo 3DS (100%); лучшая совместимость и точность.</item>
+        <item>Легкий разгон (125%); сглаживает небольшие просадки FPS.</item>
+        <item>Высокий разгон (150%); убирает тормоза в тяжелых 3D-играх.</item>
+        <item>Максимальный разгон (200%); максимум FPS, выше расход батареи.</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>Отключает масштабирование AMD FidelityFX Super Resolution.</item>
+        <item>Пространственный апскейлинг (EASU + RCAS); минимальная нагрузка на ГПУ.</item>
+        <item>Временная реконструкция с повышением четкости (Temporal + RCAS); лучшее качество.</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>Оригинальные текстуры 3DS без дополнительной фильтрации.</item>
+        <item>Сверхбыстрое сглаживание контуров (только для OpenGL).</item>
+        <item>Мягкая бикубическая интерполяция текстур.</item>
+        <item>Сбалансированный апскейлер для четких пиксельных контуров.</item>
+        <item>Качественное сглаживание пиксель-арта и спрайтов.</item>
+        <item>Четкое масштабирование ретро-спрайтов без замыливания.</item>
+    </string-array>
 </resources>

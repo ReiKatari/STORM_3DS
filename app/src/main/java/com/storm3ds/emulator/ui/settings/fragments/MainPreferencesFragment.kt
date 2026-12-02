@@ -104,8 +104,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
         }
 
         // 3. Save files
-        val savePref = findPreference<Preference>("settings_home_save_files") ?: findPreference("settings_home_saves")
-        savePref?.let { pref ->
+        findPreference<Preference>("settings_home_save_files")?.let { pref ->
             val autoSave = prefs.getBoolean("auto_save_state_on_exit", false)
             val autoLoad = prefs.getBoolean("auto_load_state_on_launch", false)
             val periodic = (prefs.getString("periodic_auto_save_interval_minutes", "0")?.toIntOrNull() ?: 0) > 0
@@ -118,7 +117,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             pref.summary = saveSummary
         }
 
-        // 4. System (Console model, ARM11 JIT mode, CPU clock)
+        // 4. System (STORM CORE / STORM COMPILER, Console model, CPU clock)
         findPreference<Preference>("settings_home_system")?.let { pref ->
             val consoleModel = (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull()?.coerceIn(-1, 5) ?: -1
             val isNew3ds = prefs.getBoolean("3ds_is_new_3ds", true)
@@ -134,14 +133,15 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 5 -> getString(R.string.pref_3ds_console_model_n2ds_xl)
                 else -> getString(if (isNew3ds) R.string.pref_model_new_3ds else R.string.pref_model_old_3ds)
             }
-            val jitStateStr = if (!compilerEnabled) {
+            val compilerStatus = if (!compilerEnabled) {
                 getString(R.string.off)
             } else {
-                getLocalizedEntry(jitModeVal, R.array.jit_perf_mode_values, R.array.jit_perf_mode_options)
+                val jitModeLabel = getLocalizedEntry(jitModeVal, R.array.jit_perf_mode_values, R.array.jit_perf_mode_options)
+                "${getString(R.string.on)} ($jitModeLabel)"
             }
-            val jitStr = getString(R.string.pref_summary_jit, jitStateStr)
+            val compilerStr = "STORM COMPILER: $compilerStatus"
             val cpuStr = getString(R.string.pref_summary_cpu_clock, cpuPct)
-            pref.summary = "$modelStr • $jitStr • $cpuStr"
+            pref.summary = "STORM CORE (3DS/VB) • $modelStr • $compilerStr • $cpuStr"
         }
 
         // 5. Video (renderer, resolution scale, filtering, console skin)

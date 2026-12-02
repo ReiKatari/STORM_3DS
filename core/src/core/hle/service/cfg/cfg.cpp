@@ -743,14 +743,39 @@ void Module::Interface::FormatConfig(Kernel::HLERequestContext& ctx) {
     rb.Push(cfg->FormatConfig());
 }
 
+template <std::size_t N>
+static bool IsValidConfigBuffer(const std::array<u8, N>& buf) {
+    const auto* config = reinterpret_cast<const SaveFileConfig*>(buf.data());
+    if (config->data_entries_offset < sizeof(SaveFileConfig) ||
+        config->data_entries_offset >= N ||
+        config->total_entries > CONFIG_FILE_MAX_BLOCK_ENTRIES) {
+        return false;
+    }
+    for (u32 i = 0; i < config->total_entries; ++i) {
+        const auto& entry = config->block_entries[i];
+        if (entry.size > 4) {
+            if (entry.offset_or_data < config->data_entries_offset ||
+                entry.offset_or_data > N ||
+                entry.size > N - entry.offset_or_data) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 ResultVal<void*> Module::GetConfigBlockPointer(u32 block_id, u32 size, AccessFlag accesss_flag) {
     // Read the header
     auto config = reinterpret_cast<SaveFileConfig*>(cfg_config_file_buffer.data());
+    const u32 entry_count =
+        std::min<u32>(config->total_entries, CONFIG_FILE_MAX_BLOCK_ENTRIES);
+    const auto entries_begin = config->block_entries;
+    auto entries_end = config->block_entries + entry_count;
     auto itr =
-        std::find_if(std::begin(config->block_entries), std::end(config->block_entries),
+        std::find_if(entries_begin, entries_end,
                      [&](const SaveConfigBlockEntry& entry) { return entry.block_id == block_id; });
 
-    if (itr == std::end(config->block_entries)) {
+    if (itr == entries_end) {
         if (HasDefaultConfigBlock(static_cast<ConfigBlockID>(block_id))) {
             LOG_WARNING(Service_CFG,
                         "Config block 0x{:X} with flags {} and size {} was not found, creating "
@@ -771,9 +796,16 @@ ResultVal<void*> Module::GetConfigBlockPointer(u32 block_id, u32 size, AccessFla
                           result.raw);
                 return result;
             }
+            const u32 updated_count =
+                std::min<u32>(config->total_entries, CONFIG_FILE_MAX_BLOCK_ENTRIES);
+            entries_end = config->block_entries + updated_count;
             itr = std::find_if(
-                std::begin(config->block_entries), std::end(config->block_entries),
+                entries_begin, entries_end,
                 [&](const SaveConfigBlockEntry& entry) { return entry.block_id == block_id; });
+            if (itr == entries_end) {
+                return Result(ErrorDescription::NotFound, ErrorModule::Config,
+                              ErrorSummary::InvalidState, ErrorLevel::Permanent);
+            }
         } else {
             LOG_ERROR(Service_CFG,
                       "Config block 0x{:X} with flags {} and size {} was not found, and no default "
@@ -801,10 +833,20 @@ ResultVal<void*> Module::GetConfigBlockPointer(u32 block_id, u32 size, AccessFla
     void* pointer;
 
     // The data is located in the block header itself if the size is less than 4 bytes
-    if (itr->size <= 4)
+    if (itr->size <= 4) {
         pointer = &itr->offset_or_data;
-    else
+    } else {
+        if (itr->offset_or_data < sizeof(SaveFileConfig) ||
+            itr->offset_or_data > CONFIG_SAVEFILE_SIZE ||
+            itr->size > CONFIG_SAVEFILE_SIZE - itr->offset_or_data) {
+            LOG_ERROR(Service_CFG,
+                      "Corrupted config block 0x{:X}: offset=0x{:X}, size={} exceeds 0x{:X}",
+                      block_id, itr->offset_or_data, itr->size, CONFIG_SAVEFILE_SIZE);
+            return Result(ErrorDescription::NotFound, ErrorModule::Config,
+                          ErrorSummary::InvalidState, ErrorLevel::Permanent);
+        }
         pointer = &cfg_config_file_buffer[itr->offset_or_data];
+    }
 
     return pointer;
 }
@@ -889,7 +931,14 @@ Result Module::CreateConfigBlock(u32 block_id, u16 size, AccessFlag access_flags
 
         config->block_entries[config->total_entries].offset_or_data = offset;
 
-        // Write the data at the new offset
+        // Bounds-check before writing the data at the new offset
+        if (offset < sizeof(SaveFileConfig) || offset > CONFIG_SAVEFILE_SIZE ||
+            size > CONFIG_SAVEFILE_SIZE - offset) {
+            LOG_ERROR(Service_CFG,
+                      "CreateConfigBlock out-of-bounds: offset=0x{:X}, size={} exceeds 0x{:X}",
+                      offset, size, CONFIG_SAVEFILE_SIZE);
+            return ResultUnknown;
+        }
         std::memcpy(&cfg_config_file_buffer[offset], data, size);
     } else {
         // The offset_or_data field in the header contains the data itself if it's 4 bytes or less
@@ -1029,8 +1078,14 @@ Result Module::LoadConfigNANDSaveFile() {
     // Read the file if it already exists
     if (config_result.Succeeded()) {
         auto config = std::move(config_result).Unwrap();
-        config->Read(0, CONFIG_SAVEFILE_SIZE, cfg_config_file_buffer.data());
-        return ResultSuccess;
+        cfg_config_file_buffer.fill(0);
+        const auto read_res =
+            config->Read(0, CONFIG_SAVEFILE_SIZE, cfg_config_file_buffer.data());
+        if (read_res.Succeeded() && *read_res == CONFIG_SAVEFILE_SIZE &&
+            IsValidConfigBuffer(cfg_config_file_buffer)) {
+            return ResultSuccess;
+        }
+        LOG_WARNING(Service_CFG, "NAND /config savegame is empty or corrupted, reformatting defaults");
     }
 
     return FormatConfig();

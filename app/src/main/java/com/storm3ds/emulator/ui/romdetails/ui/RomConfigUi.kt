@@ -253,7 +253,7 @@ private fun Content(
     val globalRetroArchParametersLabel = romConfig.globalRetroArchShaderParameters ?: context.getString(R.string.not_set)
     fun rendererLabel(r: VideoRenderer): String = when (r) {
         VideoRenderer.VULKAN -> "Vulkan"
-        VideoRenderer.OPENGL -> "OpenGL ES 3.2"
+        VideoRenderer.OPENGL -> "OpenGL"
         else -> r.name
     }
     val rendererItems = buildList<VideoRenderer?> {
@@ -444,11 +444,17 @@ private fun Content(
         ConfigSection(title = stringResource(R.string.pref_3ds_hardware_cat)) {
             val consoleModelOptions = stringArrayResource(R.array.console_model_options)
             val consoleModelValues = stringArrayResource(R.array.console_model_values)
+            val consoleModelDescriptions = stringArrayResource(R.array.console_model_descriptions)
             fun consoleModelLabel(model: Int?): String {
                 val target = model ?: romConfig.globalConsoleModel
                 val idx = consoleModelValues.indexOf(target.toString())
                 val resolved = consoleModelOptions.getOrNull(idx) ?: target.toString()
                 return if (model == null) useGlobalWithValue(resolved) else resolved
+            }
+            fun consoleModelDesc(model: Int?): String? {
+                val target = model ?: romConfig.globalConsoleModel
+                val idx = consoleModelValues.indexOf(target.toString())
+                return consoleModelDescriptions.getOrNull(idx)?.takeIf { it.isNotBlank() }
             }
             ConfigRow(
                 title = stringResource(R.string.pref_3ds_console_model_title),
@@ -460,6 +466,7 @@ private fun Content(
                         items = listOf(null) + consoleModelValues.mapNotNull { it.toIntOrNull() },
                         labelOf = { consoleModelLabel(it) },
                         selected = romConfig.consoleModel,
+                        descriptionOf = { consoleModelDesc(it) },
                         onSelect = { onConfigUpdate(RomConfigUpdateEvent.ConsoleModelUpdate(it)) },
                     )
                 },
@@ -489,6 +496,13 @@ private fun Content(
                     )
                 },
             )
+            val cpuClockPctValues = stringArrayResource(R.array.cpu_clock_percentage_values)
+            val cpuClockDescriptions = stringArrayResource(R.array.cpu_clock_percentage_descriptions)
+            fun cpuClockDesc(pct: Int?): String? {
+                val target = pct ?: romConfig.globalCpuClockPercentage
+                val idx = cpuClockPctValues.indexOf(target.toString())
+                return cpuClockDescriptions.getOrNull(idx)?.takeIf { it.isNotBlank() }
+            }
             ConfigRow(
                 title = stringResource(R.string.pref_3ds_cpu_clock_title),
                 value = romConfig.cpuClockPercentage?.let { "$it%" }
@@ -502,6 +516,7 @@ private fun Content(
                             it?.let { "$it%" } ?: useGlobalWithValue("${romConfig.globalCpuClockPercentage}%")
                         },
                         selected = romConfig.cpuClockPercentage,
+                        descriptionOf = { cpuClockDesc(it) },
                         onSelect = { onConfigUpdate(RomConfigUpdateEvent.CpuClockPercentageUpdate(it)) },
                     )
                 },
@@ -759,7 +774,12 @@ private fun Content(
                 )
             }
             val texFilterLabels = stringArrayResource(R.array.texture_filter_options)
+            val texFilterDescriptions = stringArrayResource(R.array.texture_filter_descriptions)
             fun texFilterName(idx: Int): String = texFilterLabels.getOrNull(idx) ?: idx.toString()
+            fun texFilterDesc(idx: Int?): String? {
+                val target = idx ?: romConfig.globalTextureFilter
+                return texFilterDescriptions.getOrNull(target)?.takeIf { it.isNotBlank() }
+            }
             ConfigRow(
                 title = stringResource(R.string.pref_3ds_texture_filter_title),
                 value = romConfig.textureFilter?.let { texFilterName(it) }
@@ -776,6 +796,7 @@ private fun Content(
                         items = items,
                         labelOf = { it?.let(::texFilterName) ?: useGlobalWithValue(texFilterName(romConfig.globalTextureFilter)) },
                         selected = romConfig.textureFilter,
+                        descriptionOf = { texFilterDesc(it) },
                         onSelect = { onConfigUpdate(RomConfigUpdateEvent.TextureFilterUpdate(it)) },
                     )
                 },

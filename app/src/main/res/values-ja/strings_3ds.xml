@@ -152,17 +152,17 @@
     <string name="pref_3ds_new3ds_title">New Nintendo 3DS モード</string>
     <string name="pref_3ds_preload_textures_summary">起動時にカスタムテクスチャパックをメモリへ事前読み込み</string>
     <string name="pref_3ds_preload_textures_title">カスタムテクスチャをメモリに事前読み込み</string>
-    <string name="pref_3ds_region_aus">オーストラリア (AUS)</string>
+    <string name="pref_3ds_region_aus">AUS</string>
     <string name="pref_3ds_region_auto">自動選択</string>
-    <string name="pref_3ds_region_chn">中国 (CHN)</string>
-    <string name="pref_3ds_region_eur">欧州 (EUR)</string>
+    <string name="pref_3ds_region_chn">CHN</string>
+    <string name="pref_3ds_region_eur">EUR</string>
     <string name="pref_3ds_region_free_summary">すべての Nintendo 3DS リージョンの ROM と CIA を起動</string>
     <string name="pref_3ds_region_free_title">リージョンフリーパッチを適用</string>
-    <string name="pref_3ds_region_jpn">日本 (JPN)</string>
-    <string name="pref_3ds_region_kor">韓国 (KOR)</string>
+    <string name="pref_3ds_region_jpn">JPN</string>
+    <string name="pref_3ds_region_kor">KOR</string>
     <string name="pref_3ds_region_title">本体リージョン</string>
-    <string name="pref_3ds_region_twn">台湾 (TWN)</string>
-    <string name="pref_3ds_region_usa">北米 (USA)</string>
+    <string name="pref_3ds_region_twn">TWN</string>
+    <string name="pref_3ds_region_usa">USA</string>
     <string name="pref_3ds_setup_summary">boot9/aes_keys/seeddb のインポート、高速化、SPIR-V、Artic Base、Pretendo</string>
     <string name="pref_3ds_setup_title">3DS キー、高速化ハック、SPIR-V と 3D</string>
     <string name="pref_3ds_tex_filter_anime4k">Anime4K 超高速</string>
@@ -250,12 +250,12 @@
     <string name="video_ai_scale_8x">8x (2048x1536 - Ultra HD)</string>
     <string name="video_res_1x_native">1x ネイティブ (400x240)</string>
     <string name="video_skin_type_aqua_blue">Nintendo 3DS（アクアブルー）</string>
-    <string name="video_skin_type_aurora">STORM オーロラ（自動テーマ）</string>
+    <string name="video_skin_type_aurora">STORM AURORA (自動テーマ)</string>
     <string name="video_skin_type_cosmo_black">Nintendo 3DS（コスモブラック）</string>
     <string name="video_skin_type_flare_red">Nintendo 3DS（フレアレッド）</string>
     <string name="video_skin_type_galaxy">New Nintendo 3DS XL（ギャラクシーエディション）</string>
     <string name="video_skin_type_hyrule_gold">New Nintendo 3DS XL（ハイラルゴールド）</string>
-    <string name="video_skin_type_obsidian_pro">STORM 3DS オブシディアン Pro</string>
+    <string name="video_skin_type_obsidian_pro">STORM 3DS OBSIDIAN PRO</string>
     <string name="video_skin_type_snes">New Nintendo 3DS XL（SNES エディション）</string>
     <string name="video_vulkan_3d_depth_mode_cardboard_vr">Cardboard VR</string>
     <string name="video_vulkan_3d_depth_mode_interlaced">インターレース</string>
@@ -265,10 +265,10 @@
     <string name="home_menu_3ds_not_installed_title">Nintendo 3DS HOMEメニューが未インストールです</string>
     <string name="home_menu_3ds_not_installed_message">Nintendo 3DSソフト(.3ds, .cci, .cia, .3dsx, .zcci)はBIOSやHOMEメニューなしで直接起動できます。Nintendo 3DS HOMEメニュー自体を起動するにはNintendo 3DSシステムアーカイブ(.cia)をインストールするかArtic Baseを接続し、暗号化済みの場合はboot9.bin / aes_keys.txtをSTORM 3DS/sysdataに配置してください。</string>
     <string name="home_menu_3ds_open_setup">3DSキーと設定</string>
-    <string name="pref_3ds_jit_mode_title">STORM コンパイラ最適化プロファイル</string>
+    <string name="pref_3ds_jit_mode_title">STORM COMPILER 最適化プロファイル</string>
     <string name="pref_3ds_low_end_preset_title">低スペック・旧型端末向けに最適化</string>
-    <string name="pref_3ds_low_end_preset_summary">1x解像度、STORM コンパイラ (CPU 100%)、リニア補間、右目・低速描画・重複フレームスキップを有効化します</string>
-    <string name="pref_3ds_low_end_preset_applied">低スペック端末高速モードをオンにしました (1x, STORM コンパイラ, リニア)</string>
+    <string name="pref_3ds_low_end_preset_summary">1x解像度、STORM COMPILER (CPU 100%)、リニア補間、右目・低速描画・重複フレームスキップを有効化します</string>
+    <string name="pref_3ds_low_end_preset_applied">低スペック端末高速モードをオンにしました (1x, STORM COMPILER, リニア)</string>
     <string name="pref_3ds_profile_nand_cat">3DSプロフィール・システムファイル・通信</string>
     <string name="pref_3ds_system_profile_title">Nintendo 3DS システムプロフィール</string>
     <string name="pref_3ds_system_profile_summary">3DSユーザー名、誕生日、ゲームコイン(0-300)、MACアドレスと本体ID</string>
@@ -297,7 +297,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">現在のパス: %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">重複フレームをスキップ</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">30 FPSタイトルでGPUの描画負荷を軽減し、低スペック端末での動作を安定させます</string>
-    <string name="v794_video_preset_weak_devices">低スペック・旧型端末 (STORM コンパイラ, 1x)</string>
+    <string name="v794_video_preset_weak_devices">低スペック・旧型端末 (STORM COMPILER, 1x)</string>
     <string name="input_group_face_dpad">アクションボタンと十字キー</string>
     <string name="input_group_shoulders_system">ショルダーとNintendo 3DSシステムボタン</string>
     <string name="input_3ds_analog_sticks_title">スライドパッドとCスティック</string>
@@ -327,7 +327,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_disable_right_eye_title">右目の描画を無効化</string>
     <string name="pref_3ds_simulate_gpu_timings_title">3DS GPUタイミングをシミュレート</string>
     <string name="pref_3ds_simulate_gpu_timings_summary">PICA200の実際のフレーム完了遅延を再現します</string>
-    <string name="pref_3ds_adreno_turbo_title">Adreno ターボブースト</string>
+    <string name="pref_3ds_adreno_turbo_title">STORM TURBO</string>
     <string name="pref_3ds_adreno_turbo_summary">AdrenoToolsでGPUクロック上限を解放します</string>
     <string name="pref_3ds_adreno_turbo_unavailable">Vulkan有効時のQualcomm Adreno GPUのみ利用可能です</string>
     <string name="pref_3ds_delay_render_thread_title">レンダースレッド開始遅延</string>
@@ -479,8 +479,8 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_streetpass_title">ローカル通信 &amp; すれちがい通信 (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">有効なCECDメールボックス数: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">ユーザーディレクトリに %1$s を保存しました</string>
-        <string name="pref_3ds_low_end_preset_summary_on">オン: 1x解像度・STORM コンパイラ (CPU 100%)・リニア補間・右目と低速描画/重複フレームをスキップ</string>
-    <string name="pref_3ds_low_end_preset_summary_off">オフ: タップして高速モードを有効化 (1x・STORM コンパイラ・リニア補間)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">オン: 1x解像度・STORM COMPILER (CPU 100%)・リニア補間・右目と低速描画/重複フレームをスキップ</string>
+    <string name="pref_3ds_low_end_preset_summary_off">オフ: タップして高速モードを有効化 (1x・STORM COMPILER・リニア補間)</string>
     <string name="pref_3ds_low_end_preset_disabled">低スペック端末高速モードをオフにし、元の設定に戻しました</string>
     <string name="layout_custom_touch_title">画面の手動調整 (指操作)</string>
     <string name="layout_custom_touch_summary">上下2画面の位置と大きさを指でドラッグ・拡大縮小して自由に調整します</string>
@@ -549,4 +549,47 @@ SDMC: %7$s</string>
     <string name="video_fsr_sharpness_summary">シャープネス強度: %1$d%%</string>
     <string name="setup_3ds_checking_status">Nintendo 3DS キー・HOMEメニュー・NAND を確認中...</string>
     <string name="setup_3ds_check_directories_header">フォルダとストレージ</string>
+    <string name="mp_invite_title">%1$s が近くでルームを開きました</string>
+    <string name="mp_join">参加</string>
+    <string name="multiplayer_title">マルチプレイ</string>
+    <string name="video_gpu_api_info_title">グラフィックス API と動作要件</string>
+    <string name="video_gpu_api_info_summary">Vulkan: %1$s (最小 %2$s) • OpenGL ES: %3$s (最小 %4$s)</string>
+    <string name="video_gpu_api_not_supported">非対応</string>
+    <string-array name="jit_perf_mode_descriptions">
+        <item>完全な検証を行う最高精度モード。速度は控えめです。</item>
+        <item>ミドルレンジ端末向けにフレームレートを安定させるバランス型最適化。</item>
+        <item>低スペック・旧型端末向けの積極的なブロック結合と fastmem。</item>
+        <item>ハードウェア FastDispatch テーブルと直接ジャンプによる最高速モード。</item>
+    </string-array>
+    <string-array name="console_model_descriptions">
+        <item>ゲームのヘッダーに応じて Old 3DS / New 3DS を自動選択します。</item>
+        <item>初代 Nintendo 3DS プロファイル (3D 表示対応・標準クロック)。</item>
+        <item>Nintendo 3DS LL / XL プロファイル (大画面・標準クロック)。</item>
+        <item>New Nintendo 3DS プロファイル (804 MHz CPU・拡張 RAM・C スティック/ZL/ZR)。</item>
+        <item>Nintendo 2DS プロファイル (立体視 3D なし)。</item>
+        <item>New Nintendo 3DS LL / XL プロファイル (804 MHz CPU・拡張 RAM・C スティック/ZL/ZR)。</item>
+        <item>New Nintendo 2DS LL プロファイル (804 MHz CPU・拡張 RAM・立体視 3D なし)。</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>大幅ダウンクロック (25%)。省電力ですが処理落ちしやすくなります。</item>
+        <item>中程度ダウンクロック (50%)。軽量・2D ゲーム向けの省エネ設定。</item>
+        <item>軽度ダウンクロック (75%)。CPU 負荷を少し抑えます。</item>
+        <item>Nintendo 3DS ネイティブクロック (100%)。互換性と安定性が最良です。</item>
+        <item>軽度オーバークロック (125%)。軽微なフレーム低下を抑えます。</item>
+        <item>高オーバークロック (150%)。重い 3D ゲームの処理落ちを軽減します。</item>
+        <item>最大オーバークロック (200%)。最高速ですが消費電力が増えます。</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>AMD FidelityFX Super Resolution スケーリングを無効にします。</item>
+        <item>空間エッジ適応アップスケール (EASU + RCAS)。GPU 負荷が低めです。</item>
+        <item>時間的再構成と RCAS シャープ化。最高画質が得られます。</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>アップスケールなしの本来の 3DS テクスチャを使用します。</item>
+        <item>高速な輪郭補完フィルター (OpenGL 専用)。</item>
+        <item>滑らかなグラデーションのバイキュービック補間。</item>
+        <item>輪郭をくっきり保つバランス型ピクセルアート拡大。</item>
+        <item>スプライトや 2D 要素向けの高品質スムージング。</item>
+        <item>レトロなドット絵を鮮明に拡大するクリーンなフィルター。</item>
+    </string-array>
 </resources>

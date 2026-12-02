@@ -9,6 +9,9 @@
 #include <numeric>
 #include <sstream>
 #include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <fmt/chrono.h>
 #include <fmt/format.h>
 #include "common/file_util.h"
@@ -272,7 +275,38 @@ void FrameLimiter::DoFrameLimiting(microseconds current_system_time_us) {
         if (wait_callback) {
             wait_callback(std::chrono::steady_clock::now() + frame_limiting_delta_err);
         } else {
+#ifdef _WIN32
+            struct HighResTimerHolder {
+                HANDLE handle = nullptr;
+                HighResTimerHolder() {
+                    handle = CreateWaitableTimerExW(nullptr, nullptr,
+                                                    CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                                    TIMER_ALL_ACCESS);
+                }
+                ~HighResTimerHolder() {
+                    if (handle) {
+                        CloseHandle(handle);
+                    }
+                }
+            };
+            thread_local HighResTimerHolder timer;
+            const auto ns =
+                std::chrono::duration_cast<std::chrono::nanoseconds>(frame_limiting_delta_err)
+                    .count();
+            if (timer.handle && ns >= 100) {
+                LARGE_INTEGER due_time;
+                due_time.QuadPart = -(ns / 100);
+                if (SetWaitableTimer(timer.handle, &due_time, 0, nullptr, nullptr, FALSE)) {
+                    WaitForSingleObject(timer.handle, INFINITE);
+                } else {
+                    std::this_thread::sleep_for(frame_limiting_delta_err);
+                }
+            } else {
+                std::this_thread::sleep_for(frame_limiting_delta_err);
+            }
+#else
             std::this_thread::sleep_for(frame_limiting_delta_err);
+#endif
         }
         auto now_after_sleep = Clock::now();
         frame_limiting_delta_err -= duration_cast<microseconds>(now_after_sleep - now);

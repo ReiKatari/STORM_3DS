@@ -13,6 +13,7 @@
 #include "audio_core/sink_details.h"
 #include "common/file_util.h"
 #include "common/logging/log.h"
+#include "common/ring_buffer.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
 #include "common/settings.h"
@@ -45,17 +46,14 @@ std::atomic<bool> g_vb_active{false};
 std::atomic<u64> g_vb_title_id{0};
 std::atomic<u32> g_vb_buttons{0};
 std::atomic<bool> g_surface_dirty{false};
+std::atomic<bool> g_geom_dirty{true};
 std::atomic<u32> g_lstick_buttons{0};
 std::atomic<u32> g_rstick_buttons{0};
 
 std::mutex g_core_mutex;
 StormVB::VirtualBoyCore* g_active_core = nullptr;
 
-std::mutex g_audio_mutex;
-std::vector<s16> g_audio_ring;
-size_t g_audio_read_pos = 0;
-size_t g_audio_write_pos = 0;
-size_t g_audio_count = 0;
+Common::RingBuffer<s16, 8192, 2> g_audio_ring;
 std::atomic<bool>* g_pause_ptr = nullptr;
 
 std::mutex g_perf_mutex;
@@ -63,49 +61,36 @@ double g_last_fps = 0.0;
 double g_last_speed = 0.0;
 double g_last_frametime_ms = 0.0;
 
-void ResetAudioRing(size_t stereo_frames_capacity) {
-    std::scoped_lock lock{g_audio_mutex};
-    g_audio_ring.assign(stereo_frames_capacity * 2, 0);
-    g_audio_read_pos = 0;
-    g_audio_write_pos = 0;
-    g_audio_count = 0;
+void ResetAudioRing(size_t) {
+    std::array<s16, 512> drain{};
+    while (g_audio_ring.Size() > 0) {
+        g_audio_ring.Pop(drain.data(), 256);
+    }
 }
 
 void PushAudioSamples(const std::vector<s16>& pcm) {
     if (pcm.empty()) {
         return;
     }
-    std::scoped_lock lock{g_audio_mutex};
-    if (g_audio_ring.empty()) {
-        return;
-    }
-    const size_t total_shorts = g_audio_ring.size();
-    for (s16 sample : pcm) {
-        if (g_audio_count >= total_shorts) {
-            g_audio_read_pos = (g_audio_read_pos + 2) % total_shorts;
-            g_audio_count -= 2;
-        }
-        g_audio_ring[g_audio_write_pos] = sample;
-        g_audio_write_pos = (g_audio_write_pos + 1) % total_shorts;
-        ++g_audio_count;
-    }
+    const size_t frames = pcm.size() / 2;
+    g_audio_ring.Push(pcm.data(), frames);
 }
 
 void PullAudioSamples(s16* out, size_t num_stereo_frames) {
-    const size_t needed = num_stereo_frames * 2;
     const bool paused = g_pause_ptr && g_pause_ptr->load(std::memory_order_acquire);
     const float vol = paused ? 0.0f : Settings::Volume();
-    std::scoped_lock lock{g_audio_mutex};
-    size_t i = 0;
-    while (i < needed && g_audio_count > 0) {
-        const s16 s = g_audio_ring[g_audio_read_pos];
-        g_audio_read_pos = (g_audio_read_pos + 1) % g_audio_ring.size();
-        --g_audio_count;
-        const float scaled = std::clamp(static_cast<float>(s) * vol, -32768.0f, 32767.0f);
-        out[i++] = static_cast<s16>(scaled);
+    const size_t popped_frames = g_audio_ring.Pop(out, num_stereo_frames);
+    const size_t popped_samples = popped_frames * 2;
+    const size_t total_samples = num_stereo_frames * 2;
+    if (vol != 1.0f) {
+        for (size_t i = 0; i < popped_samples; ++i) {
+            const float scaled =
+                std::clamp(static_cast<float>(out[i]) * vol, -32768.0f, 32767.0f);
+            out[i] = static_cast<s16>(scaled);
+        }
     }
-    while (i < needed) {
-        out[i++] = 0;
+    if (popped_samples < total_samples) {
+        std::memset(out + popped_samples, 0, (total_samples - popped_samples) * sizeof(s16));
     }
 }
 
@@ -129,8 +114,17 @@ void BlitFrameToNativeWindow(ANativeWindow* surface, const StormVB::StereoFrameR
     if (win_w <= 0 || win_h <= 0) {
         return;
     }
-    if (ANativeWindow_setBuffersGeometry(surface, win_w, win_h, WINDOW_FORMAT_RGBA_8888) != 0) {
-        return;
+    static ANativeWindow* last_geom_surface = nullptr;
+    static int32_t last_geom_w = -1;
+    static int32_t last_geom_h = -1;
+    if (g_geom_dirty.exchange(false, std::memory_order_acq_rel) || surface != last_geom_surface ||
+        win_w != last_geom_w || win_h != last_geom_h) {
+        if (ANativeWindow_setBuffersGeometry(surface, win_w, win_h, WINDOW_FORMAT_RGBA_8888) != 0) {
+            return;
+        }
+        last_geom_surface = surface;
+        last_geom_w = win_w;
+        last_geom_h = win_h;
     }
 
     ANativeWindow_Buffer buf{};
@@ -142,25 +136,6 @@ void BlitFrameToNativeWindow(ANativeWindow* surface, const StormVB::StereoFrameR
     const int buf_h = buf.height;
     const int stride = buf.stride;
     auto* dst_pixels = static_cast<u32*>(buf.bits);
-
-    // Clear canvas to black/background color
-    const u8 bg_r = static_cast<u8>(std::clamp(Settings::values.bg_red.GetValue(), 0.0f, 1.0f) * 255.0f);
-    const u8 bg_g = static_cast<u8>(std::clamp(Settings::values.bg_green.GetValue(), 0.0f, 1.0f) * 255.0f);
-    const u8 bg_b = static_cast<u8>(std::clamp(Settings::values.bg_blue.GetValue(), 0.0f, 1.0f) * 255.0f);
-    const u32 bg_rgba = 0xFF000000u | (static_cast<u32>(bg_b) << 16) |
-                        (static_cast<u32>(bg_g) << 8) | static_cast<u32>(bg_r);
-    if (bg_rgba == 0xFF000000u) {
-        for (int y = 0; y < buf_h; ++y) {
-            std::memset(dst_pixels + y * stride, 0, static_cast<size_t>(buf_w) * 4);
-        }
-    } else {
-        for (int y = 0; y < buf_h; ++y) {
-            u32* row = dst_pixels + y * stride;
-            for (int x = 0; x < buf_w; ++x) {
-                row[x] = bg_rgba;
-            }
-        }
-    }
 
     // Target viewport rect (respect custom layout top screen rect so skin cutouts line up!)
     int box_x = 0;
@@ -204,10 +179,51 @@ void BlitFrameToNativeWindow(ANativeWindow* surface, const StormVB::StereoFrameR
         dst_y = box_y + (box_h - dst_h) / 2;
     }
 
+    // Clear only outer border strips outside [dst_x..dst_x+dst_w) x [dst_y..dst_y+dst_h)
+    const u8 bg_r = static_cast<u8>(std::clamp(Settings::values.bg_red.GetValue(), 0.0f, 1.0f) * 255.0f);
+    const u8 bg_g = static_cast<u8>(std::clamp(Settings::values.bg_green.GetValue(), 0.0f, 1.0f) * 255.0f);
+    const u8 bg_b = static_cast<u8>(std::clamp(Settings::values.bg_blue.GetValue(), 0.0f, 1.0f) * 255.0f);
+    const u32 bg_rgba = 0xFF000000u | (static_cast<u32>(bg_b) << 16) |
+                        (static_cast<u32>(bg_g) << 8) | static_cast<u32>(bg_r);
+    const auto fill_span = [&](int y, int x0, int x1) {
+        if (x1 <= x0 || y < 0 || y >= buf_h) {
+            return;
+        }
+        u32* row = dst_pixels + y * stride + x0;
+        const int count = x1 - x0;
+        if (bg_rgba == 0xFF000000u) {
+            std::memset(row, 0, static_cast<size_t>(count) * 4);
+        } else {
+            std::fill(row, row + count, bg_rgba);
+        }
+    };
+    const int vis_x0 = std::clamp(dst_x, 0, buf_w);
+    const int vis_x1 = std::clamp(dst_x + dst_w, 0, buf_w);
+    const int vis_y0 = std::clamp(dst_y, 0, buf_h);
+    const int vis_y1 = std::clamp(dst_y + dst_h, 0, buf_h);
+    for (int y = 0; y < vis_y0; ++y) {
+        fill_span(y, 0, buf_w);
+    }
+    for (int y = vis_y0; y < vis_y1; ++y) {
+        fill_span(y, 0, vis_x0);
+        fill_span(y, vis_x1, buf_w);
+    }
+    for (int y = vis_y1; y < buf_h; ++y) {
+        fill_span(y, 0, buf_w);
+    }
+
     const u32* src_pixels = reinterpret_cast<const u32*>(frame.pixels.data());
-    std::vector<int> src_x_lut(static_cast<size_t>(dst_w));
-    for (int dx = 0; dx < dst_w; ++dx) {
-        src_x_lut[static_cast<size_t>(dx)] = (dx * frame.width) / dst_w;
+    static std::vector<int> src_x_lut;
+    static int lut_dst_w = -1;
+    static int lut_src_w = -1;
+    if (dst_w != lut_dst_w || frame.width != lut_src_w ||
+        static_cast<int>(src_x_lut.size()) != dst_w) {
+        src_x_lut.resize(static_cast<size_t>(dst_w));
+        for (int dx = 0; dx < dst_w; ++dx) {
+            src_x_lut[static_cast<size_t>(dx)] = (dx * frame.width) / dst_w;
+        }
+        lut_dst_w = dst_w;
+        lut_src_w = frame.width;
     }
 
     for (int dy = 0; dy < dst_h; ++dy) {
@@ -312,6 +328,7 @@ bool OnAnalogMove(int axis, float x, float y) {
 }
 
 void NotifySurfaceChanged() {
+    g_geom_dirty.store(true, std::memory_order_release);
     g_surface_dirty.store(true, std::memory_order_release);
 }
 

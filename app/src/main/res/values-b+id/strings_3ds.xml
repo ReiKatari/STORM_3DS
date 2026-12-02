@@ -152,17 +152,17 @@
     <string name="pref_3ds_new3ds_title">Mode New Nintendo 3DS</string>
     <string name="pref_3ds_preload_textures_summary">Muat paket tekstur kustom ke RAM saat mulai</string>
     <string name="pref_3ds_preload_textures_title">Pramuat Tekstur Kustom di RAM</string>
-    <string name="pref_3ds_region_aus">Australia (AUS)</string>
+    <string name="pref_3ds_region_aus">AUS</string>
     <string name="pref_3ds_region_auto">Pilih otomatis</string>
-    <string name="pref_3ds_region_chn">Tiongkok (CHN)</string>
-    <string name="pref_3ds_region_eur">Eropa (EUR)</string>
+    <string name="pref_3ds_region_chn">CHN</string>
+    <string name="pref_3ds_region_eur">EUR</string>
     <string name="pref_3ds_region_free_summary">Jalankan ROM dan CIA dari wilayah Nintendo 3DS mana pun</string>
     <string name="pref_3ds_region_free_title">Terapkan Patch Bebas Wilayah</string>
-    <string name="pref_3ds_region_jpn">Jepang (JPN)</string>
-    <string name="pref_3ds_region_kor">Korea (KOR)</string>
+    <string name="pref_3ds_region_jpn">JPN</string>
+    <string name="pref_3ds_region_kor">KOR</string>
     <string name="pref_3ds_region_title">Wilayah Konsol</string>
-    <string name="pref_3ds_region_twn">Taiwan (TWN)</string>
-    <string name="pref_3ds_region_usa">AS (USA)</string>
+    <string name="pref_3ds_region_twn">TWN</string>
+    <string name="pref_3ds_region_usa">USA</string>
     <string name="pref_3ds_setup_summary">Impor boot9/aes_keys/seeddb, speedhack, SPIR-V, Artic Base &amp; Pretendo</string>
     <string name="pref_3ds_setup_title">Kunci 3DS, Speedhack, SPIR-V &amp; 3D</string>
     <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultrafast</string>
@@ -250,12 +250,12 @@
     <string name="video_ai_scale_8x">8x (2048x1536 - Ultra HD)</string>
     <string name="video_res_1x_native">1x asli (400x240)</string>
     <string name="video_skin_type_aqua_blue">Nintendo 3DS (Aqua Blue)</string>
-    <string name="video_skin_type_aurora">STORM Aurora (Tema Otomatis)</string>
+    <string name="video_skin_type_aurora">STORM AURORA (Tema Otomatis)</string>
     <string name="video_skin_type_cosmo_black">Nintendo 3DS (Cosmo Black)</string>
     <string name="video_skin_type_flare_red">Nintendo 3DS (Flare Red)</string>
     <string name="video_skin_type_galaxy">New Nintendo 3DS XL (Edisi Galaxy)</string>
     <string name="video_skin_type_hyrule_gold">New Nintendo 3DS XL (Hyrule Gold)</string>
-    <string name="video_skin_type_obsidian_pro">STORM 3DS Obsidian Pro</string>
+    <string name="video_skin_type_obsidian_pro">STORM 3DS OBSIDIAN PRO</string>
     <string name="video_skin_type_snes">New Nintendo 3DS XL (Edisi SNES)</string>
     <string name="video_vulkan_3d_depth_mode_cardboard_vr">Cardboard VR</string>
     <string name="video_vulkan_3d_depth_mode_interlaced">Interlaced</string>
@@ -265,7 +265,7 @@
     <string name="home_menu_3ds_not_installed_title">Menu HOME Nintendo 3DS belum terpasang</string>
     <string name="home_menu_3ds_not_installed_message">Game Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) berjalan langsung tanpa BIOS atau Menu HOME. Untuk membuka Menu HOME Nintendo 3DS, instal arsip sistem Nintendo 3DS (.cia) atau sambungkan Artic Base, serta letakkan boot9.bin / aes_keys.txt di STORM 3DS/sysdata untuk dump terenkripsi.</string>
     <string name="home_menu_3ds_open_setup">Kunci &amp; Pengaturan 3DS</string>
-    <string name="pref_3ds_jit_mode_title">Profil Kompiler STORM</string>
+    <string name="pref_3ds_jit_mode_title">Profil STORM COMPILER</string>
     <string name="pref_3ds_low_end_preset_title">Optimalkan untuk Perangkat Lama &amp; Lemah</string>
     <string name="pref_3ds_low_end_preset_summary">Mengaktifkan skala 1x, Kompilator STORM (100% CPU), filter linear, lewati mata kanan, slow-draw, dan bingkai ganda untuk perangkat lemah</string>
     <string name="pref_3ds_low_end_preset_applied">Mode perangkat lemah AKTIF (1x, Kompilator STORM, filter linear)</string>
@@ -327,7 +327,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_disable_right_eye_title">Nonaktifkan Render Mata Kanan</string>
     <string name="pref_3ds_simulate_gpu_timings_title">Simulasikan Pewaktuan GPU 3DS</string>
     <string name="pref_3ds_simulate_gpu_timings_summary">Meniru waktu penyelesaian frame PICA200 yang realistis</string>
-    <string name="pref_3ds_adreno_turbo_title">Adreno Turbo Boost</string>
+    <string name="pref_3ds_adreno_turbo_title">STORM TURBO</string>
     <string name="pref_3ds_adreno_turbo_summary">Membuka batas frekuensi GPU maksimum melalui AdrenoTools</string>
     <string name="pref_3ds_adreno_turbo_unavailable">Hanya tersedia di GPU Qualcomm Adreno dengan Vulkan</string>
     <string name="pref_3ds_delay_render_thread_title">Tunda Awal Thread Render</string>
@@ -549,4 +549,47 @@ SDMC: %7$s</string>
     <string name="video_fsr_sharpness_summary">Intensitas ketajaman: %1$d%%</string>
     <string name="setup_3ds_checking_status">Memeriksa kunci Nintendo 3DS, HOME Menu &amp; NAND...</string>
     <string name="setup_3ds_check_directories_header">Folder &amp; Penyimpanan</string>
+    <string name="mp_invite_title">%1$s membuka ruang di sekitar</string>
+    <string name="mp_join">Gabung</string>
+    <string name="multiplayer_title">Multipemain</string>
+    <string name="video_gpu_api_info_title">API Grafis &amp; Persyaratan</string>
+    <string name="video_gpu_api_info_summary">Vulkan: %1$s (min %2$s) • OpenGL ES: %3$s (min %4$s)</string>
+    <string name="video_gpu_api_not_supported">Tidak didukung</string>
+    <string-array name="jit_perf_mode_descriptions">
+        <item>Akurasi maksimal dengan pemeriksaan penuh; kecepatan lebih rendah.</item>
+        <item>Optimasi Dynarmic seimbang untuk FPS stabil di perangkat menengah.</item>
+        <item>Pengaitan blok agresif dan fastmem untuk perangkat lama atau lemah.</item>
+        <item>Tabel FastDispatch perangkat keras dengan lompatan langsung; tercepat.</item>
+    </string-array>
+    <string-array name="console_model_descriptions">
+        <item>Memilih Old 3DS atau New 3DS secara otomatis berdasarkan header game.</item>
+        <item>Profil Nintendo 3DS asli (slider 3D, clock standar).</item>
+        <item>Profil Nintendo 3DS XL / LL asli (layar besar, clock standar).</item>
+        <item>Profil New Nintendo 3DS (CPU 804 MHz, RAM ekstra, C-Stick &amp; ZL/ZR).</item>
+        <item>Profil Nintendo 2DS tanpa 3D stereoskopik.</item>
+        <item>Profil New Nintendo 3DS XL / LL (CPU 804 MHz, RAM ekstra, C-Stick &amp; ZL/ZR).</item>
+        <item>Profil New Nintendo 2DS XL (CPU 804 MHz, RAM ekstra, tanpa 3D).</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>Underclock berat (25%); hemat baterai, berisiko melambat.</item>
+        <item>Underclock sedang (50%); mengurangi beban pada game ringan.</item>
+        <item>Underclock ringan (75%); sedikit menurunkan beban CPU.</item>
+        <item>Kecepatan asli Nintendo 3DS (100%); kompatibilitas terbaik.</item>
+        <item>Overclock ringan (125%); membantu meredam penurunan FPS.</item>
+        <item>Overclock tinggi (150%); mengurangi lag pada game 3D berat.</item>
+        <item>Overclock maksimal (200%); performa tertinggi, konsumsi daya lebih besar.</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>Menonaktifkan upscaling AMD FidelityFX Super Resolution.</item>
+        <item>Upscaling spasial (EASU + RCAS); beban GPU ringan.</item>
+        <item>Rekonstruksi temporal dengan ketajaman RCAS; kualitas terbaik.</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>Tekstur asli 3DS tanpa filter upscaling.</item>
+        <item>Penghalusan tepi ultra-cepat (khusus OpenGL).</item>
+        <item>Interpolasi bikubik halus untuk gradasi warna.</item>
+        <item>Penskalaan seimbang yang menjaga ketajaman piksel.</item>
+        <item>Penghalusan pixel art berkualitas tinggi untuk sprite 2D.</item>
+        <item>Upscaling rapi untuk sprite retro yang tajam.</item>
+    </string-array>
 </resources>

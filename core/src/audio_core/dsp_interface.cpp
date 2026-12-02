@@ -24,7 +24,8 @@ constexpr u32 CsndFramesBeforeDspIdle = 2;
 constexpr std::size_t MaxCsndPendingSamples = samples_per_frame * 4;
 } // namespace
 
-DspInterface::DspInterface(Core::System& system_) : system(system_) {}
+DspInterface::DspInterface(Core::System& system_)
+    : system(system_), fifo_pop_buffer(fifo.Capacity() * 2) {}
 
 DspInterface::~DspInterface() = default;
 
@@ -153,9 +154,12 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
 
     std::size_t frames_written = 0;
     if (performing_time_stretching) {
-        const std::vector<s16> in{fifo.Pop()};
-        const std::size_t num_in{in.size() / 2};
-        frames_written = time_stretcher.Process(in.data(), num_in, buffer, num_frames);
+        if (fifo_pop_buffer.size() < fifo.Capacity() * 2) {
+            fifo_pop_buffer.resize(fifo.Capacity() * 2);
+        }
+        const std::size_t num_in = fifo.Pop(fifo_pop_buffer.data(), fifo.Capacity());
+        frames_written =
+            time_stretcher.Process(fifo_pop_buffer.data(), num_in, buffer, num_frames);
     } else {
         if (flushing_time_stretcher) {
             time_stretcher.Flush();

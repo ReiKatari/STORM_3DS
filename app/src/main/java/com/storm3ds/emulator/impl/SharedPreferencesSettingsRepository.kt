@@ -980,10 +980,10 @@ class SharedPreferencesSettingsRepository(
             context,
             isVulkanRendererSupported(),
         )
-        val defaultRen = if (profile.recommendedRenderer == VideoRenderer.VULKAN) "vulkan" else "opengl"
+        val defaultRen = if (isVulkanRendererSupported()) "vulkan" else "opengl"
         val videoRendererPreference = preferences.getString("video_renderer", defaultRen)!!
         val requested = runCatching { VideoRenderer.valueOf(videoRendererPreference.uppercase()) }
-            .getOrDefault(profile.recommendedRenderer)
+            .getOrDefault(if (isVulkanRendererSupported()) VideoRenderer.VULKAN else VideoRenderer.OPENGL)
         return sanitizeVideoRenderer(
             renderer = requested,
             fallback = resolveSupportedFallbackVideoRenderer(),

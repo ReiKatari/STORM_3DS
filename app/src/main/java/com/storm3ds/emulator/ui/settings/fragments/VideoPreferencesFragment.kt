@@ -36,7 +36,6 @@ import com.storm3ds.emulator.domain.model.DualScreenPreset
 import com.storm3ds.emulator.domain.model.ScreenAlignment
 import com.storm3ds.emulator.domain.model.VulkanDriverInfo
 import com.storm3ds.emulator.domain.model.VulkanDriverMode
-import com.storm3ds.emulator.domain.model.camera.DSiCameraSourceType
 import com.storm3ds.emulator.domain.model.defaultExternalAlignment
 import com.storm3ds.emulator.domain.model.defaultInternalAlignment
 import com.storm3ds.emulator.ui.settings.PreferenceFragmentHelper
@@ -161,6 +160,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
         updateInternalResolutionSummary(internalResolutionPreference)
+        updateGpuApiInfoPreference()
         setupFsrPreferences()
 
         findPreference<Preference>("video_quick_profile")?.apply {
@@ -328,8 +328,6 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         videoFilteringPreference.isInGameLocked = launchedInGame &&
             requireActivity().intent.getBooleanExtra(SettingsActivity.KEY_LOCK_VIDEO_FILTERING, false)
         videoFilteringPreference.inGameLockedMessageRes = R.string.cannot_change_use_rom_settings
-        val dsiCameraSourcePreference = findPreference<ListPreference>("dsi_camera_source")
-        val dsiCameraImagePreference = findPreference<StoragePickerPreference>("dsi_camera_static_image")
         val retroArchShaderRootPreference = findPreference<StoragePickerPreference>("video_retroarch_shader_root")!!
         val retroArchShaderPresetPreference = findPreference<ListPreference>("video_retroarch_shader_preset")!!
         val retroArchShaderParametersPreference = findPreference<EditTextPreference>("video_retroarch_shader_parameters")
@@ -353,6 +351,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val supportsComputeRenderer = supportsOpenGlRenderer && Build.HARDWARE.equals("qcom", ignoreCase = true)
 
         val texFilterPref = findPreference<ListPreference>("video_texture_filter")
+        texFilterPref?.let { bindDescribedListPreferenceSummary(it, R.array.texture_filter_descriptions) }
         fun enforceAnime4kOpenGlOnly(activeRenderer: VideoRenderer) {
             if (activeRenderer == VideoRenderer.VULKAN && texFilterPref?.value == "1") {
                 texFilterPref.value = "0"
@@ -456,11 +455,6 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
 
-        dsiCameraSourcePreference?.setOnPreferenceChangeListener { _, newValue ->
-            dsiCameraImagePreference?.let { updateDsiCameraImagePreference(it, newValue as String) }
-            true
-        }
-
         val dualScreenCastSwitch = findPreference<SwitchPreference>("video_dual_screen_cast_enabled")
         val isDualActive = settingsRepository.getDualScreenPreset() != DualScreenPreset.OFF || settingsRepository.isDualScreenCastEnabled()
         dualScreenCastSwitch?.isChecked = isDualActive
@@ -485,7 +479,6 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
 
-        dsiCameraImagePreference?.let { helper.setupStoragePickerPreference(it) }
         helper.setupStoragePickerPreference(retroArchShaderRootPreference)
         helper.bindPreferenceSummaryToValue(retroArchShaderPresetPreference)
         retroArchShaderParametersPreference?.let { helper.bindPreferenceSummaryToValue(it) }
@@ -606,9 +599,6 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             allFilteringValues = allFilteringValues,
             allFilteringEntries = allFilteringEntries,
         )
-        if (dsiCameraImagePreference != null && dsiCameraSourcePreference != null) {
-            updateDsiCameraImagePreference(dsiCameraImagePreference, dsiCameraSourcePreference.value)
-        }
         updateDualScreenPresetSummary()
 
         val fpsCounterPref = findPreference<ListPreference>("fps_counter_position")
@@ -2172,12 +2162,6 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             .show()
     }
 
-    private fun updateDsiCameraImagePreference(preference: StoragePickerPreference, dsiCameraSourceValue: String) {
-        val newSource = runCatching { enumValueOfIgnoreCase<DSiCameraSourceType>(dsiCameraSourceValue) }
-            .getOrDefault(DSiCameraSourceType.PHYSICAL_CAMERAS)
-        preference.isVisible = newSource == DSiCameraSourceType.STATIC_IMAGE
-    }
-
     override fun onResume() {
         super.onResume()
         updateDualScreenPresetSummary()
@@ -2564,6 +2548,32 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
     }
 
+    override fun resolveListPreferenceDescriptions(preference: ListPreference): List<CharSequence>? {
+        val resId = when (preference.key) {
+            "video_fsr_mode" -> R.array.video_fsr_mode_descriptions
+            "video_texture_filter" -> R.array.texture_filter_descriptions
+            else -> return null
+        }
+        return runCatching { resources.getStringArray(resId).toList() }.getOrNull()
+    }
+
+    private fun updateGpuApiInfoPreference() {
+        val pref = findPreference<Preference>("video_gpu_api_info") ?: return
+        val gpuInfo = MelonDSAndroidInterface.queryGpuApiVersions(requireContext())
+        val vulkanStr = if (gpuInfo.vulkanSupported && !gpuInfo.vulkanCurrentVersion.isNullOrBlank()) {
+            gpuInfo.vulkanCurrentVersion
+        } else {
+            getString(R.string.video_gpu_api_not_supported)
+        }
+        pref.summary = getString(
+            R.string.video_gpu_api_info_summary,
+            vulkanStr,
+            gpuInfo.vulkanMinRequiredVersion,
+            gpuInfo.openGlCurrentVersion,
+            gpuInfo.openGlMinRequiredVersion,
+        )
+    }
+
     private fun updateInternalResolutionSummary(pref: ListPreference, valueOverride: String? = null) {
         pref.summaryProvider = Preference.SummaryProvider<ListPreference> { lp ->
             val currentVal = valueOverride ?: lp.value
@@ -2708,7 +2718,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<androidx.preference.TwoStatePreference>("video_async_shader_compilation")?.isChecked = true
         findPreference<ListPreference>("video_fsr_mode")?.let {
             it.value = "0"
-            updateListPreferenceSummary(it)
+            bindDescribedListPreferenceSummary(it, R.array.video_fsr_mode_descriptions)
         }
         findPreference<ListPreference>("video_fsr_quality_preset")?.let {
             it.value = "1"
@@ -2782,12 +2792,12 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         fsrModePref?.let { pref ->
-            updateListPreferenceSummary(pref)
+            bindDescribedListPreferenceSummary(pref, R.array.video_fsr_mode_descriptions)
             syncFsrControls(pref.value)
             pref.setOnPreferenceChangeListener { _, newValue ->
                 val v = newValue as? String ?: "0"
                 pref.value = v
-                updateListPreferenceSummary(pref)
+                bindDescribedListPreferenceSummary(pref, R.array.video_fsr_mode_descriptions)
                 syncFsrControls(v)
                 if (v != "0") {
                     val filterPref = findPreference<ListPreference>("video_filtering")

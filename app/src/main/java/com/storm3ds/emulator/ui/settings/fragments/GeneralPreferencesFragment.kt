@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.History
 import androidx.lifecycle.lifecycleScope
@@ -40,6 +41,7 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
 
     private var rewindPreference: Preference? = null
     private lateinit var frameLimitSpeedPreference: ListPreference
+    private var updatingMirrorPreference = false
 
     private val backupLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
@@ -197,15 +199,114 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
             }
         }
 
-        val cardStylePreference = findPreference<ListPreference>("rom_card_style")
-        if (cardStylePreference != null) {
-            helper.bindPreferenceSummaryToValue(cardStylePreference)
-            cardStylePreference.addOnPreferenceChangeListener { _, newValue ->
-                val newStyle = newValue as String
-                com.storm3ds.emulator.ui.theme.AppThemeManager.cardStyleState.value = newStyle
-                cardStylePreference.sharedPreferences?.edit()?.putString("rom_card_style", newStyle)?.apply()
-                true
+        val appLanguagePreference = findPreference<ListPreference>("app_language")
+        appLanguagePreference?.setOnPreferenceChangeListener { _, newValue ->
+            val langTag = newValue as? String ?: "default"
+            if (langTag == "default") {
+                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.getEmptyLocaleList())
+            } else {
+                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.forLanguageTags(langTag))
             }
+            true
+        }
+
+        val mirrorPreference = findPreference<SwitchPreference>("save_internal_config_as_file")
+        mirrorPreference?.setOnPreferenceChangeListener { _, newValue ->
+            if (updatingMirrorPreference) {
+                return@setOnPreferenceChangeListener true
+            }
+            if (newValue != true) {
+                preferenceManager.sharedPreferences?.edit()?.putBoolean("save_internal_config_as_file", false)?.apply()
+                return@setOnPreferenceChangeListener true
+            }
+
+            if (!settingsBackupManager.hasStorageAccess()) {
+                Toast.makeText(requireContext(), R.string.settings_mirror_no_storage_permission, Toast.LENGTH_LONG).show()
+                return@setOnPreferenceChangeListener false
+            }
+
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val mirrorDirectory = settingsBackupManager.getActiveMirrorDirectory()
+                    val hasMirror = mirrorDirectory != null && runCatching { settingsBackupManager.hasMirrorAt(mirrorDirectory) }.getOrDefault(false)
+
+                    withContext(Dispatchers.Main) {
+                        if (!isAdded) return@withContext
+                        val ctx = context ?: return@withContext
+
+                        if (!hasMirror || mirrorDirectory == null) {
+                            setMirrorEnabled(mirrorPreference)
+                            settingsBackupManager.requestMirrorWrite()
+                        } else {
+                            var decisionHandled = false
+                            showSettingsComposeDialog(
+                                ctx,
+                                onDismiss = {
+                                    if (!decisionHandled) {
+                                        updatingMirrorPreference = true
+                                        mirrorPreference.isChecked = false
+                                        preferenceManager.sharedPreferences?.edit()?.putBoolean("save_internal_config_as_file", false)?.apply()
+                                        updatingMirrorPreference = false
+                                    }
+                                },
+                            ) { dismiss ->
+                                SettingsChoiceDialogContent(
+                                    title = getString(R.string.settings_mirror_detected_title),
+                                    subtitle = getString(R.string.settings_mirror_detected_message),
+                                    icon = Icons.Filled.Backup,
+                                    options = listOf(
+                                        getString(R.string.settings_mirror_restore),
+                                        getString(R.string.settings_mirror_ignore),
+                                    ),
+                                    values = listOf("restore", "overwrite"),
+                                    selectedValue = "restore",
+                                    onSelect = { choice ->
+                                        decisionHandled = true
+                                        setMirrorEnabled(mirrorPreference)
+                                        if (choice == "restore") {
+                                            lifecycleScope.launch(Dispatchers.IO) {
+                                                val restored = runCatching {
+                                                    settingsBackupManager.restoreMirrorFrom(mirrorDirectory)
+                                                    settingsBackupManager.requestMirrorWrite()
+                                                    true
+                                                }.getOrDefault(false)
+                                                if (restored) {
+                                                    withContext(Dispatchers.Main) {
+                                                        if (isAdded) {
+                                                            activity?.recreate()
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            lifecycleScope.launch(Dispatchers.IO) {
+                                                runCatching {
+                                                    settingsBackupManager.overwriteMirrorAt(mirrorDirectory)
+                                                    settingsBackupManager.requestMirrorWrite()
+                                                }
+                                            }
+                                        }
+                                    },
+                                    onDismiss = dismiss,
+                                )
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        if (isAdded) {
+                            setMirrorEnabled(mirrorPreference)
+                            settingsBackupManager.requestMirrorWrite()
+                        }
+                    }
+                }
+            }
+            false
+        }
+
+        findPreference<Preference>("system_share_app_log")?.setOnPreferenceClickListener {
+            shareSystemLogFiles()
+            true
         }
 
         updateFrameLimitSpeedPreferenceState()
@@ -688,5 +789,88 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
 
         Toast.makeText(requireContext(), getString(R.string.v780_settings_reset_defaults_title), Toast.LENGTH_SHORT).show()
         activity?.recreate()
+    }
+
+    private fun setMirrorEnabled(mirrorPreference: SwitchPreference) {
+        updatingMirrorPreference = true
+        mirrorPreference.isChecked = true
+        preferenceManager.sharedPreferences?.edit()?.putBoolean("save_internal_config_as_file", true)?.apply()
+        updatingMirrorPreference = false
+    }
+
+    private fun shareSystemLogFiles() {
+        val ctx = context ?: return
+        val appContext = ctx.applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            val shareData = runCatching {
+                val candidateLogDirs = listOfNotNull(
+                    java.io.File(android.os.Environment.getExternalStorageDirectory(), "STORM 3DS/logs"),
+                    appContext.getExternalFilesDir(null)?.let { java.io.File(it, "logs") },
+                    java.io.File(appContext.filesDir, "logs"),
+                )
+                fun findNonEmptyLogFile(name: String): java.io.File? {
+                    return candidateLogDirs
+                        .map { java.io.File(it, name) }
+                        .firstOrNull { it.exists() && it.length() > 0L }
+                }
+
+                val freshInfoReport = runCatching {
+                    com.storm3ds.emulator.impl.StormDeviceSystemInfoReporter.saveUnifiedReport(appContext)
+                }.getOrNull()
+
+                val infoFile = findNonEmptyLogFile(com.storm3ds.emulator.impl.StormDeviceSystemInfoReporter.INFO_FILE_NAME)
+                val appLogFile = findNonEmptyLogFile("STORM_3DS.log")
+
+                val exportDir = java.io.File(appContext.cacheDir, "shared_logs").apply { mkdirs() }
+                val exportFile = java.io.File(exportDir, "STORM_3DS_DIAGNOSTIC_LOG.txt")
+                exportFile.bufferedWriter(Charsets.UTF_8).use { writer ->
+                    writer.appendLine("===== STORM 3DS SYSTEM INFO (STORM_INFO.txt) =====")
+                    when {
+                        infoFile != null -> writer.appendLine(infoFile.readText(Charsets.UTF_8))
+                        !freshInfoReport.isNullOrBlank() -> writer.appendLine(freshInfoReport)
+                        else -> writer.appendLine("(No system info generated)")
+                    }
+                    if (appLogFile != null) {
+                        writer.appendLine()
+                        writer.appendLine("===== STORM 3DS APP LOG (STORM_3DS.log, last 256 KB) =====")
+                        val maxTail = 256 * 1024L
+                        java.io.RandomAccessFile(appLogFile, "r").use { raf ->
+                            val len = raf.length()
+                            if (len > maxTail) raf.seek(len - maxTail)
+                            val bytes = ByteArray((len - raf.filePointer).toInt().coerceAtLeast(0))
+                            raf.readFully(bytes)
+                            writer.write(String(bytes, Charsets.UTF_8))
+                        }
+                    }
+                }
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    appContext,
+                    "${appContext.packageName}.fileprovider",
+                    exportFile
+                )
+                exportFile.name to uri
+            }.getOrNull()
+
+            withContext(Dispatchers.Main) {
+                if (!isAdded) return@withContext
+                if (shareData == null) {
+                    Toast.makeText(requireContext(), R.string.system_share_log_error, Toast.LENGTH_SHORT).show()
+                    return@withContext
+                }
+                val (fileName, shareUri) = shareData
+                val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_SUBJECT, "STORM 3DS Log")
+                    putExtra(android.content.Intent.EXTRA_STREAM, shareUri)
+                    clipData = android.content.ClipData.newUri(appContext.contentResolver, fileName, shareUri)
+                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                runCatching {
+                    startActivity(android.content.Intent.createChooser(shareIntent, getString(R.string.system_share_log_title)))
+                }.onFailure {
+                    Toast.makeText(requireContext(), R.string.system_share_log_error, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 }

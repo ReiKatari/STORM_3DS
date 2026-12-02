@@ -7,6 +7,14 @@ import com.storm3ds.emulator.domain.model.VulkanPipelineProfile
 import com.storm3ds.emulator.nativebridge.NativeLibrary
 import com.storm3ds.emulator.nativebridge.utils.GpuDriverHelper
 
+data class GpuApiVersionInfo(
+    val vulkanSupported: Boolean,
+    val vulkanCurrentVersion: String?,
+    val vulkanMinRequiredVersion: String = "1.1",
+    val openGlCurrentVersion: String,
+    val openGlMinRequiredVersion: String = "3.2",
+)
+
 data class VulkanGpuHardwareInfo(
     val deviceName: String = "",
     val vendorId: Int = 0,
@@ -97,7 +105,7 @@ object MelonDSAndroidInterface {
                     deviceName = obj.optString("deviceName", "").ifBlank { android.os.Build.HARDWARE },
                     vendorId = obj.optInt("vendorId", 0),
                     deviceId = obj.optInt("deviceId", 0),
-                    apiVersion = obj.optString("apiVersion", "").ifBlank { "Vulkan 1.1+" },
+                    apiVersion = obj.optString("apiVersion", "").ifBlank { "1.1" },
                     driverVersionRaw = obj.optLong("driverVersion", 0L),
                     driverName = effectiveDriverName,
                     driverInfo = obj.optString("driverInfo", ""),
@@ -110,9 +118,39 @@ object MelonDSAndroidInterface {
         }
         return VulkanGpuHardwareInfo(
             deviceName = android.os.Build.HARDWARE,
-            apiVersion = "Vulkan 1.1+ / OpenGL ES 3.2",
+            apiVersion = "1.1",
             driverName = lastDriverName,
             isCustomDriver = lastCustomDriver,
+        )
+    }
+
+    fun queryGpuApiVersions(context: android.content.Context): GpuApiVersionInfo {
+        val pm = context.packageManager
+        val actManager = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        val glesRaw = actManager?.deviceConfigurationInfo?.glEsVersion?.takeIf { it.isNotBlank() } ?: "3.0"
+        val vulkanFeature = pm.systemAvailableFeatures?.firstOrNull {
+            it.name == android.content.pm.PackageManager.FEATURE_VULKAN_HARDWARE_VERSION
+        }
+        val vulkanSupported = vulkanFeature != null || isVulkanRendererSupported()
+        val nativeVer = if (vulkanSupported) {
+            runCatching { getVulkanGpuInfo().apiVersion.trim() }.getOrNull()
+                ?.removePrefix("Vulkan ")
+                ?.removePrefix("vulkan ")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() && it.first().isDigit() }
+        } else {
+            null
+        }
+        val featureVer = vulkanFeature?.version?.takeIf { it > 0 }?.let { raw ->
+            val major = (raw ushr 22) and 0x3FF
+            val minor = (raw ushr 12) and 0x3FF
+            val patch = raw and 0xFFF
+            "$major.$minor.$patch"
+        }
+        return GpuApiVersionInfo(
+            vulkanSupported = vulkanSupported,
+            vulkanCurrentVersion = if (vulkanSupported) (nativeVer ?: featureVer ?: "1.1") else null,
+            openGlCurrentVersion = glesRaw,
         )
     }
 

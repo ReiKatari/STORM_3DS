@@ -139,13 +139,14 @@ uint8 MDFN_FASTCALL MemRead8(v810_timestamp_t& timestamp, uint32 A) {
     return 0;
 }
 
-uint16 LoadU16LEBytes(const uint8* p) {
-    return static_cast<uint16>(p[0]) | (static_cast<uint16>(p[1]) << 8);
+INLINE uint16 LoadU16LEBytes(const uint8* p) {
+    uint16 v = 0;
+    std::memcpy(&v, p, sizeof(v));
+    return v;
 }
 
-void StoreU16LEBytes(uint8* p, uint16 v) {
-    p[0] = static_cast<uint8>(v & 0xFFu);
-    p[1] = static_cast<uint8>((v >> 8) & 0xFFu);
+INLINE void StoreU16LEBytes(uint8* p, uint16 v) {
+    std::memcpy(p, &v, sizeof(v));
 }
 
 uint16 MDFN_FASTCALL MemRead16(v810_timestamp_t& timestamp, uint32 A) {
@@ -514,6 +515,7 @@ bool VirtualBoyCore::LoadRomBytes(const std::vector<u8>& rom_bytes, const std::s
     VBINPUT_SetInput(1, "gamepad", &g_low_battery);
 
     rom_info_ = ParseVirtualBoyRomBytes(rom_bytes, name);
+    last_saved_sram_.clear();
     loaded_ = true;
     return true;
 }
@@ -523,6 +525,7 @@ void VirtualBoyCore::Shutdown() {
     CleanupEngineGlobals();
     loaded_ = false;
     sram_path_.clear();
+    last_saved_sram_.clear();
 }
 
 void VirtualBoyCore::Reset() {
@@ -597,6 +600,7 @@ void VirtualBoyCore::RunFrame(u16 buttons, std::vector<u8>& out_left_eye_gray,
 bool VirtualBoyCore::LoadSram(const std::string& path) {
     std::scoped_lock lock{g_vb_mutex};
     sram_path_ = path;
+    last_saved_sram_.clear();
     if (!g_gpram) {
         return false;
     }
@@ -605,7 +609,11 @@ bool VirtualBoyCore::LoadSram(const std::string& path) {
         return false;
     }
     const size_t size = std::min<size_t>(file.GetSize(), g_gpram_mask + 1);
-    return file.ReadBytes(g_gpram, size) == size;
+    const bool ok = file.ReadBytes(g_gpram, size) == size;
+    if (ok) {
+        last_saved_sram_.assign(g_gpram, g_gpram + (g_gpram_mask + 1));
+    }
+    return ok;
 }
 
 bool VirtualBoyCore::SaveSram(const std::string& path) const {
@@ -614,13 +622,20 @@ bool VirtualBoyCore::SaveSram(const std::string& path) const {
     if (!g_gpram || target.empty()) {
         return false;
     }
+    const size_t size = g_gpram_mask + 1;
+    if (last_saved_sram_.size() == size && std::memcmp(last_saved_sram_.data(), g_gpram, size) == 0) {
+        return true;
+    }
     FileUtil::CreateFullPath(target);
     FileUtil::IOFile file(target, "wb");
     if (!file.IsOpen()) {
         return false;
     }
-    const size_t size = g_gpram_mask + 1;
-    return file.WriteBytes(g_gpram, size) == size;
+    if (file.WriteBytes(g_gpram, size) != size) {
+        return false;
+    }
+    last_saved_sram_.assign(g_gpram, g_gpram + size);
+    return true;
 }
 
 std::vector<u8> VirtualBoyCore::SaveState() const {

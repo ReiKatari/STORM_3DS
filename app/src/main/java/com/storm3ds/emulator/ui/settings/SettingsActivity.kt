@@ -341,7 +341,6 @@ class SettingsActivity :
                 R.drawable.ic_clock to getString(R.string.settings_sub_rewind)
             is com.storm3ds.emulator.ui.settings.fragments.TranslatorPreferencesFragment ->
                 R.drawable.ic_translate to getString(R.string.settings_sub_translator)
-            is com.storm3ds.emulator.ui.settings.fragments.CustomFirmwarePreferencesFragment,
             is com.storm3ds.emulator.ui.settings.fragments.FirmwarePreferencesFragment,
             is com.storm3ds.emulator.ui.settings.fragments.SystemPreferencesFragment ->
                 R.drawable.ic_firmware to getString(R.string.settings_sub_firmware)

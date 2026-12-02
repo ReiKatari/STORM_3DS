@@ -16,23 +16,14 @@
         <ListPreference
                 android:key="3ds_console_model"
                 android:title="@string/pref_3ds_console_model_title"
-                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/console_model_options"
                 android:entryValues="@array/console_model_values"
                 android:defaultValue="-1" />
 
-        <SwitchPreference
-                android:key="3ds_is_new_3ds"
-                android:title="@string/pref_3ds_new3ds_title"
-                android:summary="@string/pref_3ds_new3ds_summary"
-                app:iconSpaceReserved="false"
-                android:defaultValue="true" />
-
         <ListPreference
                 android:key="3ds_cpu_clock_percentage"
                 android:title="@string/pref_3ds_cpu_clock_title"
-                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/cpu_clock_percentage_options"
                 android:entryValues="@array/cpu_clock_percentage_values"
@@ -137,54 +128,11 @@
         <ListPreference
                 android:key="3ds_jit_mode"
                 android:title="@string/pref_3ds_jit_mode_title"
-                app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:dependency="enable_storm_compiler"
                 android:entries="@array/jit_perf_mode_options"
                 android:entryValues="@array/jit_perf_mode_values"
                 android:defaultValue="3" />
-
-        <SwitchPreference
-                android:key="3ds_low_end_preset"
-                android:title="@string/pref_3ds_low_end_preset_title"
-                android:summary="@string/pref_3ds_low_end_preset_summary_off"
-                android:defaultValue="false"
-                app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-            android:title="@string/pref_cat_system_misc"
-            app:iconSpaceReserved="false">
-
-        <ListPreference
-                android:key="app_language"
-                android:title="@string/app_language"
-                android:summary="@string/app_language_summary"
-                android:entries="@array/app_language_options"
-                android:entryValues="@array/app_language_values"
-                android:defaultValue="default"
-                app:useSimpleSummaryProvider="true"
-                app:iconSpaceReserved="false" />
-
-        <SwitchPreference
-                android:key="system_app_log_file_enabled"
-                android:title="@string/system_app_log_file_enabled"
-                android:summary="@string/system_app_log_file_enabled_summary"
-                app:iconSpaceReserved="false"
-                android:defaultValue="true" />
-
-        <Preference
-                android:key="system_share_app_log"
-                android:title="@string/system_share_log_title"
-                android:summary="@string/system_share_log_summary"
-                app:iconSpaceReserved="false" />
-
-        <SwitchPreference
-                android:key="save_internal_config_as_file"
-                android:title="@string/save_internal_config_as_file"
-                android:summary="@string/save_internal_config_as_file_summary"
-                app:iconSpaceReserved="false"
-                android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -222,6 +170,24 @@
             android:title="@string/pref_cat_layout_management"
             app:iconSpaceReserved="false">
 
+        <ListPreference
+                android:key="dsi_camera_source"
+                android:title="@string/dsi_camera_source"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/dsi_camera_source_options"
+                android:entryValues="@array/dsi_camera_source_values"
+                android:defaultValue="physical_cameras" />
+
+        <com.storm3ds.emulator.ui.settings.preferences.StoragePickerPreference
+                android:key="dsi_camera_static_image"
+                android:title="@string/dsi_camera_image"
+                app:iconSpaceReserved="false"
+                app:type="file"
+                app:permissions="read"
+                app:persistPermissions="true"
+                app:mimeType="image/jpeg|image/png" />
+
         <SwitchPreference
                 android:key="system_disable_touch_gestures_on_touch_screen_area"
                 android:title="@string/system_disable_touch_gestures_on_touch_screen_area"
@@ -235,27 +201,5 @@
                 android:summary="@string/system_ignore_display_cutout_in_layouts_summary"
                 app:iconSpaceReserved="false"
                 android:defaultValue="false" />
-
-        <Preference
-                android:key="backup_internal_layout"
-                android:title="@string/backup_internal_layout"
-                app:isPreferenceVisible="@bool/settings_backup_restore_enabled"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="backup_external_layout"
-                android:title="@string/backup_external_layout"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="restore_internal_layout"
-                android:title="@string/restore_internal_layout"
-                app:isPreferenceVisible="@bool/settings_backup_restore_enabled"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="restore_external_layout"
-                android:title="@string/restore_external_layout"
-                app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -51,9 +51,13 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val availRamGb = memInfo.availMem / (1024 * 1024 * 1024.0)
         val ramFormatted = String.format(java.util.Locale.US, "%.1f / %.1f GB", availRamGb, totalRamGb)
 
-        val pm = requireContext().packageManager
-        val vulkanSupported = pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
-        val glesVersion = actManager?.deviceConfigurationInfo?.glEsVersion ?: "3.2"
+        val gpuApi = com.storm3ds.emulator.MelonDSAndroidInterface.queryGpuApiVersions(requireContext())
+        val vulkanSupported = gpuApi.vulkanSupported
+        val vulkanSummary = if (vulkanSupported && !gpuApi.vulkanCurrentVersion.isNullOrBlank()) {
+            gpuApi.vulkanCurrentVersion
+        } else {
+            getString(R.string.video_gpu_api_not_supported)
+        }
         val storagePath = requireContext().getExternalFilesDir(null)?.absolutePath ?: requireContext().filesDir.absolutePath
 
         val soc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -62,15 +66,22 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             Build.HARDWARE
         }
         val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown"
+        val gpuSummaryLine = getString(
+            R.string.video_gpu_api_info_summary,
+            vulkanSummary,
+            gpuApi.vulkanMinRequiredVersion,
+            gpuApi.openGlCurrentVersion,
+            gpuApi.openGlMinRequiredVersion,
+        )
 
         findPreference<Preference>("about_copy_diagnostics")?.summary =
-            "${Build.MANUFACTURER} ${Build.MODEL} • Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) • RAM: $ramFormatted • Vulkan: ${getString(if (vulkanSupported) R.string.yes else R.string.no)}"
+            "${Build.MANUFACTURER} ${Build.MODEL} • Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) • RAM: $ramFormatted • $gpuSummaryLine"
 
         findPreference<Preference>("about_copy_diagnostics")?.setOnPreferenceClickListener {
             val vulkanStatus = if (vulkanSupported) {
-                getString(R.string.v780_diagnostics_vulkan_supported)
+                "${getString(R.string.v780_diagnostics_vulkan_supported)} ($vulkanSummary, min ${gpuApi.vulkanMinRequiredVersion})"
             } else {
-                getString(R.string.v780_diagnostics_vulkan_unsupported)
+                "${getString(R.string.v780_diagnostics_vulkan_unsupported)} (min ${gpuApi.vulkanMinRequiredVersion})"
             }
 
             val diagnosticsText = buildString {
@@ -80,7 +91,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
                 appendLine("ABI: $abi (Supported: ${Build.SUPPORTED_ABIS.joinToString(", ")})")
                 appendLine("RAM: $ramFormatted (Available / Total)")
-                appendLine("OpenGL ES: $glesVersion")
+                appendLine("OpenGL ES: ${gpuApi.openGlCurrentVersion} (min ${gpuApi.openGlMinRequiredVersion})")
                 appendLine("Vulkan: $vulkanStatus")
                 appendLine("Storage: $storagePath")
             }.trimEnd()
@@ -99,7 +110,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         findPreference<Preference>("about_fork_info")?.setOnPreferenceClickListener {
-            openExternalUrl("https://github.com/azahar-emu/azahar")
+            openExternalUrl("https://github.com/ReiKatari/STORM_3DS")
             true
         }
 

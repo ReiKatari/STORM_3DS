@@ -14,6 +14,7 @@
 #include <QImage>
 #include <QThread>
 #include <QWidget>
+#include "common/ring_buffer.h"
 #include "core/core.h"
 #include "core/frontend/emu_window.h"
 
@@ -204,11 +205,7 @@ private:
     std::mutex running_mutex;
     std::condition_variable running_cv;
 
-    mutable std::mutex audio_mutex;
-    std::vector<s16> audio_ring;
-    std::size_t audio_read_pos{0};
-    std::size_t audio_write_pos{0};
-    std::size_t audio_available{0};
+    Common::RingBuffer<s16, 8192, 2> audio_ring;
 
     mutable std::mutex perf_mutex;
     double perf_fps{0.0};

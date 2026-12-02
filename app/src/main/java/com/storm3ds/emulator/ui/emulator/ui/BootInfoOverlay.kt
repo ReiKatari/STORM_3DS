@@ -46,3 +46,41 @@ fun BootInfoOverlay(
         )
     }
 }
+
+@Composable
+fun Console3DBootOverlay(
+    romReady: Boolean,
+    statusText: String? = null,
+    modifier: Modifier = Modifier,
+    onFinished: () -> Unit,
+) {
+    val intro = remember { Animatable(0f) }
+    val exit = remember { Animatable(0f) }
+
+    LaunchedEffect(Unit) {
+        intro.animateTo(1f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+    }
+    LaunchedEffect(romReady) {
+        if (romReady) {
+            exit.animateTo(1f, tween(durationMillis = 180, easing = FastOutSlowInEasing))
+            onFinished()
+        }
+    }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(20_000L)
+        if (!romReady) {
+            exit.animateTo(1f, tween(durationMillis = 180, easing = FastOutSlowInEasing))
+            onFinished()
+        }
+    }
+
+    val exitT = exit.value.coerceIn(0f, 1f)
+    val smoothExit = exitT * exitT * (3f - 2f * exitT)
+    val contentAlpha = (intro.value * (1f - smoothExit)).coerceIn(0f, 1f)
+
+    com.storm3ds.emulator.ui.emulator.composables.Console3DBootScreen(
+        statusText = statusText ?: "Launching Nintendo 3DS System...",
+        contentAlpha = contentAlpha,
+        modifier = modifier,
+    )
+}

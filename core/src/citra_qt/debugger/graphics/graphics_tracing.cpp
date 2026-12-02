@@ -22,7 +22,7 @@
 GraphicsTracingWidget::GraphicsTracingWidget(Core::System& system_,
                                              std::shared_ptr<Pica::DebugContext> debug_context,
                                              QWidget* parent)
-    : BreakPointObserverDock(debug_context, tr("CiTrace Recorder"), parent), system{system_} {
+    : BreakPointObserverDock(debug_context, tr("STORM Graphics Trace Recorder"), parent), system{system_} {
 
     setObjectName(QStringLiteral("CiTracing"));
 
@@ -114,8 +114,8 @@ void GraphicsTracingWidget::StopRecording() {
         return;
 
     QString filename =
-        QFileDialog::getSaveFileName(this, tr("Save CiTrace"), QStringLiteral("citrace.ctf"),
-                                     tr("CiTrace File") + QStringLiteral(" (*.ctf)"));
+        QFileDialog::getSaveFileName(this, tr("Save Graphics Trace"), QStringLiteral("citrace.ctf"),
+                                     tr("Graphics Trace File") + QStringLiteral(" (*.ctf)"));
 
     if (filename.isEmpty()) {
         // If the user canceled the dialog, keep recording
@@ -164,8 +164,8 @@ void GraphicsTracingWidget::OnEmulationStopping() {
 
     if (context->recorder) {
         auto reply =
-            QMessageBox::question(this, tr("CiTracing still active"),
-                                  tr("A CiTrace is still being recorded. Do you want to save it? "
+            QMessageBox::question(this, tr("Graphics tracing still active"),
+                                  tr("A graphics trace is still being recorded. Do you want to save it? "
                                      "If not, all recorded data will be discarded."),
                                   QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
 

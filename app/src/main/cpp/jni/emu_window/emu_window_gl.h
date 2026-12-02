@@ -55,6 +55,7 @@ private:
 
     bool owns_context{true};
     bool surface_current{};
+    int last_swap_interval{-1};
 
     std::mutex frame_mutex;
     std::condition_variable frame_cv;

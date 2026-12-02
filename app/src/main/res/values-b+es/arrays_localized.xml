@@ -14,19 +14,19 @@
         <item>Nintendo Virtual Boy (Rojo láser y vacío)</item>
         <item>Nintendo Wii (Blanco cristal y azul)</item>
         <item>Nintendo Wii U (Pizarra oscura y cian)</item>
-        <item>STORM Arcade Retro (Recreativa clásica / 4 colores)</item>
-        <item>STORM Aurora Spectrum (Cuatro tonos pastel / Claro)</item>
-        <item>STORM Cyber Neon (Cian y oscuro)</item>
-        <item>STORM Cyberpunk 2077 (Neón / Multicolor)</item>
-        <item>STORM Frost Glacier (Degradado hielo / Claro)</item>
-        <item>STORM Gothic Crimson (Rojo rubí y carbono)</item>
-        <item>STORM Matrix Emerald (Verde neón)</item>
-        <item>STORM Midnight Amethyst (Púrpura profundo)</item>
-        <item>STORM Royal Gold (Dorado y obsidiana)</item>
-        <item>STORM Sakura Blossom (Flor de cerezo / Claro)</item>
-        <item>STORM Solar Fusion (Espectro solar / Claro)</item>
+        <item>STORM ARCADE RETRO (Recreativa clásica / 4 colores)</item>
+        <item>STORM AURORA SPECTRUM (Cuatro tonos pastel / Claro)</item>
+        <item>STORM CYBER NEON (Cian y oscuro)</item>
+        <item>STORM CYBERPUNK 2077 (Neón / Multicolor)</item>
+        <item>STORM FROST GLACIER (Degradado hielo / Claro)</item>
+        <item>STORM GOTHIC CRIMSON (Rojo rubí y carbono)</item>
+        <item>STORM MATRIX EMERALD (Verde neón)</item>
+        <item>STORM MIDNIGHT AMETHYST (Púrpura profundo)</item>
+        <item>STORM ROYAL GOLD (Dorado y obsidiana)</item>
+        <item>STORM SAKURA BLOSSOM (Flor de cerezo / Claro)</item>
+        <item>STORM SOLAR FUSION (Espectro solar / Claro)</item>
         <item>New Nintendo 3DS SFC (ABXY de colores)</item>
-        <item>STORM Cyber 3D (Cian-esmeralda holográfico)</item>
+        <item>STORM CYBER 3D (Cian-esmeralda holográfico)</item>
         <item>Zelda Hyrule Edition (Oro real y esmeralda)</item>
         <item>Metroid Samus Visor (Carmesí y LED ámbar)</item>
         <item>New 3DS XL Galaxy (Violeta profundo y magenta)</item>
@@ -110,7 +110,7 @@
         <item>Preciso (seguro)</item>
         <item>Rápido (equilibrado)</item>
         <item>Turbo (equipos básicos y antiguos)</item>
-        <item>Compilador STORM (Máximo - recomendado)</item>
+        <item>STORM COMPILER (Máximo - recomendado)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Rápido / Recomendado)</item>

@@ -183,6 +183,10 @@ bool ExecuteOnEmuThreadImpl(std::function<bool(Core::System&)> fn) {
 // due to the locking pattern used in RunCitra().
 std::recursive_mutex surface_mutex;
 
+// Guards only window/secondary_window unique_ptr lifetime (construction/reset), never held across
+// blocking swapBuffers calls so Android UI touch callbacks stay responsive.
+std::mutex window_lifecycle_mutex;
+
 // Signalled by surfaceChanged() whenever s_surface goes from null to non-null. Used by the
 // System::Init() callback to block the renderer (re)creation (initial boot or a
 // savestate load) until a surface actually exists, instead of giving
@@ -264,6 +268,7 @@ static Camera::NDK::Factory* g_ndk_factory{};
 
 static void PresentLoop(std::stop_token stop_token) {
     Common::SetCurrentThreadName("GLPresent");
+    setpriority(PRIO_PROCESS, 0, -4);
     while (!stop_token.stop_requested()) {
         if (!window->WaitForFrame(std::chrono::milliseconds(100))) {
             continue;
@@ -309,9 +314,12 @@ static void TryShutdown() {
     has_live_surface.store(false, std::memory_order_release);
     step_single_frame = false;
 
-    window.reset();
-    if (secondary_window) {
-        secondary_window.reset();
+    {
+        std::scoped_lock wlock(window_lifecycle_mutex);
+        window.reset();
+        if (secondary_window) {
+            secondary_window.reset();
+        }
     }
 
     InputManager::Shutdown();
@@ -410,43 +418,47 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
     Settings::LogSettings();
 
     bool opengl_windows = false;
-    switch (Settings::GetWorkingGraphicsAPI()) {
+    {
+        std::scoped_lock wlock(window_lifecycle_mutex);
+        switch (Settings::GetWorkingGraphicsAPI()) {
 #ifdef ENABLE_OPENGL
-    case Settings::GraphicsAPI::OpenGL:
-        window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_surface, false);
-        opengl_windows = true;
-        shared_context = window->GetEGLContext();
-        secondary_window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_secondary_surface,
-                                                                      true, shared_context);
-        break;
+        case Settings::GraphicsAPI::OpenGL:
+            window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_surface, false);
+            opengl_windows = true;
+            shared_context = window->GetEGLContext();
+            secondary_window = std::make_unique<EmuWindow_Android_OpenGL>(
+                system, s_secondary_surface, true, shared_context);
+            break;
 #endif
 #ifdef ENABLE_VULKAN
-    case Settings::GraphicsAPI::Vulkan:
-        window = std::make_unique<EmuWindow_Android_Vulkan>(s_surface, vulkan_library, false);
-        secondary_window =
-            std::make_unique<EmuWindow_Android_Vulkan>(s_secondary_surface, vulkan_library, true);
-        break;
+        case Settings::GraphicsAPI::Vulkan:
+            window = std::make_unique<EmuWindow_Android_Vulkan>(s_surface, vulkan_library, false);
+            secondary_window = std::make_unique<EmuWindow_Android_Vulkan>(
+                s_secondary_surface, vulkan_library, true);
+            break;
 #endif
-    default:
-        LOG_CRITICAL(Frontend,
-                     "Unknown or unsupported graphics API {}, falling back to available default",
-                     Settings::GetWorkingGraphicsAPI());
+        default:
+            LOG_CRITICAL(
+                Frontend,
+                "Unknown or unsupported graphics API {}, falling back to available default",
+                Settings::GetWorkingGraphicsAPI());
 #ifdef ENABLE_OPENGL
-        window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_surface, false);
-        opengl_windows = true;
-        shared_context = window->GetEGLContext();
-        secondary_window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_secondary_surface,
-                                                                      true, shared_context);
+            window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_surface, false);
+            opengl_windows = true;
+            shared_context = window->GetEGLContext();
+            secondary_window = std::make_unique<EmuWindow_Android_OpenGL>(
+                system, s_secondary_surface, true, shared_context);
 
 #elif ENABLE_VULKAN
-        window = std::make_unique<EmuWindow_Android_Vulkan>(s_surface, vulkan_library, false);
-        secondary_window =
-            std::make_unique<EmuWindow_Android_Vulkan>(s_secondary_surface, vulkan_library, true);
+            window = std::make_unique<EmuWindow_Android_Vulkan>(s_surface, vulkan_library, false);
+            secondary_window = std::make_unique<EmuWindow_Android_Vulkan>(
+                s_secondary_surface, vulkan_library, true);
 #else
-        // TODO: Add a null renderer backend for this, perhaps.
+            // TODO: Add a null renderer backend for this, perhaps.
 #error "At least one renderer must be enabled."
 #endif
-        break;
+            break;
+        }
     }
 
     Camera::RegisterFactory("image", std::make_unique<Camera::StillImage::Factory>());
@@ -1652,7 +1664,7 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onTouchEvent([[ma
                                                               [[maybe_unused]] jobject obj,
                                                               jfloat x, jfloat y,
                                                               jboolean pressed) {
-    std::scoped_lock lock{surface_mutex};
+    std::scoped_lock lock{window_lifecycle_mutex};
     if (!window) {
         return JNI_FALSE;
     }
@@ -1663,7 +1675,7 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onTouchEvent([[ma
 void Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onTouchMoved([[maybe_unused]] JNIEnv* env,
                                                           [[maybe_unused]] jobject obj, jfloat x,
                                                           jfloat y) {
-    std::scoped_lock lock{surface_mutex};
+    std::scoped_lock lock{window_lifecycle_mutex};
     if (window) {
         window->OnTouchMoved(static_cast<int>(x + 0.5f), static_cast<int>(y + 0.5f));
     }
@@ -1673,7 +1685,7 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onSecondaryTouchE
                                                                        [[maybe_unused]] jobject obj,
                                                                        jfloat x, jfloat y,
                                                                        jboolean pressed) {
-    std::scoped_lock lock{surface_mutex};
+    std::scoped_lock lock{window_lifecycle_mutex};
     if (!secondary_window) {
         return JNI_FALSE;
     }
@@ -1684,7 +1696,7 @@ jboolean Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onSecondaryTouchE
 void Java_com_storm3ds_emulator_nativebridge_NativeLibrary_onSecondaryTouchMoved([[maybe_unused]] JNIEnv* env,
                                                                    [[maybe_unused]] jobject obj,
                                                                    jfloat x, jfloat y) {
-    std::scoped_lock lock{surface_mutex};
+    std::scoped_lock lock{window_lifecycle_mutex};
     if (secondary_window) {
         secondary_window->OnTouchMoved(static_cast<int>(x + 0.5f), static_cast<int>(y + 0.5f));
     }

@@ -143,7 +143,7 @@ fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {
             return "🇦🇺" to "AUS"
         }
         if (s.containsAny("(WORLD", "[WORLD", "(GLOBAL", "[GLOBAL", "(WLD", "[WLD", " (W)", " [W]")) {
-            return "🌐" to "WLD"
+            return "🌐" to "WW"
         }
     }
     return "🌐" to if (rom.isVirtualBoy) "Nintendo Virtual Boy" else "Nintendo 3DS"

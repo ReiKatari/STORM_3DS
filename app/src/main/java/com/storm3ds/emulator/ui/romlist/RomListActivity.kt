@@ -316,25 +316,7 @@ class RomListActivity : AppCompatActivity() {
             }
         }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.viewMode.collectLatest {
-                    invalidateOptionsMenu()
-                }
-            }
-        }
         handleIncomingViewIntent(intent)
-    }
-
-    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        val toggleItem = menu.findItem(R.id.action_view_toggle)
-        toggleItem?.setIcon(
-            when (viewModel.viewMode.value) {
-                RomViewMode.GRID -> R.drawable.ic_view_list
-                RomViewMode.LIST -> R.drawable.ic_view_grid
-            }
-        )
-        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -432,10 +414,6 @@ class RomListActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_view_toggle -> {
-                viewModel.toggleViewMode()
-                return true
-            }
             R.id.action_sort_alphabetically -> {
                 viewModel.setRomSorting(SortingMode.ALPHABETICALLY)
                 return true

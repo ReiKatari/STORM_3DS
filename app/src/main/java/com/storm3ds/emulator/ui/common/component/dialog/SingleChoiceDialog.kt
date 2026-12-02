@@ -43,6 +43,7 @@ fun <T> SingleChoiceDialog(
             Column(modifier = Modifier.fillMaxWidth().padding(padding)) {
                 payload.items.forEach { item ->
                     val isSelected = item == payload.selected
+                    val desc = payload.descriptionOf?.invoke(item)?.takeIf { it.isNotBlank() }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -50,7 +51,8 @@ fun <T> SingleChoiceDialog(
                                 payload.onSelect(item)
                                 dialogState.dismiss()
                             }
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = if (desc != null) 6.dp else 0.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
@@ -58,10 +60,19 @@ fun <T> SingleChoiceDialog(
                             onClick = null,
                         )
                         Spacer(Modifier.width(16.dp))
-                        Text(
-                            text = payload.labelOf(item),
-                            style = MaterialTheme.typography.body1,
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = payload.labelOf(item),
+                                style = MaterialTheme.typography.body1,
+                            )
+                            if (desc != null) {
+                                Text(
+                                    text = desc,
+                                    style = MaterialTheme.typography.caption,
+                                    color = MaterialTheme.colors.onSurface.copy(alpha = 0.65f),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -89,10 +100,11 @@ class SingleChoiceDialogState<T> {
         items: List<T>,
         labelOf: (T) -> String,
         selected: T,
+        descriptionOf: ((T) -> String?)? = null,
         onSelect: (T) -> Unit,
     ) {
         if (isVisible) return
-        payload = Payload(title, items, labelOf, selected, onSelect)
+        payload = Payload(title, items, labelOf, selected, descriptionOf, onSelect)
         isVisible = true
     }
 
@@ -106,6 +118,7 @@ class SingleChoiceDialogState<T> {
         val items: List<T>,
         val labelOf: (T) -> String,
         val selected: T,
+        val descriptionOf: ((T) -> String?)? = null,
         val onSelect: (T) -> Unit,
     )
 }

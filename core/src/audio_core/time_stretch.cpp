@@ -18,11 +18,20 @@
 
 namespace AudioCore {
 
-TimeStretcher::TimeStretcher() : sound_touch(std::make_unique<soundtouch::SoundTouch>()) {
+struct TimeStretcher::SampleBuffers {
+    std::vector<soundtouch::SAMPLETYPE> float_in;
+    std::vector<soundtouch::SAMPLETYPE> float_out;
+};
+
+TimeStretcher::TimeStretcher()
+    : sound_touch(std::make_unique<soundtouch::SoundTouch>()),
+      sample_buffers(std::make_unique<SampleBuffers>()) {
     sound_touch->setChannels(2);
     sound_touch->setSampleRate(native_sample_rate);
     sound_touch->setPitch(1.0);
     sound_touch->setTempo(1.0);
+    sample_buffers->float_in.reserve(0x4000);
+    sample_buffers->float_out.reserve(0x4000);
 }
 
 TimeStretcher::~TimeStretcher() = default;
@@ -66,15 +75,13 @@ std::size_t TimeStretcher::Process(const s16* in, std::size_t num_in, s16* out,
               backlog_fullness);
 
     if constexpr (std::is_floating_point<soundtouch::SAMPLETYPE>()) {
-        // The SoundTouch library on most systems expects float samples
-        // use this vector to store input if soundtouch::SAMPLETYPE is a float
-        std::vector<soundtouch::SAMPLETYPE> float_in(2 * num_in);
-        std::vector<soundtouch::SAMPLETYPE> float_out(2 * num_out);
+        // Reuse preallocated buffers on the realtime audio callback thread.
+        auto& float_in = sample_buffers->float_in;
+        auto& float_out = sample_buffers->float_out;
+        float_in.resize(2 * num_in);
+        float_out.resize(2 * num_out);
 
         for (std::size_t i = 0; i < (2 * num_in); i++) {
-            // Conventional integer PCM uses a range of -32768 to 32767,
-            // but float samples use -1 to 1
-            // As a result we need to scale sample values during conversion
             const float temp = static_cast<float>(in[i]) / std::numeric_limits<s16>::max();
             float_in[i] = static_cast<soundtouch::SAMPLETYPE>(temp);
         }
@@ -83,11 +90,16 @@ std::size_t TimeStretcher::Process(const s16* in, std::size_t num_in, s16* out,
 
         const std::size_t samples_received =
             sound_touch->receiveSamples(float_out.data(), static_cast<u32>(num_out));
+        if (samples_received < num_out) {
+            std::fill(float_out.begin() + 2 * samples_received, float_out.begin() + 2 * num_out,
+                      static_cast<soundtouch::SAMPLETYPE>(0));
+        }
 
-        // Converting output samples back to shorts so we can use them
+        // Clamp scaled output samples to prevent wraparound pops on peaks.
         for (std::size_t i = 0; i < (2 * num_out); i++) {
-            const s16 temp = static_cast<s16>(float_out[i] * std::numeric_limits<s16>::max());
-            out[i] = temp;
+            const float scaled =
+                std::clamp(static_cast<float>(float_out[i]) * 32767.0f, -32768.0f, 32767.0f);
+            out[i] = static_cast<s16>(scaled);
         }
 
         return samples_received;

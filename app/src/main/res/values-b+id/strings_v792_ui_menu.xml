@@ -70,8 +70,8 @@
     <string name="v794_audio_preset_night_mode">Mode Malam (Soft Limit)</string>
     <string name="v794_audio_preset_applied">Profil audio diterapkan: %s</string>
     <string name="v794_cat_cfw_mode">Mode Firmware dan BIOS</string>
-    <string name="v794_cat_cfw_ds_bios">Citra BIOS dan Firmware DS</string>
-    <string name="v794_cat_cfw_dsi_bios">Citra BIOS, NAND dan Firmware DSi</string>
+    <string name="v794_cat_cfw_ds_bios">STORM 3DS BIOS dan Firmware DS</string>
+    <string name="v794_cat_cfw_dsi_bios">STORM 3DS BIOS, NAND dan Firmware DSi</string>
 
     <!-- v800 Manual Update Checker -->
     <string name="v800_check_updates_title">Periksa pembaruan</string>

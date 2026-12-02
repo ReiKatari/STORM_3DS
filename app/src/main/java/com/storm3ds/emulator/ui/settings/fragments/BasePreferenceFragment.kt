@@ -323,10 +323,26 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         }
     }
 
+    protected open fun resolveListPreferenceDescriptions(preference: androidx.preference.ListPreference): List<CharSequence>? = null
+
+    protected fun bindDescribedListPreferenceSummary(
+        pref: androidx.preference.ListPreference,
+        descriptionsArrayRes: Int,
+    ) {
+        pref.summaryProvider = Preference.SummaryProvider<androidx.preference.ListPreference> { lp ->
+            val idx = lp.value?.let { lp.findIndexOfValue(it) } ?: -1
+            val title = lp.entries?.getOrNull(idx)?.toString() ?: lp.value ?: ""
+            val descs = runCatching { resources.getStringArray(descriptionsArrayRes) }.getOrNull()
+            val desc = descs?.getOrNull(idx)?.takeIf { it.isNotBlank() }
+            if (desc != null) "$title\n$desc" else title
+        }
+    }
+
     protected open fun showStyledListPreferenceDialog(preference: androidx.preference.ListPreference) {
         val context = context ?: return
         val entries = preference.entries ?: return
         val entryValues = preference.entryValues ?: return
+        val descriptions = resolveListPreferenceDescriptions(preference)
         val currentValue = preference.value
         val icon = resolvePreferenceIcon(preference.key)
 
@@ -337,6 +353,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
                 icon = icon,
                 options = entries.toList(),
                 values = entryValues.toList(),
+                descriptions = descriptions,
                 selectedValue = currentValue,
                 onSelect = { newValue ->
                     if (preference.callChangeListener(newValue)) {

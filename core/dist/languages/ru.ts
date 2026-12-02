@@ -18,7 +18,7 @@
         <name>AboutDialog</name>
         <message>
             <location filename="../../src/citra_qt/aboutdialog.ui" line="14" />
-            <source>About Azahar</source>
+            <source>About STORM 3DS</source>
             <translation>О STORM 3DS</translation>
         </message>
         <message>
@@ -35,8 +35,8 @@
             <translation>Проверить обновления...</translation>
         </message>
         <message>
-            <source>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS is a free and open source Nintendo 3DS emulator (Citra / Azahar core, GPLv2/GPLv3).&lt;/p&gt;&lt;p&gt;This software should not be used to play games you have not legally obtained.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-            <translation>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS - бесплатный эмулятор Nintendo 3DS с открытым исходным кодом (ядро Citra / Azahar, GPLv2/GPLv3).&lt;/p&gt;&lt;p&gt;Эта программа не предназначена для запуска нелегально полученных игр.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+            <source>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS is a free and open source emulator powered by unified STORM CORE (GPLv2/GPLv3).&lt;/p&gt;&lt;p&gt;This software should not be used to play games you have not legally obtained.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+            <translation>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS - бесплатный эмулятор с открытым исходным кодом на едином ядре STORM CORE (GPLv2/GPLv3).&lt;/p&gt;&lt;p&gt;Эта программа не предназначена для запуска нелегально полученных игр.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
         <message>
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href="https://stormgamesworld.ru/programs?repo=STORM_3DS"&gt;&lt;span style=" text-decoration: underline; color:#00c8ff;"&gt;STORM GAMES WORLD&lt;/span&gt;&lt;/a&gt; | &lt;a href="https://github.com/ReiKatari/STORM_3DS"&gt;&lt;span style=" text-decoration: underline; color:#00c8ff;"&gt;GitHub&lt;/span&gt;&lt;/a&gt; | &lt;a href="https://github.com/ReiKatari/STORM_3DS/releases"&gt;&lt;span style=" text-decoration: underline; color:#00c8ff;"&gt;Releases&lt;/span&gt;&lt;/a&gt; | &lt;a href="https://github.com/ReiKatari/STORM_3DS/blob/main/LICENSE"&gt;&lt;span style=" text-decoration: underline; color:#00c8ff;"&gt;License&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -770,7 +770,7 @@ Would you like to ignore the error and continue?</source>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_debug.ui" line="130" />
-            <source>&lt;html&gt;&lt;body&gt;Immediately commits the debug log to file. Use this if Azahar crashes and the log output is being cut.&lt;br&gt;Enabling this feature will decrease performance, only use it for debugging purposes.&lt;/body&gt;&lt;/html&gt;</source>
+            <source>&lt;html&gt;&lt;body&gt;Immediately commits the debug log to file. Use this if STORM 3DS crashes and the log output is being cut.&lt;br&gt;Enabling this feature will decrease performance, only use it for debugging purposes.&lt;/body&gt;&lt;/html&gt;</source>
             <translation>&lt;html&gt;&lt;body&gt;Немедленно записывает лог отладки в файл. Используйте, если STORM 3DS вылетает, и вывод лога обрезается.&lt;br&gt;Включение этой опции снизит производительность, используйте только для отладки.&lt;/body&gt;&lt;/html&gt;</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_debug.ui" line="140" />
@@ -923,12 +923,12 @@ Would you like to ignore the error and continue?</source>
             <translation>Пожалуйста, перезапустите STORM 3DS, чтобы выбранная настройка вступила в силу.</translation>
         </message>
         <message>
-            <source>Enable STORM Compiler (ARM11 JIT)</source>
-            <translation>Включить STORM-компилятор (ARM11 JIT)</translation>
+            <source>Enable STORM COMPILER (ARM11 JIT)</source>
+            <translation>Включить STORM COMPILER (ARM11 JIT)</translation>
         </message>
         <message>
-            <source>STORM Compiler Profile</source>
-            <translation>Профиль STORM-компилятора</translation>
+            <source>STORM COMPILER Profile</source>
+            <translation>Профиль оптимизации STORM COMPILER</translation>
         </message>
         <message>
             <source>Accurate (Safe)</source>
@@ -943,8 +943,8 @@ Would you like to ignore the error and continue?</source>
             <translation>Турбо (слабые и старые устройства)</translation>
         </message>
         <message>
-            <source>STORM Compiler (Maximum - Recommended)</source>
-            <translation>STORM-компилятор (Максимальный - рекомендуется)</translation>
+            <source>STORM COMPILER (Maximum - Recommended)</source>
+            <translation>STORM COMPILER (Максимальный - рекомендуется)</translation>
         </message>
         <message>
             <source>&lt;html&gt;&lt;body&gt;Immediately commits the debug log to file. Use this if STORM 3DS crashes and the log output is being cut.&lt;br&gt;Enabling this feature will decrease performance, only use it for debugging purposes.&lt;/body&gt;&lt;/html&gt;</source>
@@ -959,7 +959,7 @@ Would you like to ignore the error and continue?</source>
         <name>ConfigureDialog</name>
         <message>
             <location filename="../../src/citra_qt/configuration/configure.ui" line="6" />
-            <source>Azahar Configuration</source>
+            <source>STORM 3DS Configuration</source>
             <translation>Настройки STORM 3DS</translation></message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_dialog.cpp" line="50" />
@@ -4554,7 +4554,7 @@ It is recommended to instead run Azahar using the `open` command, e.g.:
         </message>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="1420" />
-            <source>Azahar is running an application</source>
+            <source>STORM 3DS is running an application</source>
             <extracomment>TRANSLATORS: This string is shown to the user to explain why Citra needs to prevent the computer from sleeping</extracomment>
             <translation type="unfinished" />
         </message>
@@ -6729,7 +6729,7 @@ Debug Message: </source>
         </message>
         <message>
             <location filename="../../src/citra_qt/main.ui" line="81" />
-            <source>Open Azahar Folder</source>
+            <source>Open STORM 3DS Folder</source>
             <translation>Открыть папку STORM 3DS</translation>
         </message>
         <message>
@@ -6844,7 +6844,7 @@ Debug Message: </source>
         </message>
         <message>
             <location filename="../../src/citra_qt/main.ui" line="356" />
-            <source>About Azahar</source>
+            <source>About STORM 3DS</source>
             <translation>О STORM 3DS</translation>
         </message>
         <message>
@@ -7019,7 +7019,7 @@ Debug Message: </source>
         </message>
         <message>
             <location filename="../../src/citra_qt/main.ui" line="598" />
-            <source>Opens the Azahar Log folder</source>
+            <source>Opens the STORM 3DS Log folder</source>
             <translation>Открыть папку логов STORM 3DS</translation></message>
         <message>
             <location filename="../../src/citra_qt/main.ui" line="606" />

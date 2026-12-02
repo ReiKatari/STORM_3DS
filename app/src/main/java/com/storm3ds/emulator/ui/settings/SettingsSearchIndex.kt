@@ -32,6 +32,7 @@ import com.storm3ds.emulator.ui.settings.fragments.GeneralPreferencesFragment
 import com.storm3ds.emulator.ui.settings.fragments.InputPreferencesFragment
 import com.storm3ds.emulator.ui.settings.fragments.MainPreferencesFragment
 import com.storm3ds.emulator.ui.settings.fragments.RetroAchievementsPreferencesFragment
+import com.storm3ds.emulator.ui.settings.fragments.RewindPreferencesFragment
 import com.storm3ds.emulator.ui.settings.fragments.RomsPreferencesFragment
 import com.storm3ds.emulator.ui.settings.fragments.SaveFilesPreferencesFragment
 import com.storm3ds.emulator.ui.settings.fragments.SystemPreferencesFragment
@@ -56,15 +57,24 @@ class SettingsSearchIndex(private val context: Context) {
 
     private companion object {
         val ALWAYS_HIDDEN_KEYS = setOf(
-            "video_hd_textures_enabled",
             "video_ai_upscale_scale",
             "video_60fps_patch",
             "enable_jit",
+            "audio_dsp_preset",
+            "audio_dsp_test",
+            "audio_soft_limiter_enabled",
+            "audio_bass_boost_enabled",
+            "audio_bass_boost_strength",
+            "audio_spatial_audio_enabled",
+            "audio_reverb_enabled",
         )
     }
 
     private fun buildExcludedKeys(): Set<String> {
         val excluded = HashSet<String>(ALWAYS_HIDDEN_KEYS)
+        if (!com.storm3ds.emulator.BuildConfig.DEBUG) {
+            excluded.add("ra_offline_backend")
+        }
         if (!context.isSustainedPerformanceModeAvailable()) {
             excluded.add("enable_sustained_performance")
         }
@@ -96,6 +106,7 @@ class SettingsSearchIndex(private val context: Context) {
         ScreenDescriptor(R.xml.pref_audio, AudioPreferencesFragment::class.java.name, R.string.category_audio, R.drawable.ic_audio),
         ScreenDescriptor(R.xml.pref_input, InputPreferencesFragment::class.java.name, R.string.input, R.drawable.ic_input),
         ScreenDescriptor(R.xml.pref_retroachievements, RetroAchievementsPreferencesFragment::class.java.name, R.string.retroachievements, R.drawable.ic_trophy),
+        ScreenDescriptor(R.xml.pref_rewind, RewindPreferencesFragment::class.java.name, R.string.rewind, R.drawable.ic_clock),
         ScreenDescriptor(R.xml.pref_internal_firmware_settings, com.storm3ds.emulator.ui.settings.fragments.FirmwarePreferencesFragment::class.java.name, R.string.pref_3ds_system_profile_title, R.drawable.ic_firmware),
         ScreenDescriptor(R.xml.pref_cheats, CheatsPreferencesFragment::class.java.name, R.string.cheats, R.drawable.ic_cheat),
         ScreenDescriptor(R.xml.pref_translator, TranslatorPreferencesFragment::class.java.name, R.string.category_translator, R.drawable.ic_translate),

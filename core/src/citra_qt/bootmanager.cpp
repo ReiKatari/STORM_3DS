@@ -8,6 +8,9 @@
 #include <cmath>
 #include <cstring>
 #include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <QApplication>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -355,7 +358,6 @@ public:
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
         system.GPU().Renderer().TryPresent(100, is_secondary);
         context->SwapBuffers();
-        glFinish();
         return true;
     }
 
@@ -1010,8 +1012,6 @@ struct VbCstHeader {
 };
 #pragma pack(pop)
 static_assert(sizeof(VbCstHeader) == 256, "VbCstHeader must be 256 bytes");
-
-constexpr std::size_t kVbAudioRingCapacityFrames = 4096;
 } // namespace
 
 VirtualBoyRenderWidget::VirtualBoyRenderWidget(QWidget* parent) : QWidget(parent) {
@@ -1069,8 +1069,7 @@ void VirtualBoyRenderWidget::paintEvent(QPaintEvent*) {
 }
 
 VirtualBoyEmuThread::VirtualBoyEmuThread(QWidget*)
-    : QThread(), core(std::make_unique<StormVB::VirtualBoyCore>()),
-      audio_ring(kVbAudioRingCapacityFrames * 2, 0) {}
+    : QThread(), core(std::make_unique<StormVB::VirtualBoyCore>()) {}
 
 VirtualBoyEmuThread::~VirtualBoyEmuThread() {
     RequestStop();
@@ -1096,20 +1095,20 @@ bool VirtualBoyEmuThread::LoadRom(const QString& path) {
             sample_rate = 32728;
         }
         audio_sink->SetCallback([this](s16* out, std::size_t num_frames) {
-            std::scoped_lock lock{audio_mutex};
-            const float vol = Settings::Volume();
+            const float vol = running.load() ? Settings::Volume() : 0.0f;
+            const std::size_t popped_frames = audio_ring.Pop(out, num_frames);
+            const std::size_t popped_samples = popped_frames * 2;
             const std::size_t total_samples = num_frames * 2;
-            const std::size_t cap = audio_ring.size();
-            for (std::size_t i = 0; i < total_samples; ++i) {
-                if (audio_available > 0) {
-                    const s32 scaled =
-                        static_cast<s32>(std::lround(static_cast<float>(audio_ring[audio_read_pos]) * vol));
-                    out[i] = static_cast<s16>(std::clamp(scaled, -32768, 32767));
-                    audio_read_pos = (audio_read_pos + 1) % cap;
-                    --audio_available;
-                } else {
-                    out[i] = 0;
+            if (vol != 1.0f) {
+                for (std::size_t i = 0; i < popped_samples; ++i) {
+                    const float scaled =
+                        std::clamp(static_cast<float>(out[i]) * vol, -32768.0f, 32767.0f);
+                    out[i] = static_cast<s16>(scaled);
                 }
+            }
+            if (popped_samples < total_samples) {
+                std::memset(out + popped_samples, 0,
+                            (total_samples - popped_samples) * sizeof(s16));
             }
         });
     }
@@ -1262,7 +1261,10 @@ void VirtualBoyEmuThread::run() {
                               0);
     std::vector<s16> pcm_samples;
     StormVB::StereoFrameRgba rgba_frame;
+    std::array<QImage, 2> staging_frames;
+    int staging_idx = 0;
 
+    auto next_frame_time = std::chrono::steady_clock::now();
     auto last_perf_tp = std::chrono::steady_clock::now();
     u32 perf_frames = 0;
     u32 sram_autosave_counter = 0;
@@ -1273,6 +1275,7 @@ void VirtualBoyEmuThread::run() {
             running_cv.wait(lock, [this] {
                 return running.load() || exec_step.load() || stop_run.load();
             });
+            next_frame_time = std::chrono::steady_clock::now();
             last_perf_tp = std::chrono::steady_clock::now();
             perf_frames = 0;
             continue;
@@ -1288,8 +1291,6 @@ void VirtualBoyEmuThread::run() {
             const bool ok = ReadSaveStateSlot(static_cast<u32>(load_slot));
             emit SaveStateCompleted(ok, static_cast<u32>(load_slot), false);
         }
-
-        const auto frame_start = std::chrono::steady_clock::now();
 
         u16 vb_buttons = 0;
         const auto btn_pressed = [&buttons](Settings::NativeButton::Values b) -> bool {
@@ -1348,17 +1349,8 @@ void VirtualBoyEmuThread::run() {
         core->RunFrame(vb_buttons, left_lum, right_lum, pcm_samples, false);
 
         if (!pcm_samples.empty() && audio_sink) {
-            std::scoped_lock lock{audio_mutex};
-            const std::size_t cap = audio_ring.size();
-            for (const s16 sample : pcm_samples) {
-                if (audio_available == cap) {
-                    audio_read_pos = (audio_read_pos + 1) % cap;
-                    --audio_available;
-                }
-                audio_ring[audio_write_pos] = sample;
-                audio_write_pos = (audio_write_pos + 1) % cap;
-                ++audio_available;
-            }
+            const std::size_t stereo_frames = pcm_samples.size() / 2;
+            audio_ring.Push(pcm_samples.data(), stereo_frames);
         }
 
         StormVB::StereoRenderParams params{};
@@ -1381,9 +1373,26 @@ void VirtualBoyEmuThread::run() {
         const std::vector<u8>& primary_lum = mono_right_eye ? right_lum : left_lum;
         StormVB::StereoPresenter::Render(primary_lum, right_lum, params, rgba_frame);
         if (rgba_frame.width > 0 && rgba_frame.height > 0 && !rgba_frame.pixels.empty()) {
-            QImage frame_img(rgba_frame.pixels.data(), rgba_frame.width, rgba_frame.height,
-                             rgba_frame.width * 4, QImage::Format_RGBA8888);
-            emit FrameReady(frame_img.copy());
+            staging_idx ^= 1;
+            QImage& target = staging_frames[static_cast<std::size_t>(staging_idx)];
+            if (target.isNull() || target.width() != rgba_frame.width ||
+                target.height() != rgba_frame.height || target.format() != QImage::Format_RGBA8888) {
+                target = QImage(rgba_frame.width, rgba_frame.height, QImage::Format_RGBA8888);
+            }
+            const int row_bytes = rgba_frame.width * 4;
+            if (target.bytesPerLine() == row_bytes) {
+                std::memcpy(target.bits(), rgba_frame.pixels.data(),
+                            static_cast<std::size_t>(row_bytes) *
+                                static_cast<std::size_t>(rgba_frame.height));
+            } else {
+                uchar* dst = target.bits();
+                for (int y = 0; y < rgba_frame.height; ++y) {
+                    std::memcpy(dst + y * target.bytesPerLine(),
+                                rgba_frame.pixels.data() + y * row_bytes,
+                                static_cast<std::size_t>(row_bytes));
+                }
+            }
+            emit FrameReady(target);
             if (!first_frame_emitted) {
                 first_frame_emitted = true;
                 emit FirstFrameDisplayed();
@@ -1404,9 +1413,43 @@ void VirtualBoyEmuThread::run() {
             const double target_us = 1000000.0 / (StormVB::kVbFps * (frame_limit / 100.0));
             const auto target_duration =
                 std::chrono::microseconds(static_cast<s64>(std::llround(target_us)));
-            const auto elapsed = std::chrono::steady_clock::now() - frame_start;
-            if (elapsed < target_duration) {
-                std::this_thread::sleep_for(target_duration - elapsed);
+            next_frame_time += target_duration;
+            const auto now_tp = std::chrono::steady_clock::now();
+            if (now_tp < next_frame_time) {
+                const auto wait_dur = next_frame_time - now_tp;
+#ifdef _WIN32
+                struct VbHighResTimerHolder {
+                    HANDLE handle = nullptr;
+                    VbHighResTimerHolder() {
+                        handle = CreateWaitableTimerExW(nullptr, nullptr,
+                                                        CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                                        TIMER_ALL_ACCESS);
+                    }
+                    ~VbHighResTimerHolder() {
+                        if (handle) {
+                            CloseHandle(handle);
+                        }
+                    }
+                };
+                thread_local VbHighResTimerHolder vb_timer;
+                const auto ns =
+                    std::chrono::duration_cast<std::chrono::nanoseconds>(wait_dur).count();
+                if (vb_timer.handle && ns >= 100) {
+                    LARGE_INTEGER due_time;
+                    due_time.QuadPart = -(ns / 100);
+                    if (SetWaitableTimer(vb_timer.handle, &due_time, 0, nullptr, nullptr, FALSE)) {
+                        WaitForSingleObject(vb_timer.handle, INFINITE);
+                    } else {
+                        std::this_thread::sleep_until(next_frame_time);
+                    }
+                } else {
+                    std::this_thread::sleep_until(next_frame_time);
+                }
+#else
+                std::this_thread::sleep_until(next_frame_time);
+#endif
+            } else if ((now_tp - next_frame_time) > (target_duration * 3)) {
+                next_frame_time = now_tp;
             }
         }
 

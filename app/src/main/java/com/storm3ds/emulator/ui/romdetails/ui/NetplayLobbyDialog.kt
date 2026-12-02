@@ -158,7 +158,7 @@ internal fun parseDiscoveredLanRooms(
                 val serverLabel = if (sourceTag.isNotEmpty() && !hasPassword) {
                     "$sourceTag ($endpoint)"
                 } else {
-                    "Azahar NetPlay ($endpoint)"
+                    "STORM NETPLAY ($endpoint)"
                 }
                 if (hostIp.isEmpty()) return@mapNotNull null
                 NetplayRoom(
@@ -194,7 +194,7 @@ internal fun parseDiscoveredLanRooms(
                 val currentPlayers = counts.getOrNull(0)?.trim()?.toIntOrNull() ?: 1
                 val maxPlayers = counts.getOrNull(1)?.trim()?.toIntOrNull() ?: 4
                 if (hostIp.isEmpty()) return@mapNotNull null
-                NetplayRoom(endpoint, roomName, fallbackTitle, "Azahar NetPlay ($endpoint)", currentPlayers, maxPlayers, 4, endpoint)
+                NetplayRoom(endpoint, roomName, fallbackTitle, "STORM NETPLAY ($endpoint)", currentPlayers, maxPlayers, 4, endpoint)
             }
             else -> null
         }
@@ -203,7 +203,7 @@ internal fun parseDiscoveredLanRooms(
 
 @Composable
 fun NetplayLobbyDialog(
-    rom: Rom,
+    rom: Rom? = null,
     onDismiss: () -> Unit,
     onJoinRoom: (NetplayRoom) -> Unit,
 ) {
@@ -253,7 +253,10 @@ fun NetplayLobbyDialog(
             }
         }
         coroutineScope.launch(Dispatchers.IO) {
-            runCatching { MelonEmulator.startLanDiscovery() }
+            runCatching {
+                com.storm3ds.emulator.NativeCoreLoader.load()
+                MelonEmulator.startLanDiscovery()
+            }
         }
         onDispose {
             NetPlayManager.setOnMessageReceivedListener(null)
@@ -267,7 +270,9 @@ fun NetplayLobbyDialog(
         }
     }
 
-    val romTitle = remember(rom) { romDisplayName(rom) }
+    val romTitle = remember(rom) {
+        if (rom != null) romDisplayName(rom) else context.getString(R.string.app_name)
+    }
     val wfcServers = remember {
         listOf(
             WfcServerOption(
@@ -697,7 +702,7 @@ fun NetplayLobbyDialog(
                                     label = stringResource(R.string.netplay_3ds_room_name_label),
                                     value = hostRoomName,
                                     onValueChange = { hostRoomName = it.take(20) },
-                                    hint = "STORM 3DS Room",
+                                    hint = "STORM 3DS ROOM",
                                     accent = Color(0xFFA855F7),
                                 )
                                 NetplayLabeledField(
@@ -1142,7 +1147,7 @@ fun NetplayLobbyDialog(
                                     NetplayInputBox(
                                         value = customLobbyUrl,
                                         onValueChange = { customLobbyUrl = it.trim() },
-                                        hint = "https://api.citra-emu.org",
+                                        hint = "https://api.pretendo.cc",
                                         accent = Color(0xFF10B981),
                                         modifier = Modifier.weight(1f),
                                     )

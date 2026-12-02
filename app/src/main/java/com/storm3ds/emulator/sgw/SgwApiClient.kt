@@ -33,7 +33,7 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.14.1 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.17.0 (Android)"
     private const val CACHE_TTL_MS = 10 * 60_000L
 
     private val REGION_TOKEN_REGEX = Regex("""\[([A-Za-z]{2,4}(?:[,/][A-Za-z]{2,4})*)]""")
@@ -1190,14 +1190,48 @@ object SgwApiClient {
         return urls.toList()
     }
 
+    internal fun normalizeRegionCode(raw: String): String? {
+        val cleaned = raw.trim().uppercase(Locale.ROOT)
+        if (cleaned.isEmpty() || cleaned == "NULL" || cleaned == "-") return null
+        return when (cleaned) {
+            "US", "USA", "U", "США", "UNITED STATES", "AMERICA", "NTSC-U" -> "USA"
+            "EU", "EUR", "EUROPE", "E", "ЕВРОПА", "PAL", "UK", "GBR", "GREAT BRITAIN" -> "EUR"
+            "JP", "JPN", "JAPAN", "J", "ЯПОНИЯ", "NTSC-J" -> "JPN"
+            "RU", "RUS", "RUSSIA", "РОССИЯ", "РФ" -> "RUS"
+            "KR", "KOR", "KOREA", "КОРЕЯ", "SOUTH KOREA" -> "KOR"
+            "CN", "CHN", "CHINA", "КИТАЙ" -> "CHN"
+            "AU", "AUS", "AUSTRALIA", "АВСТРАЛИЯ" -> "AUS"
+            "TW", "TWN", "TAIWAN", "ТАЙВАНЬ" -> "TWN"
+            "FR", "FRA", "FRANCE", "ФРАНЦИЯ" -> "FRA"
+            "DE", "GER", "DEU", "GERMANY", "ГЕРМАНИЯ" -> "GER"
+            "ES", "ESP", "SPA", "SPAIN", "ИСПАНИЯ" -> "SPA"
+            "IT", "ITA", "ITALY", "ИТАЛИЯ" -> "ITA"
+            "WW", "WLD", "WORLD", "WORLDWIDE", "REGION FREE", "REGION-FREE", "W", "МИР", "ВЕСЬ МИР" -> "WW"
+            else -> when {
+                "США" in cleaned || "UNITED STATES" in cleaned -> "USA"
+                "ЕВРОП" in cleaned || "EUROPE" in cleaned -> "EUR"
+                "ЯПОН" in cleaned || "JAPAN" in cleaned -> "JPN"
+                "РОССИ" in cleaned || "RUSSIA" in cleaned -> "RUS"
+                "КОРЕ" in cleaned || "KOREA" in cleaned -> "KOR"
+                "КИТА" in cleaned || "CHINA" in cleaned -> "CHN"
+                "АВСТРАЛ" in cleaned || "AUSTRALIA" in cleaned -> "AUS"
+                "ТАЙВАН" in cleaned || "TAIWAN" in cleaned -> "TWN"
+                "WORLD" in cleaned || "REGION" in cleaned -> "WW"
+                else -> cleaned.takeIf { it.length in 2..4 && it.all { ch -> ch in 'A'..'Z' } }
+            }
+        }
+    }
+
     private fun parseRegions(obj: JSONObject, finalTitle: String): List<String> {
         val list = obj.optStringList("regions")
+            .flatMap { it.split(Regex("""[,/|]+""")) }
+            .mapNotNull(::normalizeRegionCode)
+            .distinct()
         if (list.isNotEmpty()) return list
         val regionLabel = obj.optCleanString("regionLabel")
         if (regionLabel.isNotBlank()) {
             val split = regionLabel.split(Regex("""[,/|]+"""))
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
+                .mapNotNull(::normalizeRegionCode)
                 .distinct()
             if (split.isNotEmpty()) return split
         }
@@ -1212,7 +1246,7 @@ object SgwApiClient {
             for (part in raw.split(',', '/')) {
                 val tok = part.trim().uppercase(Locale.ROOT)
                 if (tok in KNOWN_REGION_CODES) {
-                    found.add(tok)
+                    normalizeRegionCode(tok)?.let { found.add(it) }
                 }
             }
         }

@@ -7,6 +7,7 @@
 #include <array>
 #include <cstddef>
 #include <memory>
+#include <vector>
 #include "common/common_types.h"
 
 namespace soundtouch {
@@ -34,7 +35,9 @@ public:
     void Flush();
 
 private:
+    struct SampleBuffers;
     std::unique_ptr<soundtouch::SoundTouch> sound_touch;
+    std::unique_ptr<SampleBuffers> sample_buffers;
     double stretch_ratio = 1.0;
 };
 

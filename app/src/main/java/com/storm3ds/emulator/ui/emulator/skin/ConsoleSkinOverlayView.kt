@@ -872,7 +872,7 @@ private fun resolveSkinPalette(
             bezelAccent = Color(0xFFFF003C),
             innerBevelDark = Color(0xDD000000),
             innerBevelLight = Color(0x88FF003C),
-            brandTitle = "STORM Nintendo Virtual Boy",
+            brandTitle = "STORM NINTENDO VIRTUAL BOY",
             formFactor = HardwareFormFactor.VIRTUAL_BOY,
             finish = ShellFinish.CARBON,
             accentGlow = Color(0xFFFF003C),

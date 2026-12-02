@@ -1215,9 +1215,10 @@ private fun SgwGameCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    if (entry.regions.isNotEmpty()) {
+                    val normalizedRegions = entry.regions.mapNotNull { SgwApiClient.normalizeRegionCode(it) }.distinct()
+                    if (normalizedRegions.isNotEmpty()) {
                         StormColorPill(
-                            text = entry.regions.joinToString(", "),
+                            text = normalizedRegions.joinToString(", "),
                             bg = pills.blueBg,
                             textColor = pills.blueText,
                             fontSize = 9.5.sp,
@@ -1240,7 +1241,7 @@ private fun SgwGameCard(
                     }
                     val typePart = rawType.takeIf { it.isNotBlank() }?.let { formatTranslationType(it) }
                     val progPart = progressPct?.let { "$it%" }
-                    val typeProgText = listOfNotNull(typePart, progPart).joinToString(" · ")
+                    val typeProgText = listOfNotNull(typePart, progPart).joinToString(" ")
                     if (typeProgText.isNotBlank()) {
                         StormColorPill(
                             text = typeProgText,
@@ -1514,9 +1515,10 @@ private fun SgwSelectedDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (entry.regions.isNotEmpty()) {
+                    val normalizedRegions = entry.regions.mapNotNull { SgwApiClient.normalizeRegionCode(it) }.distinct()
+                    if (normalizedRegions.isNotEmpty()) {
                         StormColorPill(
-                            text = entry.regions.joinToString(", "),
+                            text = normalizedRegions.joinToString(", "),
                             bg = pills.blueBg,
                             textColor = pills.blueText,
                             fontSize = 10.sp,
@@ -2075,13 +2077,13 @@ private fun SgwStoreItem.matchesRegionFilter(regionFilter: SgwRegionFilter): Boo
     val tag = regionFilter.tag ?: return true
     if (regions.isEmpty()) return tag == "WW"
     return regions.any { reg ->
-        val up = reg.trim().uppercase(Locale.ROOT)
+        val canonical = SgwApiClient.normalizeRegionCode(reg) ?: reg.trim().uppercase(Locale.ROOT)
         when (tag) {
-            "US" -> up.contains("US") || up == "NTSC-U"
-            "EU" -> up.contains("EU") || up == "PAL"
-            "JP" -> up.contains("JP") || up == "NTSC-J"
-            "WW" -> up.contains("WW") || up.contains("WORLD") || up.contains("REGION") || up.contains("FREE") || up.contains("RU")
-            else -> up.contains(tag)
+            "US" -> canonical == "USA"
+            "EU" -> canonical == "EUR"
+            "JP" -> canonical == "JPN"
+            "WW" -> canonical == "WW"
+            else -> canonical == tag
         }
     }
 }

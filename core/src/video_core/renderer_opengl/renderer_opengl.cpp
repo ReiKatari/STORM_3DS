@@ -246,9 +246,8 @@ void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout,
             frame->render_fence = nullptr;
         }
 
-        // wait for the presentation to be done
+        // present_fence was already CPU-waited above via glClientWaitSync
         if (frame->present_fence) {
-            glWaitSync(frame->present_fence, 0, GL_TIMEOUT_IGNORED);
             glDeleteSync(frame->present_fence);
             frame->present_fence = nullptr;
         }

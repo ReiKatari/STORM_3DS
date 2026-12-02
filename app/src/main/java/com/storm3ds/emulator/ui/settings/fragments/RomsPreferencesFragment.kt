@@ -55,7 +55,17 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.pref_roms, rootKey)
         val cacheSizePreference = findPreference<SeekBarPreference>("rom_cache_max_size")!!
-        clearRomCachePreference = findPreference<Preference>("rom_cache_clear") ?: findPreference("clear_rom_cache")!!
+        clearRomCachePreference = findPreference("rom_cache_clear")!!
+
+        findPreference<androidx.preference.ListPreference>("rom_card_style")?.let { cardStylePref ->
+            helper.bindPreferenceSummaryToValue(cardStylePref)
+            cardStylePref.addOnPreferenceChangeListener { _, newValue ->
+                val newStyle = newValue as String
+                com.storm3ds.emulator.ui.theme.AppThemeManager.cardStyleState.value = newStyle
+                cardStylePref.sharedPreferences?.edit()?.putString("rom_card_style", newStyle)?.apply()
+                true
+            }
+        }
 
         romSearchDirsPref = findPreference<StoragePickerPreference>("rom_search_dirs")
         romSearchDirsPref?.let { dirsPref ->
@@ -242,7 +252,6 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                     val cacheSizeRepresentation = SizeUtils.getBestSizeStringRepresentation(requireContext(), it)
                     val summaryStr = getString(R.string.cache_size, cacheSizeRepresentation)
                     clearRomCachePreference.summary = summaryStr
-                    findPreference<Preference>("clear_rom_cache")?.summary = summaryStr
                 }
             }
         }

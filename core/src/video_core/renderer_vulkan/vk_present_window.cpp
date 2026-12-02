@@ -314,11 +314,18 @@ Frame* PresentWindow::GetRenderFrame() {
     };
 
     // Wait for the presentation to be finished so all frame resources are free
+    u32 timeout_count = 0;
     while (wait() != vk::Result::eSuccess) {
         if (shutting_down.load()) {
             break;
         }
-        if (result == vk::Result::eTimeout || result == vk::Result::eErrorInitializationFailed) {
+        if (result == vk::Result::eTimeout) {
+            if (++timeout_count >= 40) {
+                break;
+            }
+            continue;
+        }
+        if (result == vk::Result::eErrorInitializationFailed) {
             continue;
         }
         break;
@@ -334,6 +341,7 @@ void PresentWindow::Present(Frame* frame) {
     if (!use_present_thread) {
         scheduler.WaitWorker();
         CopyToSwapchain(frame);
+        std::unique_lock lock{free_mutex};
         free_queue.push(frame);
         return;
     }
@@ -463,16 +471,18 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
         fg_cooldown_frames = 0;
     };
 
-#ifndef ANDROID
     const bool use_vsync = Settings::values.use_vsync.GetValue();
+    const bool vsync_changed = vsync_enabled != use_vsync;
+#ifndef ANDROID
     const bool size_changed =
         swapchain.GetWidth() != frame->width || swapchain.GetHeight() != frame->height;
-    const bool vsync_changed = vsync_enabled != use_vsync;
+#else
+    const bool size_changed = false;
+#endif
     if (vsync_changed || size_changed) [[unlikely]] {
         vsync_enabled = use_vsync;
         recreate_swapchain();
     }
-#endif
 
     while (!swapchain.AcquireNextImage()) {
         recreate_swapchain();

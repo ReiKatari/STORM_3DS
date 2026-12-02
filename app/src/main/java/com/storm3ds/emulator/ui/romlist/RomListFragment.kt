@@ -10,12 +10,14 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
@@ -137,6 +139,23 @@ class RomListFragment : Fragment() {
                     val sgwUpdatesByUri by romListViewModel.sgwUpdatesByUri.collectAsState()
                     val searchQuery by romListViewModel.searchQuery.collectAsState()
                     var contextRomUri by remember { mutableStateOf<String?>(null) }
+                    var netplayLobbyOpen by remember { mutableStateOf(false) }
+                    val fragmentContext = LocalContext.current
+                    val sharedPrefs = remember(fragmentContext) {
+                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(fragmentContext)
+                    }
+                    var showTopBarMultiplayerButton by remember {
+                        mutableStateOf(sharedPrefs.getBoolean("show_topbar_multiplayer_button", true))
+                    }
+                    DisposableEffect(sharedPrefs) {
+                        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
+                            if (key == null || key == "show_topbar_multiplayer_button") {
+                                showTopBarMultiplayerButton = sp.getBoolean("show_topbar_multiplayer_button", true)
+                            }
+                        }
+                        sharedPrefs.registerOnSharedPreferenceChangeListener(listener)
+                        onDispose { sharedPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+                    }
 
                     val currentContextRom: Rom? = remember(contextRomUri, state.entries, state.continuePlaying) {
                         val target = contextRomUri ?: return@remember null
@@ -212,6 +231,8 @@ class RomListFragment : Fragment() {
                         onOpenSettings = { (activity as? RomListActivity)?.openSettings() },
                         onOpenPlayerStats = { (activity as? RomListActivity)?.openPlayerStats() },
                         onReportProblem = { (activity as? RomListActivity)?.reportProblem(topContinueRom) },
+                        showTopBarMultiplayerButton = showTopBarMultiplayerButton,
+                        onOpenMultiplayer = { netplayLobbyOpen = true },
                         onRomVisible = { rom -> romListViewModel.requestBoxArt(rom) },
                         onFocusedRomChanged = { rom ->
                             (activity as? RomListActivity)?.onLibraryRomHighlighted(rom)
@@ -220,6 +241,19 @@ class RomListFragment : Fragment() {
                             (activity as? RomListActivity)?.setRomBrowserDpadDownGate(gate)
                         },
                     )
+
+                    if (netplayLobbyOpen) {
+                        com.storm3ds.emulator.ui.romdetails.ui.NetplayLobbyDialog(
+                            rom = topContinueRom,
+                            onDismiss = { netplayLobbyOpen = false },
+                            onJoinRoom = {
+                                netplayLobbyOpen = false
+                                if (topContinueRom != null) {
+                                    checkAndLaunch(topContinueRom)
+                                }
+                            },
+                        )
+                    }
 
                     RomContextMenu(
                         rom = currentContextRom,

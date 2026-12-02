@@ -86,10 +86,10 @@ object DevicePerformanceProfiler {
             else -> Build.HARDWARE.ifBlank { "Standard GPU" }
         }
 
-        val recommendedRenderer = when {
-            !isVulkanSupported -> VideoRenderer.OPENGL
-            tier == DeviceTier.LEGACY_LOW -> if (glesVersion >= 0x30002) VideoRenderer.OPENGL else VideoRenderer.VULKAN
-            else -> VideoRenderer.VULKAN
+        val recommendedRenderer = if (isVulkanSupported) {
+            VideoRenderer.VULKAN
+        } else {
+            VideoRenderer.OPENGL
         }
 
         val recommendedRes = when (tier) {

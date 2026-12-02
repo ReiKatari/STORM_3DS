@@ -138,27 +138,42 @@ fun StormCoverPlatformPill(
     isAccentSecondary: Boolean,
     modifier: Modifier = Modifier,
     isVirtualBoy: Boolean = false,
+    compact: Boolean = false,
 ) {
     val bgColor = when {
         isVirtualBoy || text.contains("Virtual Boy", ignoreCase = true) || text == "VB" -> Color(0xD9DC2626)
         isAccentSecondary -> Color(0xD97C3AED)
         else -> Color(0xD90284C7)
     }
+    val shape = RoundedCornerShape(if (compact) 4.dp else 5.dp)
+    val fontSize = if (compact) {
+        when {
+            text.length <= 12 -> 6.2.sp
+            else -> 5.5.sp
+        }
+    } else {
+        8.5.sp
+    }
+    val allowTwoLines = compact && text.length > 13
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(5.dp))
+            .clip(shape)
             .background(bgColor)
-            .padding(horizontal = 5.dp, vertical = 1.dp),
+            .padding(
+                horizontal = if (compact) 3.dp else 5.dp,
+                vertical = 1.dp,
+            ),
     ) {
         Text(
             text = text,
             color = Color.White,
             fontFamily = Manrope,
-            fontSize = 8.5.sp,
-            lineHeight = 10.sp,
+            fontSize = fontSize,
+            lineHeight = if (compact) (fontSize.value + 1.2f).sp else 10.sp,
+            letterSpacing = if (compact) (-0.15).sp else 0.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            softWrap = false,
+            maxLines = if (allowTwoLines) 2 else 1,
+            softWrap = allowTwoLines,
             overflow = TextOverflow.Ellipsis,
         )
     }

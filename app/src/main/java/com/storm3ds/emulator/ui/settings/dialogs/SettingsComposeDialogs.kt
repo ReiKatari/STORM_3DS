@@ -221,6 +221,7 @@ fun SettingsChoiceDialogContent(
     icon: ImageVector = Icons.Filled.Tune,
     options: List<CharSequence>,
     values: List<CharSequence>,
+    descriptions: List<CharSequence>? = null,
     selectedValue: String?,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -244,6 +245,7 @@ fun SettingsChoiceDialogContent(
                 // Skip entries without a matching value so a label is never saved as the value
                 val optVal = values.getOrNull(index)?.toString() ?: return@forEachIndexed
                 val isSelected = optVal == selectedValue
+                val desc = descriptions?.getOrNull(index)?.toString()?.takeIf { it.isNotBlank() }
                 val shape = RoundedCornerShape(12.dp)
 
                 Row(
@@ -264,18 +266,30 @@ fun SettingsChoiceDialogContent(
                         }
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 ) {
-                    Text(
-                        text = option.toString(),
-                        color = colors.text,
-                        fontFamily = SpaceGrotesk,
-                        fontSize = 14.sp,
-                        lineHeight = 19.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        softWrap = true,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = option.toString(),
+                            color = colors.text,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 14.sp,
+                            lineHeight = 19.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            softWrap = true,
+                        )
+                        if (desc != null) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = desc,
+                                color = colors.text3,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                softWrap = true,
+                            )
+                        }
+                    }
 
                     if (isSelected) {
+                        Spacer(Modifier.width(8.dp))
                         Icon(
                             imageVector = Icons.Filled.Check,
                             contentDescription = null,

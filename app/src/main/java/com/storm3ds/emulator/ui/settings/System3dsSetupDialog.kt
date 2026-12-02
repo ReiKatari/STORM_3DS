@@ -29,11 +29,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
-import androidx.compose.material.Slider
-import androidx.compose.material.SliderDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Error
@@ -55,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -69,7 +65,6 @@ import com.storm3ds.emulator.nativebridge.NativeBridgeHost
 import com.storm3ds.emulator.nativebridge.NativeLibrary
 import com.storm3ds.emulator.nativebridge.features.settings.SettingKeys
 import com.storm3ds.emulator.ui.common.WatermelonSwitch
-import com.storm3ds.emulator.ui.settings.dialogs.SettingsChoiceDialogContent
 import com.storm3ds.emulator.ui.settings.dialogs.SettingsDialogScaffold
 import com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog
 import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
@@ -458,53 +453,10 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
         nativeResult.second?.let { sysTitlesStatus = it }
     }
 
-    var fmvHack by remember { mutableStateOf(prefs.getBoolean("3ds_fmv_hack", false)) }
-    var skipSlowDraw by remember { mutableStateOf(prefs.getBoolean("3ds_skip_slow_draw", false)) }
-    var skipTexCopy by remember { mutableStateOf(prefs.getBoolean("3ds_skip_tex_copy", false)) }
-    var accurateMul by remember { mutableStateOf(prefs.getBoolean("3ds_accurate_mul", false)) }
-    var audioStretch by remember { mutableStateOf(prefs.getBoolean("3ds_audio_stretch", false)) }
-    var spirvOpt by remember { mutableStateOf(prefs.getBoolean("3ds_spirv_opt", false)) }
-    var disableRightEye by remember { mutableStateOf(prefs.getBoolean("3ds_disable_right_eye", false)) }
-    var consoleModel by remember {
-        mutableIntStateOf((prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull()?.coerceIn(-1, 5) ?: -1)
-    }
-    var vbColorPalette by remember {
-        mutableIntStateOf((prefs.getString("vb_color_palette", "0") ?: "0").toIntOrNull()?.coerceIn(0, 6) ?: 0)
-    }
-    var vbAnaglyphPreset by remember {
-        mutableIntStateOf((prefs.getString("vb_anaglyph_preset", "0") ?: "0").toIntOrNull()?.coerceIn(0, 3) ?: 0)
-    }
-    val consoleModelOptions = stringArrayResource(R.array.console_model_options)
-    val consoleModelValues = stringArrayResource(R.array.console_model_values)
-    val vbPaletteOptions = stringArrayResource(R.array.vb_color_palette_options)
-    val vbPaletteValues = stringArrayResource(R.array.vb_color_palette_values)
-    val vbAnaglyphOptions = stringArrayResource(R.array.vb_anaglyph_preset_options)
-    val vbAnaglyphValues = stringArrayResource(R.array.vb_anaglyph_preset_values)
-    val initialVideoMode = when (prefs.getString("video_vulkan_3d_depth_mode", "off")?.lowercase()) {
-        "sbs_xr" -> 1
-        "sbs_full" -> 2
-        "anaglyph" -> 3
-        "interlaced" -> 4
-        "reverse_interlaced" -> 5
-        "cardboard_vr" -> 6
-        "gyro_parallax" -> 7
-        else -> 0
-    }
-    val stereoUiOrder = remember { listOf(0, 7, 3, 1, 2, 4, 5, 6) }
-    var render3dMode by remember {
-        mutableIntStateOf(runCatching { prefs.getInt("3ds_render_mode", initialVideoMode) }.getOrDefault(initialVideoMode).coerceIn(0, 7))
-    }
-    val initialVideoDepth = prefs.getString("video_vulkan_3d_depth_strength", "50")?.toIntOrNull()?.coerceIn(0, 100) ?: 50
-    var depth3d by remember {
-        mutableIntStateOf(runCatching { prefs.getInt("3ds_depth_factor", initialVideoDepth) }.getOrDefault(initialVideoDepth).coerceIn(0, 100))
-    }
-    var pretendoEnabled by remember { mutableStateOf(prefs.getBoolean("3ds_pretendo_enabled", false)) }
     var articIp by remember { mutableStateOf(prefs.getString("3ds_artic_ip", "192.168.1.100") ?: "192.168.1.100") }
     var articController by remember { mutableStateOf(prefs.getBoolean("3ds_artic_controller", false)) }
     var logFilter by remember { mutableStateOf(prefs.getString("3ds_log_filter", "*:Warning") ?: "*:Warning") }
     var logRegex by remember { mutableStateOf(prefs.getString("3ds_log_regex", "") ?: "") }
-
-    val modes3d = stringArrayResource(R.array.video_vulkan_3d_depth_mode_options)
 
     fun launchKeyPicker() {
         val activity = context.findComponentActivity()
@@ -594,296 +546,9 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                 }
             }
 
-            // 2. Speedhacks & SPIR-V Optimizer
-            SetupSectionHeader(stringResource(R.string.setup_3ds_speedhacks_header))
-            SetupSectionCard {
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_fmv_hack),
-                    summary = stringResource(R.string.setup_3ds_fmv_hack_summary),
-                    checked = fmvHack,
-                    onCheckedChange = { fmvHack = it },
-                )
-                SetupCardDivider()
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_skip_slow_draw),
-                    summary = stringResource(R.string.setup_3ds_skip_slow_draw_summary),
-                    checked = skipSlowDraw,
-                    onCheckedChange = { skipSlowDraw = it },
-                )
-                SetupCardDivider()
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_skip_tex_copy),
-                    summary = stringResource(R.string.setup_3ds_skip_tex_copy_summary),
-                    checked = skipTexCopy,
-                    onCheckedChange = { skipTexCopy = it },
-                )
-                SetupCardDivider()
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_accurate_mul),
-                    summary = stringResource(R.string.setup_3ds_accurate_mul_summary),
-                    checked = accurateMul,
-                    onCheckedChange = { accurateMul = it },
-                )
-                SetupCardDivider()
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_audio_stretch),
-                    summary = stringResource(R.string.setup_3ds_audio_stretch_summary),
-                    checked = audioStretch,
-                    onCheckedChange = { audioStretch = it },
-                )
-                SetupCardDivider()
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_spirv_opt),
-                    summary = stringResource(R.string.setup_3ds_spirv_opt_summary),
-                    checked = spirvOpt,
-                    onCheckedChange = { spirvOpt = it },
-                )
-            }
-
-            // 3. Stereoscopic 3D Engine
-            val currentUiIdx = stereoUiOrder.indexOf(render3dMode).let { if (it < 0) 0 else it }
-            val currentModeLabel = modes3d.getOrElse(currentUiIdx) { stringResource(R.string.video_vulkan_3d_depth_mode_off) }
-            SetupSectionHeader(stringResource(R.string.setup_3ds_3d_section_header))
-            SetupSectionCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 58.dp)
-                        .clickable {
-                            showSettingsComposeDialog(context) { dismissChoice ->
-                                SettingsChoiceDialogContent(
-                                    title = context.getString(R.string.setup_3ds_3d_mode_label),
-                                    icon = Icons.Filled.Layers,
-                                    options = modes3d.toList(),
-                                    values = stereoUiOrder.map { it.toString() },
-                                    selectedValue = render3dMode.toString(),
-                                    onSelect = { selected ->
-                                        render3dMode = selected.toIntOrNull() ?: 0
-                                    },
-                                    onDismiss = dismissChoice,
-                                )
-                            }
-                        }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Layers,
-                        contentDescription = null,
-                        tint = colors.green,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.setup_3ds_3d_mode_label),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = currentModeLabel,
-                            color = colors.green,
-                            fontFamily = WatermelonMono,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Filled.ArrowDropDown,
-                        contentDescription = null,
-                        tint = colors.text2,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                SetupCardDivider()
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.setup_3ds_3d_depth_label),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(colors.greenDim)
-                                .border(1.dp, colors.green.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
-                        ) {
-                            Text(
-                                text = "$depth3d%",
-                                color = colors.green,
-                                fontFamily = WatermelonMono,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                    Slider(
-                        value = depth3d.toFloat(),
-                        onValueChange = { depth3d = it.toInt().coerceIn(0, 100) },
-                        valueRange = 0f..100f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = colors.green,
-                            activeTrackColor = colors.green,
-                            inactiveTrackColor = colors.line,
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                SetupCardDivider()
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_disable_right_eye),
-                    summary = stringResource(R.string.setup_3ds_disable_right_eye_summary),
-                    checked = disableRightEye,
-                    onCheckedChange = { disableRightEye = it },
-                )
-                SetupCardDivider()
-                val consoleIdx = consoleModelValues.indexOf(consoleModel.toString()).let { if (it < 0) 0 else it }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp)
-                        .clickable {
-                            showSettingsComposeDialog(context) { dismissChoice ->
-                                SettingsChoiceDialogContent(
-                                    title = context.getString(R.string.pref_3ds_console_model_title),
-                                    icon = Icons.Filled.Tune,
-                                    options = consoleModelOptions.toList(),
-                                    values = consoleModelValues.toList(),
-                                    selectedValue = consoleModel.toString(),
-                                    onSelect = { selected ->
-                                        consoleModel = selected.toIntOrNull()?.coerceIn(-1, 5) ?: -1
-                                    },
-                                    onDismiss = dismissChoice,
-                                )
-                            }
-                        }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.pref_3ds_console_model_title),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = consoleModelOptions.getOrElse(consoleIdx) { "" },
-                            color = colors.text3,
-                            fontSize = 11.5.sp,
-                        )
-                    }
-                }
-                SetupCardDivider()
-                val vbPalIdx = vbPaletteValues.indexOf(vbColorPalette.toString()).let { if (it < 0) 0 else it }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp)
-                        .clickable {
-                            showSettingsComposeDialog(context) { dismissChoice ->
-                                SettingsChoiceDialogContent(
-                                    title = context.getString(R.string.vb_color_palette_title),
-                                    icon = Icons.Filled.Layers,
-                                    options = vbPaletteOptions.toList(),
-                                    values = vbPaletteValues.toList(),
-                                    selectedValue = vbColorPalette.toString(),
-                                    onSelect = { selected ->
-                                        vbColorPalette = selected.toIntOrNull()?.coerceIn(0, 6) ?: 0
-                                    },
-                                    onDismiss = dismissChoice,
-                                )
-                            }
-                        }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.vb_color_palette_title),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = vbPaletteOptions.getOrElse(vbPalIdx) { "" },
-                            color = colors.text3,
-                            fontSize = 11.5.sp,
-                        )
-                    }
-                }
-                SetupCardDivider()
-                val vbAnaglyphIdx = vbAnaglyphValues.indexOf(vbAnaglyphPreset.toString()).let { if (it < 0) 0 else it }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 54.dp)
-                        .clickable {
-                            showSettingsComposeDialog(context) { dismissChoice ->
-                                SettingsChoiceDialogContent(
-                                    title = context.getString(R.string.vb_anaglyph_preset_title),
-                                    icon = Icons.Filled.Layers,
-                                    options = vbAnaglyphOptions.toList(),
-                                    values = vbAnaglyphValues.toList(),
-                                    selectedValue = vbAnaglyphPreset.toString(),
-                                    onSelect = { selected ->
-                                        vbAnaglyphPreset = selected.toIntOrNull()?.coerceIn(0, 3) ?: 0
-                                    },
-                                    onDismiss = dismissChoice,
-                                )
-                            }
-                        }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.vb_anaglyph_preset_title),
-                            color = colors.text,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 13.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = vbAnaglyphOptions.getOrElse(vbAnaglyphIdx) { "" },
-                            color = colors.text3,
-                            fontSize = 11.5.sp,
-                        )
-                    }
-                }
-            }
-
-            // 4. Network: Pretendo / Nimbus & Artic Base
+            // 2. Network: Artic Base
             SetupSectionHeader(stringResource(R.string.setup_3ds_network_header))
             SetupSectionCard {
-                SetupToggleRow(
-                    title = stringResource(R.string.setup_3ds_pretendo_toggle),
-                    summary = stringResource(R.string.setup_3ds_pretendo_summary),
-                    checked = pretendoEnabled,
-                    onCheckedChange = { pretendoEnabled = it },
-                )
-                SetupCardDivider()
                 SetupToggleRow(
                     title = stringResource(R.string.setup_3ds_artic_controller),
                     summary = stringResource(R.string.setup_3ds_artic_controller_summary),
@@ -925,7 +590,7 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                 }
             }
 
-            // 5. Diagnostics & Regex Logs
+            // 3. Diagnostics & Regex Logs
             SetupSectionHeader(stringResource(R.string.setup_3ds_logs_header))
             SetupSectionCard {
                 Column(
@@ -971,38 +636,6 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                     .background(colors.green)
                     .clickable {
                         prefs.edit()
-                            .putBoolean("3ds_fmv_hack", fmvHack)
-                            .putBoolean("3ds_skip_slow_draw", skipSlowDraw)
-                            .putBoolean("3ds_skip_tex_copy", skipTexCopy)
-                            .putBoolean("3ds_accurate_mul", accurateMul)
-                            .putBoolean("3ds_audio_stretch", audioStretch)
-                            .putBoolean("3ds_spirv_opt", spirvOpt)
-                            .putBoolean("3ds_disable_right_eye", disableRightEye)
-                            .putString("3ds_console_model", consoleModel.toString())
-                            .apply {
-                                if (consoleModel in 0..5) {
-                                    putBoolean("3ds_is_new_3ds", consoleModel in setOf(2, 4, 5))
-                                }
-                            }
-                            .putString("vb_color_palette", vbColorPalette.toString())
-                            .putString("vb_anaglyph_preset", vbAnaglyphPreset.toString())
-                            .putInt("3ds_render_mode", render3dMode)
-                            .putInt("3ds_depth_factor", depth3d)
-                            .putString(
-                                "video_vulkan_3d_depth_mode",
-                                when (render3dMode) {
-                                    1 -> "sbs_xr"
-                                    2 -> "sbs_full"
-                                    3 -> "anaglyph"
-                                    4 -> "interlaced"
-                                    5 -> "reverse_interlaced"
-                                    6 -> "cardboard_vr"
-                                    7 -> "gyro_parallax"
-                                    else -> "off"
-                                },
-                            )
-                            .putString("video_vulkan_3d_depth_strength", depth3d.toString())
-                            .putBoolean("3ds_pretendo_enabled", pretendoEnabled)
                             .putString("3ds_artic_ip", articIp.trim())
                             .putBoolean("3ds_artic_controller", articController)
                             .putString("3ds_log_filter", logFilter)
@@ -1013,19 +646,9 @@ private fun System3dsSetupContent(context: Context, onDismiss: () -> Unit) {
                             runCatching {
                                 NativeCoreLoader.load()
                                 NativeLibrary.setUserDirectory(NativeBridgeHost.resolveUserDirectoryPath())
-                                NativeLibrary.setSpeedhacks(fmvHack, skipSlowDraw, skipTexCopy, accurateMul, audioStretch, false)
-                                NativeLibrary.setSpirvOptimization(if (spirvOpt) 1 else 0, false, false)
-                                NativeLibrary.setRender3dMode(render3dMode)
-                                NativeLibrary.setFactor3d(depth3d)
-                                NativeLibrary.setDisableRightEyeRender(disableRightEye)
-                                NativeLibrary.setConsoleModel(consoleModel)
-                                NativeLibrary.setVbColorPalette(vbColorPalette)
-                                NativeLibrary.setVbAnaglyphPreset(vbAnaglyphPreset)
                                 NativeLibrary.setLogFilterAndRegex(logFilter, logRegex)
                                 NativeLibrary.addDefaultSetting(SettingKeys.last_artic_base_addr(), articIp.trim())
                                 NativeLibrary.addDefaultSetting(SettingKeys.use_artic_base_controller(), if (articController) "1" else "0")
-                                NativeLibrary.addDefaultSetting(SettingKeys.web_api_url(), if (pretendoEnabled) "https://api.pretendo.cc" else "")
-                                NativeLibrary.addDefaultSetting(SettingKeys.enable_required_online_lle_modules(), if (pretendoEnabled) "1" else "0")
                                 if (NativeLibrary.isRunning()) {
                                     NativeLibrary.reloadSettings()
                                 }

@@ -71,7 +71,7 @@
         <item>精确 (安全)</item>
         <item>快速 (平衡)</item>
         <item>极速 (老旧与低配设备)</item>
-        <item>STORM 编译器 (最高性能 - 推荐)</item>
+        <item>STORM COMPILER (最高性能 - 推荐)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (快速 / 推荐)</item>

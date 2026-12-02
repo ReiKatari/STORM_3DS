@@ -716,7 +716,7 @@
         <item>Accurate (Safe)</item>
         <item>Fast (Balanced)</item>
         <item>Turbo (Weak &amp; Old Devices)</item>
-        <item>STORM Compiler (Maximum - Recommended)</item>
+        <item>STORM COMPILER (Maximum - Recommended)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Fast / Recommended)</item>

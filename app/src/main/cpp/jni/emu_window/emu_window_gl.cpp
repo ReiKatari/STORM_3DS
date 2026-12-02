@@ -157,6 +157,7 @@ bool EmuWindow_Android_OpenGL::CreateWindowSurface() {
 
     window_info.type = Frontend::WindowSystemType::Android;
     window_info.render_surface = host_window;
+    last_swap_interval = -1;
 
     return egl_surface;
 }
@@ -172,6 +173,8 @@ void EmuWindow_Android_OpenGL::DestroyWindowSurface() {
         LOG_CRITICAL(Frontend, "eglDestroySurface() failed");
     }
     egl_surface = EGL_NO_SURFACE;
+    surface_current = false;
+    last_swap_interval = -1;
 }
 
 void EmuWindow_Android_OpenGL::DestroyContext() {
@@ -250,10 +253,16 @@ void EmuWindow_Android_OpenGL::TryPresenting() {
         }
         return;
     }
-    eglMakeCurrent(egl_display, egl_surface, egl_surface, egl_context);
-    surface_current = true;
+    if (!surface_current) {
+        eglMakeCurrent(egl_display, egl_surface, egl_surface, egl_context);
+        surface_current = true;
+    }
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    eglSwapInterval(egl_display, Settings::values.use_vsync ? 1 : 0);
+    const int interval = Settings::values.use_vsync ? 1 : 0;
+    if (interval != last_swap_interval) {
+        eglSwapInterval(egl_display, interval);
+        last_swap_interval = interval;
+    }
     if (system.GPU().Renderer().TryPresent(0, is_secondary)) {
         eglSwapBuffers(egl_display, egl_surface);
     }

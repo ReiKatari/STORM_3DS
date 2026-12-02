@@ -14,19 +14,19 @@
         <item>Nintendo Virtual Boy (Merah Laser dan Hampa)</item>
         <item>Nintendo Wii (Putih Kristal dan Biru)</item>
         <item>Nintendo Wii U (Batu Tulis Gelap dan Sian)</item>
-        <item>STORM Arcade Retro (Mesin Arkade Klasik / 4 Warna)</item>
-        <item>STORM Aurora Spectrum (Empat Warna Pastel / Terang)</item>
-        <item>STORM Cyber Neon (Sian dan Gelap)</item>
-        <item>STORM Cyberpunk 2077 (Neon / Multiwarna)</item>
-        <item>STORM Frost Glacier (Gradien Es / Terang)</item>
-        <item>STORM Gothic Crimson (Merah Rubi dan Karbon)</item>
-        <item>STORM Matrix Emerald (Hijau Neon)</item>
-        <item>STORM Midnight Amethyst (Ungu Pekat)</item>
-        <item>STORM Royal Gold (Emas dan Obsidian)</item>
-        <item>STORM Sakura Blossom (Bunga Sakura / Terang)</item>
-        <item>STORM Solar Fusion (Spektrum Surya / Terang)</item>
+        <item>STORM ARCADE RETRO (Mesin Arkade Klasik / 4 Warna)</item>
+        <item>STORM AURORA SPECTRUM (Empat Warna Pastel / Terang)</item>
+        <item>STORM CYBER NEON (Sian dan Gelap)</item>
+        <item>STORM CYBERPUNK 2077 (Neon / Multiwarna)</item>
+        <item>STORM FROST GLACIER (Gradien Es / Terang)</item>
+        <item>STORM GOTHIC CRIMSON (Merah Rubi dan Karbon)</item>
+        <item>STORM MATRIX EMERALD (Hijau Neon)</item>
+        <item>STORM MIDNIGHT AMETHYST (Ungu Pekat)</item>
+        <item>STORM ROYAL GOLD (Emas dan Obsidian)</item>
+        <item>STORM SAKURA BLOSSOM (Bunga Sakura / Terang)</item>
+        <item>STORM SOLAR FUSION (Spektrum Surya / Terang)</item>
         <item>New Nintendo 3DS SFC (ABXY Berwarna)</item>
-        <item>STORM Cyber 3D (Sian-Zamrud Holografik)</item>
+        <item>STORM CYBER 3D (Sian-Zamrud Holografik)</item>
         <item>Zelda Hyrule Edition (Emas Kerajaan dan Zamrud)</item>
         <item>Metroid Samus Visor (LED Merah Tua dan Kuning Amber)</item>
         <item>New 3DS XL Galaxy (Ungu Pekat dan Magenta)</item>
@@ -91,7 +91,7 @@
         <item>Akurat (aman)</item>
         <item>Cepat (seimbang)</item>
         <item>Turbo (perangkat lemah &amp; lama)</item>
-        <item>Kompilator STORM (Maksimal - direkomendasikan)</item>
+        <item>STORM COMPILER (Maksimal - direkomendasikan)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Cepat / Disarankan)</item>

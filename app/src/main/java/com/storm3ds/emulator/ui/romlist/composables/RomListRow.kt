@@ -160,6 +160,19 @@ fun RomListRow(
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
             )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                StormCoverPlatformPill(
+                    text = platformText,
+                    isAccentSecondary = isSecondaryPlatform,
+                    isVirtualBoy = rom.isVirtualBoy,
+                    compact = true,
+                )
+            }
             if (rom.isFavorite) {
                 Box(
                     modifier = Modifier
@@ -190,7 +203,7 @@ fun RomListRow(
 
         Spacer(Modifier.width(10.dp))
 
-        // 2. Column 2: Title (up to 3 lines), Full Platform Badge & Developer/Subtitle
+        // 2. Column 2: Title (up to 3 lines) & Developer/Subtitle
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = romDisplayName(rom),
@@ -216,12 +229,6 @@ fun RomListRow(
                     modifier = Modifier.padding(top = 2.5.dp),
                 )
             }
-            StormCoverPlatformPill(
-                text = platformText,
-                isAccentSecondary = isSecondaryPlatform,
-                isVirtualBoy = rom.isVirtualBoy,
-                modifier = Modifier.padding(top = 3.dp),
-            )
         }
 
         Spacer(Modifier.width(8.dp))

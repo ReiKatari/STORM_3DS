@@ -163,18 +163,20 @@ bool InitializeCompiler() {
 
 std::vector<u32> OptimizeSPIRV(std::vector<u32> code) {
     std::vector<u32> result = code;
-    spv_target_env vulkanEnv = SPV_ENV_VULKAN_1_1;
-
-    if (VULKAN_HPP_DEFAULT_DISPATCHER.vkEnumerateInstanceVersion != nullptr) {
-        const u32 available_version = vk::enumerateInstanceVersion();
-        if (VK_API_VERSION_MAJOR(available_version) >= 1 &&
-            VK_API_VERSION_MINOR(available_version) >= 3) {
-            vulkanEnv = SPV_ENV_VULKAN_1_3;
-        } else if (VK_API_VERSION_MAJOR(available_version) >= 1 &&
-                   VK_API_VERSION_MINOR(available_version) == 2) {
-            vulkanEnv = SPV_ENV_VULKAN_1_2;
+    static const spv_target_env vulkanEnv = []() {
+        spv_target_env env = SPV_ENV_VULKAN_1_1;
+        if (VULKAN_HPP_DEFAULT_DISPATCHER.vkEnumerateInstanceVersion != nullptr) {
+            const u32 available_version = vk::enumerateInstanceVersion();
+            if (VK_API_VERSION_MAJOR(available_version) >= 1 &&
+                VK_API_VERSION_MINOR(available_version) >= 3) {
+                env = SPV_ENV_VULKAN_1_3;
+            } else if (VK_API_VERSION_MAJOR(available_version) >= 1 &&
+                       VK_API_VERSION_MINOR(available_version) == 2) {
+                env = SPV_ENV_VULKAN_1_2;
+            }
         }
-    }
+        return env;
+    }();
 
     spvtools::Optimizer spv_opt(vulkanEnv);
     spv_opt.SetMessageConsumer([](spv_message_level_t, const char*, const spv_position_t&,

@@ -65,6 +65,7 @@ private:
     bool loaded_ = false;
     VirtualBoyRomInfo rom_info_{};
     std::string sram_path_;
+    mutable std::vector<u8> last_saved_sram_;
 };
 
 } // namespace StormVB

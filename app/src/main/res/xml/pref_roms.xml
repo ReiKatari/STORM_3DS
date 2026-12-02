@@ -39,6 +39,15 @@
             android:entryValues="@array/rom_view_mode_values"
             android:defaultValue="grid" />
 
+    <ListPreference
+            android:key="rom_card_style"
+            android:title="@string/rom_card_style_title"
+            android:summary="%s"
+            app:iconSpaceReserved="false"
+            android:entries="@array/rom_card_style_options"
+            android:entryValues="@array/rom_card_style_values"
+            android:defaultValue="glassmorphism" />
+
     <SwitchPreference
             android:key="rom_gametdb_covers_enabled"
             android:title="@string/enable_gametdb_covers_title"

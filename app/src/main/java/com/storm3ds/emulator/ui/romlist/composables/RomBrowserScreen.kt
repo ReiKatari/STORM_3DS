@@ -147,6 +147,8 @@ fun RomBrowserScreen(
     onOpenSettings: () -> Unit,
     onOpenPlayerStats: () -> Unit = {},
     onReportProblem: () -> Unit = {},
+    showTopBarMultiplayerButton: Boolean = true,
+    onOpenMultiplayer: (() -> Unit)? = null,
     onRomVisible: (Rom) -> Unit = {},
     onFocusedRomChanged: (Rom?) -> Unit = {},
     onDpadDownGateChanged: ((() -> Boolean)?) -> Unit = {},
@@ -440,13 +442,12 @@ fun RomBrowserScreen(
     Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
             Column(modifier = Modifier.fillMaxSize()) {
+                val nearbyRooms by Storm3dsNearbyMultiplayer.rooms.collectAsState()
                 WatermelonLibraryHeader(
                     isSearchActive = state.isSearchActive,
                     searchQuery = searchQuery,
-                    viewMode = state.viewMode,
                     sgwUpdateCount = sgwUpdatesByUri.size,
                     onSearchQueryChanged = onSearchQueryChanged,
-                    onToggleViewMode = onToggleViewMode,
                     onBootFirmwareDs = onBootFirmwareDs,
                     onBootFirmwareDsi = onBootFirmwareDsi,
                     onOpenSingleRom = onOpenSingleRom,
@@ -458,6 +459,9 @@ fun RomBrowserScreen(
                     onOpenSettings = onOpenSettings,
                     onOpenPlayerStats = onOpenPlayerStats,
                     onReportProblem = onReportProblem,
+                    showTopBarMultiplayerButton = showTopBarMultiplayerButton,
+                    onOpenMultiplayer = onOpenMultiplayer,
+                    hasNearbyMultiplayerRooms = nearbyRooms.isNotEmpty(),
                 )
 
                 if (!state.isSearchActive && sgwUpdatesByUri.isNotEmpty()) {
@@ -499,6 +503,19 @@ fun RomBrowserScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
+                        }
+                    }
+                }
+                if (!state.isSearchActive) {
+                    MultiplayerNearbyWatch()
+                    if (nearbyRooms.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            MultiplayerInvitePill(onJoin = { onOpenMultiplayer?.invoke() })
                         }
                     }
                 }
@@ -661,6 +678,7 @@ fun RomBrowserScreen(
                                                     onRomClick = onRomClick,
                                                     onRomLongPress = onRomLongPress,
                                                     onFilterSelected = onFilterSelected,
+                                                    onModFilterSelected = onModFilterSelected,
                                                     onSortSelected = onSortSelected,
                                                     onNavigateUp = onNavigateUp,
                                                     onRomVisible = onRomVisible,
@@ -689,6 +707,7 @@ fun RomBrowserScreen(
                                                     onRomLongPress = onRomLongPress,
                                                     onRomConfigClick = onRomConfigClick,
                                                     onFilterSelected = onFilterSelected,
+                                                    onModFilterSelected = onModFilterSelected,
                                                     onSortSelected = onSortSelected,
                                                     onNavigateUp = onNavigateUp,
                                                     onRomVisible = onRomVisible,
@@ -809,6 +828,7 @@ fun RomBrowserScreen(
                                             onRomClick = onRomClick,
                                             onRomLongPress = onRomLongPress,
                                             onFilterSelected = onFilterSelected,
+                                            onModFilterSelected = onModFilterSelected,
                                             onSortSelected = onSortSelected,
                                             onNavigateUp = onNavigateUp,
                                             onRomVisible = onRomVisible,
@@ -837,6 +857,7 @@ fun RomBrowserScreen(
                                             onRomLongPress = onRomLongPress,
                                             onRomConfigClick = onRomConfigClick,
                                             onFilterSelected = onFilterSelected,
+                                            onModFilterSelected = onModFilterSelected,
                                             onSortSelected = onSortSelected,
                                             onNavigateUp = onNavigateUp,
                                             onRomVisible = onRomVisible,
@@ -887,6 +908,7 @@ private fun GridContent(
     onRomClick: (Rom) -> Unit,
     onRomLongPress: (Rom) -> Unit,
     onFilterSelected: (RomFilter) -> Unit,
+    onModFilterSelected: (com.storm3ds.emulator.domain.model.RomModFilter) -> Unit = {},
     onSortSelected: (SortingMode) -> Unit,
     onNavigateUp: () -> Unit,
     onRomVisible: (Rom) -> Unit,
@@ -1021,6 +1043,7 @@ private fun ListContent(
     onRomLongPress: (Rom) -> Unit,
     onRomConfigClick: (Rom) -> Unit,
     onFilterSelected: (RomFilter) -> Unit,
+    onModFilterSelected: (com.storm3ds.emulator.domain.model.RomModFilter) -> Unit = {},
     onSortSelected: (SortingMode) -> Unit,
     onNavigateUp: () -> Unit,
     onRomVisible: (Rom) -> Unit,

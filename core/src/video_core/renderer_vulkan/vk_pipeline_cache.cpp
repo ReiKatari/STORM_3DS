@@ -87,7 +87,11 @@ PipelineCache::PipelineCache(const Instance& instance_, Scheduler& scheduler_,
                              RenderManager& renderpass_cache_, DescriptorUpdateQueue& update_queue_)
     : instance{instance_}, scheduler{scheduler_}, renderpass_cache{renderpass_cache_},
       update_queue{update_queue_},
+#ifdef ANDROID
+      num_worker_threads{std::clamp(std::thread::hardware_concurrency() / 2, 1U, 2U)},
+#else
       num_worker_threads{std::clamp(std::thread::hardware_concurrency() / 2, 1U, 3U)},
+#endif
       pipeline_workers{num_worker_threads, "Pipeline workers"},
       shader_workers{num_worker_threads, "Shader workers"},
       descriptor_heaps{
@@ -418,6 +422,9 @@ bool PipelineCache::BindPipeline(PipelineInfo& info, bool wait_built) {
     if (!pipeline->IsDone() && !pipeline->TryBuild(wait_built)) {
         return false;
     }
+    if (wait_built && !pipeline->IsDone()) {
+        pipeline->WaitDone();
+    }
 
     const bool is_dirty = scheduler.IsStateDirty(StateFlags::Pipeline);
     const bool pipeline_dirty = (current_pipeline != pipeline) || is_dirty;
@@ -698,7 +705,7 @@ std::string PipelineCache::GetPipelineCacheDir() const {
 }
 
 std::string PipelineCache::GetTransferableDir() const {
-    return GetVulkanDir() + DIR_SEP + "transferable";
+    return GetVulkanDir() + "transferable";
 }
 
 } // namespace Vulkan

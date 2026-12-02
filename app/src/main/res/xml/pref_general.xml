@@ -36,13 +36,21 @@
                 android:defaultValue="theme_default" />
 
         <ListPreference
-                android:key="rom_card_style"
-                android:title="@string/rom_card_style_title"
-                android:summary="%s"
+                android:key="app_language"
+                android:title="@string/app_language"
+                android:summary="@string/app_language_summary"
+                android:entries="@array/app_language_options"
+                android:entryValues="@array/app_language_values"
+                android:defaultValue="default"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+                android:key="show_topbar_multiplayer_button"
+                android:title="@string/pref_show_topbar_multiplayer_title"
+                android:summary="@string/pref_show_topbar_multiplayer_summary"
                 app:iconSpaceReserved="false"
-                android:entries="@array/rom_card_style_options"
-                android:entryValues="@array/rom_card_style_values"
-                android:defaultValue="glassmorphism" />
+                android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -158,6 +166,31 @@
                 android:key="settings_reset_defaults"
                 android:title="@string/v780_settings_reset_defaults_title"
                 android:summary="@string/v780_settings_reset_defaults_summary"
+                app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+                android:key="save_internal_config_as_file"
+                android:title="@string/save_internal_config_as_file"
+                android:summary="@string/save_internal_config_as_file_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+            android:title="@string/pref_cat_system_misc"
+            app:iconSpaceReserved="false">
+
+        <SwitchPreference
+                android:key="system_app_log_file_enabled"
+                android:title="@string/system_app_log_file_enabled"
+                android:summary="@string/system_app_log_file_enabled_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="true" />
+
+        <Preference
+                android:key="system_share_app_log"
+                android:title="@string/system_share_log_title"
+                android:summary="@string/system_share_log_summary"
                 app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

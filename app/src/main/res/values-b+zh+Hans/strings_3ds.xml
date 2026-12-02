@@ -152,17 +152,17 @@
     <string name="pref_3ds_new3ds_title">New Nintendo 3DS 模式</string>
     <string name="pref_3ds_preload_textures_summary">启动时将自定义纹理包预加载至内存</string>
     <string name="pref_3ds_preload_textures_title">预加载自定义纹理到内存</string>
-    <string name="pref_3ds_region_aus">澳大利亚 (AUS)</string>
+    <string name="pref_3ds_region_aus">AUS</string>
     <string name="pref_3ds_region_auto">自动选择</string>
-    <string name="pref_3ds_region_chn">中国大陆 (CHN)</string>
-    <string name="pref_3ds_region_eur">欧洲 (EUR)</string>
+    <string name="pref_3ds_region_chn">CHN</string>
+    <string name="pref_3ds_region_eur">EUR</string>
     <string name="pref_3ds_region_free_summary">运行任意 Nintendo 3DS 区域的 ROM 与 CIA</string>
     <string name="pref_3ds_region_free_title">应用跨区补丁</string>
-    <string name="pref_3ds_region_jpn">日本 (JPN)</string>
-    <string name="pref_3ds_region_kor">韩国 (KOR)</string>
+    <string name="pref_3ds_region_jpn">JPN</string>
+    <string name="pref_3ds_region_kor">KOR</string>
     <string name="pref_3ds_region_title">主机区域</string>
-    <string name="pref_3ds_region_twn">中国台湾 (TWN)</string>
-    <string name="pref_3ds_region_usa">美国 (USA)</string>
+    <string name="pref_3ds_region_twn">TWN</string>
+    <string name="pref_3ds_region_usa">USA</string>
     <string name="pref_3ds_setup_summary">导入 boot9/aes_keys/seeddb、加速黑科技、SPIR-V、Artic Base 与 Pretendo</string>
     <string name="pref_3ds_setup_title">3DS 密钥、加速选项、SPIR-V 与 3D</string>
     <string name="pref_3ds_tex_filter_anime4k">Anime4K 超快</string>
@@ -248,14 +248,14 @@
     <string name="video_ai_scale_2x">2x (512x384)</string>
     <string name="video_ai_scale_4x">4x (1024x768 - HD)</string>
     <string name="video_ai_scale_8x">8x (2048x1536 - Ultra HD)</string>
-    <string name="video_res_1x_native">1x 原生分辨率 (400x240)</string>
+    <string name="video_res_1x_native">1倍原生（400x240）</string>
     <string name="video_skin_type_aqua_blue">Nintendo 3DS（水波蓝）</string>
-    <string name="video_skin_type_aurora">STORM 极光（自动主题）</string>
+    <string name="video_skin_type_aurora">STORM AURORA (自动主题)</string>
     <string name="video_skin_type_cosmo_black">Nintendo 3DS（宇宙黑）</string>
     <string name="video_skin_type_flare_red">Nintendo 3DS（火焰红）</string>
     <string name="video_skin_type_galaxy">New Nintendo 3DS XL（银河限定版）</string>
     <string name="video_skin_type_hyrule_gold">New Nintendo 3DS XL（海拉鲁金）</string>
-    <string name="video_skin_type_obsidian_pro">STORM 3DS 黑曜石 Pro</string>
+    <string name="video_skin_type_obsidian_pro">STORM 3DS OBSIDIAN PRO</string>
     <string name="video_skin_type_snes">New Nintendo 3DS XL（SNES 限定版）</string>
     <string name="video_vulkan_3d_depth_mode_cardboard_vr">Cardboard VR</string>
     <string name="video_vulkan_3d_depth_mode_interlaced">隔行扫描</string>
@@ -265,7 +265,7 @@
     <string name="home_menu_3ds_not_installed_title">尚未安装 Nintendo 3DS 主菜单</string>
     <string name="home_menu_3ds_not_installed_message">Nintendo 3DS 游戏 (.3ds, .cci, .cia, .3dsx, .zcci) 可直接启动，无需 BIOS 或主菜单。如需启动 Nintendo 3DS 主菜单本身，请安装 Nintendo 3DS 系统档案 (.cia) 或连接 Artic Base；若游戏镜像已加密，请将 boot9.bin / aes_keys.txt 放入 STORM 3DS/sysdata。</string>
     <string name="home_menu_3ds_open_setup">3DS 密钥与设置</string>
-    <string name="pref_3ds_jit_mode_title">STORM 编译器优化模式</string>
+    <string name="pref_3ds_jit_mode_title">STORM COMPILER 优化配置</string>
     <string name="pref_3ds_low_end_preset_title">为老旧及低配设备优化性能</string>
     <string name="pref_3ds_low_end_preset_summary">启用 1x 分辨率、STORM 编译器 (100% CPU)、线性过滤，并跳过右眼渲染、慢速绘制与重复帧以提升低配设备性能</string>
     <string name="pref_3ds_low_end_preset_applied">低配置加速模式已开启 (1x, STORM 编译器, 线性过滤)</string>
@@ -327,7 +327,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_disable_right_eye_title">禁用右眼渲染</string>
     <string name="pref_3ds_simulate_gpu_timings_title">模拟 3DS GPU 时序</string>
     <string name="pref_3ds_simulate_gpu_timings_summary">模拟真实的 PICA200 帧完成延迟</string>
-    <string name="pref_3ds_adreno_turbo_title">Adreno 涡轮加速</string>
+    <string name="pref_3ds_adreno_turbo_title">STORM TURBO</string>
     <string name="pref_3ds_adreno_turbo_summary">通过 AdrenoTools 解锁最高 GPU 频率</string>
     <string name="pref_3ds_adreno_turbo_unavailable">仅支持启用 Vulkan 的高通 Adreno GPU</string>
     <string name="pref_3ds_delay_render_thread_title">延迟渲染线程启动</string>
@@ -549,4 +549,47 @@ SDMC: %7$s</string>
     <string name="video_fsr_sharpness_summary">锐化强度: %1$d%%</string>
     <string name="setup_3ds_checking_status">正在检查 Nintendo 3DS 密钥、主菜单与 NAND...</string>
     <string name="setup_3ds_check_directories_header">目录与存储</string>
+    <string name="mp_invite_title">%1$s 在附近创建了房间</string>
+    <string name="mp_join">加入</string>
+    <string name="multiplayer_title">多人联机</string>
+    <string name="video_gpu_api_info_title">图形 API 与最低要求</string>
+    <string name="video_gpu_api_info_summary">Vulkan: %1$s (最低 %2$s) • OpenGL ES: %3$s (最低 %4$s)</string>
+    <string name="video_gpu_api_not_supported">不支持</string>
+    <string-array name="jit_perf_mode_descriptions">
+        <item>最高精度，保留完整检查；运行速度相对较慢。</item>
+        <item>平衡的 Dynarmic 优化，适合中端设备稳定帧率。</item>
+        <item>激进块链接与 fastmem，适合旧款或低配设备。</item>
+        <item>硬件 FastDispatch 表与直接绝对偏移跳转；推荐最高性能模式。</item>
+    </string-array>
+    <string-array name="console_model_descriptions">
+        <item>根据游戏信息自动切换 Old 3DS 或 New 3DS。</item>
+        <item>原版 Nintendo 3DS 配置（支持裸眼 3D，标准主频）。</item>
+        <item>原版 Nintendo 3DS XL / LL 配置（大屏，标准主频）。</item>
+        <item>New Nintendo 3DS 配置（804 MHz CPU、更大内存、C 摇杆与 ZL/ZR）。</item>
+        <item>Nintendo 2DS 配置（无立体 3D）。</item>
+        <item>New Nintendo 3DS XL / LL 配置（804 MHz CPU、更大内存、C 摇杆与 ZL/ZR）。</item>
+        <item>New Nintendo 2DS XL 配置（804 MHz CPU、更大内存、无立体 3D）。</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>大幅降频 (25%)；降低功耗，但可能导致游戏掉帧。</item>
+        <item>中度降频 (50%)；适合轻量或 2D 游戏省电。</item>
+        <item>轻度降频 (75%)；略微降低 CPU 占用。</item>
+        <item>原生 Nintendo 3DS 频率 (100%)；兼容性与稳定性最佳。</item>
+        <item>轻度超频 (125%)；可平滑轻微掉帧。</item>
+        <item>高度超频 (150%)；改善大型 3D 游戏卡顿。</item>
+        <item>极限超频 (200%)；最高帧率，耗电和发热增加。</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>禁用 AMD FidelityFX Super Resolution 超分辨率。</item>
+        <item>空间边缘自适应缩放 (EASU + RCAS)；GPU 开销较低。</item>
+        <item>时间重建与 RCAS 锐化；画质与清晰度最佳。</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>保持原生 3DS 纹理，不启用放大滤镜。</item>
+        <item>超高速边缘平滑滤镜（仅限 OpenGL）。</item>
+        <item>柔和的双三次插值纹理过滤。</item>
+        <item>保留像素锐利轮廓的均衡放大滤镜。</item>
+        <item>适合 2D 精灵与像素画面的高质量平滑放大。</item>
+        <item>专为清晰复古像素纹理优化的放大滤镜。</item>
+    </string-array>
 </resources>

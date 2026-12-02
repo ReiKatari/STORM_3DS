@@ -564,7 +564,7 @@
     <string name="rom_filter_ds">DS</string>
     <string name="rom_filter_dsi_enhanced">Aprimorado para DSi</string>
     <string name="rom_filter_dsiware">Nintendo 3DS (Digital)</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Nenhum jogo de DS encontrado</string>
     <string name="rom_filter_dsi_enhanced_empty">Nenhum jogo aprimorado para DSi encontrado</string>
     <string name="rom_filter_dsiware_empty">Nenhum jogo de Nintendo 3DS (Digital) encontrado</string>
@@ -623,8 +623,8 @@
     <string name="dsiware_boot_mode_autoload">Carregamento automático do sistema</string>
     <string name="dsiware_boot_mode_direct">Inicialização direta</string>
     <string name="dsiware_boot_mode_system_menu">Menu do sistema DSi (inicializador NAND)</string>
-    <string name="enable_storm_compiler">Compilador STORM (ARM11 + FastDispatch)</string>
-    <string name="enable_storm_compiler_summary">Motor ARM11 Dynarmic com tabela FastDispatch por hardware, acesso direto PageTable, otimizacao IR multipasse e cache de shaders.</string>
+    <string name="enable_storm_compiler">STORM COMPILER (ARM11 + FastDispatch)</string>
+    <string name="enable_storm_compiler_summary">Motor STORM COMPILER ARM11 com tabela FastDispatch por hardware, acesso direto PageTable, otimização IR multipasse e cache de shaders.</string>
     <string name="save_internal_config_as_file">Salvar configuração interna como arquivo</string>
     <string name="save_internal_config_as_file_summary">Mantém o arquivo STORM 3DS.opts sincronizado no diretório de salvamento ou em um diretório de ROM.</string>
     <string name="system_app_log_file_enabled">Gravar log do aplicativo na pasta de ROMs</string>
@@ -1444,15 +1444,15 @@ Importá-los para o STORM 3DS?</string>
     </plurals>
         <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
-        <item>2x (800x480)</item>
-        <item>3x (1200x720)</item>
-        <item>4x (1600x960)</item>
-        <item>5x (2000x1200)</item>
-        <item>6x (2400x1440)</item>
-        <item>7x (2800x1680)</item>
-        <item>8x (3200x1920)</item>
-        <item>9x (3600x2160)</item>
-        <item>10x (4000x2400)</item>
+        <item>2x nativo (800x480)</item>
+        <item>3x nativo (1200x720)</item>
+        <item>4x nativo (1600x960)</item>
+        <item>5x nativo (2000x1200)</item>
+        <item>6x nativo (2400x1440)</item>
+        <item>7x nativo (2800x1680)</item>
+        <item>8x nativo (3200x1920)</item>
+        <item>9x nativo (3600x2160)</item>
+        <item>10x nativo (4000x2400)</item>
     </string-array>
 
     <string name="wfc_custom_dns_invalid">Endereço IPv4 inválido (exemplo: 178.62.43.212)</string>
@@ -1544,10 +1544,10 @@ Importá-los para o STORM 3DS?</string>
     <string name="cheats_import_failed">Falha ao importar o banco de trapaças</string>
     <string name="rom_search_dir_saf_fallback_hint">Não foi possível acessar o diretório, selecione novamente</string>
 
-    <string name="about_app_description">High-performance hybrid Nintendo 3DS emulator for Android powered by the Azahar C++20 core, Borked3DS SPIR-V optimizer, Citra MMJ speedhacks, RetroArch .slangp shaders, and a WatermelonDS-inspired STORM UI.</string>
+    <string name="about_app_description">Emulador de alto desempenho com núcleo unificado STORM CORE para Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL e Nintendo Virtual Boy.</string>
     <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
-    <string name="about_fork_info_title">Architecture: Azahar + Borked3DS + Citra MMJ + WatermelonDS UI</string>
-    <string name="about_fork_info_summary">STORM 3DS combines the Azahar C++20 Nintendo 3DS emulation core with Borked3DS SPIRV-Tools shader optimization, Citra MMJ performance speedhacks and cheat database, AzaharPlus decryption compatibility, RetroArch .slangp shaders, and an Android interface based on WatermelonDS.</string>
+    <string name="about_fork_info_title">Núcleo: STORM CORE</string>
+    <string name="about_fork_info_summary">Motor unificado STORM CORE com STORM COMPILER, Vulkan e OpenGL, 3D estereoscópico e suporte multiplataforma completo.</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1574,7 +1574,7 @@ Importá-los para o STORM 3DS?</string>
     <string name="vulkan_driver_mali_v13_plus_desc">%1$s detectada (v13+ / Immortalis-G925). O malisx2 PanVK atualmente suporta até Mali 5th Gen v12 (G720). Usando o driver de GPU do sistema; a importação manual de ZIP continua liberada.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s detectada, mas o malisx2 PanVK exige Android 10 (API 29)+, processo de 64 bits e nó de kernel /dev/mali0. Usando o driver de GPU do sistema; a importação manual de ZIP continua liberada.</string>
 
-    <!-- Virtual Boy & 2DS / Parity 1.15.0 -->
+    <!-- Virtual Boy &amp; 2DS / Parity 1.15.0 -->
     <string name="pref_3ds_console_model_title">Modelo do console</string>
     <string name="pref_3ds_console_model_auto">Automático (por modo New 3DS)</string>
     <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>
@@ -1624,4 +1624,7 @@ Importá-los para o STORM 3DS?</string>
     <string name="no_cheats_found_from_search">Nenhum código correspondente</string>
     <string name="pokewalker_input_toggle">Alternar Pokewalker</string>
     <string name="waiting_for_combo">Segure dois botões diferentes no mesmo controle. O primeiro botão pode agir antes da combinação ser concluída; use um botão sem atribuição como modificador para evitar isso.</string>
+    <string name="pref_show_topbar_multiplayer_title">Botão multijogador na barra superior</string>
+    <string name="pref_show_topbar_multiplayer_summary">Mostrar o atalho do NetPlay no cabeçalho principal. Sempre acessível pelo menu superior direito.</string>
+    <string name="action_netplay_menu">Multijogador (NetPlay)</string>
 </resources>

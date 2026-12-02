@@ -461,10 +461,13 @@ void Config::LoadPerGameConfig(u64 title_id) {
         ss << std::uppercase << std::hex << std::setw(16) << std::setfill('0') << title_id;
         name = ss.str();
     }
+    const bool had_per_game_config = per_game_config != nullptr;
     if (name.empty()) {
         per_game_config.reset();
         per_game_config_loc.clear();
-        ReadValues();
+        if (had_per_game_config) {
+            ReadValues();
+        }
         return;
     }
 
@@ -482,6 +485,8 @@ void Config::LoadPerGameConfig(u64 title_id) {
         per_game_config.reset();
     }
 
-    // Re-apply values so that per-game overrides (if any) take effect immediately.
-    ReadValues();
+    if (per_game_config || had_per_game_config) {
+        // Re-apply values only when per-game overrides exist or replaced an active config
+        ReadValues();
+    }
 }

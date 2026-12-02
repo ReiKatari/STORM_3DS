@@ -152,17 +152,17 @@
     <string name="pref_3ds_new3ds_title">Mode New Nintendo 3DS</string>
     <string name="pref_3ds_preload_textures_summary">Charger les packs de textures personnalisées en RAM au démarrage</string>
     <string name="pref_3ds_preload_textures_title">Précharger les textures personnalisées en RAM</string>
-    <string name="pref_3ds_region_aus">Australie (AUS)</string>
+    <string name="pref_3ds_region_aus">AUS</string>
     <string name="pref_3ds_region_auto">Sélection automatique</string>
-    <string name="pref_3ds_region_chn">Chine (CHN)</string>
-    <string name="pref_3ds_region_eur">Europe (EUR)</string>
+    <string name="pref_3ds_region_chn">CHN</string>
+    <string name="pref_3ds_region_eur">EUR</string>
     <string name="pref_3ds_region_free_summary">Lancer les ROM et CIA de n\'importe quelle région Nintendo 3DS</string>
     <string name="pref_3ds_region_free_title">Appliquer le patch multirégion</string>
-    <string name="pref_3ds_region_jpn">Japon (JPN)</string>
-    <string name="pref_3ds_region_kor">Corée (KOR)</string>
+    <string name="pref_3ds_region_jpn">JPN</string>
+    <string name="pref_3ds_region_kor">KOR</string>
     <string name="pref_3ds_region_title">Région de la console</string>
-    <string name="pref_3ds_region_twn">Taïwan (TWN)</string>
-    <string name="pref_3ds_region_usa">États-Unis (USA)</string>
+    <string name="pref_3ds_region_twn">TWN</string>
+    <string name="pref_3ds_region_usa">USA</string>
     <string name="pref_3ds_setup_summary">Importer boot9/aes_keys/seeddb, speedhacks, SPIR-V, Artic Base et Pretendo</string>
     <string name="pref_3ds_setup_title">Clés Nintendo 3DS, speedhacks, SPIR-V et 3D</string>
     <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultrafast</string>
@@ -250,12 +250,12 @@
     <string name="video_ai_scale_8x">8x (2048x1536 - Ultra HD)</string>
     <string name="video_res_1x_native">1x natif (400x240)</string>
     <string name="video_skin_type_aqua_blue">Nintendo 3DS (Bleu Lagon)</string>
-    <string name="video_skin_type_aurora">STORM Aurora (Thème auto)</string>
+    <string name="video_skin_type_aurora">STORM AURORA (Thème auto)</string>
     <string name="video_skin_type_cosmo_black">Nintendo 3DS (Noir Cosmos)</string>
     <string name="video_skin_type_flare_red">Nintendo 3DS (Rouge Flamboyant)</string>
     <string name="video_skin_type_galaxy">New Nintendo 3DS XL (Édition Galaxie)</string>
     <string name="video_skin_type_hyrule_gold">New Nintendo 3DS XL (Or Hyrule)</string>
-    <string name="video_skin_type_obsidian_pro">STORM 3DS Obsidian Pro</string>
+    <string name="video_skin_type_obsidian_pro">STORM 3DS OBSIDIAN PRO</string>
     <string name="video_skin_type_snes">New Nintendo 3DS XL (Édition SNES)</string>
     <string name="video_vulkan_3d_depth_mode_cardboard_vr">Cardboard VR</string>
     <string name="video_vulkan_3d_depth_mode_interlaced">Entrelacé</string>
@@ -265,10 +265,10 @@
     <string name="home_menu_3ds_not_installed_title">Menu HOME Nintendo 3DS non installé</string>
     <string name="home_menu_3ds_not_installed_message">Les jeux Nintendo 3DS (.3ds, .cci, .cia, .3dsx, .zcci) se lancent directement sans BIOS ni menu HOME. Pour démarrer le menu HOME Nintendo 3DS, installez les archives système Nintendo 3DS (.cia) ou connectez Artic Base, et placez boot9.bin / aes_keys.txt dans STORM 3DS/sysdata si vos fichiers sont chiffrés.</string>
     <string name="home_menu_3ds_open_setup">Clés et configuration 3DS</string>
-    <string name="pref_3ds_jit_mode_title">Profil du compilateur STORM</string>
+    <string name="pref_3ds_jit_mode_title">Profil de STORM COMPILER</string>
     <string name="pref_3ds_low_end_preset_title">Optimiser pour appareils anciens ou faibles</string>
-    <string name="pref_3ds_low_end_preset_summary">Active échelle 1x, Compilateur STORM (100% CPU), filtrage linéaire, saut de rendu œil droit, slow-draw et images doublons</string>
-    <string name="pref_3ds_low_end_preset_applied">Mode appareils modestes ACTIVÉ (1x, Compilateur STORM, filtrage linéaire)</string>
+    <string name="pref_3ds_low_end_preset_summary">Active échelle 1x, STORM COMPILER (100% CPU), filtrage linéaire, saut de rendu œil droit, slow-draw et images doublons</string>
+    <string name="pref_3ds_low_end_preset_applied">Mode appareils modestes ACTIVÉ (1x, STORM COMPILER, filtrage linéaire)</string>
     <string name="pref_3ds_profile_nand_cat">Profil 3DS, fichiers système et réseau</string>
     <string name="pref_3ds_system_profile_title">Profil système Nintendo 3DS</string>
     <string name="pref_3ds_system_profile_summary">Pseudo 3DS, anniversaire, pièces de jeu (0-300), adresse MAC et ID console</string>
@@ -297,7 +297,7 @@ SDMC : %7$s</string>
     <string name="pref_3ds_sdmc_saves_summary_path">Chemin actif : %1$s</string>
     <string name="pref_3ds_skip_duplicate_frames_title">Ignorer les images en double</string>
     <string name="pref_3ds_skip_duplicate_frames_summary">Réduit la charge du GPU dans les jeux 3DS à 30 FPS sur appareils lents</string>
-    <string name="v794_video_preset_weak_devices">Appareils anciens et modestes (Compilateur STORM, 1x)</string>
+    <string name="v794_video_preset_weak_devices">Appareils anciens et modestes (STORM COMPILER, 1x)</string>
     <string name="input_group_face_dpad">Boutons d\'action et croix directionnelle</string>
     <string name="input_group_shoulders_system">Gâchettes et boutons système Nintendo 3DS</string>
     <string name="input_3ds_analog_sticks_title">Circle Pad et C-Stick</string>
@@ -327,7 +327,7 @@ SDMC : %7$s</string>
     <string name="pref_3ds_disable_right_eye_title">Désactiver le rendu de l\'œil droit</string>
     <string name="pref_3ds_simulate_gpu_timings_title">Simuler les timings GPU 3DS</string>
     <string name="pref_3ds_simulate_gpu_timings_summary">Modélise les délais d\'exécution réels du PICA200</string>
-    <string name="pref_3ds_adreno_turbo_title">Mode Turbo Adreno</string>
+    <string name="pref_3ds_adreno_turbo_title">STORM TURBO</string>
     <string name="pref_3ds_adreno_turbo_summary">Débloque les fréquences GPU maximales via AdrenoTools</string>
     <string name="pref_3ds_adreno_turbo_unavailable">Disponible uniquement sur GPU Qualcomm Adreno avec Vulkan</string>
     <string name="pref_3ds_delay_render_thread_title">Retarder le démarrage du fil de rendu</string>
@@ -479,8 +479,8 @@ SDMC : %7$s</string>
     <string name="netplay_3ds_streetpass_title">Sans-fil local et StreetPass (CECD)</string>
     <string name="netplay_3ds_streetpass_stats_fmt">Boîtes CECD actives: %1$d</string>
     <string name="setup_3ds_artic_saved_fmt">Enregistré %1$s dans le dossier utilisateur</string>
-        <string name="pref_3ds_low_end_preset_summary_on">ACTIVÉ : échelle 1x, Compilateur STORM (100% CPU), filtrage linéaire, saut œil droit, slow-draw et images doublons</string>
-    <string name="pref_3ds_low_end_preset_summary_off">DÉSACTIVÉ : appuyez pour activer le mode rapide (1x, Compilateur STORM, filtrage linéaire)</string>
+        <string name="pref_3ds_low_end_preset_summary_on">ACTIVÉ : échelle 1x, STORM COMPILER (100% CPU), filtrage linéaire, saut œil droit, slow-draw et images doublons</string>
+    <string name="pref_3ds_low_end_preset_summary_off">DÉSACTIVÉ : appuyez pour activer le mode rapide (1x, STORM COMPILER, filtrage linéaire)</string>
     <string name="pref_3ds_low_end_preset_disabled">Mode appareils modestes DESACTIVE, reglages precedents restaures</string>
     <string name="layout_custom_touch_title">Reglage manuel des ecrans</string>
     <string name="layout_custom_touch_summary">Deplacez et redimensionnez les deux ecrans 3DS librement au doigt</string>
@@ -549,4 +549,47 @@ SDMC : %7$s</string>
     <string name="video_fsr_sharpness_summary">Intensité de netteté : %1$d%%</string>
     <string name="setup_3ds_checking_status">Vérification des clés Nintendo 3DS, HOME Menu et NAND...</string>
     <string name="setup_3ds_check_directories_header">Dossiers et stockage</string>
+    <string name="mp_invite_title">%1$s a ouvert un salon à proximité</string>
+    <string name="mp_join">Rejoindre</string>
+    <string name="multiplayer_title">Multijoueur</string>
+    <string name="video_gpu_api_info_title">API graphique et prérequis</string>
+    <string name="video_gpu_api_info_summary">Vulkan: %1$s (min %2$s) • OpenGL ES: %3$s (min %4$s)</string>
+    <string name="video_gpu_api_not_supported">Non pris en charge</string>
+    <string-array name="jit_perf_mode_descriptions">
+        <item>Précision maximale avec vérifications complètes ; vitesse réduite.</item>
+        <item>Optimisation Dynarmic équilibrée pour un FPS stable sur milieu de gamme.</item>
+        <item>Liaison agressive des blocs et fastmem pour appareils modestes.</item>
+        <item>Table FastDispatch matérielle et sauts directs ; performances maximales.</item>
+    </string-array>
+    <string-array name="console_model_descriptions">
+        <item>Choisit automatiquement Old 3DS ou New 3DS selon l\'en-tête du jeu.</item>
+        <item>Profil Nintendo 3DS standard (3D stéréoscopique, fréquence standard).</item>
+        <item>Profil Nintendo 3DS XL / LL (grand écran, fréquence standard).</item>
+        <item>Profil New Nintendo 3DS (CPU 804 MHz, RAM étendue, C-Stick et ZL/ZR).</item>
+        <item>Profil Nintendo 2DS sans 3D stéréoscopique.</item>
+        <item>Profil New Nintendo 3DS XL / LL (CPU 804 MHz, RAM étendue, C-Stick et ZL/ZR).</item>
+        <item>Profil New Nintendo 2DS XL (CPU 804 MHz, RAM étendue, sans 3D).</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>Sous-cadencement fort (25%) ; économise la batterie, ralentissements possibles.</item>
+        <item>Sous-cadencement moyen (50%) ; réduit la chauffe sur les jeux légers.</item>
+        <item>Sous-cadencement léger (75%) ; diminue légèrement la charge CPU.</item>
+        <item>Fréquence native Nintendo 3DS (100%) ; meilleure compatibilité.</item>
+        <item>Overclock léger (125%) ; lisse les petites chutes de FPS.</item>
+        <item>Overclock élevé (150%) ; réduit les ralentissements en 3D.</item>
+        <item>Overclock maximal (200%) ; vitesse maximale, consommation accrue.</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>Désactive la mise à l\'échelle AMD FidelityFX Super Resolution.</item>
+        <item>Mise à l\'échelle spatiale (EASU + RCAS) ; faible coût GPU.</item>
+        <item>Reconstruction temporelle avec netteté RCAS ; qualité optimale.</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>Textures 3DS d\'origine sans filtre de mise à l\'échelle.</item>
+        <item>Lissage ultra-rapide des contours (OpenGL uniquement).</item>
+        <item>Interpolation bicubique douce pour les dégradés.</item>
+        <item>Mise à l\'échelle équilibrée préservant la netteté du pixel art.</item>
+        <item>Lissage haute qualité pour les sprites et textures 2D.</item>
+        <item>Mise à l\'échelle propre pensée pour les sprites rétro.</item>
+    </string-array>
 </resources>

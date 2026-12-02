@@ -411,21 +411,28 @@ class Storm3dsCoreTest {
         val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
 
         val prefSystem = File(resRoot, "xml/pref_system.xml").readText()
+        val prefGeneral = File(resRoot, "xml/pref_general.xml").readText()
+        val prefRoms = File(resRoot, "xml/pref_roms.xml").readText()
         assertTrue(
-            "system_app_log_file_enabled must default to true",
-            Regex("""android:key="system_app_log_file_enabled"[\s\S]*?android:defaultValue="true"""").containsMatchIn(prefSystem),
+            "system_app_log_file_enabled must default to true in pref_general.xml",
+            Regex("""android:key="system_app_log_file_enabled"[\s\S]*?android:defaultValue="true"""").containsMatchIn(prefGeneral),
+        )
+        assertTrue(
+            "show_topbar_multiplayer_button must default to false in pref_general.xml",
+            Regex("""android:key="show_topbar_multiplayer_button"[\s\S]*?android:defaultValue="false"""").containsMatchIn(prefGeneral),
         )
         assertFalse("pref_system.xml must not reference custom_bios_firmware", "custom_bios_firmware" in prefSystem)
         assertFalse("pref_system.xml must not reference arm9_overclock", "arm9_overclock" in prefSystem)
         assertFalse("pref_system.xml must not reference system_wfc_server", "system_wfc_server" in prefSystem)
+        assertFalse("pref_system.xml must not duplicate 3ds_low_end_preset", "3ds_low_end_preset" in prefSystem)
+        assertFalse("pref_system.xml must not duplicate 3ds_is_new_3ds", "3ds_is_new_3ds" in prefSystem)
         assertTrue("pref_system.xml must contain 3ds_jit_mode", "3ds_jit_mode" in prefSystem)
-        assertTrue("pref_system.xml must contain 3ds_low_end_preset", "3ds_low_end_preset" in prefSystem)
+        assertTrue("pref_system.xml must contain dsi_camera_source", "dsi_camera_source" in prefSystem)
         assertTrue("pref_system.xml must contain 3ds_system_files_check", "3ds_system_files_check" in prefSystem)
+        assertTrue("pref_general.xml must contain app_language", "app_language" in prefGeneral)
+        assertTrue("pref_roms.xml must contain rom_card_style", "rom_card_style" in prefRoms)
 
-        val prefCfw = File(resRoot, "xml/pref_custom_firmware.xml").readText()
-        assertFalse("pref_custom_firmware.xml must not contain DS BIOS downloaders", "auto_download_ds_bios" in prefCfw)
-        assertFalse("pref_custom_firmware.xml must not contain DSi BIOS downloaders", "auto_download_dsi_bios" in prefCfw)
-        assertFalse("pref_custom_firmware.xml must not contain duplicate console_type", "console_type" in prefCfw)
+        assertFalse("Obsolete pref_custom_firmware.xml must be removed", File(resRoot, "xml/pref_custom_firmware.xml").exists())
 
         val repoTxt = File(srcJava, "com/storm3ds/emulator/impl/SharedPreferencesSettingsRepository.kt").readText()
         assertTrue(
@@ -1492,7 +1499,7 @@ class Storm3dsCoreTest {
         // 2. Zero arrow steppers; popup list dialogs/menus in setup, pause 3D, and translator settings
         val setupTxt = File(srcJava, "com/storm3ds/emulator/ui/settings/System3dsSetupDialog.kt").readText()
         assertFalse("SetupIconStepperButton arrow cycler must be removed", "SetupIconStepperButton" in setupTxt)
-        assertTrue("3D mode must open SettingsChoiceDialogContent list", "SettingsChoiceDialogContent(" in setupTxt)
+        assertFalse("System3dsSetupDialog must not duplicate 3D mode selector", "3ds_render_mode" in setupTxt)
 
         val pauseTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/ui/PauseMenuOverlay.kt").readText()
         assertTrue("Pause 3D quick selector must use DropdownMenu list", "show3dModeMenu" in pauseTxt && "DropdownMenu(" in pauseTxt)
@@ -1937,5 +1944,54 @@ class Storm3dsCoreTest {
         }
         assertTrue("Missing .vb extension in sgw_store_dialog.cpp", "\".vb\"" in qtTxt)
         assertTrue("Missing .vboy extension in sgw_store_dialog.cpp", "\".vboy\"" in qtTxt)
+    }
+
+    @Test
+    fun `storm core and storm compiler branding and home screen parity hold`() {
+        val resRoot = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val forbiddenDashes = listOf("\u2014", "\u2013", "\u2012", "\u2015")
+
+        for (loc in listOf("values", "values-b+ru")) {
+            val strings = File(resRoot, "$loc/strings.xml").readText()
+            val arrays = File(resRoot, "$loc/arrays.xml").readText()
+            assertTrue("Missing STORM CORE in $loc/strings.xml", "STORM CORE" in strings)
+            assertTrue("Missing STORM COMPILER in $loc/strings.xml", "STORM COMPILER" in strings)
+            assertTrue("Missing STORM COMPILER in $loc/arrays.xml", "STORM COMPILER" in arrays)
+            val compilerSummary = strings.lineSequence().firstOrNull { "enable_storm_compiler_summary" in it }.orEmpty()
+            assertTrue("Missing compiler summary ($loc)", compilerSummary.isNotBlank())
+            assertFalse("Dynarmic leaked into compiler summary ($loc)", "Dynarmic" in compilerSummary)
+            for (dash in forbiddenDashes) {
+                assertFalse("Forbidden dash in $loc/strings.xml", dash in strings)
+                assertFalse("Forbidden dash in $loc/arrays.xml", dash in arrays)
+            }
+        }
+
+        val dynarmicCpp = (File("../core/src/core/arm/dynarmic/arm_dynarmic.cpp").takeIf { it.exists() }
+            ?: File("core/src/core/arm/dynarmic/arm_dynarmic.cpp")).readText()
+        assertTrue("FastRead fast-path must exist in arm_dynarmic.cpp", "FastRead" in dynarmicCpp)
+        assertTrue("16-slot RoRangeSlot cache must exist", "std::array<RoRangeSlot, 16>" in dynarmicCpp)
+        assertTrue("x86_64 absolute_offset_page_table must be enabled", "CITRA_ARCH(x86_64)" in dynarmicCpp)
+
+        val composables = File(srcJava, "com/storm3ds/emulator/ui/romlist/composables/RomBrowserComposables.kt").readText()
+        val headerStart = composables.indexOf("fun WatermelonLibraryHeader(")
+        val headerEnd = composables.indexOf("fun WatermelonChip(")
+        assertTrue(headerStart >= 0 && headerEnd > headerStart)
+        val headerBlock = composables.substring(headerStart, headerEnd)
+        assertFalse("TopBar WatermelonLibraryHeader must not contain ViewList/GridView button", "ViewList" in headerBlock || "GridView" in headerBlock)
+        assertTrue("TopBar WatermelonLibraryHeader must support optional NetPlay button", "showTopBarMultiplayerButton" in headerBlock)
+        assertTrue("FilterChipsRow must use full RetroAchievements label", "RomFilter.WITH_RETRO_ACHIEVEMENTS -> \"\uD83C\uDFC6 \$titleText\"" in composables)
+        assertFalse("FilterChipsRow must not abbreviate RetroAchievements as RA", "\"\uD83C\uDFC6 RA\"" in composables)
+
+        val setupDialog = File(srcJava, "com/storm3ds/emulator/ui/settings/System3dsSetupDialog.kt").readText()
+        assertFalse("System3dsSetupDialog must not duplicate 3ds_fmv_hack", "3ds_fmv_hack" in setupDialog)
+        assertFalse("System3dsSetupDialog must not duplicate 3ds_skip_slow_draw", "3ds_skip_slow_draw" in setupDialog)
+        assertFalse("System3dsSetupDialog must not duplicate 3ds_console_model", "3ds_console_model" in setupDialog)
+
+        val romListRow = File(srcJava, "com/storm3ds/emulator/ui/romlist/composables/RomListRow.kt").readText()
+        val col2Idx = romListRow.indexOf("// 2. Column 2:")
+        val pillIdx = romListRow.indexOf("StormCoverPlatformPill(")
+        assertTrue("StormCoverPlatformPill must be inside cover TopStart (before Column 2)", col2Idx > 0 && pillIdx in 0 until col2Idx)
+        assertEquals("RomListRow must have only one StormCoverPlatformPill in cover TopStart", pillIdx, romListRow.lastIndexOf("StormCoverPlatformPill("))
     }
 }

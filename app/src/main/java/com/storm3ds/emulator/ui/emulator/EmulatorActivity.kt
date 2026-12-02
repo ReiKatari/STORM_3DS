@@ -754,8 +754,6 @@ class EmulatorActivity : AppCompatActivity() {
     private val consoleSkinSurfaceSizeState = mutableStateOf(0 to 0)
     private val consoleSkinEnabledState = mutableStateOf(false)
     private val consoleSkinThemeState = mutableStateOf(com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.AURORA_AUTO_THEME)
-    private val activeSlot2AddonState = mutableStateOf(0)
-    private var solarSensorOverrideLevel = -1 // -1 = Auto (phone ambient light sensor), 0..10 = manual bars
 
     private sealed interface ConsoleOverlayNode {
         val title: String
@@ -819,7 +817,9 @@ class EmulatorActivity : AppCompatActivity() {
             presentation?.setPauseOverlayVisibility(false)
             if (::choreographerFrameRenderer.isInitialized &&
                 !isClosingEmulator &&
-                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+                (!::frameRenderCoordinator.isInitialized ||
+                    frameRenderCoordinator !is com.storm3ds.emulator.ui.emulator.render.Storm3dsSurfaceRenderCoordinator)
             ) {
                 choreographerFrameRenderer.startRendering()
             }
@@ -1674,11 +1674,8 @@ class EmulatorActivity : AppCompatActivity() {
                             },
                         )
                     } else {
-                        com.storm3ds.emulator.ui.emulator.ui.DsBootOverlay(
-                            half = com.storm3ds.emulator.ui.emulator.ui.DsBootScreenHalf.BOTH,
+                        com.storm3ds.emulator.ui.emulator.ui.Console3DBootOverlay(
                             romReady = bootRomReady.value,
-                            romTitle = bootRomTitle.value,
-                            isDsi = bootIsDsi.value,
                             statusText = bootStatus.value,
                             onFinished = {
                                 showBootAnimation.value = false
@@ -2707,11 +2704,8 @@ class EmulatorActivity : AppCompatActivity() {
 
     private fun showBootAnimationOnExternalDisplay() {
         presentation?.setInfoOverlayContent {
-            com.storm3ds.emulator.ui.emulator.ui.DsBootOverlay(
-                half = com.storm3ds.emulator.ui.emulator.ui.DsBootScreenHalf.BOTH,
+            com.storm3ds.emulator.ui.emulator.ui.Console3DBootOverlay(
                 romReady = bootRomReady.value,
-                romTitle = bootRomTitle.value,
-                isDsi = bootIsDsi.value,
                 statusText = bootStatus.value,
                 onFinished = { presentation?.setInfoOverlayContent(null) },
             )
@@ -2799,15 +2793,15 @@ class EmulatorActivity : AppCompatActivity() {
         if (::nativeInputListener.isInitialized) {
             (nativeInputListener as? InputProcessor)?.refreshPreferences()
         }
-        if (!activeOverlays.hasActiveOverlays()) {
+        if (!activeOverlays.hasActiveOverlays() &&
+            (!::frameRenderCoordinator.isInitialized ||
+                frameRenderCoordinator !is com.storm3ds.emulator.ui.emulator.render.Storm3dsSurfaceRenderCoordinator)
+        ) {
             choreographerFrameRenderer.startRendering()
         }
         startShaderDiagnosticsPolling()
         translatorManager.syncOverlaySettings()
 
-        if (solarSensorOverrideLevel == -2) {
-            peripheralSensorBridge.startLightSensor()
-        }
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
         melonTouchHandler.turboMacrosEnabled = prefs.getBoolean("input_turbo_macros_enabled", false)
         melonTouchHandler.turboFrequencyHz = prefs.getString("input_turbo_frequency_hz", "15")?.toIntOrNull()?.coerceIn(1, 60) ?: 15
@@ -2820,8 +2814,6 @@ class EmulatorActivity : AppCompatActivity() {
         val threeDParallaxActive = settingsRepository.getVulkan3dDepthMode() == com.storm3ds.emulator.nativebridge.NativeLibrary.StereoMode.GYRO_PARALLAX.nativeValue
         motionSensorManager.shakeMicEnabled = gyroMicEnabled
         motionSensorManager.threeDParallaxEnabled = threeDParallaxActive
-        motionSensorManager.motionPakEnabled = activeSlot2AddonState.value == 4
-        motionSensorManager.solarSensorAutoEnabled = activeSlot2AddonState.value == 3 && solarSensorOverrideLevel == -1
         activeGyroActivationMode = prefs.getString("input_gyro_activation_mode", "always") ?: "always"
         melonTouchHandler.onShoulderButtonStateChanged = { key, pressed ->
             when (activeGyroActivationMode) {
@@ -2834,7 +2826,6 @@ class EmulatorActivity : AppCompatActivity() {
             val modeStr = prefs.getString("pref_motion_gyro_mode", "touch_aim")
             motionSensorManager.gyroMode = when (modeStr) {
                 "dpad_steer" -> com.storm3ds.emulator.ui.emulator.input.MotionSensorManager.GyroMode.DPAD_STEER
-                "slot2_analog" -> com.storm3ds.emulator.ui.emulator.input.MotionSensorManager.GyroMode.SLOT2_ANALOG
                 else -> com.storm3ds.emulator.ui.emulator.input.MotionSensorManager.GyroMode.TOUCH_AIM
             }
             val requireHold = activeGyroActivationMode == "hold_l" || activeGyroActivationMode == "hold_r"
@@ -2855,7 +2846,7 @@ class EmulatorActivity : AppCompatActivity() {
             motionSensorManager.gyroMode = com.storm3ds.emulator.ui.emulator.input.MotionSensorManager.GyroMode.OFF
             motionSensorManager.gyroAimButtonRequired = false
             motionSensorManager.isAimButtonPressed = false
-            if (gyroMicEnabled || threeDParallaxActive || motionSensorManager.motionPakEnabled || motionSensorManager.solarSensorAutoEnabled || motionSensorManager.pedometerAutoEnabled) {
+            if (gyroMicEnabled || threeDParallaxActive || motionSensorManager.pedometerAutoEnabled) {
                 motionSensorManager.startListening()
             } else {
                 motionSensorManager.stopListening()
@@ -4133,7 +4124,9 @@ class EmulatorActivity : AppCompatActivity() {
         updateRendererScreenAreas()
         scheduleStartupPresentationRefreshes()
 
-        if (wasRendering) {
+        if (wasRendering &&
+            frameRenderCoordinator !is com.storm3ds.emulator.ui.emulator.render.Storm3dsSurfaceRenderCoordinator
+        ) {
             choreographerFrameRenderer.startRendering()
         }
     }
@@ -5158,24 +5151,6 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             MelonEmulator.setDisplayColorProfile(settingsRepository.getDisplayColorProfile())
             MelonEmulator.setHingeGapPixels(settingsRepository.getHingeGapPixels())
         }
-        val titleUpper = (rom.config.customName ?: rom.name).uppercase()
-        val codeUpper = rom.gameCode.uppercase()
-        val autoSlot2 = when {
-            titleUpper.contains("GUITAR HERO") || codeUpper.startsWith("YGH") || codeUpper.startsWith("CHR") || codeUpper.startsWith("BHR") -> 5
-            titleUpper.contains("ARKANOID") || titleUpper.contains("SPACE INVADERS EXTREME") || codeUpper.startsWith("YKR") -> 6
-            titleUpper.contains("BOKTAI") || titleUpper.contains("LUNAR KNIGHTS") || codeUpper.startsWith("ALK") -> 3
-            titleUpper.contains("TONY HAWK'S MOTION") || titleUpper.contains("TONY HAWKS MOTION") -> 4
-            else -> 0
-        }
-        if (autoSlot2 != 0 && activeSlot2AddonState.value == 0) {
-            activeSlot2AddonState.value = autoSlot2
-            motionSensorManager.motionPakEnabled = (autoSlot2 == 4)
-            motionSensorManager.solarSensorAutoEnabled = (autoSlot2 == 3 && solarSensorOverrideLevel == -1)
-            if (autoSlot2 == 3 || autoSlot2 == 4) {
-                motionSensorManager.startListening()
-            }
-            runCatching { MelonEmulator.setSlot2AddonType(autoSlot2) }
-        }
     }
 
     private val stereoModeUiOrder = listOf(0, 7, 3, 1, 2, 4, 5, 6)
@@ -5290,94 +5265,6 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                     val px = options.getOrElse(which) { 0 }
                     settingsRepository.setHingeGapPixels(px)
                     updateRendererScreenAreas()
-                    handler.post { refreshRomSettingsMenuIfOpen() }
-                },
-            ),
-        )
-    }
-
-    private fun slot2AddonLabels(): List<String> = listOf(
-        getString(R.string.compat_slot2_addon_disabled),
-        getString(R.string.compat_slot2_addon_rumble_pak),
-        getString(R.string.compat_slot2_addon_memory_expansion),
-        getString(R.string.compat_slot2_addon_solar_sensor),
-        getString(R.string.compat_slot2_addon_motion_pak),
-        getString(R.string.compat_slot2_addon_guitar_grip),
-        getString(R.string.compat_slot2_addon_paddle_controller),
-    )
-
-    private fun slot2AddonLabel(addonType: Int): String {
-        val labels = slot2AddonLabels()
-        return labels.getOrElse(addonType.coerceIn(0, labels.lastIndex)) { labels.first() }
-    }
-
-    private fun showSlot2AddonChoiceOverlay() {
-        val labels = slot2AddonLabels()
-        val current = activeSlot2AddonState.value.coerceIn(0, labels.lastIndex)
-        pushConsoleOverlay(
-            ConsoleOverlayNode.Choice(
-                title = getString(R.string.compat_slot2_addon_title),
-                labels = labels,
-                selectedIndex = current,
-                onSelect = { which ->
-                    val addonType = which.coerceIn(0, labels.lastIndex)
-                    activeSlot2AddonState.value = addonType
-                    motionSensorManager.motionPakEnabled = (addonType == 4)
-                    motionSensorManager.solarSensorAutoEnabled = (addonType == 3 && solarSensorOverrideLevel == -1)
-                    if (addonType == 3 || addonType == 4) {
-                        motionSensorManager.startListening()
-                    }
-                    runCatching { MelonEmulator.setSlot2AddonType(addonType) }
-                    handler.post { refreshRomSettingsMenuIfOpen() }
-                },
-            ),
-        )
-    }
-
-    private fun solarSensorLabel(level: Int): String {
-        return if (level < 0) {
-            getString(R.string.compat_solar_sensor_auto_short)
-        } else {
-            getString(R.string.compat_solar_sensor_level_bars, level)
-        }
-    }
-
-    private fun showSolarSensorChoiceOverlay() {
-        val values = listOf(-2, -1, 0, 2, 4, 6, 8, 10)
-        val autoStatus = if (peripheralSensorBridge.isLightSensorActive.value) {
-            " (${peripheralSensorBridge.currentLux.floatValue.toInt()} lx, ${peripheralSensorBridge.currentBars.intValue}/10)"
-        } else ""
-        val labels = listOf(
-            getString(R.string.solar_sensor_mode_auto) + autoStatus,
-            getString(R.string.compat_solar_sensor_auto_full),
-            getString(R.string.compat_solar_sensor_level_0),
-            getString(R.string.compat_solar_sensor_level_2),
-            getString(R.string.compat_solar_sensor_level_4),
-            getString(R.string.compat_solar_sensor_level_6),
-            getString(R.string.compat_solar_sensor_level_8),
-            getString(R.string.compat_solar_sensor_level_10),
-        )
-        val currentIdx = values.indexOf(solarSensorOverrideLevel).let { if (it < 0) 0 else it }
-        pushConsoleOverlay(
-            ConsoleOverlayNode.Choice(
-                title = getString(R.string.compat_solar_sensor_title),
-                labels = labels,
-                selectedIndex = currentIdx,
-                onSelect = { which ->
-                    val chosen = values.getOrElse(which) { -1 }
-                    solarSensorOverrideLevel = chosen
-                    if (chosen == -2) {
-                        motionSensorManager.solarSensorAutoEnabled = false
-                        peripheralSensorBridge.startLightSensor()
-                    } else if (chosen == -1) {
-                        peripheralSensorBridge.stopLightSensor()
-                        motionSensorManager.solarSensorAutoEnabled = true
-                        motionSensorManager.startListening()
-                    } else {
-                        peripheralSensorBridge.stopLightSensor()
-                        motionSensorManager.solarSensorAutoEnabled = false
-                        runCatching { MelonEmulator.setSolarSensorLightLevel(chosen) }
-                    }
                     handler.post { refreshRomSettingsMenuIfOpen() }
                 },
             ),

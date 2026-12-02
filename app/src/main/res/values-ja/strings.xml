@@ -327,7 +327,7 @@
     <string name="rom_filter_ds">DS</string>
     <string name="rom_filter_dsi_enhanced">DSi対応 (DSi Enhanced)</string>
     <string name="rom_filter_dsiware">Nintendo 3DS (Digital)</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">DSゲームが見つかりません</string>
     <string name="rom_filter_dsi_enhanced_empty">DSi Enhancedゲームが見つかりません</string>
     <string name="rom_filter_dsiware_empty">Nintendo 3DS (Digital)ゲームが見つかりません</string>
@@ -407,8 +407,8 @@
     <string name="generate_new_mac_address_description">新しいMACアドレスを生成すると、ゲーム側で別の本体として認識されます。</string>
     <string name="enable_jit">JITを有効化</string>
     <string name="enable_jit_summary">パフォーマンスを向上させますが、フリーズやクラッシュの原因になることがあります。</string>
-    <string name="enable_storm_compiler">STORM コンパイラ (ARM11 + FastDispatch)</string>
-    <string name="enable_storm_compiler_summary">ハードウェアFastDispatchテーブル、PageTable直接参照、マルチパスIR最適化、シェーダーキャッシュを備えたDynarmic ARM11エンジン。</string>
+    <string name="enable_storm_compiler">STORM COMPILER (ARM11 + FastDispatch)</string>
+    <string name="enable_storm_compiler_summary">ハードウェア FastDispatch テーブル、PageTable 直接参照、マルチパス IR 最適化、シェーダーキャッシュを備えた STORM COMPILER ARM11 エンジン。</string>
     <string name="jit_not_supported">JITは64ビットデバイスのみ対応しています。</string>
     <string name="save_internal_config_as_file">内部設定をファイルとして保存</string>
     <string name="save_internal_config_as_file_summary">セーブデータディレクトリ（設定されていない場合はROMディレクトリ）内のSTORM 3DS.optsと同期を維持します。</string>
@@ -1352,15 +1352,15 @@
 
         <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
-        <item>2x (800x480)</item>
-        <item>3x (1200x720)</item>
-        <item>4x (1600x960)</item>
-        <item>5x (2000x1200)</item>
-        <item>6x (2400x1440)</item>
-        <item>7x (2800x1680)</item>
-        <item>8x (3200x1920)</item>
-        <item>9x (3600x2160)</item>
-        <item>10x (4000x2400)</item>
+        <item>2x ネイティブ (800x480)</item>
+        <item>3x ネイティブ (1200x720)</item>
+        <item>4x ネイティブ (1600x960)</item>
+        <item>5x ネイティブ (2000x1200)</item>
+        <item>6x ネイティブ (2400x1440)</item>
+        <item>7x ネイティブ (2800x1680)</item>
+        <item>8x ネイティブ (3200x1920)</item>
+        <item>9x ネイティブ (3600x2160)</item>
+        <item>10x ネイティブ (4000x2400)</item>
     </string-array>
 
     <string-array name="video_filtering_options">
@@ -1473,19 +1473,19 @@
         <item>Nintendo Virtual Boy (Laser Red and Void)</item>
         <item>Nintendo Wii (Crystal White and Blue)</item>
         <item>Nintendo Wii U (Dark Slate and Cyan)</item>
-        <item>STORM Arcade Retro (Classic Arcade Machine / 4 Colors)</item>
-        <item>STORM Aurora Spectrum (Four Pastel Colors / Light)</item>
-        <item>STORM Cyber Neon (Cyan and Dark)</item>
-        <item>STORM Cyberpunk 2077 (Neon / Multi-Color)</item>
-        <item>STORM Frost Glacier (Ice Gradient / Light)</item>
-        <item>STORM Gothic Crimson (Ruby Red and Carbon)</item>
-        <item>STORM Matrix Emerald (Neon Green)</item>
-        <item>STORM Midnight Amethyst (Deep Purple)</item>
-        <item>STORM Royal Gold (Gold and Obsidian)</item>
-        <item>STORM Sakura Blossom (Cherry Blossom / Light)</item>
-        <item>STORM Solar Fusion (Solar Spectrum / Light)</item>
+        <item>STORM ARCADE RETRO (Classic Arcade Machine / 4 Colors)</item>
+        <item>STORM AURORA SPECTRUM (Four Pastel Colors / Light)</item>
+        <item>STORM CYBER NEON (Cyan and Dark)</item>
+        <item>STORM CYBERPUNK 2077 (Neon / Multi-Color)</item>
+        <item>STORM FROST GLACIER (Ice Gradient / Light)</item>
+        <item>STORM GOTHIC CRIMSON (Ruby Red and Carbon)</item>
+        <item>STORM MATRIX EMERALD (Neon Green)</item>
+        <item>STORM MIDNIGHT AMETHYST (Deep Purple)</item>
+        <item>STORM ROYAL GOLD (Gold and Obsidian)</item>
+        <item>STORM SAKURA BLOSSOM (Cherry Blossom / Light)</item>
+        <item>STORM SOLAR FUSION (Solar Spectrum / Light)</item>
         <item>New Nintendo 3DS SFC (Colored ABXY)</item>
-        <item>STORM Cyber 3D (Holographic Cyan-Emerald)</item>
+        <item>STORM CYBER 3D (Holographic Cyan-Emerald)</item>
         <item>Zelda Hyrule Edition (Royal Gold and Emerald)</item>
         <item>Metroid Samus Visor (Crimson and Amber LED)</item>
         <item>New 3DS XL Galaxy (Deep Violet and Magenta)</item>
@@ -1690,10 +1690,10 @@
     <string name="cheats_import_failed">チートデータベースのインポートに失敗しました</string>
     <string name="rom_search_dir_saf_fallback_hint">ディレクトリにアクセスできませんでした。もう一度選択してください</string>
 
-    <string name="about_app_description">High-performance hybrid Nintendo 3DS emulator for Android powered by the Azahar C++20 core, Borked3DS SPIR-V optimizer, Citra MMJ speedhacks, RetroArch .slangp shaders, and a WatermelonDS-inspired STORM UI.</string>
+    <string name="about_app_description">統合コア STORM CORE 搭載の高性能エミュレータ（Nintendo 3DS、New Nintendo 3DS、Nintendo 2DS、New Nintendo 2DS XL、Nintendo Virtual Boy 対応）。</string>
     <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
-    <string name="about_fork_info_title">Architecture: Azahar + Borked3DS + Citra MMJ + WatermelonDS UI</string>
-    <string name="about_fork_info_summary">STORM 3DS combines the Azahar C++20 Nintendo 3DS emulation core with Borked3DS SPIRV-Tools shader optimization, Citra MMJ performance speedhacks and cheat database, AzaharPlus decryption compatibility, RetroArch .slangp shaders, and an Android interface based on WatermelonDS.</string>
+    <string name="about_fork_info_title">コア: STORM CORE</string>
+    <string name="about_fork_info_summary">STORM COMPILER、Vulkan / OpenGL レンダラ、立体視 3D を統合した単一エンジン STORM CORE。</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1720,7 +1720,7 @@
     <string name="vulkan_driver_mali_v13_plus_desc">%1$s (v13+ / Immortalis-G925) を検出しました。現在 malisx2 PanVK は Mali 5th Gen v12 (G720) まで対応しています。システム GPU ドライバーを使用します (手動 ZIP インポートは利用可能です)。</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s を検出しましたが、malisx2 PanVK には Android 10 (API 29) 以上、64ビットプロセス、および /dev/mali0 カーネルノードが必要です。システム GPU ドライバーを使用します (手動 ZIP インポートは利用可能です)。</string>
 
-    <!-- Virtual Boy & 2DS / Parity 1.15.0 -->
+    <!-- Virtual Boy &amp; 2DS / Parity 1.15.0 -->
     <string name="pref_3ds_console_model_title">本体モデル</string>
     <string name="pref_3ds_console_model_auto">自動 (New 3DS 設定に従う)</string>
     <string name="pref_3ds_console_model_o3ds">ニンテンドー3DS</string>
@@ -1770,4 +1770,7 @@
     <string name="no_cheats_found_from_search">一致するチートがありません</string>
     <string name="pokewalker_input_toggle">ポケウォーカー切替</string>
     <string name="waiting_for_combo">同じコントローラー上の異なる2つのボタンを長押ししてください。組み合わせ完了前に1つ目のボタンが反応することがあるため、修飾キーには未割り当てのボタンの使用をおすすめします。</string>
+    <string name="pref_show_topbar_multiplayer_title">上部バーにマルチプレイボタンを表示</string>
+    <string name="pref_show_topbar_multiplayer_summary">ホーム画面の上部バーに NetPlay アイコンを表示します。右上のメニューからはいつでも開けます。</string>
+    <string name="action_netplay_menu">マルチプレイ (NetPlay)</string>
 </resources>

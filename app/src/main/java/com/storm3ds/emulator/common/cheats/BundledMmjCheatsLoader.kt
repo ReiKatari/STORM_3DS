@@ -14,7 +14,7 @@ object BundledMmjCheatsLoader {
         val name: String,
         val notes: String,
         val code: String,
-        val folder: String = "MMJ Bundled",
+        val folder: String = "STORM CHEATS",
     )
 
     fun loadForTitleId(context: Context, titleIdHex: String): List<ParsedCheatEntry> {
@@ -121,7 +121,7 @@ object BundledMmjCheatsLoader {
                 }
             }
         }
-        entries += loadForTitleId(context, normalizedId).map { it.copy(folder = "MMJ 3DS ($normalizedId)") }
+        entries += loadForTitleId(context, normalizedId).map { it.copy(folder = "Nintendo 3DS ($normalizedId)") }
         if (entries.isEmpty()) return false
 
         insertParsedCheats(database, normalizedId, gameTitle.ifBlank { "3DS ($normalizedId)" }, entries, existing?.id)

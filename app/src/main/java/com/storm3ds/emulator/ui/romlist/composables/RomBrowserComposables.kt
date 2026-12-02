@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
@@ -78,6 +79,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -104,10 +106,8 @@ import kotlin.time.Duration
 fun WatermelonLibraryHeader(
     isSearchActive: Boolean,
     searchQuery: String,
-    viewMode: RomViewMode,
     sgwUpdateCount: Int = 0,
     onSearchQueryChanged: (String?) -> Unit,
-    onToggleViewMode: () -> Unit,
     onBootFirmwareDs: () -> Unit,
     onBootFirmwareDsi: () -> Unit,
     onOpenSingleRom: () -> Unit = {},
@@ -119,9 +119,16 @@ fun WatermelonLibraryHeader(
     onOpenSettings: () -> Unit,
     onOpenPlayerStats: () -> Unit = {},
     onReportProblem: () -> Unit = {},
+    showTopBarMultiplayerButton: Boolean = true,
+    onOpenMultiplayer: (() -> Unit)? = null,
+    hasNearbyMultiplayerRooms: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val isCompactWidth = screenWidthDp < 360
+    val actionBtnSize = if (isCompactWidth) 36.dp else 40.dp
+    val overflowBtnSize = if (isCompactWidth) 32.dp else 36.dp
     var searchOpen by remember { mutableStateOf(isSearchActive) }
     LaunchedEffect(isSearchActive) {
         if (isSearchActive) searchOpen = true
@@ -138,7 +145,7 @@ fun WatermelonLibraryHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .padding(start = 12.dp, end = 4.dp),
+                .padding(start = if (isCompactWidth) 10.dp else 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (searchOpen) {
@@ -196,21 +203,15 @@ fun WatermelonLibraryHeader(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                        contentDescription = stringResource(R.string.rom_view_toggle),
-                        tint = colors.text2,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
             } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(end = 4.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 4.dp),
                 ) {
-                    WatermelonMark(height = 22.dp)
-                    Spacer(Modifier.width(7.dp))
+                    WatermelonMark(height = if (isCompactWidth) 20.dp else 22.dp)
+                    Spacer(Modifier.width(if (isCompactWidth) 6.dp else 7.dp))
                     Text(
                         text = buildAnnotatedString {
                             withStyle(SpanStyle(color = colors.text, fontWeight = FontWeight.Bold)) {
@@ -221,17 +222,37 @@ fun WatermelonLibraryHeader(
                             }
                         },
                         fontFamily = SpaceGrotesk,
-                        fontSize = 18.sp,
+                        fontSize = if (isCompactWidth) 16.sp else 18.sp,
                         letterSpacing = (-0.3).sp,
                         softWrap = false,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
-                Spacer(Modifier.weight(1f))
-
-                Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                    IconButton(onClick = { onOpenSgwStore(sgwUpdateCount > 0) }, modifier = Modifier.size(40.dp)) {
+                if (showTopBarMultiplayerButton && onOpenMultiplayer != null) {
+                    Box(modifier = Modifier.size(actionBtnSize), contentAlignment = Alignment.Center) {
+                        IconButton(onClick = onOpenMultiplayer, modifier = Modifier.size(actionBtnSize)) {
+                            Icon(
+                                imageVector = Icons.Filled.Groups,
+                                contentDescription = stringResource(R.string.multiplayer_title),
+                                tint = if (hasNearbyMultiplayerRooms) colors.green else colors.text2,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        if (hasNearbyMultiplayerRooms) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(top = 6.dp, end = 5.dp),
+                            ) {
+                                Pulse()
+                            }
+                        }
+                    }
+                }
+                Box(modifier = Modifier.size(actionBtnSize), contentAlignment = Alignment.Center) {
+                    IconButton(onClick = { onOpenSgwStore(sgwUpdateCount > 0) }, modifier = Modifier.size(actionBtnSize)) {
                         Icon(
                             imageVector = Icons.Filled.CloudDownload,
                             contentDescription = stringResource(R.string.sgw_store_title),
@@ -257,33 +278,25 @@ fun WatermelonLibraryHeader(
                         }
                     }
                 }
-                IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = { searchOpen = true; onSearchQueryChanged("") }, modifier = Modifier.size(actionBtnSize)) {
                     Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.action_search_roms), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
-                IconButton(onClick = onToggleViewMode, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        imageVector = if (viewMode == RomViewMode.GRID) Icons.Filled.ViewList else Icons.Filled.GridView,
-                        contentDescription = stringResource(R.string.rom_view_toggle),
-                        tint = colors.text2,
-                        modifier = Modifier.size(19.dp),
-                    )
-                }
                 Box {
-                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(overflowBtnSize)) {
                         Icon(Icons.Filled.MoreVert, contentDescription = null, tint = colors.text2, modifier = Modifier.size(19.dp))
                     }
                     DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
                         DropdownMenuItem(onClick = { overflowOpen = false; onOpenSingleRom() }) {
                             Text(stringResource(R.string.action_open_single_rom))
                         }
-                        DropdownMenuItem(onClick = { overflowOpen = false; onInstallCia() }) {
-                            Text(stringResource(R.string.action_install_cia))
-                        }
                         DropdownMenuItem(onClick = { overflowOpen = false; onRandomRom() }) {
                             Text(stringResource(R.string.rom_list_random_rom))
                         }
                         DropdownMenuItem(onClick = { overflowOpen = false; onBootFirmwareDs() }) {
                             Text(stringResource(R.string.action_boot_3ds_home_menu))
+                        }
+                        DropdownMenuItem(onClick = { overflowOpen = false; onInstallCia() }) {
+                            Text(stringResource(R.string.action_install_cia))
                         }
                         DropdownMenuItem(onClick = { overflowOpen = false; onRefresh() }) {
                             Text(stringResource(R.string.action_refresh_rom_list))
@@ -302,7 +315,7 @@ fun WatermelonLibraryHeader(
                         }
                     }
                 }
-                IconButton(onClick = onOpenSettings, modifier = Modifier.size(40.dp)) {
+                IconButton(onClick = onOpenSettings, modifier = Modifier.size(actionBtnSize)) {
                     Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.settings), tint = colors.text2, modifier = Modifier.size(19.dp))
                 }
             }
@@ -410,7 +423,7 @@ fun FilterChipsRow(
                 RomFilter.VIRTUAL_BOY_ONLY -> "🕶️ $titleText"
                 RomFilter.CIA_ONLY -> "📦 $titleText"
                 RomFilter.HOMEBREW_ONLY -> "🕹️ $titleText"
-                RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 RA"
+                RomFilter.WITH_RETRO_ACHIEVEMENTS -> "🏆 $titleText"
             }
             val isSelected = if (filter == RomFilter.ALL) {
                 selected == RomFilter.ALL && !hasActiveModFilter

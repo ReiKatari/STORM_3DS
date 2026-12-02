@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -260,17 +262,23 @@ fun RomGridCard(
                     .padding(end = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                StormCoverPlatformPill(
-                    text = platformText,
-                    isAccentSecondary = isSecondaryPlatform,
-                    isVirtualBoy = rom.isVirtualBoy,
-                )
-                val regionBadge = resolveRomRegionBadge(rom)
-                if (regionBadge != null) {
-                    RegionBadge(
-                        flag = regionBadge.first,
-                        code = regionBadge.second,
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    StormCoverPlatformPill(
+                        text = platformText,
+                        isAccentSecondary = isSecondaryPlatform,
+                        isVirtualBoy = rom.isVirtualBoy,
                     )
+                    val regionBadge = resolveRomRegionBadge(rom)
+                    if (regionBadge != null) {
+                        RegionBadge(
+                            flag = regionBadge.first,
+                            code = regionBadge.second,
+                        )
+                    }
                 }
                 if (modLabel != null) {
                     StormCoverModPill(

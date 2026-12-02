@@ -501,7 +501,8 @@ void DspHle::Impl::AudioTickCallback(s64 cycles_late) {
             ? std::max(0.01, // Arbitrary small value to prevent time_scale from approaching zero
                        Core::System::GetInstance().GetStableFrameTimeScale())
             : 1.0;
-    s64 adjusted_ticks = static_cast<s64>(audio_frame_ticks / time_scale - cycles_late);
+    s64 adjusted_ticks =
+        std::max<s64>(1, static_cast<s64>(audio_frame_ticks / time_scale) - cycles_late);
     core_timing.ScheduleEvent(adjusted_ticks, tick_event);
 }
 

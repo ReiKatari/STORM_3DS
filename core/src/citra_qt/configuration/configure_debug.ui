@@ -233,10 +233,10 @@
       <item row="3" column="0">
        <widget class="QCheckBox" name="toggle_cpu_jit">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables the STORM Compiler (ARM11 Dynarmic JIT with multi-pass IR folding and optimized code cache). Don't disable unless for debugging purposes&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables STORM COMPILER (ARM11 JIT with absolute-offset PageTable, multi-pass IR folding, and optimized code cache). Don't disable unless for debugging purposes&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="text">
-         <string>Enable STORM Compiler (ARM11 JIT)</string>
+         <string>Enable STORM COMPILER (ARM11 JIT)</string>
         </property>
        </widget>
       </item>
@@ -261,7 +261,7 @@
          <item>
           <widget class="QLabel" name="storm_jit_mode_label">
            <property name="text">
-            <string>STORM Compiler Profile</string>
+            <string>STORM COMPILER Profile</string>
            </property>
           </widget>
          </item>
@@ -284,7 +284,7 @@
            </item>
            <item>
             <property name="text">
-             <string>STORM Compiler (Maximum - Recommended)</string>
+             <string>STORM COMPILER (Maximum - Recommended)</string>
             </property>
            </item>
           </widget>
