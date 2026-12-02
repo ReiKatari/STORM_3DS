@@ -1664,4 +1664,5 @@ Impor ke STORM 3DS?</string>
     <string name="pref_show_topbar_multiplayer_title">Tombol multipemain di bilah atas</string>
     <string name="pref_show_topbar_multiplayer_summary">Tampilkan ikon pintasan NetPlay di bilah atas layar utama. Selalu tersedia di menu kanan atas.</string>
     <string name="action_netplay_menu">Multipemain (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">Stereo 3D</string>
 </resources>

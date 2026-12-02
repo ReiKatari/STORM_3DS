@@ -116,6 +116,16 @@ private enum class SgwRegionFilter(val tag: String?, val labelRes: Int?) {
     WW("WW", null),
 }
 
+private fun sgwPlatformPillColors(platform: SgwPlatform, pills: StormPillPalette): Pair<Color, Color> {
+    return when (platform) {
+        SgwPlatform.THREEDS -> pills.cyanBg to pills.cyanText
+        SgwPlatform.NEW_THREEDS -> pills.purpleBg to pills.purpleText
+        SgwPlatform.TWODS -> pills.blueBg to pills.blueText
+        SgwPlatform.NEW_TWODS_XL -> pills.amberBg to pills.amberText
+        SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
+    }
+}
+
 private enum class SgwSortMode(val labelRes: Int) {
     TITLE_ASC(R.string.sgw_sort_title_asc),
     TITLE_DESC(R.string.sgw_sort_title_desc),
@@ -391,7 +401,7 @@ fun SgwStoreScreen(
                                 if (state.virtualBoyCount > 0) add("Nintendo Virtual Boy: ${state.virtualBoyCount}")
                             }.joinToString(", ")
                             if (parts.isNotEmpty()) {
-                                "${stringResource(R.string.sgw_filter_all)}: $totalCatalogCount ($parts)"
+                                stringResource(R.string.sgw_catalog_total_summary, totalCatalogCount, parts)
                             } else {
                                 stringResource(R.string.sgw_store_subtitle)
                             }
@@ -506,18 +516,24 @@ fun SgwStoreScreen(
                     val selected = state.filter == tab
                     val activeBorder = when {
                         selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
+                        selected && tab == SgwCatalogFilter.TWODS -> pills.blueText
+                        selected && tab == SgwCatalogFilter.NEW_TWODS_XL -> pills.amberText
                         selected && tab == SgwCatalogFilter.VIRTUAL_BOY -> Color(0xFFF87171)
                         selected -> colors.green
                         else -> colors.line
                     }
                     val activeBg = when {
                         selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleBg
+                        selected && tab == SgwCatalogFilter.TWODS -> pills.blueBg
+                        selected && tab == SgwCatalogFilter.NEW_TWODS_XL -> pills.amberBg
                         selected && tab == SgwCatalogFilter.VIRTUAL_BOY -> Color(0xFF991B1B)
                         selected -> colors.red
                         else -> colors.surface
                     }
                     val activeTextColor = when {
                         selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
+                        selected && tab == SgwCatalogFilter.TWODS -> pills.blueText
+                        selected && tab == SgwCatalogFilter.NEW_TWODS_XL -> pills.amberText
                         selected -> Color.White
                         else -> colors.text2
                     }
@@ -1145,12 +1161,7 @@ private fun SgwGameCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                val (platBg, platTextColor) = when (entry.platform) {
-                    SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
-                    SgwPlatform.NEW_THREEDS, SgwPlatform.NEW_TWODS_XL -> pills.purpleBg to pills.purpleText
-                    SgwPlatform.TWODS -> pills.blueBg to pills.blueText
-                    else -> pills.cyanBg to pills.cyanText
-                }
+                val (platBg, platTextColor) = sgwPlatformPillColors(entry.platform, pills)
                 StormColorPill(
                     text = entry.platform.label,
                     bg = platBg,
@@ -1558,12 +1569,7 @@ private fun SgwSelectedDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    val (detailPlatBg, detailPlatText) = when (entry.platform) {
-                        SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
-                        SgwPlatform.NEW_THREEDS, SgwPlatform.NEW_TWODS_XL -> pills.purpleBg to pills.purpleText
-                        SgwPlatform.TWODS -> pills.blueBg to pills.blueText
-                        else -> pills.cyanBg to pills.cyanText
-                    }
+                    val (detailPlatBg, detailPlatText) = sgwPlatformPillColors(entry.platform, pills)
                     StormColorPill(
                         text = entry.platform.label,
                         bg = detailPlatBg,

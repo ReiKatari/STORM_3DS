@@ -1634,4 +1634,5 @@ Les importer dans STORM 3DS ?</string>
     <string name="pref_show_topbar_multiplayer_title">Bouton multijoueur dans la barre supérieure</string>
     <string name="pref_show_topbar_multiplayer_summary">Afficher l\'icône NetPlay dans l\'en-tête principal. Toujours accessible depuis le menu en haut à droite.</string>
     <string name="action_netplay_menu">Multijoueur (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">3D stéréoscopique</string>
 </resources>

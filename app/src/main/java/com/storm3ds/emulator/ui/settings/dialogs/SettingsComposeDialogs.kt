@@ -126,7 +126,7 @@ fun SettingsDialogScaffold(
             modifier = Modifier
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
-                .navigationBarsPadding()
+                .systemBarsPadding()
                 .padding(bottom = 16.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },

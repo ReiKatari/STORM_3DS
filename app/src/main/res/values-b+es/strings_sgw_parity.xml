@@ -79,4 +79,5 @@
     <string name="rom_details_overview_tab">Resumen</string>
     <string name="ui_rom_hdr_netplay_label">Red</string>
     <string name="ui_rom_hdr_saves_label">Partidas</string>
+    <string name="sgw_catalog_total_summary">Total: %1$d (%2$s)</string>
 </resources>

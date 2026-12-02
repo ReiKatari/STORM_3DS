@@ -118,7 +118,7 @@ fun DualScreenPresetsDialog(
             modifier = Modifier
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
-                .navigationBarsPadding()
+                .systemBarsPadding()
                 .padding(bottom = 16.dp)
                 .clickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
@@ -130,13 +130,13 @@ fun DualScreenPresetsDialog(
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .weight(1f, fill = false)
                     .padding(horizontal = 14.dp, vertical = 6.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.dp, colors.line, RoundedCornerShape(20.dp)),
             ) {
-                androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Column(modifier = Modifier.fillMaxWidth()) {
                     androidx.compose.foundation.layout.Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp),
@@ -161,7 +161,7 @@ fun DualScreenPresetsDialog(
                     androidx.compose.foundation.layout.Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
+                            .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState()),
                     ) {
                         DualScreenPresetsContent(

@@ -104,7 +104,7 @@ fun ScreenLayoutOverlay(
             modifier = Modifier
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
-                .navigationBarsPadding()
+                .systemBarsPadding()
                 .padding(bottom = 16.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -127,8 +127,7 @@ fun ScreenLayoutOverlay(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 14.dp, horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .padding(vertical = 14.dp, horizontal = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Row(
@@ -192,6 +191,14 @@ fun ScreenLayoutOverlay(
                     }
                     Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
                     Spacer(modifier = Modifier.height(10.dp))
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
 
                     LayoutOptionItem(
                         title = stringResource(R.string.layout_even_landscape),
@@ -302,6 +309,7 @@ fun ScreenLayoutOverlay(
                             onDismiss()
                         },
                     )
+                    }
                 }
             }
 

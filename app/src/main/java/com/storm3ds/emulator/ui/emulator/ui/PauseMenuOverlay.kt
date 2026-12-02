@@ -26,10 +26,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.DropdownMenu
-import androidx.compose.material.DropdownMenuItem
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material.Slider
 import androidx.compose.material.SliderDefaults
@@ -41,9 +41,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.BatteryStd
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.ChevronRight
@@ -147,6 +147,8 @@ internal fun pauseOptionIcon(option: PauseMenuOption, isAudioMuted: Boolean = fa
         RomPauseMenuOption.FRAME_ADVANCE -> Icons.Filled.PlayArrow
         RomPauseMenuOption.REWIND -> Icons.Filled.History
         RomPauseMenuOption.CHEATS -> Icons.Filled.Tune
+        RomPauseMenuOption.STEREO_3D -> Icons.Filled.Visibility
+        RomPauseMenuOption.VB_PALETTE -> Icons.Filled.Palette
         RomPauseMenuOption.LOAD_AMIIBO -> Icons.Filled.Layers
         RomPauseMenuOption.REMOVE_AMIIBO -> Icons.Filled.Close
         RomPauseMenuOption.VIEW_ACHIEVEMENTS -> Icons.Filled.EmojiEvents
@@ -155,7 +157,7 @@ internal fun pauseOptionIcon(option: PauseMenuOption, isAudioMuted: Boolean = fa
         RomPauseMenuOption.NETPLAY -> Icons.Filled.Wifi
         RomPauseMenuOption.PRESETS -> Icons.Filled.Gamepad
         RomPauseMenuOption.SCREEN_LAYOUT, FirmwarePauseMenuOption.SCREEN_LAYOUT -> Icons.Filled.ScreenRotation
-        RomPauseMenuOption.CYCLE_LAYOUT -> Icons.Filled.Layers
+        RomPauseMenuOption.CYCLE_LAYOUT -> Icons.Filled.SwapVert
         RomPauseMenuOption.TOGGLE_MUTE -> if (isAudioMuted) Icons.Filled.VolumeMute else Icons.Filled.VolumeUp
         RomPauseMenuOption.ROM_SETTINGS -> Icons.Filled.Tune
         RomPauseMenuOption.SETTINGS, FirmwarePauseMenuOption.SETTINGS -> Icons.Filled.Settings
@@ -203,6 +205,8 @@ private fun getOptionCategory(option: PauseMenuOption): PauseMenuCategory {
         RomPauseMenuOption.PRESETS,
         RomPauseMenuOption.SCREEN_LAYOUT,
         RomPauseMenuOption.CYCLE_LAYOUT,
+        RomPauseMenuOption.STEREO_3D,
+        RomPauseMenuOption.VB_PALETTE,
         RomPauseMenuOption.CALIBRATE_GYRO,
         RomPauseMenuOption.TAKE_SCREENSHOT,
         RomPauseMenuOption.RENDERER_DEBUG,
@@ -287,6 +291,8 @@ fun PauseMenuOverlay(
 ) {
     val colors = watermelon
     var confirmingOption by remember { mutableStateOf<PauseMenuOption?>(null) }
+    var showStereo3dDialog by remember { mutableStateOf(false) }
+    var showVbPaletteDialog by remember { mutableStateOf(false) }
     val resumeFocusRequester = remember { FocusRequester() }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -344,6 +350,8 @@ fun PauseMenuOverlay(
 
     BackHandler {
         when {
+            showVbPaletteDialog -> showVbPaletteDialog = false
+            showStereo3dDialog -> showStereo3dDialog = false
             showCustomizer -> showCustomizer = false
             confirmingOption != null -> confirmingOption = null
             else -> onResume()
@@ -362,6 +370,8 @@ fun PauseMenuOverlay(
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && (event.key == Key.ButtonB || event.key == Key.Back || event.key == Key.Escape)) {
                     when {
+                        showVbPaletteDialog -> showVbPaletteDialog = false
+                        showStereo3dDialog -> showStereo3dDialog = false
                         showCustomizer -> showCustomizer = false
                         confirmingOption != null -> confirmingOption = null
                         else -> onResume()
@@ -373,14 +383,27 @@ fun PauseMenuOverlay(
             },
         contentAlignment = if (isLandscape) Alignment.Center else Alignment.BottomCenter,
     ) {
-        val displayedOptions = remember(pauseMenu.options, isExtendedPauseMenuEnabled, customizationVersion, rom?.isVirtualBoy) {
+        val displayedOptions = remember(
+            pauseMenu.options,
+            isExtendedPauseMenuEnabled,
+            customizationVersion,
+            rom?.isVirtualBoy,
+            is2dsDisabled3d,
+            onQuick3dChanged,
+            onVbColorPaletteChanged,
+        ) {
             val ordered = store.getVisibleOrderedOptions(pauseMenu.options, isExtendedPauseMenuEnabled)
-            if (rom?.isVirtualBoy == true) {
-                ordered.filter {
-                    it != RomPauseMenuOption.LOAD_AMIIBO && it != RomPauseMenuOption.REMOVE_AMIIBO
+            val isVb = rom?.isVirtualBoy == true
+            val canUse3d = rom != null && onQuick3dChanged != null && (!is2dsDisabled3d || isVb)
+            val canUseVbPalette = isVb && onVbColorPaletteChanged != null
+            ordered.filter { option ->
+                when (option) {
+                    RomPauseMenuOption.LOAD_AMIIBO,
+                    RomPauseMenuOption.REMOVE_AMIIBO -> !isVb
+                    RomPauseMenuOption.VB_PALETTE -> canUseVbPalette
+                    RomPauseMenuOption.STEREO_3D -> canUse3d
+                    else -> true
                 }
-            } else {
-                ordered
             }
         }
         val gridColumns = if (isLandscape) {
@@ -682,252 +705,6 @@ fun PauseMenuOverlay(
                 }
             }
 
-            if (rom != null && onQuick3dChanged != null) {
-                if (is2dsDisabled3d && !rom.isVirtualBoy) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = horizontalEdge, vertical = 2.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(colors.surface2)
-                            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "2D",
-                            color = colors.text2,
-                            fontFamily = WatermelonMono,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            text = stringResource(R.string.pause_2ds_3d_disabled),
-                            color = colors.text3,
-                            fontFamily = Manrope,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                } else {
-                    var sliderStrength by remember(quick3dStrength) { mutableIntStateOf(quick3dStrength.coerceIn(0, 100)) }
-                    var active3dMode by remember(quick3dMode) { mutableIntStateOf(quick3dMode) }
-                    var show3dModeMenu by remember { mutableStateOf(false) }
-                    val stereoUiOrder = listOf(0, 7, 3, 1, 2, 4, 5, 6)
-                    val modes3dLabels = stringArrayResource(R.array.video_vulkan_3d_depth_mode_options)
-                    val activeUiIdx = stereoUiOrder.indexOf(active3dMode)
-                    val modeText = if (activeUiIdx in modes3dLabels.indices) {
-                        modes3dLabels[activeUiIdx]
-                    } else {
-                        when (active3dMode) {
-                            7 -> stringResource(R.string.pause_3d_mode_depth)
-                            1 -> stringResource(R.string.pause_3d_mode_sbs)
-                            3 -> stringResource(R.string.pause_3d_mode_anaglyph)
-                            else -> stringResource(R.string.off)
-                        }
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = horizontalEdge, vertical = 2.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(colors.surface2)
-                            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box {
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(7.dp))
-                                    .background(if (active3dMode != 0) colors.green.copy(alpha = 0.16f) else colors.bg)
-                                    .border(
-                                        1.dp,
-                                        if (active3dMode != 0) colors.green.copy(alpha = 0.5f) else colors.line,
-                                        RoundedCornerShape(7.dp),
-                                    )
-                                    .clickable { show3dModeMenu = true }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = "3D: $modeText",
-                                    color = if (active3dMode != 0) colors.green else colors.text2,
-                                    fontFamily = WatermelonMono,
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                )
-                                Icon(
-                                    imageVector = Icons.Filled.ArrowDropDown,
-                                    contentDescription = null,
-                                    tint = if (active3dMode != 0) colors.green else colors.text2,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = show3dModeMenu,
-                                onDismissRequest = { show3dModeMenu = false },
-                                modifier = Modifier.background(colors.surface),
-                            ) {
-                                stereoUiOrder.forEachIndexed { idx, modeValue ->
-                                    val label = modes3dLabels.getOrElse(idx) { modeValue.toString() }
-                                    val isSelected = active3dMode == modeValue
-                                    DropdownMenuItem(
-                                        onClick = {
-                                            active3dMode = modeValue
-                                            if (modeValue != 0 && sliderStrength == 0) {
-                                                sliderStrength = 50
-                                            }
-                                            onQuick3dChanged(modeValue, sliderStrength)
-                                            show3dModeMenu = false
-                                        },
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            Text(
-                                                text = label,
-                                                color = if (isSelected) colors.green else colors.text,
-                                                fontSize = 13.sp,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                            if (isSelected) {
-                                                Icon(
-                                                    imageVector = Icons.Filled.Check,
-                                                    contentDescription = null,
-                                                    tint = colors.green,
-                                                    modifier = Modifier.size(16.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Slider(
-                            value = sliderStrength.toFloat(),
-                            onValueChange = { raw ->
-                                val v = raw.toInt().coerceIn(0, 100)
-                                sliderStrength = v
-                                if (v > 0 && active3dMode == 0) {
-                                    active3dMode = 7
-                                }
-                                onQuick3dChanged(active3dMode, v)
-                            },
-                            valueRange = 0f..100f,
-                            colors = SliderDefaults.colors(
-                                thumbColor = colors.green,
-                                activeTrackColor = colors.green,
-                                inactiveTrackColor = colors.line,
-                            ),
-                            modifier = Modifier.weight(1f).height(26.dp),
-                        )
-                        Text(
-                            text = "$sliderStrength%",
-                            color = colors.text,
-                            fontFamily = WatermelonMono,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                }
-
-                if (rom.isVirtualBoy && onVbColorPaletteChanged != null) {
-                    val paletteLabels = stringArrayResource(R.array.vb_color_palette_options)
-                    var selectedPalette by remember(vbColorPalette) { mutableIntStateOf(vbColorPalette.coerceIn(0, 6)) }
-                    var showPaletteMenu by remember { mutableStateOf(false) }
-                    val paletteText = paletteLabels.getOrElse(selectedPalette) { selectedPalette.toString() }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = horizontalEdge, vertical = 2.dp)
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(colors.surface2)
-                            .border(1.dp, colors.line, RoundedCornerShape(11.dp))
-                            .clickable { showPaletteMenu = true }
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.vb_color_palette_title),
-                            color = colors.text2,
-                            fontFamily = Manrope,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Box {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = paletteText,
-                                    color = colors.green,
-                                    fontFamily = Manrope,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Icon(
-                                    imageVector = Icons.Filled.ArrowDropDown,
-                                    contentDescription = null,
-                                    tint = colors.green,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = showPaletteMenu,
-                                onDismissRequest = { showPaletteMenu = false },
-                                modifier = Modifier.background(colors.surface),
-                            ) {
-                                paletteLabels.forEachIndexed { idx, label ->
-                                    val isSelected = selectedPalette == idx
-                                    DropdownMenuItem(
-                                        onClick = {
-                                            selectedPalette = idx
-                                            onVbColorPaletteChanged(idx)
-                                            showPaletteMenu = false
-                                        },
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        ) {
-                                            Text(
-                                                text = label,
-                                                color = if (isSelected) colors.green else colors.text,
-                                                fontSize = 13.sp,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                            if (isSelected) {
-                                                Icon(
-                                                    imageVector = Icons.Filled.Check,
-                                                    contentDescription = null,
-                                                    tint = colors.green,
-                                                    modifier = Modifier.size(16.dp),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             val compactHeight = displayedOptions.size > 12
 
             // DuckStation-Style Compact Customizable Tile Grid (Zero Section Headers, Zero Scroll)
@@ -949,6 +726,9 @@ fun PauseMenuOverlay(
                         option == RomPauseMenuOption.TOGGLE_MUTE -> {
                             if (isAudioMuted) stringResource(R.string.pause_audio_off) else stringResource(R.string.pause_audio_on)
                         }
+                        option == RomPauseMenuOption.STEREO_3D -> {
+                            if (quick3dMode == 0) stringResource(R.string.off) else "${quick3dStrength.coerceIn(0, 100)}%"
+                        }
                         else -> null
                     }
 
@@ -961,10 +741,11 @@ fun PauseMenuOverlay(
                         destructive = isDestructive(option),
                         focusRequester = if (option == displayedOptions.firstOrNull()) resumeFocusRequester else null,
                         onClick = {
-                            if (needsConfirmation(option)) {
-                                confirmingOption = option
-                            } else {
-                                onOptionSelected(option)
+                            when {
+                                option == RomPauseMenuOption.STEREO_3D -> showStereo3dDialog = true
+                                option == RomPauseMenuOption.VB_PALETTE -> showVbPaletteDialog = true
+                                needsConfirmation(option) -> confirmingOption = option
+                                else -> onOptionSelected(option)
                             }
                         },
                     )
@@ -1134,6 +915,31 @@ fun PauseMenuOverlay(
                     confirmingOption = null
                     onOptionSelected(currentConfirm)
                 },
+            )
+        }
+
+        if (showStereo3dDialog && onQuick3dChanged != null) {
+            PauseStereo3dModal(
+                currentMode = quick3dMode,
+                currentStrength = quick3dStrength,
+                onChange = onQuick3dChanged,
+                onOpenVbPalette = if (rom?.isVirtualBoy == true && onVbColorPaletteChanged != null) {
+                    {
+                        showStereo3dDialog = false
+                        showVbPaletteDialog = true
+                    }
+                } else {
+                    null
+                },
+                onDismiss = { showStereo3dDialog = false },
+            )
+        }
+
+        if (showVbPaletteDialog && onVbColorPaletteChanged != null) {
+            PauseVbPaletteModal(
+                currentPalette = vbColorPalette,
+                onSelect = onVbColorPaletteChanged,
+                onDismiss = { showVbPaletteDialog = false },
             )
         }
 
@@ -1358,5 +1164,348 @@ private fun ConfirmButton(
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
         )
+    }
+}
+
+@Composable
+private fun PauseStereo3dModal(
+    currentMode: Int,
+    currentStrength: Int,
+    onChange: (Int, Int) -> Unit,
+    onOpenVbPalette: (() -> Unit)? = null,
+    onDismiss: () -> Unit,
+) {
+    val colors = watermelon
+    var activeMode by remember(currentMode) { mutableIntStateOf(currentMode) }
+    var sliderStrength by remember(currentStrength) { mutableIntStateOf(currentStrength.coerceIn(0, 100)) }
+    val stereoUiOrder = listOf(0, 7, 3, 1, 2, 4, 5, 6)
+    val modeLabels = stringArrayResource(R.array.video_vulkan_3d_depth_mode_options)
+
+    BackHandler { onDismiss() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.6f))
+            .focusProperties { canFocus = false }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onDismiss() }
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && (event.key == Key.Escape || event.key == Key.Back || event.key == Key.ButtonB)) {
+                    onDismiss()
+                    true
+                } else false
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(24.dp)
+                .widthIn(max = 380.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.line, RoundedCornerShape(20.dp))
+                .focusProperties { canFocus = false }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { }
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Visibility,
+                    contentDescription = null,
+                    tint = colors.green,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text = stringResource(R.string.pause_menu_stereo_3d),
+                    color = colors.text,
+                    fontFamily = Manrope,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = if (activeMode == 0) stringResource(R.string.off) else "$sliderStrength%",
+                    color = if (activeMode != 0) colors.green else colors.text2,
+                    fontFamily = WatermelonMono,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colors.surface2)
+                    .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Slider(
+                    value = sliderStrength.toFloat(),
+                    onValueChange = { raw ->
+                        val v = raw.toInt().coerceIn(0, 100)
+                        sliderStrength = v
+                        if (v > 0 && activeMode == 0) {
+                            activeMode = 7
+                        }
+                        onChange(activeMode, v)
+                    },
+                    valueRange = 0f..100f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = colors.green,
+                        activeTrackColor = colors.green,
+                        inactiveTrackColor = colors.line,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "$sliderStrength%",
+                    color = colors.text,
+                    fontFamily = WatermelonMono,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                stereoUiOrder.forEachIndexed { idx, modeValue ->
+                    val label = modeLabels.getOrElse(idx) {
+                        when (modeValue) {
+                            7 -> stringResource(R.string.pause_3d_mode_depth)
+                            1 -> stringResource(R.string.pause_3d_mode_sbs)
+                            3 -> stringResource(R.string.pause_3d_mode_anaglyph)
+                            else -> stringResource(R.string.off)
+                        }
+                    }
+                    val selected = activeMode == modeValue
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(if (selected) colors.green.copy(alpha = 0.14f) else colors.surface2)
+                            .border(
+                                1.dp,
+                                if (selected) colors.green else colors.line,
+                                RoundedCornerShape(11.dp),
+                            )
+                            .clickable {
+                                activeMode = modeValue
+                                if (modeValue != 0 && sliderStrength == 0) {
+                                    sliderStrength = 50
+                                }
+                                onChange(modeValue, sliderStrength)
+                            }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (selected) colors.green else colors.text,
+                            fontFamily = Manrope,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (selected) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = colors.green,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (onOpenVbPalette != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(11.dp))
+                        .clickable { onOpenVbPalette() }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Palette,
+                        contentDescription = null,
+                        tint = colors.green,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.vb_color_palette_title),
+                        color = colors.text,
+                        fontFamily = Manrope,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        imageVector = Icons.Filled.ChevronRight,
+                        contentDescription = null,
+                        tint = colors.text2,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
+            ConfirmButton(
+                label = stringResource(R.string.ok),
+                background = colors.green,
+                textColor = Color.Black,
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PauseVbPaletteModal(
+    currentPalette: Int,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = watermelon
+    var selectedPalette by remember(currentPalette) { mutableIntStateOf(currentPalette.coerceIn(0, 6)) }
+    val paletteLabels = stringArrayResource(R.array.vb_color_palette_options)
+
+    BackHandler { onDismiss() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.6f))
+            .focusProperties { canFocus = false }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onDismiss() }
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && (event.key == Key.Escape || event.key == Key.Back || event.key == Key.ButtonB)) {
+                    onDismiss()
+                    true
+                } else false
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(24.dp)
+                .widthIn(max = 360.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.line, RoundedCornerShape(20.dp))
+                .focusProperties { canFocus = false }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { }
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Palette,
+                    contentDescription = null,
+                    tint = colors.green,
+                    modifier = Modifier.size(22.dp),
+                )
+                Text(
+                    text = stringResource(R.string.vb_color_palette_title),
+                    color = colors.text,
+                    fontFamily = Manrope,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                paletteLabels.forEachIndexed { idx, label ->
+                    val selected = selectedPalette == idx
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(if (selected) colors.green.copy(alpha = 0.14f) else colors.surface2)
+                            .border(
+                                1.dp,
+                                if (selected) colors.green else colors.line,
+                                RoundedCornerShape(11.dp),
+                            )
+                            .clickable {
+                                selectedPalette = idx
+                                onSelect(idx)
+                                onDismiss()
+                            }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (selected) colors.green else colors.text,
+                            fontFamily = Manrope,
+                            fontSize = 13.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (selected) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = colors.green,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            ConfirmButton(
+                label = stringResource(R.string.cancel),
+                background = colors.surface2,
+                textColor = colors.text,
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

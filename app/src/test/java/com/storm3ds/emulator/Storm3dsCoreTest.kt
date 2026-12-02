@@ -1502,7 +1502,7 @@ class Storm3dsCoreTest {
         assertFalse("System3dsSetupDialog must not duplicate 3D mode selector", "3ds_render_mode" in setupTxt)
 
         val pauseTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/ui/PauseMenuOverlay.kt").readText()
-        assertTrue("Pause 3D quick selector must use DropdownMenu list", "show3dModeMenu" in pauseTxt && "DropdownMenu(" in pauseTxt)
+        assertTrue("Pause 3D quick selector must use selectable modal dialog", "showStereo3dDialog" in pauseTxt && "PauseStereo3dModal(" in pauseTxt)
 
         val translatorTxt = File(srcJava, "com/storm3ds/emulator/translator/ui/TranslatorSettingsBottomSheet.kt").readText()
         assertTrue("TranslatorSettings must open choice dialogs instead of tap-cycling", "showEngineDialog" in translatorTxt && "showTriggerModeDialog" in translatorTxt && "showOverlayStyleDialog" in translatorTxt)
@@ -1993,5 +1993,91 @@ class Storm3dsCoreTest {
         val pillIdx = romListRow.indexOf("StormCoverPlatformPill(")
         assertTrue("StormCoverPlatformPill must be inside cover TopStart (before Column 2)", col2Idx > 0 && pillIdx in 0 until col2Idx)
         assertEquals("RomListRow must have only one StormCoverPlatformPill in cover TopStart", pillIdx, romListRow.lastIndexOf("StormCoverPlatformPill("))
+    }
+
+    @Test
+    fun `pause menu defaults match STORM DS compact grid with Stereo 3D and extended options`() {
+        val ext = com.storm3ds.emulator.ui.emulator.rom.PauseMenuCustomizationStore.DEFAULT_EXTENDED_OPTIONS
+        val standardOptions = com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.entries
+            .filter { it !in ext && it != com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.VIEW_ACHIEVEMENTS }
+        assertTrue(
+            "Default visible standard tiles (${standardOptions.size}) must fit <= 12 (compact STORM DS grid)",
+            standardOptions.size <= 12,
+        )
+        assertTrue(
+            "STEREO_3D must be in standard tiles",
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.STEREO_3D !in ext,
+        )
+        for (expectedExt in listOf(
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.QUICK_SAVE,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.QUICK_LOAD,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.LOAD_AMIIBO,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.REMOVE_AMIIBO,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.NETPLAY,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.VB_PALETTE,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.CYCLE_LAYOUT,
+            com.storm3ds.emulator.ui.emulator.rom.RomPauseMenuOption.TOGGLE_MUTE,
+        )) {
+            assertTrue("$expectedExt must be in DEFAULT_EXTENDED_OPTIONS", expectedExt in ext)
+        }
+    }
+
+    @Test
+    fun `sgw platforms and rom filters include all 5 full platform names`() {
+        val sgwLabels = com.storm3ds.emulator.sgw.SgwPlatform.entries.map { it.label }
+        assertEquals(
+            listOf(
+                "Nintendo 3DS",
+                "New Nintendo 3DS",
+                "Nintendo 2DS",
+                "New Nintendo 2DS XL",
+                "Nintendo Virtual Boy",
+            ),
+            sgwLabels,
+        )
+        assertTrue(
+            com.storm3ds.emulator.domain.model.RomFilter.TWODS_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
+        )
+        assertTrue(
+            com.storm3ds.emulator.domain.model.RomFilter.NEW_TWODS_XL_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
+        )
+    }
+
+    @Test
+    fun `console shell defaults off with explicit toggle and screen settings avoid internal overlaps`() {
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val resDir = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+        val prefVideoTxt = File(resDir, "xml/pref_video.xml").readText()
+        val skinKeyIdx = prefVideoTxt.indexOf("""android:key="video_console_skin_enabled"""")
+        assertTrue("pref_video.xml must contain video_console_skin_enabled", skinKeyIdx >= 0)
+        val skinTagEnd = prefVideoTxt.indexOf("/>", skinKeyIdx)
+        val skinTagBlock = prefVideoTxt.substring(skinKeyIdx, skinTagEnd)
+        assertTrue(
+            "3D console shell preference must default to false",
+            """android:defaultValue="false"""" in skinTagBlock,
+        )
+
+        val skinPickerTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/skin/ConsoleSkinPickerDialog.kt").readText()
+        assertTrue("ConsoleSkinPickerDialog must expose CONSOLE_SKIN_OFF_KEY", "CONSOLE_SKIN_OFF_KEY" in skinPickerTxt)
+
+        val layoutMgrXml = File(resDir, "layout/view_layout_editor_manager.xml").readText()
+        assertTrue(
+            "barrier_labels must include layout_button_scale_labels so seek_bar_button_scale never overlaps label",
+            "layout_spread_labels,layout_button_scale_labels,layout_alpha_labels" in layoutMgrXml,
+        )
+        assertTrue(
+            "Top editor actions must be scrollable and bounded before button_hide_controls",
+            "scroll_editor_actions" in layoutMgrXml && """app:layout_constraintEnd_toStartOf="@id/button_hide_controls"""" in layoutMgrXml,
+        )
+
+        val interactiveEditorTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/ui/InteractiveScreenEditorOverlay.kt").readText()
+        assertTrue(
+            "Screen badge must sit at Alignment.Center away from Top EdgeHandle",
+            ".align(Alignment.Center)" in interactiveEditorTxt,
+        )
+        assertTrue(
+            "Interactive screen editor action pills must ellipsize without overflow",
+            "TextOverflow.Ellipsis" in interactiveEditorTxt,
+        )
     }
 }

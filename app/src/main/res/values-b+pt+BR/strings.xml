@@ -1627,4 +1627,5 @@ Importá-los para o STORM 3DS?</string>
     <string name="pref_show_topbar_multiplayer_title">Botão multijogador na barra superior</string>
     <string name="pref_show_topbar_multiplayer_summary">Mostrar o atalho do NetPlay no cabeçalho principal. Sempre acessível pelo menu superior direito.</string>
     <string name="action_netplay_menu">Multijogador (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">3D estereoscópico</string>
 </resources>

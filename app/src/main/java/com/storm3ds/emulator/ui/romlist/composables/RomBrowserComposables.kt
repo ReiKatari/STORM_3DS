@@ -399,6 +399,8 @@ fun FilterChipsRow(
         RomFilter.HAS_SAVES to R.string.rom_filter_has_saves,
         RomFilter.THREEDS_ONLY to R.string.rom_filter_3ds,
         RomFilter.NEW_THREEDS_ONLY to R.string.rom_filter_new_3ds,
+        RomFilter.TWODS_ONLY to R.string.rom_filter_2ds,
+        RomFilter.NEW_TWODS_XL_ONLY to R.string.rom_filter_new_2ds_xl,
         RomFilter.VIRTUAL_BOY_ONLY to R.string.rom_filter_vb,
         RomFilter.CIA_ONLY to R.string.rom_filter_cia,
         RomFilter.HOMEBREW_ONLY to R.string.rom_filter_homebrew,
@@ -420,6 +422,8 @@ fun FilterChipsRow(
                 RomFilter.HAS_SAVES -> "💾 $titleText"
                 RomFilter.THREEDS_ONLY -> "🎮 $titleText"
                 RomFilter.NEW_THREEDS_ONLY -> "⚡ $titleText"
+                RomFilter.TWODS_ONLY -> "🎮 $titleText"
+                RomFilter.NEW_TWODS_XL_ONLY -> "⚡ $titleText"
                 RomFilter.VIRTUAL_BOY_ONLY -> "🕶️ $titleText"
                 RomFilter.CIA_ONLY -> "📦 $titleText"
                 RomFilter.HOMEBREW_ONLY -> "🕹️ $titleText"

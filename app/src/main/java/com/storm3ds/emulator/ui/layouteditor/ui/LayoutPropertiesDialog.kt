@@ -4,7 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -55,6 +57,8 @@ fun LayoutPropertiesDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colors.surface.copy(alpha = 0.65f))
+                .systemBarsPadding()
+                .padding(vertical = 12.dp)
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
@@ -62,6 +66,7 @@ fun LayoutPropertiesDialog(
                 modifier = Modifier
                     .widthIn(max = 460.dp)
                     .fillMaxWidth(0.92f)
+                    .heightIn(max = 640.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.2.dp, colors.line, RoundedCornerShape(20.dp))
@@ -116,6 +121,13 @@ fun LayoutPropertiesDialog(
                     Spacer(Modifier.height(14.dp))
                     Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
                     Spacer(Modifier.height(12.dp))
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
 
                     // Layout Name card
                     Box(
@@ -292,8 +304,9 @@ fun LayoutPropertiesDialog(
                             )
                         }
                     }
+                    }
 
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(14.dp))
 
                     // Action buttons
                     Row(

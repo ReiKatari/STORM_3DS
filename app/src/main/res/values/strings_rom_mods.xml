@@ -10,4 +10,8 @@
     <string name="rom_filter_new_3ds_empty">No New Nintendo 3DS games found</string>
     <string name="rom_filter_cia_empty">No Nintendo 3DS (CIA) packages found</string>
     <string name="rom_filter_homebrew_empty">No Nintendo 3DS (Homebrew) apps found</string>
+    <string name="rom_filter_2ds">Nintendo 2DS</string>
+    <string name="rom_filter_new_2ds_xl">New Nintendo 2DS XL</string>
+    <string name="rom_filter_2ds_empty">No Nintendo 2DS games found</string>
+    <string name="rom_filter_new_2ds_xl_empty">No New Nintendo 2DS XL games found</string>
 </resources>

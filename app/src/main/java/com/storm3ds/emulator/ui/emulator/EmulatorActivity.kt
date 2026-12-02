@@ -1404,8 +1404,8 @@ class EmulatorActivity : AppCompatActivity() {
                         val currentRom = (emulatorState as? EmulatorState.RunningRom)?.rom
                         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
                         var isMutedState by remember { mutableStateOf(!sp.getBoolean("sound_enabled", true)) }
-                        val current3dMode = remember(pauseMenu) { settingsRepository.getVulkan3dDepthMode() }
-                        val current3dStrength = remember(pauseMenu) { settingsRepository.getVulkan3dDepthStrength() }
+                        var current3dMode by remember(pauseMenu) { androidx.compose.runtime.mutableIntStateOf(settingsRepository.getVulkan3dDepthMode()) }
+                        var current3dStrength by remember(pauseMenu) { androidx.compose.runtime.mutableIntStateOf(settingsRepository.getVulkan3dDepthStrength()) }
                         val initialVbPalette = remember(pauseMenu, currentRom) {
                             (currentRom?.config?.vbColorPalette
                                 ?: (sp.getString("vb_color_palette", "0") ?: "0").toIntOrNull()
@@ -1431,6 +1431,8 @@ class EmulatorActivity : AppCompatActivity() {
                             quick3dMode = current3dMode,
                             quick3dStrength = current3dStrength,
                             onQuick3dChanged = { modeInt, strengthInt ->
+                                current3dMode = modeInt
+                                current3dStrength = strengthInt
                                 settingsRepository.setVulkan3dDepthMode(modeInt)
                                 settingsRepository.setVulkan3dDepthStrength(strengthInt)
                                 com.storm3ds.emulator.MelonEmulator.setVulkanDepth3DMode(modeInt)
@@ -4663,7 +4665,7 @@ class EmulatorActivity : AppCompatActivity() {
             add(romSettingsMenuLabel(getString(R.string.video_vulkan_3d_depth_strength_title), "${settingsRepository.getVulkan3dDepthStrength()}%") to {
                 showVulkan3dDepthStrengthChoiceOverlay()
             })
-            add(romSettingsMenuLabel(getString(R.string.video_console_skin_type_title), currentConsoleSkinLabel(prefs)) to {
+            add(romSettingsMenuLabel(getString(R.string.video_console_skin_title), currentConsoleSkinLabel(prefs)) to {
                 showConsoleSkinChoiceOverlay()
             })
         }
@@ -4708,7 +4710,7 @@ class EmulatorActivity : AppCompatActivity() {
         }
         pushConsoleOverlay(
             ConsoleOverlayNode.Choice(
-                title = getString(R.string.video_console_skin_type_title),
+                title = getString(R.string.video_console_skin_title),
                 labels = allLabels,
                 selectedIndex = selectedIdx,
                 onSelect = { which ->

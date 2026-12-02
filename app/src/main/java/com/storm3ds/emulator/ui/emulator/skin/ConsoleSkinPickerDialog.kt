@@ -17,6 +17,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,17 +40,21 @@ import com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog
 import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
 import com.storm3ds.emulator.ui.theme.SpaceGrotesk
 
+const val CONSOLE_SKIN_OFF_KEY = "__off__"
+
 fun showConsoleSkinPickerDialog(
     context: Context,
     selectedValue: String?,
     brightnessPercent: Int = 100,
+    isSkinEnabled: Boolean = true,
     onSelect: (String) -> Unit,
 ): Dialog {
     val entries = context.resources.getStringArray(R.array.console_skin_entries_v792)
     val values = context.resources.getStringArray(R.array.console_skin_values_v792)
-    val pairs = values.indices.map { i ->
-        values[i] to entries.getOrElse(i) { values[i] }
-    }
+    val pairs = listOf(CONSOLE_SKIN_OFF_KEY to context.getString(R.string.off)) +
+        values.indices.map { i ->
+            values[i] to entries.getOrElse(i) { values[i] }
+        }
     val title = context.getString(R.string.video_console_skin_type_title)
     val subtitle = context.getString(R.string.video_console_skin_summary)
 
@@ -59,6 +64,7 @@ fun showConsoleSkinPickerDialog(
             subtitle = subtitle,
             skins = pairs,
             selectedValue = selectedValue ?: "aurora_auto_theme",
+            isSkinEnabled = isSkinEnabled,
             brightnessPercent = brightnessPercent.coerceIn(30, 100),
             onSelect = { key ->
                 onSelect(key)
@@ -75,6 +81,7 @@ private fun ConsoleSkinPickerDialogContent(
     subtitle: String,
     skins: List<Pair<String, String>>,
     selectedValue: String,
+    isSkinEnabled: Boolean,
     brightnessPercent: Int,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -97,8 +104,15 @@ private fun ConsoleSkinPickerDialogContent(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             itemsIndexed(skins, key = { _, pair -> pair.first }) { _, (skinKey, skinTitle) ->
-                val isSelected = skinKey.equals(selectedValue, ignoreCase = true)
-                val theme = remember(skinKey) { ConsoleSkinTheme.fromKey(skinKey) }
+                val isOffCard = skinKey == CONSOLE_SKIN_OFF_KEY
+                val isSelected = if (isOffCard) {
+                    !isSkinEnabled
+                } else {
+                    isSkinEnabled && skinKey.equals(selectedValue, ignoreCase = true)
+                }
+                val theme = remember(skinKey) {
+                    if (isOffCard) ConsoleSkinTheme.AURORA_AUTO_THEME else ConsoleSkinTheme.fromKey(skinKey)
+                }
 
                 Column(
                     modifier = Modifier
@@ -121,11 +135,27 @@ private fun ConsoleSkinPickerDialogContent(
                             .clip(RoundedCornerShape(10.dp))
                             .border(0.8.dp, colors.line.copy(alpha = 0.7f), RoundedCornerShape(10.dp)),
                     ) {
-                        SkinMiniPreviewCanvas(
-                            theme = theme,
-                            brightnessPercent = brightnessPercent,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        if (isOffCard) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(colors.bg),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.VisibilityOff,
+                                    contentDescription = null,
+                                    tint = if (isSelected) colors.green else colors.text2,
+                                    modifier = Modifier.size(36.dp),
+                                )
+                            }
+                        } else {
+                            SkinMiniPreviewCanvas(
+                                theme = theme,
+                                brightnessPercent = brightnessPercent,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
 
                         if (isSelected) {
                             Box(

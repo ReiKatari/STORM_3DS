@@ -131,7 +131,7 @@ fun ConsolePresetsOverlay(
             modifier = Modifier
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
-                .navigationBarsPadding()
+                .systemBarsPadding()
                 .padding(bottom = 16.dp)
                 .focusProperties { canFocus = false }
                 .clickable(

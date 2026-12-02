@@ -1487,7 +1487,7 @@
     <string name="input_gyro_recenter_quick_action">Quick calibrate / center</string>
     <string name="translator_tts_neural_title">Neural cloud TTS (high quality)</string>
     <string name="translator_tts_neural_summary">Natural sounding emotional actor voices via streaming neural network</string>
-    <string name="video_console_skin_title">3D animated console skin</string>
+    <string name="video_console_skin_title">3D console shell</string>
     <string name="video_console_skin_summary">Authentic Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy chassis</string>
     <string name="video_console_skin_type_title">Console model and color</string>
     <string name="video_oled_battery_saver_title">Smart OLED battery saver</string>
@@ -1845,4 +1845,5 @@
     <string name="pref_show_topbar_multiplayer_title">Multiplayer button in top bar</string>
     <string name="pref_show_topbar_multiplayer_summary">Show the NetPlay shortcut icon in the main screen header. Always accessible from the top-right menu.</string>
     <string name="action_netplay_menu">Multiplayer (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">Stereo 3D</string>
 </resources>

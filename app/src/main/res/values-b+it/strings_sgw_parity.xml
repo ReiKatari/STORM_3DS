@@ -79,4 +79,5 @@
     <string name="rom_details_overview_tab">Panoramica</string>
     <string name="ui_rom_hdr_netplay_label">Rete</string>
     <string name="ui_rom_hdr_saves_label">Salvataggi</string>
+    <string name="sgw_catalog_total_summary">Totale: %1$d (%2$s)</string>
 </resources>

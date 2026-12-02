@@ -2180,7 +2180,7 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     auto* top_row = new QHBoxLayout();
     top_row->setSpacing(8);
     search_edit = new QLineEdit(this);
-    search_edit->setPlaceholderText(tr("Search Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS and Nintendo Virtual Boy games..."));
+    search_edit->setPlaceholderText(tr("Search Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL and Nintendo Virtual Boy games..."));
     search_edit->setClearButtonEnabled(true);
 
     filter_combo = new QComboBox(this);
@@ -2475,7 +2475,18 @@ void SgwStoreDialog::StartCatalogLoad() {
                         const bool already = std::any_of(platforms.begin(), platforms.end(),
                                                          [id](const auto& kv) { return kv.first == id; });
                         if (!already) {
-                            platforms.emplace_back(id, "New Nintendo 2DS XL");
+                            const std::string lower_n = ToLowerAscii(name);
+                            const char* canonical_label = "Nintendo 3DS";
+                            if (lower_n.find("virtual boy") != std::string::npos) {
+                                canonical_label = "Nintendo Virtual Boy";
+                            } else if (lower_n.find("new") != std::string::npos && lower_n.find("2ds") != std::string::npos) {
+                                canonical_label = "New Nintendo 2DS XL";
+                            } else if (lower_n.find("2ds") != std::string::npos) {
+                                canonical_label = "Nintendo 2DS";
+                            } else if (lower_n.find("new") != std::string::npos && lower_n.find("3ds") != std::string::npos) {
+                                canonical_label = "New Nintendo 3DS";
+                            }
+                            platforms.emplace_back(id, canonical_label);
                         }
                     }
                 }

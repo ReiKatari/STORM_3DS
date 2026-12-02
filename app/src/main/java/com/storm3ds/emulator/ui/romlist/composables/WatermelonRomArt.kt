@@ -82,7 +82,29 @@ fun romGradient(title: String): Brush {
     return Brush.linearGradient(colors = listOf(start, end))
 }
 
+fun isNew2dsXlRom(rom: Rom): Boolean {
+    if (rom.isVirtualBoy) return false
+    val candidates = listOf(rom.fileName, rom.name, rom.uri.lastPathSegment.orEmpty())
+    return candidates.any { raw ->
+        raw.contains("New Nintendo 2DS XL", ignoreCase = true) ||
+            raw.contains("New 2DS XL", ignoreCase = true) ||
+            raw.contains("[N2DSXL]", ignoreCase = true) ||
+            raw.contains("(N2DSXL)", ignoreCase = true)
+    }
+}
+
+fun is2dsRom(rom: Rom): Boolean {
+    if (rom.isVirtualBoy || isNew2dsXlRom(rom)) return false
+    val candidates = listOf(rom.fileName, rom.name, rom.uri.lastPathSegment.orEmpty())
+    return candidates.any { raw ->
+        raw.contains("Nintendo 2DS", ignoreCase = true) ||
+            raw.contains("[2DS]", ignoreCase = true) ||
+            raw.contains("(2DS)", ignoreCase = true)
+    }
+}
+
 fun isNew3dsRom(rom: Rom): Boolean {
+    if (rom.isVirtualBoy || isNew2dsXlRom(rom) || is2dsRom(rom)) return false
     if (rom.config.isNew3ds == true) return true
     val candidates = listOf(rom.fileName, rom.name)
     return candidates.any { raw ->
@@ -100,6 +122,8 @@ fun romPlatformLabel(rom: Rom): String {
     return when {
         ext in setOf("cia", "zcia", "bcia") -> "Nintendo 3DS (CIA)"
         ext in setOf("3dsx", "elf", "axf", "z3dsx") -> "Nintendo 3DS (Homebrew)"
+        isNew2dsXlRom(rom) -> "New Nintendo 2DS XL"
+        is2dsRom(rom) -> "Nintendo 2DS"
         isNew3dsRom(rom) -> "New Nintendo 3DS"
         else -> "Nintendo 3DS"
     }

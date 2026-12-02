@@ -379,6 +379,7 @@ class SgwStoreViewModel @Inject constructor(
 private fun SgwStoreItem.matchesQuery(lowerQuery: String): Boolean {
     return title.lowercase().contains(lowerQuery) ||
         rawTitle.lowercase().contains(lowerQuery) ||
+        platform.label.lowercase().contains(lowerQuery) ||
         codeName.lowercase().contains(lowerQuery) ||
         serialId.lowercase().contains(lowerQuery) ||
         developer.lowercase().contains(lowerQuery) ||

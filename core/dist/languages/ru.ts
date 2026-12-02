@@ -8451,7 +8451,7 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
         </message>
         <message>
             <source>Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL and Nintendo Virtual Boy</source>
-            <translation>Каталог игр и переводов Nintendo 3DS и New 3DS</translation>
+            <translation>Каталог игр и переводов Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL и Nintendo Virtual Boy</translation>
         </message>
         <message>
             <source>Nintendo 3DS (%1)</source>
@@ -8503,11 +8503,11 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
         </message>
         <message>
             <source>STORM GAMES WORLD - Nintendo 3DS / New Nintendo 3DS / Nintendo 2DS / New Nintendo 2DS XL / Nintendo Virtual Boy</source>
-            <translation>STORM GAMES WORLD - Nintendo 3DS и New 3DS</translation>
+            <translation>STORM GAMES WORLD - Nintendo 3DS / New Nintendo 3DS / Nintendo 2DS / New Nintendo 2DS XL / Nintendo Virtual Boy</translation>
         </message>
         <message>
-            <source>Search Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS and Nintendo Virtual Boy games...</source>
-            <translation>Поиск игр Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS и Nintendo Virtual Boy...</translation>
+            <source>Search Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL and Nintendo Virtual Boy games...</source>
+            <translation>Поиск игр Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL и Nintendo Virtual Boy...</translation>
         </message>
         <message>
             <source>Select Folder for Nintendo 3DS Games</source>

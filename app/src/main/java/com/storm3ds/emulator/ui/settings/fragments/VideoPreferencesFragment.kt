@@ -621,8 +621,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     true
                 }
             }
-            hideDependentsWhenInactive("video_console_skin_enabled", "video_console_skin_type", "video_console_skin_brightness")
             val skinSwitch = findPreference<SwitchPreference>("video_console_skin_enabled")
+            val skinEnabledPref = preferenceManager.sharedPreferences?.getBoolean("video_console_skin_enabled", false) == true
+            skinSwitch?.isChecked = skinEnabledPref
+            hideDependentsWhenInactive("video_console_skin_enabled", "video_console_skin_type", "video_console_skin_brightness")
             val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
             if (skinSwitch != null && oledSwitch != null) {
                 val existingSkinListener = skinSwitch.onPreferenceChangeListener
@@ -980,13 +982,21 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
         if (preference.key == "video_console_skin_type" && preference is ListPreference) {
             val ctx = context ?: return
-            val brightness = preferenceManager.sharedPreferences?.getInt("video_console_skin_brightness", 100) ?: 100
+            val prefs = preferenceManager.sharedPreferences
+            val brightness = prefs?.getInt("video_console_skin_brightness", 100) ?: 100
+            val isSkinEnabled = prefs?.getBoolean("video_console_skin_enabled", false) == true
             com.storm3ds.emulator.ui.emulator.skin.showConsoleSkinPickerDialog(
                 context = ctx,
                 selectedValue = preference.value,
                 brightnessPercent = brightness,
+                isSkinEnabled = isSkinEnabled,
             ) { selectedKey ->
-                if (preference.callChangeListener(selectedKey)) {
+                if (selectedKey == com.storm3ds.emulator.ui.emulator.skin.CONSOLE_SKIN_OFF_KEY) {
+                    prefs?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
+                    findPreference<SwitchPreference>("video_console_skin_enabled")?.isChecked = false
+                    findPreference<Preference>("video_console_skin_type")?.isVisible = false
+                    findPreference<Preference>("video_console_skin_brightness")?.isVisible = false
+                } else if (preference.callChangeListener(selectedKey)) {
                     preference.value = selectedKey
                     updateListPreferenceSummary(preference)
                 }
@@ -1509,6 +1519,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             isVisible = isVulkan
             isEnabled = isVulkan
         }
+        val skinEnabled = preferenceManager.sharedPreferences?.getBoolean("video_console_skin_enabled", false) == true
+        findPreference<SwitchPreference>("video_console_skin_enabled")?.isChecked = skinEnabled
+        findPreference<Preference>("video_console_skin_type")?.isVisible = skinEnabled
+        findPreference<Preference>("video_console_skin_brightness")?.isVisible = skinEnabled
     }
 
     private fun updateFilteringPreferences(

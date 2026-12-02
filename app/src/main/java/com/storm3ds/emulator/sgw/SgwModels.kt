@@ -278,6 +278,7 @@ data class SgwInstalledEntry(
     val gameId: Int = 0,
     val translationReleaseId: Int = 0,
     val platformId: Int = SgwPlatform.THREEDS.platformId,
+    val platformName: String? = null,
     val version: String = "",
     val translationVersion: String? = null,
     val regions: List<String> = emptyList(),
@@ -293,7 +294,8 @@ data class SgwInstalledEntry(
     val installedAtEpochMs: Long = 0L,
 ) {
     val platform: SgwPlatform
-        get() = SgwPlatform.fromPlatformId(platformId)
+        get() = SgwPlatform.fromPlatformIdOrName(platformId, platformName)
+            ?: SgwPlatform.fromPlatformId(platformId)
 }
 
 typealias SgwInstalledRecord = SgwInstalledEntry

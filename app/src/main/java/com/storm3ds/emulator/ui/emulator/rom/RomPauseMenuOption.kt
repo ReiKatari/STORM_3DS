@@ -17,6 +17,8 @@ enum class RomPauseMenuOption(override val textResource: Int) : PauseMenuOption 
     FRAME_ADVANCE(R.string.frame_advance_step),
     REWIND(R.string.rewind),
     CHEATS(R.string.cheats),
+    STEREO_3D(R.string.pause_menu_stereo_3d),
+    VB_PALETTE(R.string.vb_color_palette_title),
     LOAD_AMIIBO(R.string.pause_menu_load_amiibo),
     REMOVE_AMIIBO(R.string.pause_menu_remove_amiibo),
     VIEW_ACHIEVEMENTS(R.string.achievements),

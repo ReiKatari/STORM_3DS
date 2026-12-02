@@ -1646,4 +1646,5 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="pref_show_topbar_multiplayer_title">Botón de multijugador en la barra superior</string>
     <string name="pref_show_topbar_multiplayer_summary">Mostrar el acceso directo a NetPlay en la cabecera principal. Siempre disponible en el menú superior derecho.</string>
     <string name="action_netplay_menu">Multijugador (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">3D estereoscópico</string>
 </resources>

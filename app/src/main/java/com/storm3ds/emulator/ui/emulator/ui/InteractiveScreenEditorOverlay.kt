@@ -22,7 +22,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +52,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,6 +97,7 @@ fun InteractiveScreenEditorOverlay(
     var bottomRect by remember(initialBottomRect) { mutableStateOf(initialBottomRect) }
     var selectedId by remember { mutableIntStateOf(0) } // 0 = top screen, 1 = bottom screen
     var aspectLock by remember { mutableStateOf(true) }
+    var manualDockOverride by remember { mutableStateOf<Boolean?>(null) }
 
     val topColor = Color(0xFF38BDF8)
     val bottomColor = Color(0xFF34D399)
@@ -103,7 +108,7 @@ fun InteractiveScreenEditorOverlay(
     } else {
         bottomRect.y + bottomRect.height / 2f
     }
-    val placeToolbarAtTop = selectedCenterY > editorHeight * 0.50f
+    val placeToolbarAtTop = manualDockOverride ?: (selectedCenterY > editorHeight * 0.50f)
 
     Box(
         modifier = Modifier
@@ -154,8 +159,9 @@ fun InteractiveScreenEditorOverlay(
         Column(
             modifier = Modifier
                 .align(toolbarAlignment)
-                .then(if (placeToolbarAtTop) Modifier.statusBarsPadding() else Modifier.navigationBarsPadding())
+                .systemBarsPadding()
                 .padding(horizontal = 12.dp, vertical = 12.dp)
+                .widthIn(max = 520.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
                 .background(colors.surface.copy(alpha = 0.94f))
@@ -163,12 +169,37 @@ fun InteractiveScreenEditorOverlay(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = stringResource(R.string.screen_editor_hint),
-                fontFamily = SpaceGrotesk,
-                fontSize = 11.5.sp,
-                color = colors.text2,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.screen_editor_hint),
+                    fontFamily = SpaceGrotesk,
+                    fontSize = 11.5.sp,
+                    color = colors.text2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(colors.surface2)
+                        .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                        .clickable { manualDockOverride = !placeToolbarAtTop },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.SwapVert,
+                        contentDescription = null,
+                        tint = colors.text2,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -202,6 +233,13 @@ fun InteractiveScreenEditorOverlay(
                     },
                     modifier = Modifier.weight(1f),
                 )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 EditorActionPill(
                     label = stringResource(R.string.screen_editor_cancel),
                     icon = Icons.Filled.Close,
@@ -265,6 +303,8 @@ private fun EditorActionPill(
             fontSize = 11.5.sp,
             color = textColor,
             maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -395,11 +435,11 @@ private fun EditableScreenFrame(
                 }
             },
     ) {
-        // Screen badge top-left inside frame
+        // Centered screen badge (clear of corner and edge resize handles)
         Row(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 6.dp)
+                .align(Alignment.Center)
+                .padding(horizontal = 24.dp)
                 .clip(RoundedCornerShape(8.dp))
                 .background(Color.Black.copy(alpha = 0.72f))
                 .border(1.dp, accentColor.copy(alpha = 0.8f), RoundedCornerShape(8.dp))
@@ -412,6 +452,8 @@ private fun EditableScreenFrame(
                 fontWeight = FontWeight.Bold,
                 fontSize = 10.sp,
                 color = accentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
 

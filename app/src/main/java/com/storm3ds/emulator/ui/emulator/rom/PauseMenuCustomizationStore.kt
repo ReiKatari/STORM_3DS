@@ -19,12 +19,19 @@ class PauseMenuCustomizationStore(
         const val KEY_INDIVIDUALLY_PINNED = "pause_menu_individually_pinned"
 
         val DEFAULT_EXTENDED_OPTIONS: Set<RomPauseMenuOption> = setOf(
+            RomPauseMenuOption.QUICK_SAVE,
+            RomPauseMenuOption.QUICK_LOAD,
+            RomPauseMenuOption.LOAD_AMIIBO,
+            RomPauseMenuOption.REMOVE_AMIIBO,
+            RomPauseMenuOption.NETPLAY,
+            RomPauseMenuOption.VB_PALETTE,
+            RomPauseMenuOption.CYCLE_LAYOUT,
+            RomPauseMenuOption.TOGGLE_MUTE,
             RomPauseMenuOption.TAKE_SCREENSHOT,
             RomPauseMenuOption.SLOW_MOTION,
             RomPauseMenuOption.FRAME_ADVANCE,
             RomPauseMenuOption.LOAD_PERIODIC_AUTOSAVE,
             RomPauseMenuOption.CALIBRATE_GYRO,
-            RomPauseMenuOption.REMOVE_AMIIBO,
             RomPauseMenuOption.RENDERER_DEBUG,
             RomPauseMenuOption.RESET_COMPATIBILITY,
             RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS,

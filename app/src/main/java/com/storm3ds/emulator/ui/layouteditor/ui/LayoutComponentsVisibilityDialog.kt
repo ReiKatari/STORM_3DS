@@ -230,6 +230,10 @@ fun LayoutComponentsVisibilityDialog(
 
                 .background(colors.surface.copy(alpha = 0.65f))
 
+                .systemBarsPadding()
+
+                .padding(vertical = 12.dp)
+
                 .clickable(onClick = onDismiss),
 
             contentAlignment = Alignment.Center,

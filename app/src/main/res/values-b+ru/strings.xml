@@ -1419,7 +1419,7 @@
     <string name="input_gyro_recenter_quick_action">Быстрая калибровка «Центр»</string>
     <string name="translator_tts_neural_title">Нейросетевая облачная озвучка (высокое качество)</string>
     <string name="translator_tts_neural_summary">Естественные живые голоса с выразительными эмоциями через нейросеть</string>
-    <string name="video_console_skin_title">3D-скин корпуса консоли</string>
+    <string name="video_console_skin_title">3D-корпус консоли</string>
     <string name="video_console_skin_summary">Реалистичный корпус Nintendo 3DS, New Nintendo 3DS XL, Nintendo 2DS и Nintendo Virtual Boy с подсветкой диодов</string>
     <string name="video_console_skin_type_title">Модель и цвет консоли</string>
     <string name="video_oled_battery_saver_title">Энергосбережение для OLED-экранов</string>
@@ -1598,9 +1598,9 @@
     <string name="bios_download_dsi_success_msg">Файлы BIOS DSi (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) успешно скачаны и настроены.\n\nПапка: %1$s</string>
     <string name="bios_download_ds_error_msg">Не удалось скачать файлы BIOS DS: %1$s</string>
     <string name="bios_download_dsi_error_msg">Не удалось скачать файлы BIOS DSi: %1$s</string>
-    <string name="video_console_skin_brightness_title">Яркость 3D-скина корпуса</string>
-    <string name="video_console_skin_brightness_summary">Приглушение светлых скинов для комфортной игры в темноте (%1$d%%)</string>
-    <string name="skin_picker_title">Выбор 3D-скина корпуса</string>
+    <string name="video_console_skin_brightness_title">Яркость 3D-корпуса</string>
+    <string name="video_console_skin_brightness_summary">Приглушение светлых корпусов для комфортной игры в темноте (%1$d%%)</string>
+    <string name="skin_picker_title">Выбор 3D-корпуса консоли</string>
     <string name="skin_picker_subtitle">Живое превью всех 26 корпусов консолей</string>
     <string name="bios_health_check_title">Проверка целостности BIOS и NAND</string>
     <string name="bios_health_check_summary">Проверить размеры и SHA-256 всех файлов DS и DSi BIOS</string>
@@ -1755,4 +1755,5 @@
     <string name="pref_show_topbar_multiplayer_title">Кнопка мультиплеера в верхней панели</string>
     <string name="pref_show_topbar_multiplayer_summary">Показывать значок сетевой игры (NetPlay) в шапке главного экрана. Всегда доступно в верхнем меню.</string>
     <string name="action_netplay_menu">Сетевая игра (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">Стерео-3D</string>
 </resources>

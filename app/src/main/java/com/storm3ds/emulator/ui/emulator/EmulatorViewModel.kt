@@ -2335,6 +2335,8 @@ class EmulatorViewModel @Inject constructor(
                             }
                         }
                     }
+                    RomPauseMenuOption.STEREO_3D,
+                    RomPauseMenuOption.VB_PALETTE,
                     RomPauseMenuOption.LOAD_AMIIBO,
                     RomPauseMenuOption.REMOVE_AMIIBO -> Unit
                     RomPauseMenuOption.VIEW_ACHIEVEMENTS -> _uiEvent.tryEmit(EmulatorUiEvent.ShowAchievementList)
@@ -6848,6 +6850,16 @@ class EmulatorViewModel @Inject constructor(
                 rom != null && hasPeriodicAutoSave(rom)
             }
             RomPauseMenuOption.CHEATS -> true
+            RomPauseMenuOption.STEREO_3D -> _emulatorState.value is EmulatorState.RunningRom
+            RomPauseMenuOption.VB_PALETTE -> {
+                val rom = (_emulatorState.value as? EmulatorState.RunningRom)?.rom ?: currentRom
+                rom?.isVirtualBoy == true
+            }
+            RomPauseMenuOption.LOAD_AMIIBO,
+            RomPauseMenuOption.REMOVE_AMIIBO -> {
+                val rom = (_emulatorState.value as? EmulatorState.RunningRom)?.rom ?: currentRom
+                rom?.isVirtualBoy != true
+            }
             RomPauseMenuOption.VIEW_ACHIEVEMENTS -> false
             RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS -> false
             RomPauseMenuOption.RENDERER_DEBUG -> false

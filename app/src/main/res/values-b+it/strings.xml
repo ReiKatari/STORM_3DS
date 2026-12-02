@@ -1648,4 +1648,5 @@ Importarli in STORM 3DS?</string>
     <string name="pref_show_topbar_multiplayer_title">Pulsante multigiocatore nella barra superiore</string>
     <string name="pref_show_topbar_multiplayer_summary">Mostra l\'icona di accesso rapido a NetPlay nell\'intestazione principale. Sempre accessibile dal menu in alto a destra.</string>
     <string name="action_netplay_menu">Multigiocatore (NetPlay)</string>
+    <string name="pause_menu_stereo_3d">3D stereoscopico</string>
 </resources>
