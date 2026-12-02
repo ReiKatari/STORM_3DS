@@ -12,6 +12,7 @@
 #include <vector>
 #include <QColor>
 #include <QImage>
+#include <QPointer>
 #include <QThread>
 #include <QWidget>
 #include "common/ring_buffer.h"
@@ -34,6 +35,10 @@ class System;
 
 namespace StormVB {
 class VirtualBoyCore;
+}
+
+namespace StormBezel {
+class BezelOverlayWindow;
 }
 
 namespace VideoCore {
@@ -269,6 +274,7 @@ public slots:
     void OnEmulationStarting(EmuThread* emu_thread);
     void OnEmulationStopping();
     void OnFramebufferSizeChanged();
+    void SyncBezelOverlay();
 
 signals:
     /// Emitted when the window is closed
@@ -315,7 +321,12 @@ private:
     QByteArray geometry;
     bool first_frame = false;
     bool has_focus = false;
+    std::unique_ptr<StormBezel::BezelOverlayWindow> bezel_overlay;
+    QPointer<QWidget> bezel_watched_window;
 
 protected:
     void showEvent(QShowEvent* event) override;
+    void hideEvent(QHideEvent* event) override;
+    void moveEvent(QMoveEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 };

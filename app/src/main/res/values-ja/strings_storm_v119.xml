@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">シェーダーフィルター</string>
+    <string name="video_retroarch_shader_scale_title">シェーダースケール</string>
+    <string name="video_bezel_enabled_title">コンソールベゼル</string>
+    <string name="video_bezel_enabled_summary">各機種専用ベゼル（横画面・縦画面に自動対応）</string>
+    <string name="video_bezel_style_title">ベゼルスタイルと機種</string>
+    <string name="video_bezel_opacity_title">ベゼル不透明度</string>
+    <string name="video_bezel_opacity_summary">ベゼルの表示濃さを調整 (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">カスタムPNGベゼル</string>
+    <string name="video_bezel_custom_image_summary">ストレージからRetroArch用PNGベゼルを読み込む</string>
+    <string name="bezel_picker_title">コンソールベゼル選択</string>
+    <string name="bezel_picker_subtitle">横画面・縦画面の自動調整に対応</string>
+    <string name="bezel_preview_landscape">横画面</string>
+    <string name="bezel_preview_portrait">縦画面</string>
+    <string name="bezel_filter_all">すべて</string>
+    <string name="bezel_filter_auto">自動</string>
+</resources>

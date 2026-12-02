@@ -27,6 +27,16 @@ class RetroArchShaderLibraryManager @Inject constructor(
         private const val TAG = "RetroArchShaderLibrary"
 
         const val SHADER_PACKAGE_URL = "https://buildbot.libretro.com/assets/frontend/shaders_slang.zip"
+        const val GLSL_SHADER_PACKAGE_URL = "https://buildbot.libretro.com/assets/frontend/shaders_glsl.zip"
+        const val GLSL_SHADER_FALLBACK_URL = "https://github.com/libretro/glsl-shaders/archive/refs/heads/master.zip"
+
+        fun isSupportedShaderFileName(name: String): Boolean {
+            val lower = name.lowercase()
+            return lower.endsWith(".slangp") ||
+                lower.endsWith(".slang") ||
+                lower.endsWith(".glslp") ||
+                lower.endsWith(".glsl")
+        }
 
         const val KEY_LIBRARY_VERSION = "video_retroarch_shader_library_version"
 
@@ -108,27 +118,21 @@ class RetroArchShaderLibraryManager @Inject constructor(
 
     @Synchronized
     fun ensureBundledShadersExtracted(): Boolean {
-        val existingPreset = if (installedRoot.isDirectory) {
-            installedRoot.walkTopDown().any { it.isFile && it.name.endsWith(".slangp", ignoreCase = true) }
-        } else {
-            false
+        if (bundledSeedAttempted) {
+            return installedRoot.isDirectory
         }
-        if (existingPreset) {
-            bundledSeedAttempted = true
-            return true
-        }
-        if (bundledSeedAttempted) return false
         bundledSeedAttempted = true
         return runCatching {
             val bundledFiles = context.assets.list("shaders").orEmpty()
-                .filter { it.endsWith(".slang", ignoreCase = true) || it.endsWith(".slangp", ignoreCase = true) }
-            if (bundledFiles.isEmpty()) return@runCatching false
+                .filter { isSupportedShaderFileName(it) }
+            if (bundledFiles.isEmpty()) return@runCatching installedRoot.isDirectory
 
             val presetDir = File(installedRoot, "3ds-presets").apply { mkdirs() }
-            if (!presetDir.isDirectory || !presetDir.canWrite()) return@runCatching false
+            if (!presetDir.isDirectory || !presetDir.canWrite()) return@runCatching installedRoot.isDirectory
 
             var copiedBytes = 0L
             var copiedCount = 0
+            var anyNew = false
             for (assetName in bundledFiles) {
                 val outFile = File(presetDir, assetName)
                 if (!outFile.isFile || outFile.length() == 0L) {
@@ -137,6 +141,7 @@ class RetroArchShaderLibraryManager @Inject constructor(
                             copiedBytes += input.copyTo(output)
                         }
                     }
+                    anyNew = true
                 } else {
                     copiedBytes += outFile.length()
                 }
@@ -154,7 +159,9 @@ class RetroArchShaderLibraryManager @Inject constructor(
                 manifestFile.parentFile?.mkdirs()
                 manifestFile.writeText(json.toString())
             }
-            bumpLibraryVersion()
+            if (anyNew) {
+                bumpLibraryVersion()
+            }
             true
         }.getOrDefault(false)
     }
@@ -232,6 +239,23 @@ class RetroArchShaderLibraryManager @Inject constructor(
             download(remote, onProgress)
             extract(pendingRoot, onProgress)
 
+            // Also fetch official RetroArch GLSL shader pack (dot.glsl, crt, handheld, etc.)
+            runCatching {
+                val glslZip = File(downloadFile.parentFile, "shaders_glsl.zip.part")
+                try {
+                    if (downloadUrlToFile(GLSL_SHADER_PACKAGE_URL, glslZip) ||
+                        downloadUrlToFile(GLSL_SHADER_FALLBACK_URL, glslZip)
+                    ) {
+                        val glslTarget = File(pendingRoot, "glsl").apply { mkdirs() }
+                        RetroArchShaderArchive.extract(glslZip, glslTarget) { _, _ -> }
+                    }
+                } finally {
+                    glslZip.delete()
+                }
+            }.onFailure { err ->
+                Log.w(TAG, "Optional GLSL shader pack install skipped: ${err.message}")
+            }
+
             onProgress(InstallProgress.Finalizing)
             val rootSubdirectory = RetroArchShaderArchive.detectRootSubdirectory(pendingRoot)
 
@@ -241,6 +265,10 @@ class RetroArchShaderLibraryManager @Inject constructor(
                 throw ShaderInstallException(ShaderInstallException.Reason.CorruptArchive)
             }
 
+            // Always preserve built-in 3DS/VB presets (dot.glsl, dot.slangp, lcd-3ds, crt-scanlines, etc.)
+            bundledSeedAttempted = false
+            ensureBundledShadersExtracted()
+
             writeManifest(remote, rootSubdirectory)
             bumpLibraryVersion()
         } catch (e: Throwable) {
@@ -248,6 +276,37 @@ class RetroArchShaderLibraryManager @Inject constructor(
             throw e
         } finally {
             downloadFile.delete()
+        }
+    }
+
+    private suspend fun downloadUrlToFile(urlStr: String, target: File): Boolean {
+        target.parentFile?.mkdirs()
+        target.delete()
+        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            instanceFollowRedirects = true
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            setRequestProperty("User-Agent", USER_AGENT)
+        }
+        return try {
+            if (conn.responseCode !in 200..299) return false
+            conn.inputStream.use { input ->
+                FileOutputStream(target).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                    }
+                }
+            }
+            target.isFile && target.length() > 1024L
+        } catch (_: Exception) {
+            false
+        } finally {
+            conn.disconnect()
         }
     }
 
@@ -279,7 +338,7 @@ class RetroArchShaderLibraryManager @Inject constructor(
                 File(installedRoot, rootSubdirectory)
             }
             val presetCount = effectiveRoot.walkTopDown()
-                .count { it.isFile && it.extension.equals("slangp", ignoreCase = true) }
+                .count { it.isFile && isSupportedShaderFileName(it.name) }
 
             var installedBytes = 0L
             var fileCount = 0

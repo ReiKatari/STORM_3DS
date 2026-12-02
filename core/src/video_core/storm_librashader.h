@@ -13,6 +13,10 @@
 #include "video_core/renderer_vulkan/vk_platform.h"
 #endif
 
+namespace Layout {
+struct FramebufferLayout;
+}
+
 namespace VideoCore {
 
 struct LibrashaderParam {
@@ -44,6 +48,11 @@ public:
     void ResetOpenGL();
 
     static bool IsLibraryAvailable();
+    static std::string ResolveEffectivePresetPath(const std::string& raw_path,
+                                                  int filter_mode_override = 0,
+                                                  std::string* error_out = nullptr);
+    static Layout::FramebufferLayout ComputeEffectiveSourceLayout(
+        const Layout::FramebufferLayout& layout);
     static std::vector<LibrashaderParam> QueryPresetParameters(const std::string& preset_path);
     static std::vector<std::string> ConsumeDiagnostics();
     static std::string GetLastDiagnosticSummary();

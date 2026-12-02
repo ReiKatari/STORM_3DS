@@ -625,25 +625,125 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             val skinEnabledPref = preferenceManager.sharedPreferences?.getBoolean("video_console_skin_enabled", false) == true
             skinSwitch?.isChecked = skinEnabledPref
             hideDependentsWhenInactive("video_console_skin_enabled", "video_console_skin_type", "video_console_skin_brightness")
+
+            // RetroArch shader filter & scale (0=Auto/Nearest/Linear, 0=Auto/1x/2x/3x/Viewport)
+            val raFilterPref = findPreference<ListPreference>("video_retroarch_shader_filter")
+            val raScalePref = findPreference<ListPreference>("video_retroarch_shader_scale")
+            val pushRaOptions: (String?, String?) -> Unit = { filterRaw, scaleRaw ->
+                val f = (filterRaw ?: preferenceManager.sharedPreferences?.getString("video_retroarch_shader_filter", "0") ?: "0")
+                    .toIntOrNull()?.coerceIn(0, 2) ?: 0
+                val s = (scaleRaw ?: preferenceManager.sharedPreferences?.getString("video_retroarch_shader_scale", "0") ?: "0")
+                    .toIntOrNull()?.coerceIn(0, 4) ?: 0
+                runCatching { com.storm3ds.emulator.MelonEmulator.configureRetroArchShaderOptions(f, s) }
+            }
+            if (raFilterPref != null) {
+                helper.bindPreferenceSummaryToValue(raFilterPref)
+                raFilterPref.addOnPreferenceChangeListener { _, newValue ->
+                    pushRaOptions(newValue as? String, null)
+                    true
+                }
+            }
+            if (raScalePref != null) {
+                helper.bindPreferenceSummaryToValue(raScalePref)
+                raScalePref.addOnPreferenceChangeListener { _, newValue ->
+                    pushRaOptions(null, newValue as? String)
+                    true
+                }
+            }
+
+            // Per-system auto-adapting console bezels (OFF by default, mutually exclusive with 3D shell & OLED saver)
+            val bezelSwitch = findPreference<SwitchPreference>("video_bezel_enabled")
+            val bezelStylePref = findPreference<ListPreference>("video_bezel_style")
+            val bezelOpacityPref = findPreference<androidx.preference.SeekBarPreference>("video_bezel_opacity")
+            val bezelCustomImagePref = findPreference<StoragePickerPreference>("video_bezel_custom_image")
+            val bezelEnabledPref = preferenceManager.sharedPreferences?.getBoolean("video_bezel_enabled", false) == true
+            bezelSwitch?.isChecked = bezelEnabledPref
+            if (bezelStylePref != null) {
+                val validBezelValues = resources.getStringArray(R.array.video_bezel_style_values)
+                if (bezelStylePref.value == null || !validBezelValues.contains(bezelStylePref.value)) {
+                    bezelStylePref.value = "auto_system"
+                }
+                helper.bindPreferenceSummaryToValue(bezelStylePref)
+            }
+            if (bezelOpacityPref != null) {
+                bezelOpacityPref.summary = getString(R.string.video_bezel_opacity_summary, bezelOpacityPref.value)
+                bezelOpacityPref.setOnPreferenceChangeListener { pref, newValue ->
+                    val pct = (newValue as? Int)?.coerceIn(30, 100) ?: 100
+                    pref.summary = getString(R.string.video_bezel_opacity_summary, pct)
+                    true
+                }
+            }
+            if (bezelCustomImagePref != null) {
+                helper.setupStoragePickerPreference(bezelCustomImagePref)
+                bezelCustomImagePref.addOnPreferenceChangeListener { _, _ ->
+                    preferenceManager.sharedPreferences?.edit()
+                        ?.putString("video_bezel_style", "bezel_custom_png")
+                        ?.apply()
+                    bezelStylePref?.value = "bezel_custom_png"
+                    bezelStylePref?.let { updateListPreferenceSummary(it) }
+                    true
+                }
+            }
+            hideDependentsWhenInactive("video_bezel_enabled", "video_bezel_style", "video_bezel_opacity", "video_bezel_custom_image")
+
             val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
-            if (skinSwitch != null && oledSwitch != null) {
+            if (skinSwitch != null) {
                 val existingSkinListener = skinSwitch.onPreferenceChangeListener
                 skinSwitch.setOnPreferenceChangeListener { pref, newValue ->
                     val ok = existingSkinListener?.onPreferenceChange(pref, newValue) ?: true
-                    if (ok && (newValue as? Boolean) == true && oledSwitch.isChecked) {
-                        oledSwitch.isChecked = false
-                        preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+                    if (ok && (newValue as? Boolean) == true) {
+                        if (oledSwitch?.isChecked == true) {
+                            oledSwitch.isChecked = false
+                            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+                        }
+                        if (bezelSwitch?.isChecked == true) {
+                            bezelSwitch.isChecked = false
+                            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+                            findPreference<Preference>("video_bezel_style")?.isVisible = false
+                            findPreference<Preference>("video_bezel_opacity")?.isVisible = false
+                            findPreference<Preference>("video_bezel_custom_image")?.isVisible = false
+                        }
                     }
                     ok
                 }
+            }
+            if (bezelSwitch != null) {
+                val existingBezelListener = bezelSwitch.onPreferenceChangeListener
+                bezelSwitch.setOnPreferenceChangeListener { pref, newValue ->
+                    val ok = existingBezelListener?.onPreferenceChange(pref, newValue) ?: true
+                    if (ok && (newValue as? Boolean) == true) {
+                        if (oledSwitch?.isChecked == true) {
+                            oledSwitch.isChecked = false
+                            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_oled_battery_saver", false)?.apply()
+                        }
+                        if (skinSwitch?.isChecked == true) {
+                            skinSwitch.isChecked = false
+                            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
+                            findPreference<Preference>("video_console_skin_type")?.isVisible = false
+                            findPreference<Preference>("video_console_skin_brightness")?.isVisible = false
+                        }
+                    }
+                    ok
+                }
+            }
+            if (oledSwitch != null) {
                 val existingOledListener = oledSwitch.onPreferenceChangeListener
                 oledSwitch.setOnPreferenceChangeListener { pref, newValue ->
                     val ok = existingOledListener?.onPreferenceChange(pref, newValue) ?: true
-                    if (ok && (newValue as? Boolean) == true && skinSwitch.isChecked) {
-                        skinSwitch.isChecked = false
-                        preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
-                        findPreference<Preference>("video_console_skin_type")?.isVisible = false
-                        findPreference<Preference>("video_console_skin_brightness")?.isVisible = false
+                    if (ok && (newValue as? Boolean) == true) {
+                        if (skinSwitch?.isChecked == true) {
+                            skinSwitch.isChecked = false
+                            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_console_skin_enabled", false)?.apply()
+                            findPreference<Preference>("video_console_skin_type")?.isVisible = false
+                            findPreference<Preference>("video_console_skin_brightness")?.isVisible = false
+                        }
+                        if (bezelSwitch?.isChecked == true) {
+                            bezelSwitch.isChecked = false
+                            preferenceManager.sharedPreferences?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+                            findPreference<Preference>("video_bezel_style")?.isVisible = false
+                            findPreference<Preference>("video_bezel_opacity")?.isVisible = false
+                            findPreference<Preference>("video_bezel_custom_image")?.isVisible = false
+                        }
                     }
                     ok
                 }
@@ -1003,6 +1103,45 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
             return
         }
+        if (preference.key == "video_bezel_style" && preference is ListPreference) {
+            val ctx = context ?: return
+            val prefs = preferenceManager.sharedPreferences
+            val opacity = prefs?.getInt("video_bezel_opacity", 100) ?: 100
+            val isBezelEnabled = prefs?.getBoolean("video_bezel_enabled", false) == true
+            val customUri = com.storm3ds.emulator.ui.emulator.bezel.readCustomBezelImageUri(prefs)
+            com.storm3ds.emulator.ui.emulator.bezel.showConsoleBezelPickerDialog(
+                context = ctx,
+                selectedValue = preference.value,
+                opacityPercent = opacity,
+                isBezelEnabled = isBezelEnabled,
+                customImageUri = customUri,
+            ) { selectedKey ->
+                if (selectedKey == com.storm3ds.emulator.ui.emulator.bezel.CONSOLE_BEZEL_OFF_KEY) {
+                    prefs?.edit()?.putBoolean("video_bezel_enabled", false)?.apply()
+                    findPreference<SwitchPreference>("video_bezel_enabled")?.isChecked = false
+                    findPreference<Preference>("video_bezel_style")?.isVisible = false
+                    findPreference<Preference>("video_bezel_opacity")?.isVisible = false
+                    findPreference<Preference>("video_bezel_custom_image")?.isVisible = false
+                } else if (preference.callChangeListener(selectedKey)) {
+                    preference.value = selectedKey
+                    updateListPreferenceSummary(preference)
+                    prefs?.edit()
+                        ?.putBoolean("video_bezel_enabled", true)
+                        ?.putBoolean("video_console_skin_enabled", false)
+                        ?.putBoolean("video_oled_battery_saver", false)
+                        ?.apply()
+                    findPreference<SwitchPreference>("video_bezel_enabled")?.isChecked = true
+                    findPreference<SwitchPreference>("video_console_skin_enabled")?.isChecked = false
+                    findPreference<SwitchPreference>("video_oled_battery_saver")?.isChecked = false
+                    findPreference<Preference>("video_console_skin_type")?.isVisible = false
+                    findPreference<Preference>("video_console_skin_brightness")?.isVisible = false
+                    findPreference<Preference>("video_bezel_style")?.isVisible = true
+                    findPreference<Preference>("video_bezel_opacity")?.isVisible = true
+                    findPreference<Preference>("video_bezel_custom_image")?.isVisible = true
+                }
+            }
+            return
+        }
 
         super.onDisplayPreferenceDialog(preference)
     }
@@ -1204,7 +1343,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     val childPath = if (relativePath.isBlank()) child.name else "$relativePath/${child.name}"
                     when {
                         child.isDirectory -> directories += child.name to childPath
-                        child.name.endsWith(".slangp", ignoreCase = true) -> presets += child.name to childPath
+                        com.storm3ds.emulator.impl.RetroArchShaderLibraryManager.isSupportedShaderFileName(child.name) ->
+                            presets += child.name to childPath
                     }
                 }
 
@@ -1225,7 +1365,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                         add(ShaderBrowserItem(name, childPath, isDirectory = true))
                     }
                     presets.sortedBy { it.first.lowercase() }.forEach { (name, childPath) ->
-                        add(ShaderBrowserItem(name.removeSuffix(".slangp"), childPath, isDirectory = false))
+                        val label = name.removeSuffix(".slangp").removeSuffix(".glslp")
+                        add(ShaderBrowserItem(label, childPath, isDirectory = false))
                     }
                 }
             }
@@ -1523,6 +1664,12 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<SwitchPreference>("video_console_skin_enabled")?.isChecked = skinEnabled
         findPreference<Preference>("video_console_skin_type")?.isVisible = skinEnabled
         findPreference<Preference>("video_console_skin_brightness")?.isVisible = skinEnabled
+
+        val bezelEnabled = preferenceManager.sharedPreferences?.getBoolean("video_bezel_enabled", false) == true && !skinEnabled
+        findPreference<SwitchPreference>("video_bezel_enabled")?.isChecked = bezelEnabled
+        findPreference<Preference>("video_bezel_style")?.isVisible = bezelEnabled
+        findPreference<Preference>("video_bezel_opacity")?.isVisible = bezelEnabled
+        findPreference<Preference>("video_bezel_custom_image")?.isVisible = bezelEnabled
     }
 
     private fun updateFilteringPreferences(
@@ -1674,6 +1821,8 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         retroArchShaderRootPreference.isVisible = retroArchEnabled && isFolderSource
         retroArchShaderPresetPreference.isVisible = retroArchEnabled && hasLibrary
+        findPreference<Preference>("video_retroarch_shader_filter")?.isVisible = retroArchEnabled && hasLibrary
+        findPreference<Preference>("video_retroarch_shader_scale")?.isVisible = retroArchEnabled && hasLibrary
         retroArchShaderParametersPreference?.isVisible = retroArchEnabled && hasLibrary
         retroArchShaderClearHistoryPreference?.isVisible = retroArchEnabled && hasLibrary
         shaderSettingsPreference?.isVisible = retroArchEnabled
@@ -1857,7 +2006,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
             val foundDir = withContext(Dispatchers.IO) {
                 candidatePaths.map { File(it) }.firstOrNull { dir ->
-                    dir.exists() && dir.isDirectory && (dir.walkTopDown().maxDepth(3).any { it.extension.equals("slangp", ignoreCase = true) })
+                    dir.exists() && dir.isDirectory && (dir.walkTopDown().maxDepth(3).any {
+                        com.storm3ds.emulator.impl.RetroArchShaderLibraryManager.isSupportedShaderFileName(it.name)
+                    })
                 }
             }
             if (!isAdded) return@launch

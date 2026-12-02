@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Filtro de shader</string>
+    <string name="video_retroarch_shader_scale_title">Escala de shader</string>
+    <string name="video_bezel_enabled_title">Moldura (Bezel) do console</string>
+    <string name="video_bezel_enabled_summary">Molduras artisticas por sistema com ajuste automatico horizontal e vertical</string>
+    <string name="video_bezel_style_title">Estilo de moldura e sistema</string>
+    <string name="video_bezel_opacity_title">Opacidade da moldura</string>
+    <string name="video_bezel_opacity_summary">Ajustar visibilidade da moldura (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Imagem PNG de moldura personalizada</string>
+    <string name="video_bezel_custom_image_summary">Carregar qualquer moldura PNG ou do RetroArch do armazenamento</string>
+    <string name="bezel_picker_title">Selecionar moldura</string>
+    <string name="bezel_picker_subtitle">Ajuste automatico horizontal e vertical</string>
+    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_portrait">Vertical</string>
+    <string name="bezel_filter_all">Todos</string>
+    <string name="bezel_filter_auto">Auto</string>
+</resources>

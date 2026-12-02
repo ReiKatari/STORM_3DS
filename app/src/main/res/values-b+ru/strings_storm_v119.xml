@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Фильтр шейдера</string>
+    <string name="video_retroarch_shader_scale_title">Масштаб шейдера</string>
+    <string name="video_bezel_enabled_title">Безел (рамка системы)</string>
+    <string name="video_bezel_enabled_summary">Оформленные безелы под каждую систему с автоподстройкой под горизонтальный и вертикальный вид</string>
+    <string name="video_bezel_style_title">Вариант безела и система</string>
+    <string name="video_bezel_opacity_title">Яркость безела</string>
+    <string name="video_bezel_opacity_summary">Прозрачность и яркость рамки вокруг экрана (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Свой PNG-безел</string>
+    <string name="video_bezel_custom_image_summary">Загрузить любой PNG-безел (включая наборы RetroArch) из памяти устройства</string>
+    <string name="bezel_picker_title">Выбор безела системы</string>
+    <string name="bezel_picker_subtitle">Автоподстройка под горизонтальный и вертикальный вид</string>
+    <string name="bezel_preview_landscape">Горизонтальный</string>
+    <string name="bezel_preview_portrait">Вертикальный</string>
+    <string name="bezel_filter_all">Все</string>
+    <string name="bezel_filter_auto">Авто</string>
+</resources>

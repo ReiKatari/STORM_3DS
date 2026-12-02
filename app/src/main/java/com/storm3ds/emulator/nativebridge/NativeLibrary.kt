@@ -186,6 +186,7 @@ object NativeLibrary {
         parameters: String,
         clearHistory: Boolean,
     )
+    external fun configureLibrashaderOptions(filterMode: Int, scaleMode: Int)
     external fun queryLibrashaderParams(presetPath: String): Array<String>?
     external fun consumeLibrashaderDiagnostics(): Array<String>?
     external fun isLibrashaderAvailable(): Boolean

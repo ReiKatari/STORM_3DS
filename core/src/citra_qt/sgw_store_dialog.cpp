@@ -2198,11 +2198,12 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     top_row->addWidget(refresh_btn);
     root->addLayout(top_row);
 
-    // 7 Tabs with Full Platform Names & Live Counts
+    // 8 Tabs: "All" strictly first + Full Platform Names & Live Counts
     tab_bar = new QTabBar(this);
     tab_bar->setDrawBase(false);
     tab_bar->setExpanding(false);
     tab_bar->setUsesScrollButtons(true);
+    tab_bar->addTab(tr("All (%1)").arg(0));
     tab_bar->addTab(tr("Nintendo 3DS (%1)").arg(0));
     tab_bar->addTab(tr("New Nintendo 3DS (%1)").arg(0));
     tab_bar->addTab(tr("Nintendo 2DS (%1)").arg(0));
@@ -3128,33 +3129,6 @@ void SgwStoreDialog::StartCatalogLoad() {
                         return;
                     }
                     self->all_items = std::move(loaded);
-                    if (!self->user_selected_tab && self->tab_bar->currentIndex() == 0) {
-                        bool has_3ds = false;
-                        bool has_new3ds = false;
-                        bool has_2ds = false;
-                        bool has_new2ds = false;
-                        bool has_vb = false;
-                        for (const auto& item : self->all_items) {
-                            const std::string lower_p = ToLowerAscii(TrimAscii(item.platform_name));
-                            if (lower_p.find("virtual boy") != std::string::npos) has_vb = true;
-                            else if (lower_p.find("new") != std::string::npos && lower_p.find("2ds") != std::string::npos) has_new2ds = true;
-                            else if (lower_p.find("2ds") != std::string::npos) has_2ds = true;
-                            else if (item.is_new_3ds || lower_p == "new nintendo 3ds") has_new3ds = true;
-                            else has_3ds = true;
-                        }
-                        if (!has_3ds) {
-                            int fallback_idx = 0;
-                            if (has_new3ds) fallback_idx = 1;
-                            else if (has_2ds) fallback_idx = 2;
-                            else if (has_new2ds) fallback_idx = 3;
-                            else if (has_vb) fallback_idx = 4;
-                            if (fallback_idx != 0) {
-                                self->updating_tabs = true;
-                                self->tab_bar->setCurrentIndex(fallback_idx);
-                                self->updating_tabs = false;
-                            }
-                        }
-                    }
                     self->PopulateCatalogList();
                 },
                 Qt::QueuedConnection);
@@ -3200,13 +3174,13 @@ void SgwStoreDialog::PopulateCatalogList() {
         if (item.has_rus) ++count_translations;
         if (item.update_available) ++updates_count;
 
-        if (tab_idx == 0 && item_plat_tab != 0) continue;
-        if (tab_idx == 1 && item_plat_tab != 1) continue;
-        if (tab_idx == 2 && item_plat_tab != 2) continue;
-        if (tab_idx == 3 && item_plat_tab != 3) continue;
-        if (tab_idx == 4 && item_plat_tab != 4) continue;
-        if (tab_idx == 5 && !item.has_rus) continue;
-        if (tab_idx == 6 && !item.update_available) continue;
+        if (tab_idx == 1 && item_plat_tab != 0) continue;
+        if (tab_idx == 2 && item_plat_tab != 1) continue;
+        if (tab_idx == 3 && item_plat_tab != 2) continue;
+        if (tab_idx == 4 && item_plat_tab != 3) continue;
+        if (tab_idx == 5 && item_plat_tab != 4) continue;
+        if (tab_idx == 6 && !item.has_rus) continue;
+        if (tab_idx == 7 && !item.update_available) continue;
 
         if (quick_filter == 1 && !item.is_installed) continue;
         if (quick_filter == 2 && !item.update_available) continue;
@@ -3227,13 +3201,14 @@ void SgwStoreDialog::PopulateCatalogList() {
     }
 
     updating_tabs = true;
-    tab_bar->setTabText(0, tr("Nintendo 3DS (%1)").arg(count_3ds));
-    tab_bar->setTabText(1, tr("New Nintendo 3DS (%1)").arg(count_new_3ds));
-    tab_bar->setTabText(2, tr("Nintendo 2DS (%1)").arg(count_2ds));
-    tab_bar->setTabText(3, tr("New Nintendo 2DS XL (%1)").arg(count_new_2ds_xl));
-    tab_bar->setTabText(4, tr("Nintendo Virtual Boy (%1)").arg(count_vb));
-    tab_bar->setTabText(5, tr("Translations (%1)").arg(count_translations));
-    tab_bar->setTabText(6, tr("Updates (%1)").arg(updates_count));
+    tab_bar->setTabText(0, tr("All (%1)").arg(all_items.size()));
+    tab_bar->setTabText(1, tr("Nintendo 3DS (%1)").arg(count_3ds));
+    tab_bar->setTabText(2, tr("New Nintendo 3DS (%1)").arg(count_new_3ds));
+    tab_bar->setTabText(3, tr("Nintendo 2DS (%1)").arg(count_2ds));
+    tab_bar->setTabText(4, tr("New Nintendo 2DS XL (%1)").arg(count_new_2ds_xl));
+    tab_bar->setTabText(5, tr("Nintendo Virtual Boy (%1)").arg(count_vb));
+    tab_bar->setTabText(6, tr("Translations (%1)").arg(count_translations));
+    tab_bar->setTabText(7, tr("Updates (%1)").arg(updates_count));
     updating_tabs = false;
 
     if (header_count_label) {

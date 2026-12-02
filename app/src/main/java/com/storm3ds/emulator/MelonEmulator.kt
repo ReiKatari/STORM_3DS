@@ -846,6 +846,13 @@ object MelonEmulator {
         }
     }
 
+    fun configureRetroArchShaderOptions(filterMode: Int, scaleMode: Int) {
+        runCatching {
+            com.storm3ds.emulator.NativeCoreLoader.load()
+            NativeLibrary.configureLibrashaderOptions(filterMode.coerceIn(0, 2), scaleMode.coerceIn(0, 4))
+        }
+    }
+
     fun prewarmOpenGlRetroArchFilter(atlasWidth: Int, atlasHeight: Int): Boolean = true
     fun releaseOpenGlRetroArchFilter() {
         runCatching {

@@ -264,7 +264,7 @@
          <item>
           <widget class="QCheckBox" name="retroarch_shader_enable">
            <property name="text">
-            <string>Enable RetroArch Shaders (.slangp / Librashader)</string>
+            <string>Enable RetroArch Shaders (.slangp / .slang / .glslp / .glsl)</string>
            </property>
           </widget>
          </item>
@@ -273,7 +273,7 @@
            <item>
             <widget class="QLineEdit" name="retroarch_shader_path">
              <property name="placeholderText">
-              <string>Path to .slangp shader preset</string>
+              <string>Path to .slangp / .slang / .glslp / .glsl shader</string>
              </property>
             </widget>
            </item>
@@ -289,6 +289,72 @@
              <property name="text">
               <string>Clear</string>
              </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_retroarch_filter_scale">
+           <item>
+            <widget class="QLabel" name="retroarch_shader_filter_label">
+             <property name="text">
+              <string>Shader Filter</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="retroarch_shader_filter_combobox">
+             <item>
+              <property name="text">
+               <string>Auto (From Preset)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Nearest</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Linear</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="retroarch_shader_scale_label">
+             <property name="text">
+              <string>Shader Scale</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="retroarch_shader_scale_combobox">
+             <item>
+              <property name="text">
+               <string>Default (Auto)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Native 1x</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>2x</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>3x</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Viewport (Full)</string>
+              </property>
+             </item>
             </widget>
            </item>
           </layout>

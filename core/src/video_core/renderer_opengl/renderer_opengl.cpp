@@ -255,15 +255,16 @@ void RendererOpenGL::RenderToMailbox(const Layout::FramebufferLayout& layout,
 
     {
         MICROPROFILE_SCOPE(OpenGL_RenderFrame);
+        const auto render_layout = VideoCore::StormLibrashader::ComputeEffectiveSourceLayout(layout);
         // Recreate the frame if the size of the window has changed
-        if (layout.width != frame->width || layout.height != frame->height) {
+        if (render_layout.width != frame->width || render_layout.height != frame->height) {
             LOG_DEBUG(Render_OpenGL, "Reloading render frame");
-            mailbox->ReloadRenderFrame(frame, layout.width, layout.height);
+            mailbox->ReloadRenderFrame(frame, render_layout.width, render_layout.height);
         }
 
         state.draw.draw_framebuffer = frame->render.handle;
         state.Apply();
-        DrawScreens(layout, flipped);
+        DrawScreens(render_layout, flipped);
         // Create a fence for the frontend to wait on and swap this frame to OffTex
         frame->render_fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
         glFlush();

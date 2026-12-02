@@ -17,6 +17,8 @@ add_library(citra_qt STATIC EXCLUDE_FROM_ALL
     applets/swkbd.h
     bootmanager.cpp
     bootmanager.h
+    storm_bezel_overlay.cpp
+    storm_bezel_overlay.h
     compatibility_list.cpp
     compatibility_list.h
     camera/camera_util.cpp

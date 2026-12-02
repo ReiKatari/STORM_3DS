@@ -614,6 +614,15 @@ struct Values {
     Setting<bool> librashader_enabled{false, Keys::librashader_enabled};
     Setting<std::string> librashader_preset_path{"", Keys::librashader_preset_path};
     Setting<std::string> librashader_parameters{"", Keys::librashader_parameters};
+    // 0 = Auto (from preset), 1 = Nearest, 2 = Linear
+    Setting<int> librashader_filter_mode{0, Keys::librashader_filter_mode};
+    // 0 = Auto, 1 = Native 1x, 2 = 2x, 3 = 3x, 4 = Viewport
+    Setting<int> librashader_scale_mode{0, Keys::librashader_scale_mode};
+    // Console Bezels (off by default; auto-adapts to landscape & portrait)
+    Setting<bool> bezel_enabled{false, Keys::bezel_enabled};
+    Setting<std::string> bezel_style{"auto_system", Keys::bezel_style};
+    Setting<int> bezel_opacity{100, Keys::bezel_opacity};
+    Setting<std::string> bezel_custom_path{"", Keys::bezel_custom_path};
     SwitchableSetting<FsrMode> fsr_mode{FsrMode::Off, Keys::fsr_mode};
     SwitchableSetting<FsrQualityPreset> fsr_quality_preset{FsrQualityPreset::Quality,
                                                            Keys::fsr_quality_preset};

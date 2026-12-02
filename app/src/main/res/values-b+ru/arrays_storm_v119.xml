@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="video_retroarch_shader_filter_options">
+        <item>Авто (из пресета)</item>
+        <item>Ближайший</item>
+        <item>Линейный</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_filter_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="video_retroarch_shader_scale_options">
+        <item>По умолчанию (Авто)</item>
+        <item>Нативный 1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>Во весь экран</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+
+    <string-array name="video_bezel_style_options">
+        <item>Авто (по активной системе)</item>
+        <item>Nintendo 3DS - Классический безел</item>
+        <item>Nintendo 3DS - Ретро Аркада</item>
+        <item>Nintendo 3DS - Чертеж консоли</item>
+        <item>Nintendo 3DS - Коллекционный красный</item>
+        <item>New Nintendo 3DS - Классический (SFC)</item>
+        <item>New Nintendo 3DS - Карбон Про</item>
+        <item>New Nintendo 3DS - Чертеж консоли</item>
+        <item>Nintendo 2DS - Классический безел</item>
+        <item>Nintendo 2DS - Прозрачный кристалл</item>
+        <item>Nintendo 2DS - Винтажный постер</item>
+        <item>New Nintendo 2DS XL - Классический безел</item>
+        <item>New Nintendo 2DS XL - Белый и оранжевый</item>
+        <item>New Nintendo 2DS XL - Чертеж консоли</item>
+        <item>Nintendo Virtual Boy - Классический безел</item>
+        <item>Nintendo Virtual Boy - Киберсетка 1995</item>
+        <item>Nintendo Virtual Boy - Оптический чертеж</item>
+        <item>Свой PNG-безел</item>
+    </string-array>
+    <string-array name="video_bezel_style_values">
+        <item>auto_system</item>
+        <item>bezel_3ds_classic</item>
+        <item>bezel_3ds_arcade</item>
+        <item>bezel_3ds_blueprint</item>
+        <item>bezel_3ds_crimson</item>
+        <item>bezel_n3ds_classic</item>
+        <item>bezel_n3ds_carbon</item>
+        <item>bezel_n3ds_blueprint</item>
+        <item>bezel_2ds_classic</item>
+        <item>bezel_2ds_crystal</item>
+        <item>bezel_2ds_retro</item>
+        <item>bezel_n2dsxl_classic</item>
+        <item>bezel_n2dsxl_orange</item>
+        <item>bezel_n2dsxl_blueprint</item>
+        <item>bezel_vb_classic</item>
+        <item>bezel_vb_cyber</item>
+        <item>bezel_vb_blueprint</item>
+        <item>bezel_custom_png</item>
+    </string-array>
+</resources>

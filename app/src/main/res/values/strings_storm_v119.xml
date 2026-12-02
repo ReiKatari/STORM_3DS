@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Shader filter</string>
+    <string name="video_retroarch_shader_scale_title">Shader scale</string>
+    <string name="video_bezel_enabled_title">Console bezel overlay</string>
+    <string name="video_bezel_enabled_summary">Curated artwork bezels per system with automatic horizontal and vertical layout adaptation</string>
+    <string name="video_bezel_style_title">Bezel style and system theme</string>
+    <string name="video_bezel_opacity_title">Bezel opacity</string>
+    <string name="video_bezel_opacity_summary">Adjust bezel visibility around the game screen (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Custom PNG bezel image</string>
+    <string name="video_bezel_custom_image_summary">Load any RetroArch or custom PNG bezel from storage</string>
+    <string name="bezel_picker_title">Select console bezel</string>
+    <string name="bezel_picker_subtitle">Auto-adapts to both horizontal and vertical layouts</string>
+    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_portrait">Vertical</string>
+    <string name="bezel_filter_all">All</string>
+    <string name="bezel_filter_auto">Auto</string>
+</resources>

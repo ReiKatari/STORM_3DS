@@ -255,7 +255,14 @@ fun SgwStoreScreen(
         }
     }
 
+    val totalCatalogCount = state.threeDsCount +
+        state.newThreeDsCount +
+        state.twoDsCount +
+        state.newTwoDsXlCount +
+        state.virtualBoyCount
+
     val rawTotalForTab = when (state.filter) {
+        SgwCatalogFilter.ALL -> totalCatalogCount
         SgwCatalogFilter.THREEDS -> state.threeDsCount
         SgwCatalogFilter.NEW_THREEDS -> state.newThreeDsCount
         SgwCatalogFilter.TWODS -> state.twoDsCount
@@ -269,11 +276,6 @@ fun SgwStoreScreen(
     } else {
         sortedCatalogItems.size
     }
-    val totalCatalogCount = state.threeDsCount +
-        state.newThreeDsCount +
-        state.twoDsCount +
-        state.newTwoDsXlCount +
-        state.virtualBoyCount
 
     val selectedItem: SgwSelectedItem? = remember(
         selectedItemKey,
@@ -496,8 +498,9 @@ fun SgwStoreScreen(
                 }
             }
 
-            // Platform & Section Segmented Tabs with Live Counts (Full Platform Names)
+            // Platform & Section Segmented Tabs with Live Counts ("All" strictly first + Full Platform Names)
             val tabs = listOf(
+                SgwCatalogFilter.ALL to "${stringResource(R.string.sgw_filter_all)} ($totalCatalogCount)",
                 SgwCatalogFilter.THREEDS to "Nintendo 3DS (${state.threeDsCount})",
                 SgwCatalogFilter.NEW_THREEDS to "New Nintendo 3DS (${state.newThreeDsCount})",
                 SgwCatalogFilter.TWODS to "Nintendo 2DS (${state.twoDsCount})",

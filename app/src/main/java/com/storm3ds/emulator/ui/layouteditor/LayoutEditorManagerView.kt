@@ -123,6 +123,11 @@ class LayoutEditorManagerView(
 
     private var previewSkinEnabled by mutableStateOf(false)
     private var previewSkinTheme by mutableStateOf(com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.AURORA_AUTO_THEME)
+    private var previewBezelEnabled by mutableStateOf(false)
+    private var previewBezelStyle by mutableStateOf(com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.AUTO_SYSTEM)
+    private var previewBezelSystem by mutableStateOf(com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.THREEDS)
+    private var previewBezelOpacity by mutableStateOf(100)
+    private var previewBezelCustomImage by mutableStateOf<String?>(null)
     private var previewHingeGapPx by mutableStateOf(0)
     private var previewHasCustomBackground by mutableStateOf(false)
     private var previewTopRect by mutableStateOf<com.storm3ds.emulator.domain.model.Rect?>(null)
@@ -281,8 +286,8 @@ class LayoutEditorManagerView(
         if (layoutTarget == LayoutTarget.MAIN_SCREEN) {
             reloadVisualPreviewSettings()
             binding.layoutConsoleSkinPreview.setContent {
+                val (surfW, surfH) = previewSurfaceSize
                 if (previewSkinEnabled && !previewHasCustomBackground) {
-                    val (surfW, surfH) = previewSurfaceSize
                     com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinFullFrame(
                         skinTheme = previewSkinTheme,
                         topScreenRect = previewTopRect,
@@ -291,6 +296,20 @@ class LayoutEditorManagerView(
                         hybridBottomScreenRect = previewHybridBottomRect,
                         surfaceWidth = surfW,
                         surfaceHeight = surfH,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else if (previewBezelEnabled && !previewHasCustomBackground) {
+                    com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelFullFrame(
+                        bezelStyle = previewBezelStyle,
+                        activeSystem = previewBezelSystem,
+                        topScreenRect = previewTopRect,
+                        bottomScreenRect = previewBottomRect,
+                        hybridTopScreenRect = previewHybridTopRect,
+                        hybridBottomScreenRect = previewHybridBottomRect,
+                        surfaceWidth = surfW,
+                        surfaceHeight = surfH,
+                        opacityPercent = previewBezelOpacity,
+                        customImageUri = previewBezelCustomImage,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -901,6 +920,19 @@ class LayoutEditorManagerView(
         previewSkinTheme = com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(
             prefs.getString("video_console_skin_type", "aurora_auto_theme")
         )
+        previewBezelEnabled = !previewSkinEnabled && prefs.getBoolean("video_bezel_enabled", false)
+        previewBezelStyle = com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.fromKey(
+            prefs.getString("video_bezel_style", "auto_system")
+        )
+        val modelCode = prefs.getString("3ds_console_model", "-1")?.toIntOrNull() ?: -1
+        val isNew3ds = prefs.getBoolean("system_is_new_3ds", true)
+        previewBezelSystem = com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(
+            isVirtualBoy = false,
+            isNew3ds = isNew3ds,
+            consoleModel = modelCode,
+        )
+        previewBezelOpacity = prefs.getInt("video_bezel_opacity", 100).coerceIn(30, 100)
+        previewBezelCustomImage = com.storm3ds.emulator.ui.emulator.bezel.readCustomBezelImageUri(prefs)
         previewHingeGapPx = prefs.getString("video_3ds_hinge_gap", null)?.toIntOrNull()?.coerceIn(0, 200)
             ?: prefs.getString("video_ds_hinge_gap", "0")?.toIntOrNull()?.coerceIn(0, 200)
             ?: 0
@@ -968,7 +1000,7 @@ class LayoutEditorManagerView(
 
     private fun updateConsoleSkinPreviewVisibility() {
         binding.layoutConsoleSkinPreview.isVisible =
-            layoutTarget == LayoutTarget.MAIN_SCREEN && previewSkinEnabled && !previewHasCustomBackground
+            layoutTarget == LayoutTarget.MAIN_SCREEN && (previewSkinEnabled || previewBezelEnabled) && !previewHasCustomBackground
     }
 
     fun updateBackground(background: RuntimeBackground) {

@@ -1863,7 +1863,7 @@ class Storm3dsCoreTest {
             com.storm3ds.emulator.sgw.SgwPlatform.TWODS,
             com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(179, "Nintendo 2DS"),
         )
-        assertEquals(7, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
+        assertEquals(8, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
     }
 
     @Test
@@ -2079,5 +2079,87 @@ class Storm3dsCoreTest {
             "Interactive screen editor action pills must ellipsize without overflow",
             "TextOverflow.Ellipsis" in interactiveEditorTxt,
         )
+    }
+
+    @Test
+    fun `sgw platform filters place All strictly first on Android and Windows Qt`() {
+        val entries = com.storm3ds.emulator.sgw.SgwCatalogFilter.entries
+        assertEquals(
+            "SgwCatalogFilter.ALL must be the very first platform filter",
+            com.storm3ds.emulator.sgw.SgwCatalogFilter.ALL,
+            entries.first(),
+        )
+        val defaultState = com.storm3ds.emulator.sgw.SgwStoreUiState()
+        assertEquals(
+            "SgwStoreUiState must default to ALL filter",
+            com.storm3ds.emulator.sgw.SgwCatalogFilter.ALL,
+            defaultState.filter,
+        )
+
+        val coreDir = File("../core").canonicalFile.let { if (it.exists()) it else File("core") }
+        val qtSgw = File(coreDir, "src/citra_qt/sgw_store_dialog.cpp").readText()
+        val allTabIdx = qtSgw.indexOf("""tab_bar->addTab(tr("All (%1)").arg(0))""")
+        val threeDsTabIdx = qtSgw.indexOf("""tab_bar->addTab(tr("Nintendo 3DS (%1)").arg(0))""")
+        assertTrue("Qt SGW dialog must add All tab before Nintendo 3DS", allTabIdx in 0 until threeDsTabIdx)
+    }
+
+    @Test
+    fun `retroarch shaders bundle dot glsl and slang and support glsl transpilation with native grid`() {
+        val assetsDir = File("src/main/assets/shaders").takeIf { it.exists() } ?: File("app/src/main/assets/shaders")
+        for (name in listOf("dot.glsl", "dot.glslp", "dot.slang", "dot.slangp")) {
+            val f = File(assetsDir, name)
+            assertTrue("Bundled RetroArch shader $name must exist in assets/shaders", f.exists() && f.length() > 32L)
+        }
+
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val mgrTxt = File(srcJava, "com/storm3ds/emulator/impl/RetroArchShaderLibraryManager.kt").readText()
+        assertTrue("RetroArchShaderLibraryManager must support .glsl/.glslp/.slang/.slangp", "isSupportedShaderFileName" in mgrTxt)
+        assertTrue("RetroArchShaderLibraryManager must fetch shaders_glsl.zip", "shaders_glsl.zip" in mgrTxt)
+
+        val coreDir = File("../core").canonicalFile.let { if (it.exists()) it else File("core") }
+        val libraCpp = File(coreDir, "src/video_core/storm_librashader.cpp").readText()
+        assertTrue("storm_librashader.cpp must implement ResolveEffectivePresetPath", "ResolveEffectivePresetPath(" in libraCpp)
+        assertTrue("storm_librashader.cpp must implement TranspileRetroArchGlslToSlang", "TranspileRetroArchGlslToSlang(" in libraCpp)
+        assertTrue("storm_librashader.cpp must implement ComputeEffectiveSourceLayout", "ComputeEffectiveSourceLayout(" in libraCpp)
+    }
+
+    @Test
+    fun `per-system auto-adapting console bezels default off and cover all 5 platforms`() {
+        val resDir = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+        val prefVideoTxt = File(resDir, "xml/pref_video.xml").readText()
+        val bezelKeyIdx = prefVideoTxt.indexOf("""android:key="video_bezel_enabled"""")
+        assertTrue("pref_video.xml must contain video_bezel_enabled", bezelKeyIdx >= 0)
+        val bezelTagBlock = prefVideoTxt.substring(bezelKeyIdx, prefVideoTxt.indexOf("/>", bezelKeyIdx))
+        assertTrue("video_bezel_enabled must default to false", """android:defaultValue="false"""" in bezelTagBlock)
+
+        val coreDir = File("../core").canonicalFile.let { if (it.exists()) it else File("core") }
+        val settingsH = File(coreDir, "src/common/settings.h").readText()
+        assertTrue("C++ settings.h must default bezel_enabled to false", "Setting<bool> bezel_enabled{false" in settingsH)
+
+        // Verify all 5 BezelSystem platforms have dedicated curated bezel styles
+        val systems = com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.entries
+        assertEquals(5, systems.size)
+        for (sys in systems) {
+            val matching = com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.entries.filter { it.system == sys }
+            assertTrue("System ${sys.name} must have at least 3 distinct bezel variants", matching.size >= 3)
+            assertEquals(sys, com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.AUTO_SYSTEM.resolveForSystem(sys).system)
+        }
+        assertEquals(
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.VIRTUAL_BOY,
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(isVirtualBoy = true, isNew3ds = true, consoleModel = 2),
+        )
+        assertEquals(
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.TWODS,
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(isVirtualBoy = false, isNew3ds = false, consoleModel = 3),
+        )
+        assertEquals(
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.NEW_TWODS_XL,
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(isVirtualBoy = false, isNew3ds = true, consoleModel = 5),
+        )
+
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val pickerTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/bezel/ConsoleBezelPickerDialog.kt").readText()
+        assertTrue("ConsoleBezelPickerDialog must expose CONSOLE_BEZEL_OFF_KEY", "CONSOLE_BEZEL_OFF_KEY" in pickerTxt)
+        assertTrue("ConsoleBezelPickerDialog must preview both landscape and portrait", "previewLandscape" in pickerTxt)
     }
 }

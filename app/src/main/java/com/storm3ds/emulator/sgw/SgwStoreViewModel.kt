@@ -34,7 +34,7 @@ data class SgwStoreUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
     val searchQuery: String = "",
-    val filter: SgwCatalogFilter = SgwCatalogFilter.THREEDS,
+    val filter: SgwCatalogFilter = SgwCatalogFilter.ALL,
     val quickFilter: SgwQuickFilter = SgwQuickFilter.ALL,
     val items: List<SgwStoreItem> = emptyList(),
     val updates: List<SgwGameUpdateInfo> = emptyList(),
@@ -68,7 +68,7 @@ class SgwStoreViewModel @Inject constructor(
     private val isLoading = MutableStateFlow(true)
     private val errorMessage = MutableStateFlow<String?>(null)
     private val searchQuery = MutableStateFlow("")
-    private val filter = MutableStateFlow(SgwCatalogFilter.THREEDS)
+    private val filter = MutableStateFlow(SgwCatalogFilter.ALL)
     private val quickFilter = MutableStateFlow(SgwQuickFilter.ALL)
     private val activeDownload = MutableStateFlow<SgwDownloadProgress?>(null)
     private val isBusy = MutableStateFlow(false)
@@ -155,6 +155,9 @@ class SgwStoreViewModel @Inject constructor(
             }
         }
         val filteredItems = when (activeFilter) {
+            SgwCatalogFilter.ALL -> catalog.filter {
+                quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
             SgwCatalogFilter.THREEDS -> catalog.filter {
                 it.platform == SgwPlatform.THREEDS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
@@ -243,19 +246,8 @@ class SgwStoreViewModel @Inject constructor(
                 SgwApiClient.fetchStoreCatalog(context, forceRefresh = forceRefresh)
             }.onSuccess { list ->
                 rawCatalog.value = list
-                if (!userSelectedTab && filter.value == SgwCatalogFilter.THREEDS) {
-                    val hasThreeDs = list.any { it.platform == SgwPlatform.THREEDS }
-                    if (!hasThreeDs) {
-                        val fallbackTab = when {
-                            list.any { it.platform == SgwPlatform.NEW_THREEDS } -> SgwCatalogFilter.NEW_THREEDS
-                            list.any { it.platform == SgwPlatform.TWODS } -> SgwCatalogFilter.TWODS
-                            list.any { it.platform == SgwPlatform.NEW_TWODS_XL } -> SgwCatalogFilter.NEW_TWODS_XL
-                            list.any { it.platform == SgwPlatform.VIRTUAL_BOY } -> SgwCatalogFilter.VIRTUAL_BOY
-                            list.any { it.hasTranslation || it.hasRussian } -> SgwCatalogFilter.TRANSLATIONS
-                            else -> SgwCatalogFilter.THREEDS
-                        }
-                        filter.value = fallbackTab
-                    }
+                if (!userSelectedTab && filter.value == SgwCatalogFilter.ALL && list.isEmpty()) {
+                    filter.value = SgwCatalogFilter.ALL
                 }
                 isLoading.value = false
             }.onFailure { err ->

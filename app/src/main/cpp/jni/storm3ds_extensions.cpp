@@ -151,6 +151,22 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_con
     }
 }
 
+JNIEXPORT void JNICALL
+Java_com_storm3ds_emulator_nativebridge_NativeLibrary_configureLibrashaderOptions(
+    JNIEnv*, jobject, jint filter_mode, jint scale_mode) {
+    const int clamped_filter = std::clamp<int>(static_cast<int>(filter_mode), 0, 2);
+    const int clamped_scale = std::clamp<int>(static_cast<int>(scale_mode), 0, 4);
+    const bool changed = (Settings::values.librashader_filter_mode.GetValue() != clamped_filter) ||
+                         (Settings::values.librashader_scale_mode.GetValue() != clamped_scale);
+    Settings::values.librashader_filter_mode.SetValue(clamped_filter);
+    Settings::values.librashader_scale_mode.SetValue(clamped_scale);
+    Config::AddDefaultSettingValue("librashader_filter_mode", std::to_string(clamped_filter));
+    Config::AddDefaultSettingValue("librashader_scale_mode", std::to_string(clamped_scale));
+    if (changed) {
+        VideoCore::StormLibrashader::RequestReload();
+    }
+}
+
 JNIEXPORT jobjectArray JNICALL
 Java_com_storm3ds_emulator_nativebridge_NativeLibrary_queryLibrashaderParams(JNIEnv* env, jobject,
                                                                              jstring j_preset_path) {

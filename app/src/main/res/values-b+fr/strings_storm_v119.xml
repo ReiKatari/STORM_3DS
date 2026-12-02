@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Filtre du shader</string>
+    <string name="video_retroarch_shader_scale_title">Echelle du shader</string>
+    <string name="video_bezel_enabled_title">Bordure (Bezel) de console</string>
+    <string name="video_bezel_enabled_summary">Bordures illustrees par systeme avec adaptation automatique paysage et portrait</string>
+    <string name="video_bezel_style_title">Style de bordure et systeme</string>
+    <string name="video_bezel_opacity_title">Opacite de la bordure</string>
+    <string name="video_bezel_opacity_summary">Regler la visibilite de la bordure (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Bordure PNG personnalisee</string>
+    <string name="video_bezel_custom_image_summary">Charger une bordure PNG RetroArch depuis le stockage</string>
+    <string name="bezel_picker_title">Choisir une bordure</string>
+    <string name="bezel_picker_subtitle">Adaptation automatique paysage et portrait</string>
+    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_portrait">Vertical</string>
+    <string name="bezel_filter_all">Tous</string>
+    <string name="bezel_filter_auto">Auto</string>
+</resources>

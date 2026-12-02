@@ -14,6 +14,7 @@
 #include "video_core/renderer_vulkan/renderer_vulkan.h"
 #include "video_core/renderer_vulkan/vk_memory_util.h"
 #include "video_core/renderer_vulkan/vk_shader_util.h"
+#include "video_core/storm_librashader.h"
 
 #include "video_core/host_shaders/vulkan_present_anaglyph_frag.h"
 #include "video_core/host_shaders/vulkan_present_frag.h"
@@ -251,11 +252,12 @@ void RendererVulkan::RenderToWindow(PresentWindow& window, const Layout::Framebu
     if (!Settings::values.use_skip_duplicate_frames.GetValue() ||
         Core::PerfStats::game_frames_updated) {
         Frame* frame = window.GetRenderFrame();
+        const auto render_layout = VideoCore::StormLibrashader::ComputeEffectiveSourceLayout(layout);
 
-        if (layout.width != frame->width || layout.height != frame->height) {
+        if (render_layout.width != frame->width || render_layout.height != frame->height) {
             window.WaitPresent();
             scheduler.Finish();
-            window.RecreateFrame(frame, layout.width, layout.height);
+            window.RecreateFrame(frame, render_layout.width, render_layout.height);
         }
 
         clear_color.float32[0] = Settings::values.bg_red.GetValue();
@@ -263,7 +265,7 @@ void RendererVulkan::RenderToWindow(PresentWindow& window, const Layout::Framebu
         clear_color.float32[2] = Settings::values.bg_blue.GetValue();
         clear_color.float32[3] = 1.0f;
 
-        DrawScreens(frame, layout, flipped);
+        DrawScreens(frame, render_layout, flipped);
         scheduler.Flush(frame->render_ready);
         window.Present(frame);
         if ((secondaryWindowEnabled && isSecondaryWindow) || (!secondaryWindowEnabled)) {

@@ -69,6 +69,7 @@ enum class SgwUpdateKind {
 }
 
 enum class SgwCatalogFilter {
+    ALL,
     THREEDS,
     NEW_THREEDS,
     TWODS,

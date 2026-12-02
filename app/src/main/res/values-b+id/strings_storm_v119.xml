@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Filter shader</string>
+    <string name="video_retroarch_shader_scale_title">Skala shader</string>
+    <string name="video_bezel_enabled_title">Bezel konsol</string>
+    <string name="video_bezel_enabled_summary">Bezel khusus untuk setiap sistem dengan penyesuaian otomatis horizontal dan vertikal</string>
+    <string name="video_bezel_style_title">Gaya bezel dan sistem</string>
+    <string name="video_bezel_opacity_title">Opasitas bezel</string>
+    <string name="video_bezel_opacity_summary">Atur visibilitas bezel di sekitar layar (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Gambar PNG bezel kustom</string>
+    <string name="video_bezel_custom_image_summary">Muat gambar bezel PNG RetroArch dari penyimpanan</string>
+    <string name="bezel_picker_title">Pilih bezel konsol</string>
+    <string name="bezel_picker_subtitle">Menyesuaikan otomatis ke tampilan horizontal dan vertikal</string>
+    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_portrait">Vertikal</string>
+    <string name="bezel_filter_all">Semua</string>
+    <string name="bezel_filter_auto">Otomatis</string>
+</resources>

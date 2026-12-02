@@ -3,10 +3,12 @@
 // Refer to the misc/licenses/gplv2.txt file included.
 
 #include <QColorDialog>
+#include <QFileDialog>
 #include <QtGlobal>
 #include "citra_qt/configuration/configuration_shared.h"
 #include "citra_qt/configuration/configure_layout.h"
 #include "citra_qt/configuration/configure_layout_cycle.h"
+#include "citra_qt/storm_bezel_overlay.h"
 #include "common/settings.h"
 #include "ui_configure_layout.h"
 #ifdef ENABLE_OPENGL
@@ -17,8 +19,47 @@ ConfigureLayout::ConfigureLayout(QWidget* parent)
     : QWidget(parent), ui(std::make_unique<Ui::ConfigureLayout>()) {
     ui->setupUi(this);
 
+    for (const auto& desc : StormBezel::GetStyleDescriptors()) {
+        ui->bezel_style_combobox->addItem(QString::fromUtf8(desc.label),
+                                          QString::fromLatin1(desc.key));
+    }
+
+    const auto update_bezel_controls = [this](bool enabled) {
+        ui->bezel_style_combobox->setEnabled(enabled);
+        ui->bezel_opacity_slider->setEnabled(enabled);
+        const bool is_custom =
+            enabled && ui->bezel_style_combobox->currentData().toString() ==
+                           QStringLiteral("bezel_custom_png");
+        ui->bezel_custom_path->setEnabled(enabled);
+        ui->bezel_custom_browse_button->setEnabled(enabled);
+        ui->bezel_custom_label->setEnabled(enabled || is_custom);
+    };
+    connect(ui->bezel_enabled_checkbox, &QCheckBox::toggled, this, update_bezel_controls);
+    connect(ui->bezel_style_combobox,
+            static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), this,
+            [this, update_bezel_controls](int) {
+                update_bezel_controls(ui->bezel_enabled_checkbox->isChecked());
+            });
+    connect(ui->bezel_opacity_slider, &QSlider::valueChanged, this, [this](int val) {
+        ui->bezel_opacity_value_label->setText(QStringLiteral("%1%").arg(val));
+    });
+    connect(ui->bezel_custom_browse_button, &QPushButton::clicked, this, [this] {
+        const QString file = QFileDialog::getOpenFileName(
+            this, tr("Select Custom PNG Bezel"), ui->bezel_custom_path->text(),
+            tr("PNG Images (*.png);;All Files (*.*)"));
+        if (!file.isEmpty()) {
+            ui->bezel_custom_path->setText(file);
+            const int custom_idx =
+                ui->bezel_style_combobox->findData(QStringLiteral("bezel_custom_png"));
+            if (custom_idx >= 0) {
+                ui->bezel_style_combobox->setCurrentIndex(custom_idx);
+            }
+        }
+    });
+
     SetupPerGameUI();
     SetConfiguration();
+    update_bezel_controls(ui->bezel_enabled_checkbox->isChecked());
 
     ui->large_screen_proportion->setEnabled(
         (Settings::values.layout_option.GetValue() == Settings::LayoutOption::LargeScreen));
@@ -167,6 +208,17 @@ void ConfigureLayout::SetConfiguration() {
     pixmap.fill(bg_color);
     const QIcon color_icon(pixmap);
     ui->bg_button->setIcon(color_icon);
+
+    const bool bezel_on = Settings::values.bezel_enabled.GetValue();
+    ui->bezel_enabled_checkbox->setChecked(bezel_on);
+    const QString saved_style = QString::fromStdString(Settings::values.bezel_style.GetValue());
+    const int style_idx = ui->bezel_style_combobox->findData(saved_style);
+    ui->bezel_style_combobox->setCurrentIndex(style_idx >= 0 ? style_idx : 0);
+    const int bezel_opacity = std::clamp(Settings::values.bezel_opacity.GetValue(), 30, 100);
+    ui->bezel_opacity_slider->setValue(bezel_opacity);
+    ui->bezel_opacity_value_label->setText(QStringLiteral("%1%").arg(bezel_opacity));
+    ui->bezel_custom_path->setText(
+        QString::fromStdString(Settings::values.bezel_custom_path.GetValue()));
 }
 
 void ConfigureLayout::RetranslateUI() {
@@ -204,6 +256,15 @@ void ConfigureLayout::ApplyConfiguration() {
     Settings::values.bg_red = static_cast<float>(bg_color.redF());
     Settings::values.bg_green = static_cast<float>(bg_color.greenF());
     Settings::values.bg_blue = static_cast<float>(bg_color.blueF());
+
+    if (Settings::IsConfiguringGlobal()) {
+        Settings::values.bezel_enabled = ui->bezel_enabled_checkbox->isChecked();
+        const QString style_key = ui->bezel_style_combobox->currentData().toString();
+        Settings::values.bezel_style =
+            style_key.isEmpty() ? std::string("auto_system") : style_key.toStdString();
+        Settings::values.bezel_opacity = std::clamp(ui->bezel_opacity_slider->value(), 30, 100);
+        Settings::values.bezel_custom_path = ui->bezel_custom_path->text().trimmed().toStdString();
+    }
 }
 
 void ConfigureLayout::SetupPerGameUI() {
@@ -215,6 +276,7 @@ void ConfigureLayout::SetupPerGameUI() {
     }
 
     ui->bg_color_group->setVisible(false);
+    ui->bezel_group->setVisible(false);
 
     ConfigurationShared::SetColoredTristate(ui->toggle_swap_screen, Settings::values.swap_screen,
                                             swap_screen);

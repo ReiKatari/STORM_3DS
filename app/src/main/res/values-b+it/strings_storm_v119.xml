@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Filtro shader</string>
+    <string name="video_retroarch_shader_scale_title">Scala shader</string>
+    <string name="video_bezel_enabled_title">Cornice (Bezel) console</string>
+    <string name="video_bezel_enabled_summary">Cornici artistiche per ogni sistema con adattamento automatico orizzontale e verticale</string>
+    <string name="video_bezel_style_title">Stile cornice e sistema</string>
+    <string name="video_bezel_opacity_title">Opacita cornice</string>
+    <string name="video_bezel_opacity_summary">Regola la visibilita della cornice (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Immagine PNG cornice personalizzata</string>
+    <string name="video_bezel_custom_image_summary">Carica una cornice PNG RetroArch dalla memoria</string>
+    <string name="bezel_picker_title">Seleziona cornice</string>
+    <string name="bezel_picker_subtitle">Adattamento automatico orizzontale e verticale</string>
+    <string name="bezel_preview_landscape">Orizzontale</string>
+    <string name="bezel_preview_portrait">Verticale</string>
+    <string name="bezel_filter_all">Tutti</string>
+    <string name="bezel_filter_auto">Auto</string>
+</resources>

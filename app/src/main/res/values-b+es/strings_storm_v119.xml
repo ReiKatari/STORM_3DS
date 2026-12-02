@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Filtro de shader</string>
+    <string name="video_retroarch_shader_scale_title">Escala de shader</string>
+    <string name="video_bezel_enabled_title">Bisel de consola</string>
+    <string name="video_bezel_enabled_summary">Biseles artisticos por sistema con ajuste automatico horizontal y vertical</string>
+    <string name="video_bezel_style_title">Estilo de bisel y sistema</string>
+    <string name="video_bezel_opacity_title">Opacidad del bisel</string>
+    <string name="video_bezel_opacity_summary">Ajustar la visibilidad del bisel (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Imagen PNG de bisel personalizado</string>
+    <string name="video_bezel_custom_image_summary">Cargar cualquier bisel PNG o de RetroArch desde el almacenamiento</string>
+    <string name="bezel_picker_title">Seleccionar bisel</string>
+    <string name="bezel_picker_subtitle">Ajuste automatico horizontal y vertical</string>
+    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_portrait">Vertical</string>
+    <string name="bezel_filter_all">Todos</string>
+    <string name="bezel_filter_auto">Auto</string>
+</resources>

@@ -82,22 +82,25 @@ object RetroArchShaderDialogs {
         return null
     }
 
-    fun listInstalledPresetRelativePaths(context: Context): List<String> {
-        val installedRoots = mutableListOf<File>()
-        runCatching { Environment.getExternalStorageDirectory() }.getOrNull()?.let { ext ->
-            installedRoots += File(ext, "STORM 3DS/shaders/retroarch-shaders/installed")
-        }
-        installedRoots += File(context.filesDir, "retroarch-shaders/installed")
-        val root = installedRoots.firstOrNull { dir ->
-            dir.isDirectory && dir.walkTopDown().maxDepth(4).any { it.isFile && it.extension.equals("slangp", ignoreCase = true) }
-        } ?: return emptyList()
+    private fun isSupportedShaderFile(file: File): Boolean {
+        if (!file.isFile) return false
+        val ext = file.extension.lowercase()
+        return ext == "slangp" || ext == "slang" || ext == "glslp" || ext == "glsl"
+    }
 
-        return root.walkTopDown()
-            .maxDepth(4)
-            .filter { it.isFile && it.extension.equals("slangp", ignoreCase = true) }
-            .map { it.relativeTo(root).invariantSeparatorsPath }
-            .sorted()
-            .toList()
+    fun listInstalledPresetRelativePaths(context: Context): List<String> {
+        val roots = resolveInstalledPresetRoots(context)
+        val found = linkedSetOf<String>()
+        for (root in roots) {
+            if (!root.isDirectory) continue
+            root.walkTopDown()
+                .maxDepth(5)
+                .filter { isSupportedShaderFile(it) }
+                .forEach { file ->
+                    found += file.relativeTo(root).invariantSeparatorsPath
+                }
+        }
+        return found.sorted()
     }
 
     fun showPresetPickerDialog(
@@ -126,7 +129,10 @@ object RetroArchShaderDialogs {
                 values += "none"
 
                 presets.forEach { rel ->
-                    labels += rel.removeSuffix(".slangp")
+                    val display = rel
+                        .removeSuffix(".slangp")
+                        .removeSuffix(".glslp")
+                    labels += display
                     values += rel
                 }
 

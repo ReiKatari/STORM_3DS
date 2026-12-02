@@ -290,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.18.0";
+    return "1.19.0";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -3685,6 +3685,9 @@ void GMainWindow::OnConfigure() {
             multiplayer_state->UpdateCredentials();
         emit UpdateThemedIcons();
         SyncMenuUISettings();
+        if (render_window) {
+            render_window->SyncBezelOverlay();
+        }
         game_list->RefreshGameDirectory();
         config->Save();
         if (UISettings::values.hide_mouse && emulation_running) {

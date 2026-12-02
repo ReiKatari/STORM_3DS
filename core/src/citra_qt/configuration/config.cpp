@@ -764,6 +764,12 @@ void QtConfig::ReadRendererValues() {
         ReadBasicSetting(Settings::values.librashader_enabled);
         ReadBasicSetting(Settings::values.librashader_preset_path);
         ReadBasicSetting(Settings::values.librashader_parameters);
+        ReadBasicSetting(Settings::values.librashader_filter_mode);
+        ReadBasicSetting(Settings::values.librashader_scale_mode);
+        ReadBasicSetting(Settings::values.bezel_enabled);
+        ReadBasicSetting(Settings::values.bezel_style);
+        ReadBasicSetting(Settings::values.bezel_opacity);
+        ReadBasicSetting(Settings::values.bezel_custom_path);
     }
 
     qt_config->endGroup();
@@ -1345,6 +1351,12 @@ void QtConfig::SaveRendererValues() {
         WriteBasicSetting(Settings::values.librashader_enabled);
         WriteBasicSetting(Settings::values.librashader_preset_path);
         WriteBasicSetting(Settings::values.librashader_parameters);
+        WriteBasicSetting(Settings::values.librashader_filter_mode);
+        WriteBasicSetting(Settings::values.librashader_scale_mode);
+        WriteBasicSetting(Settings::values.bezel_enabled);
+        WriteBasicSetting(Settings::values.bezel_style);
+        WriteBasicSetting(Settings::values.bezel_opacity);
+        WriteBasicSetting(Settings::values.bezel_custom_path);
     }
 
     qt_config->endGroup();

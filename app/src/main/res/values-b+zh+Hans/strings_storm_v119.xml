@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">着色器滤镜</string>
+    <string name="video_retroarch_shader_scale_title">着色器缩放</string>
+    <string name="video_bezel_enabled_title">主机边框 (Bezel)</string>
+    <string name="video_bezel_enabled_summary">为每种掌机提供专属艺术边框，自动适配横屏与竖屏布局</string>
+    <string name="video_bezel_style_title">边框样式与主机</string>
+    <string name="video_bezel_opacity_title">边框不透明度</string>
+    <string name="video_bezel_opacity_summary">调整屏幕四周边框的显示亮度 (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">自定义 PNG 边框</string>
+    <string name="video_bezel_custom_image_summary">从存储加载任意 RetroArch PNG 边框图片</string>
+    <string name="bezel_picker_title">选择主机边框</string>
+    <string name="bezel_picker_subtitle">自动适配横屏与竖屏布局</string>
+    <string name="bezel_preview_landscape">横屏</string>
+    <string name="bezel_preview_portrait">竖屏</string>
+    <string name="bezel_filter_all">全部</string>
+    <string name="bezel_filter_auto">自动</string>
+</resources>

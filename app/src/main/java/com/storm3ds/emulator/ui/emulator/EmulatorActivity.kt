@@ -754,6 +754,11 @@ class EmulatorActivity : AppCompatActivity() {
     private val consoleSkinSurfaceSizeState = mutableStateOf(0 to 0)
     private val consoleSkinEnabledState = mutableStateOf(false)
     private val consoleSkinThemeState = mutableStateOf(com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.AURORA_AUTO_THEME)
+    private val bezelEnabledState = mutableStateOf(false)
+    private val bezelStyleState = mutableStateOf(com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.AUTO_SYSTEM)
+    private val bezelSystemState = mutableStateOf(com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.THREEDS)
+    private val bezelOpacityState = mutableStateOf(100)
+    private val bezelCustomImageState = mutableStateOf<String?>(null)
 
     private sealed interface ConsoleOverlayNode {
         val title: String
@@ -1011,9 +1016,9 @@ class EmulatorActivity : AppCompatActivity() {
             androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         binding.layoutConsoleSkin.setContent {
+            val areas = consoleSkinAreasState.value
+            val (surfW, surfH) = consoleSkinSurfaceSizeState.value
             if (consoleSkinEnabledState.value) {
-                val areas = consoleSkinAreasState.value
-                val (surfW, surfH) = consoleSkinSurfaceSizeState.value
                 com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinFullFrame(
                     skinTheme = consoleSkinThemeState.value,
                     topScreenRect = areas?.topScreenRect,
@@ -1022,6 +1027,20 @@ class EmulatorActivity : AppCompatActivity() {
                     hybridBottomScreenRect = areas?.hybridBottomScreenRect,
                     surfaceWidth = surfW,
                     surfaceHeight = surfH,
+                    modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                )
+            } else if (bezelEnabledState.value) {
+                com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelFullFrame(
+                    bezelStyle = bezelStyleState.value,
+                    activeSystem = bezelSystemState.value,
+                    topScreenRect = areas?.topScreenRect,
+                    bottomScreenRect = areas?.bottomScreenRect,
+                    hybridTopScreenRect = areas?.hybridTopScreenRect,
+                    hybridBottomScreenRect = areas?.hybridBottomScreenRect,
+                    surfaceWidth = surfW,
+                    surfaceHeight = surfH,
+                    opacityPercent = bezelOpacityState.value,
+                    customImageUri = bezelCustomImageState.value,
                     modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                 )
             }
@@ -4187,13 +4206,18 @@ class EmulatorActivity : AppCompatActivity() {
         val layoutSize = if (enabled) resolveMaxShaderLayoutSize() else 0 to 0
         val passCount = if (enabled) configuration?.retroArchShader?.passCount ?: 0 else 0
 
-        val key = "$enabled|$presetPath|$parameterOverrides|$sourceResolution|${layoutSize.first}x${layoutSize.second}|$passCount"
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val filterMode = (prefs.getString("video_retroarch_shader_filter", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+        val scaleMode = (prefs.getString("video_retroarch_shader_scale", "0") ?: "0").toIntOrNull()?.coerceIn(0, 4) ?: 0
+
+        val key = "$enabled|$presetPath|$parameterOverrides|$sourceResolution|${layoutSize.first}x${layoutSize.second}|$passCount|$filterMode|$scaleMode"
         if (key == lastOpenGlRetroArchFilterKey && !clearHistory) {
             return
         }
         lastOpenGlRetroArchFilterKey = key
 
         runCatching {
+            MelonEmulator.configureRetroArchShaderOptions(filterMode, scaleMode)
             MelonEmulator.configureOpenGlRetroArchFilter(
                 enabled,
                 presetPath,
@@ -4668,6 +4692,9 @@ class EmulatorActivity : AppCompatActivity() {
             add(romSettingsMenuLabel(getString(R.string.video_console_skin_title), currentConsoleSkinLabel(prefs)) to {
                 showConsoleSkinChoiceOverlay()
             })
+            add(romSettingsMenuLabel(getString(R.string.video_bezel_enabled_title), currentBezelLabel(prefs)) to {
+                showBezelChoiceOverlay()
+            })
         }
 
         if (entries.isEmpty()) {
@@ -4720,8 +4747,59 @@ class EmulatorActivity : AppCompatActivity() {
                         val chosenKey = skinValues.getOrElse(which - 1) { "aurora_auto_theme" }
                         prefs.edit()
                             .putBoolean("video_console_skin_enabled", true)
+                            .putBoolean("video_bezel_enabled", false)
                             .putBoolean("video_oled_battery_saver", false)
                             .putString("video_console_skin_type", chosenKey)
+                            .apply()
+                    }
+                    setupConsoleSkin()
+                    viewModel.notifyConsoleSkinChanged()
+                    updateRendererScreenAreas()
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            ),
+        )
+    }
+
+    private fun currentBezelLabel(prefs: android.content.SharedPreferences): String {
+        if (!prefs.getBoolean("video_bezel_enabled", false) || prefs.getBoolean("video_console_skin_enabled", false)) {
+            return getString(R.string.off)
+        }
+        val bezelValues = resources.getStringArray(R.array.video_bezel_style_values)
+        val bezelEntries = resources.getStringArray(R.array.video_bezel_style_options)
+        val currentKey = prefs.getString("video_bezel_style", "auto_system") ?: "auto_system"
+        val idx = bezelValues.indexOf(currentKey)
+        return if (idx in bezelEntries.indices) bezelEntries[idx] else bezelEntries.firstOrNull().orEmpty()
+    }
+
+    private fun showBezelChoiceOverlay() {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val bezelValues = resources.getStringArray(R.array.video_bezel_style_values)
+        val bezelEntries = resources.getStringArray(R.array.video_bezel_style_options)
+        val allLabels = listOf(getString(R.string.off)) + bezelEntries.toList()
+        val isEnabled = prefs.getBoolean("video_bezel_enabled", false) && !prefs.getBoolean("video_console_skin_enabled", false)
+        val currentKey = prefs.getString("video_bezel_style", "auto_system") ?: "auto_system"
+        val selectedIdx = if (!isEnabled) {
+            0
+        } else {
+            val found = bezelValues.indexOf(currentKey)
+            if (found >= 0) found + 1 else 1
+        }
+        pushConsoleOverlay(
+            ConsoleOverlayNode.Choice(
+                title = getString(R.string.video_bezel_enabled_title),
+                labels = allLabels,
+                selectedIndex = selectedIdx,
+                onSelect = { which ->
+                    if (which == 0) {
+                        prefs.edit().putBoolean("video_bezel_enabled", false).apply()
+                    } else {
+                        val chosenKey = bezelValues.getOrElse(which - 1) { "auto_system" }
+                        prefs.edit()
+                            .putBoolean("video_bezel_enabled", true)
+                            .putBoolean("video_console_skin_enabled", false)
+                            .putBoolean("video_oled_battery_saver", false)
+                            .putString("video_bezel_style", chosenKey)
                             .apply()
                     }
                     setupConsoleSkin()
@@ -4921,7 +4999,8 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     private fun setupConsoleSkin() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
         val skinEnabled = isConsoleSkinActive()
-        val oledBatterySaver = prefs.getBoolean("video_oled_battery_saver", false) && !skinEnabled
+        val bezelEnabled = !skinEnabled && prefs.getBoolean("video_bezel_enabled", false)
+        val oledBatterySaver = prefs.getBoolean("video_oled_battery_saver", false) && !skinEnabled && !bezelEnabled
         val bgColor = if (oledBatterySaver) {
             android.graphics.Color.BLACK
         } else {
@@ -4939,8 +5018,24 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         }
         consoleSkinThemeState.value = resolvedSkin
         consoleSkinEnabledState.value = skinEnabled
-        binding.layoutConsoleSkin.visibility = if (skinEnabled) View.VISIBLE else View.GONE
-        if (skinEnabled) {
+
+        val modelCode = prefs.getString("3ds_console_model", "-1")?.toIntOrNull() ?: -1
+        val isNew3ds = prefs.getBoolean("system_is_new_3ds", true)
+        bezelSystemState.value = com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(
+            isVirtualBoy = isVbRunning,
+            isNew3ds = isNew3ds,
+            consoleModel = modelCode,
+        )
+        bezelStyleState.value = com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.fromKey(
+            prefs.getString("video_bezel_style", "auto_system")
+        )
+        bezelOpacityState.value = prefs.getInt("video_bezel_opacity", 100).coerceIn(30, 100)
+        bezelCustomImageState.value = com.storm3ds.emulator.ui.emulator.bezel.readCustomBezelImageUri(prefs)
+        bezelEnabledState.value = bezelEnabled
+
+        val frameOverlayActive = skinEnabled || bezelEnabled
+        binding.layoutConsoleSkin.visibility = if (frameOverlayActive) View.VISIBLE else View.GONE
+        if (frameOverlayActive) {
             binding.layoutConsoleSkin.requestLayout()
             binding.layoutConsoleSkin.invalidate()
             if (consoleSkinAreasState.value == null) {
@@ -4954,6 +5049,9 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val shiftPx = (14f * resources.displayMetrics.density).toInt()
         binding.viewLayoutControls.applyConsoleSkinButtonShift(skinEnabled, shiftPx)
         runCatching {
+            val shaderFilterMode = (prefs.getString("video_retroarch_shader_filter", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+            val shaderScaleMode = (prefs.getString("video_retroarch_shader_scale", "0") ?: "0").toIntOrNull()?.coerceIn(0, 4) ?: 0
+            MelonEmulator.configureRetroArchShaderOptions(shaderFilterMode, shaderScaleMode)
             MelonEmulator.setMicrophoneAgcEnabled(prefs.getBoolean("mic_agc_noise_gate_enabled", true))
             MelonEmulator.setMicrophoneNoiseGateThreshold(prefs.getInt("mic_noise_gate_threshold", 25))
             MelonEmulator.setDisplayLcdGridMode(settingsRepository.getDisplayLcdGridMode())

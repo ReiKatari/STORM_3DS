@@ -240,3 +240,11 @@ endif()
 if (CITRA_USE_PRECOMPILED_HEADERS)
     target_precompile_headers(video_core PRIVATE precompiled_headers.h)
 endif()
+
+if (WIN32)
+    add_executable(storm_shader_smoke_test EXCLUDE_FROM_ALL
+        storm_shader_smoke_test.cpp
+    )
+    target_include_directories(storm_shader_smoke_test PRIVATE "${CMAKE_SOURCE_DIR}/../app/src/main/cpp/renderer")
+    target_link_libraries(storm_shader_smoke_test PRIVATE video_core citra_common glad vulkan-headers)
+endif()

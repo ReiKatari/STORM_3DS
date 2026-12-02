@@ -6,7 +6,7 @@ $baseDir = $PSScriptRoot
 if (-not $baseDir) { $baseDir = "F:\STORM 3DS" }
 
 $appConfigPath = Join-Path $baseDir "buildSrc\src\main\kotlin\AppConfig.kt"
-$appVersion = "1.18.0"
+$appVersion = "1.19.0"
 if (Test-Path $appConfigPath) {
     $cfgText = Get-Content $appConfigPath -Raw
     if ($cfgText -match 'versionName\s*=\s*"([^"]+)"') {
@@ -128,13 +128,26 @@ fd, tmp_zip = tempfile.mkstemp(suffix=".zip", dir=os.path.dirname(zip_path))
 os.close(fd)
 try:
     with zipfile.ZipFile(zip_path, "r") as zin, zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zout:
+        shaders_dir = os.path.join(rel_dir, "shaders")
+        bundled_shader_names = set()
+        if os.path.isdir(shaders_dir):
+            for fn in sorted(os.listdir(shaders_dir)):
+                fp = os.path.join(shaders_dir, fn)
+                if os.path.isfile(fp):
+                    bundled_shader_names.add(f"shaders/{fn}".lower())
         for item in zin.infolist():
             fn = item.filename.lstrip("./\\")
-            if fn.lower() in ("storm_3ds.exe", "storm_certificate.cer") or os.path.basename(fn).lower() in dead_ffmpeg:
+            fn_norm = fn.replace("\\", "/").lower()
+            if fn_norm in ("storm_3ds.exe", "storm_certificate.cer") or fn_norm in bundled_shader_names or os.path.basename(fn).lower() in dead_ffmpeg:
                 continue
             zout.writestr(item, zin.read(item.filename))
         zout.write(exe_path, arcname="STORM_3DS.exe")
         zout.write(cer_path, arcname="STORM_Certificate.cer")
+        if os.path.isdir(shaders_dir):
+            for fn in sorted(os.listdir(shaders_dir)):
+                fp = os.path.join(shaders_dir, fn)
+                if os.path.isfile(fp):
+                    zout.write(fp, arcname=f"shaders/{fn}")
     shutil.move(tmp_zip, zip_path)
 finally:
     if os.path.exists(tmp_zip):

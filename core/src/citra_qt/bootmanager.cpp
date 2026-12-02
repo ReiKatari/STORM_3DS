@@ -25,6 +25,7 @@
 #include "audio_core/sink_details.h"
 #include "citra_qt/bootmanager.h"
 #include "citra_qt/citra_qt.h"
+#include "citra_qt/storm_bezel_overlay.h"
 #include "citra_qt/util/util.h"
 #include "common/color.h"
 #include "common/file_util.h"
@@ -436,6 +437,24 @@ struct SoftwareRenderWidget : public RenderWidget {
         draw_screen(ScreenId::TopLeft);
         draw_screen(ScreenId::Bottom);
 
+        if (Settings::values.bezel_enabled.GetValue()) {
+            std::vector<QRectF> screens;
+            if (layout.top_screen_enabled) {
+                screens.emplace_back(layout.top_screen.left, layout.top_screen.top,
+                                     layout.top_screen.GetWidth(), layout.top_screen.GetHeight());
+            }
+            if (layout.bottom_screen_enabled) {
+                screens.emplace_back(layout.bottom_screen.left, layout.bottom_screen.top,
+                                     layout.bottom_screen.GetWidth(),
+                                     layout.bottom_screen.GetHeight());
+            }
+            StormBezel::PaintBezel(painter, width(), height(), screens,
+                                   Settings::values.bezel_style.GetValue(),
+                                   StormBezel::DetectActiveSystem(false),
+                                   Settings::values.bezel_opacity.GetValue(),
+                                   Settings::values.bezel_custom_path.GetValue());
+        }
+
         painter.end();
     }
 
@@ -522,7 +541,15 @@ GRenderWindow::GRenderWindow(QWidget* parent_, EmuThread* emu_thread_, Core::Sys
     connect(this, &GRenderWindow::FirstFrameDisplayed, parent, &GMainWindow::OnLoadComplete);
 }
 
-GRenderWindow::~GRenderWindow() = default;
+GRenderWindow::~GRenderWindow() {
+    if (bezel_watched_window) {
+        bezel_watched_window->removeEventFilter(this);
+    }
+    if (bezel_overlay) {
+        bezel_overlay->HideOverlay();
+        bezel_overlay.reset();
+    }
+}
 
 void GRenderWindow::MakeCurrent() {
     main_context->MakeCurrent();
@@ -552,6 +579,71 @@ void GRenderWindow::OnFramebufferSizeChanged() {
     const u32 width = static_cast<u32>(std::max<long>(1L, std::lround(this->width() * pixel_ratio)));
     const u32 height = static_cast<u32>(std::max<long>(1L, std::lround(this->height() * pixel_ratio)));
     UpdateCurrentFramebufferLayout(width, height);
+    SyncBezelOverlay();
+}
+
+void GRenderWindow::SyncBezelOverlay() {
+    // SoftwareRenderWidget and VirtualBoyRenderWidget paint bezels directly in their QPainter paintEvent
+    if (GetVirtualBoyWidget() != nullptr) {
+        if (bezel_overlay) {
+            bezel_overlay->HideOverlay();
+        }
+        if (child_widget) {
+            child_widget->update();
+        }
+        return;
+    }
+#ifdef ENABLE_SOFTWARE_RENDERER
+    if (dynamic_cast<SoftwareRenderWidget*>(child_widget) != nullptr) {
+        if (bezel_overlay) {
+            bezel_overlay->HideOverlay();
+        }
+        if (child_widget) {
+            child_widget->update();
+        }
+        return;
+    }
+#endif
+
+    if (!Settings::values.bezel_enabled.GetValue() || !child_widget || !isVisible() ||
+        emu_thread == nullptr) {
+        if (bezel_overlay) {
+            bezel_overlay->HideOverlay();
+        }
+        return;
+    }
+
+    QWidget* top_win = window();
+    if (top_win && bezel_watched_window != top_win) {
+        if (bezel_watched_window) {
+            bezel_watched_window->removeEventFilter(this);
+        }
+        top_win->installEventFilter(this);
+        bezel_watched_window = top_win;
+    }
+
+    if (!bezel_overlay) {
+        bezel_overlay = std::make_unique<StormBezel::BezelOverlayWindow>(top_win ? top_win : this);
+    }
+
+    const qreal dpr = std::max<qreal>(1.0, windowPixelRatio());
+    const auto layout = GetFramebufferLayout();
+    std::vector<QRectF> logical_screens;
+    if (layout.top_screen_enabled && layout.top_screen.GetWidth() > 0 &&
+        layout.top_screen.GetHeight() > 0) {
+        logical_screens.emplace_back(layout.top_screen.left / dpr, layout.top_screen.top / dpr,
+                                     layout.top_screen.GetWidth() / dpr,
+                                     layout.top_screen.GetHeight() / dpr);
+    }
+    if (layout.bottom_screen_enabled && layout.bottom_screen.GetWidth() > 0 &&
+        layout.bottom_screen.GetHeight() > 0) {
+        logical_screens.emplace_back(layout.bottom_screen.left / dpr,
+                                     layout.bottom_screen.top / dpr,
+                                     layout.bottom_screen.GetWidth() / dpr,
+                                     layout.bottom_screen.GetHeight() / dpr);
+    }
+
+    bezel_overlay->SyncToTarget(child_widget, logical_screens, false);
 }
 
 void GRenderWindow::BackupGeometry() {
@@ -816,6 +908,9 @@ VirtualBoyRenderWidget* GRenderWindow::GetVirtualBoyWidget() const {
 }
 
 void GRenderWindow::ReleaseRenderTarget() {
+    if (bezel_overlay) {
+        bezel_overlay->HideOverlay();
+    }
     if (child_widget) {
         layout()->removeWidget(child_widget);
         child_widget->deleteLater();
@@ -962,9 +1057,13 @@ void GRenderWindow::OnEmulationStarting(EmuThread* emu_thread) {
         gl_widget->StartPresenting();
     }
 #endif
+    SyncBezelOverlay();
 }
 
 void GRenderWindow::OnEmulationStopping() {
+    if (bezel_overlay) {
+        bezel_overlay->HideOverlay();
+    }
 #ifdef ENABLE_OPENGL
     // The renderer is destroyed when the emulation thread ends, so presenting must stop first
     if (auto* gl_widget = dynamic_cast<OpenGLRenderWidget*>(child_widget)) {
@@ -981,6 +1080,40 @@ void GRenderWindow::showEvent(QShowEvent* event) {
                 Qt::UniqueConnection);
     }
     OnFramebufferSizeChanged();
+}
+
+void GRenderWindow::hideEvent(QHideEvent* event) {
+    QWidget::hideEvent(event);
+    if (bezel_overlay) {
+        bezel_overlay->HideOverlay();
+    }
+}
+
+void GRenderWindow::moveEvent(QMoveEvent* event) {
+    QWidget::moveEvent(event);
+    SyncBezelOverlay();
+}
+
+bool GRenderWindow::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == bezel_watched_window && event != nullptr) {
+        switch (event->type()) {
+        case QEvent::Move:
+        case QEvent::Resize:
+        case QEvent::Show:
+        case QEvent::WindowStateChange:
+        case QEvent::ActivationChange:
+            SyncBezelOverlay();
+            break;
+        case QEvent::Hide:
+            if (bezel_overlay) {
+                bezel_overlay->HideOverlay();
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 std::unique_ptr<Frontend::GraphicsContext> GRenderWindow::CreateSharedContext() const {
@@ -1065,7 +1198,16 @@ void VirtualBoyRenderWidget::paintEvent(QPaintEvent*) {
 
     painter.setRenderHint(QPainter::SmoothPixmapTransform,
                           Settings::values.filter_mode.GetValue());
-    painter.drawImage(QRectF(draw_x, draw_y, draw_w, draw_h), frame_copy);
+    const QRectF vb_rect(draw_x, draw_y, draw_w, draw_h);
+    painter.drawImage(vb_rect, frame_copy);
+
+    if (Settings::values.bezel_enabled.GetValue()) {
+        StormBezel::PaintBezel(painter, width(), height(), {vb_rect},
+                               Settings::values.bezel_style.GetValue(),
+                               StormBezel::DetectActiveSystem(true),
+                               Settings::values.bezel_opacity.GetValue(),
+                               Settings::values.bezel_custom_path.GetValue());
+    }
 }
 
 VirtualBoyEmuThread::VirtualBoyEmuThread(QWidget*)

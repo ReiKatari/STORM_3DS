@@ -1657,7 +1657,13 @@ class SharedPreferencesSettingsRepository(
         if (normalized.split('/').any { it == ".." }) {
             return null
         }
-        return normalized.takeIf { it.endsWith(".slangp", ignoreCase = true) }
+        val lower = normalized.lowercase()
+        return normalized.takeIf {
+            lower.endsWith(".slangp") ||
+                lower.endsWith(".slang") ||
+                lower.endsWith(".glslp") ||
+                lower.endsWith(".glsl")
+        }
     }
 
     private fun findRetroArchPresetReferenceOutsideRoot(presetFile: File, root: File): String? {
@@ -1725,7 +1731,7 @@ class SharedPreferencesSettingsRepository(
             } ?: throw IllegalArgumentException("Unable to open RetroArch shader dependency: $relativePath")
 
             when (target.extension.lowercase()) {
-                "slangp" -> {
+                "slangp", "glslp" -> {
                     val presetText = target.readText()
                     val presetReferences = parseRetroArchPresetReferences(target)
                     (presetReferences.shaders + presetReferences.textures).forEach { reference ->

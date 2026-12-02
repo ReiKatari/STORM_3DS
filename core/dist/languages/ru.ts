@@ -1370,7 +1370,67 @@ Would you like to ignore the error and continue?</source>
             <source>Async custom texture loading</source>
             <translation type="unfinished" />
         </message>
-    <message><source>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</source><translation>Активен профиль Nintendo 2DS / New Nintendo 2DS XL: стерео-3D отключено для игр Nintendo 3DS (в Nintendo Virtual Boy 3D по-прежнему работает).</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message><message><source>Display Palette</source><translation>Цветовая палитра</translation></message><message><source>Classic Virtual Boy Red</source><translation>Классический красный Virtual Boy</translation></message><message><source>Monochrome White</source><translation>Монохромный белый</translation></message><message><source>Amber Gold</source><translation>Янтарное золото</translation></message><message><source>Matrix Green</source><translation>Матричный зеленый</translation></message><message><source>Storm Cyan</source><translation>Ледяной циан STORM</translation></message><message><source>Virtual Blue</source><translation>Виртуальный синий</translation></message><message><source>Warm Sepia</source><translation>Теплая сепия</translation></message><message><source>Anaglyph Glasses Preset</source><translation>Пресет анаглиф-очков</translation></message><message><source>Red / Cyan</source><translation>Красный / Циан</translation></message><message><source>Red / Blue</source><translation>Красный / Синий</translation></message><message><source>Green / Magenta</source><translation>Зеленый / Пурпурный</translation></message><message><source>Yellow / Blue</source><translation>Желтый / Синий</translation></message></context>
+    <message><source>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</source><translation>Активен профиль Nintendo 2DS / New Nintendo 2DS XL: стерео-3D отключено для игр Nintendo 3DS (в Nintendo Virtual Boy 3D по-прежнему работает).</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message><message><source>Display Palette</source><translation>Цветовая палитра</translation></message><message><source>Classic Virtual Boy Red</source><translation>Классический красный Virtual Boy</translation></message><message><source>Monochrome White</source><translation>Монохромный белый</translation></message><message><source>Amber Gold</source><translation>Янтарное золото</translation></message><message><source>Matrix Green</source><translation>Матричный зеленый</translation></message><message><source>Storm Cyan</source><translation>Ледяной циан STORM</translation></message><message><source>Virtual Blue</source><translation>Виртуальный синий</translation></message><message><source>Warm Sepia</source><translation>Теплая сепия</translation></message><message><source>Anaglyph Glasses Preset</source><translation>Пресет анаглиф-очков</translation></message><message><source>Red / Cyan</source><translation>Красный / Циан</translation></message><message><source>Red / Blue</source><translation>Красный / Синий</translation></message><message><source>Green / Magenta</source><translation>Зеленый / Пурпурный</translation></message><message><source>Yellow / Blue</source><translation>Желтый / Синий</translation></message>    <message>
+        <source>Shader Filter:</source>
+        <translation>Фильтр шейдера:</translation>
+    </message>
+    <message>
+        <source>Shader Scale:</source>
+        <translation>Масштаб шейдера:</translation>
+    </message>
+    <message>
+        <source>Auto (From Preset)</source>
+        <translation>Авто (из пресета)</translation>
+    </message>
+    <message>
+        <source>Nearest</source>
+        <translation>Ближайший</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Линейный</translation>
+    </message>
+    <message>
+        <source>Default (Auto)</source>
+        <translation>По умолчанию (Авто)</translation>
+    </message>
+    <message>
+        <source>Native 1x</source>
+        <translation>Нативный 1x</translation>
+    </message>
+    <message>
+        <source>2x</source>
+        <translation>2x</translation>
+    </message>
+    <message>
+        <source>3x</source>
+        <translation>3x</translation>
+    </message>
+    <message>
+        <source>Viewport (Full)</source>
+        <translation>Окно просмотра (полный)</translation>
+    </message>
+    <message>
+        <source>RetroArch Shaders (*.slangp *.slang *.glslp *.glsl);;All Files (*.*)</source>
+        <translation>Шейдеры RetroArch (*.slangp *.slang *.glslp *.glsl);;Все файлы (*.*)</translation>
+    </message>
+    <message>
+        <source>Shader Filter</source>
+        <translation>Фильтр шейдера</translation>
+    </message>
+    <message>
+        <source>Shader Scale</source>
+        <translation>Масштаб шейдера</translation>
+    </message>
+    <message>
+        <source>Enable RetroArch Shaders (.slangp / .slang / .glslp / .glsl)</source>
+        <translation>Включить шейдеры RetroArch (.slangp / .slang / .glslp / .glsl)</translation>
+    </message>
+    <message>
+        <source>Path to .slangp / .slang / .glslp / .glsl shader</source>
+        <translation>Путь к шейдеру .slangp / .slang / .glslp / .glsl</translation>
+    </message>
+</context>
     <context>
         <name>ConfigureGeneral</name>
         <message>
@@ -2483,7 +2543,43 @@ Continuing will unbind the previous input. Proceed?</source>
             <source>Note: These settings affect the Single Screen and Separate Windows layouts</source>
             <translation>Заметка: эти настройки влияют на компоновку с одним экраном и компоновку с раздельными окнами</translation>
         </message>
-    </context>
+        <message>
+        <source>Console Bezels</source>
+        <translation>Безели консолей</translation>
+    </message>
+    <message>
+        <source>Enable Console Bezel (Auto Horizontal / Vertical)</source>
+        <translation>Включить безель консоли (авто горизонтальный / вертикальный)</translation>
+    </message>
+    <message>
+        <source>Bezel Style</source>
+        <translation>Стиль безеля</translation>
+    </message>
+    <message>
+        <source>Bezel Opacity</source>
+        <translation>Прозрачность безеля</translation>
+    </message>
+    <message>
+        <source>Custom PNG Bezel</source>
+        <translation>Свой PNG-безель</translation>
+    </message>
+    <message>
+        <source>Optional PNG overlay file...</source>
+        <translation>Необязательный PNG-файл рамки...</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation>Обзор...</translation>
+    </message>
+    <message>
+        <source>Select Custom PNG Bezel</source>
+        <translation>Выбрать свой PNG-безель</translation>
+    </message>
+    <message>
+        <source>PNG Images (*.png);;All Files (*.*)</source>
+        <translation>Изображения PNG (*.png);;Все файлы (*.*)</translation>
+    </message>
+</context>
     <context>
         <name>ConfigureLayoutCycle</name>
         <message>
@@ -8562,6 +8658,10 @@ Old file (%2) will be deleted ONLY after the new file is verified on disk. All N
             <translation>Версия перевода</translation>
         </message>
         <message>
+        <source>All (%1)</source>
+        <translation>Все (%1)</translation>
+    </message>
+    <message>
             <source>Translations (%1)</source>
             <translation>Переводы (%1)</translation>
         </message>

@@ -272,6 +272,24 @@
                 android:summary="@string/video_retroarch_shader_preset_summary"
                 app:iconSpaceReserved="false" />
 
+        <ListPreference
+                android:key="video_retroarch_shader_filter"
+                android:title="@string/video_retroarch_shader_filter_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/video_retroarch_shader_filter_options"
+                android:entryValues="@array/video_retroarch_shader_filter_values"
+                android:defaultValue="0" />
+
+        <ListPreference
+                android:key="video_retroarch_shader_scale"
+                android:title="@string/video_retroarch_shader_scale_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/video_retroarch_shader_scale_options"
+                android:entryValues="@array/video_retroarch_shader_scale_values"
+                android:defaultValue="0" />
+
         <com.storm3ds.emulator.ui.settings.preferences.StoragePickerPreference
                 android:key="video_retroarch_shader_root"
                 android:title="@string/video_retroarch_shader_root_title"
@@ -390,6 +408,44 @@
                 app:min="30"
                 android:max="100"
                 app:showSeekBarValue="true" />
+
+        <SwitchPreference
+                android:key="video_bezel_enabled"
+                android:title="@string/video_bezel_enabled_title"
+                android:summary="@string/video_bezel_enabled_summary"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+
+        <ListPreference
+                android:key="video_bezel_style"
+                android:title="@string/video_bezel_style_title"
+                android:summary="%s"
+                app:iconSpaceReserved="false"
+                android:entries="@array/video_bezel_style_options"
+                android:entryValues="@array/video_bezel_style_values"
+                android:defaultValue="auto_system"
+                android:dependency="video_bezel_enabled" />
+
+        <SeekBarPreference
+                android:key="video_bezel_opacity"
+                android:title="@string/video_bezel_opacity_title"
+                android:dependency="video_bezel_enabled"
+                app:iconSpaceReserved="false"
+                android:defaultValue="100"
+                app:min="30"
+                android:max="100"
+                app:showSeekBarValue="true" />
+
+        <com.storm3ds.emulator.ui.settings.preferences.StoragePickerPreference
+                android:key="video_bezel_custom_image"
+                android:title="@string/video_bezel_custom_image_title"
+                android:summary="@string/video_bezel_custom_image_summary"
+                android:dependency="video_bezel_enabled"
+                app:iconSpaceReserved="false"
+                app:type="file"
+                app:permissions="read"
+                app:persistPermissions="true"
+                app:mimeType="image/png" />
 
         <ListPreference
                 android:key="fps_counter_position"

@@ -82,6 +82,8 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
         ui->retroarch_shader_path->setEnabled(enabled);
         ui->retroarch_shader_browse->setEnabled(enabled);
         ui->retroarch_shader_clear->setEnabled(enabled && has_path);
+        ui->retroarch_shader_filter_combobox->setEnabled(enabled);
+        ui->retroarch_shader_scale_combobox->setEnabled(enabled);
         ui->retroarch_shader_params_button->setEnabled(enabled && has_path);
         ui->retroarch_shader_clear_history->setEnabled(enabled && has_path);
         UpdateRetroArchStatusLabel();
@@ -104,8 +106,8 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
             start_dir = QFileInfo(current).absolutePath();
         }
         const QString picked = QFileDialog::getOpenFileName(
-            this, tr("Select RetroArch Shader Preset"), start_dir,
-            tr("RetroArch Shader Presets (*.slangp);;All Files (*)"));
+            this, tr("Select RetroArch Shader"), start_dir,
+            tr("RetroArch Shaders (*.slangp *.slang *.glslp *.glsl);;All Files (*)"));
         if (!picked.isEmpty()) {
             ui->retroarch_shader_path->setText(QDir::toNativeSeparators(picked));
             ui->retroarch_shader_enable->setChecked(true);
@@ -201,6 +203,10 @@ void ConfigureEnhancements::SetConfiguration() {
     ui->retroarch_shader_path->setText(
         QString::fromStdString(Settings::values.librashader_preset_path.GetValue()));
     pending_librashader_parameters = Settings::values.librashader_parameters.GetValue();
+    ui->retroarch_shader_filter_combobox->setCurrentIndex(
+        std::clamp(Settings::values.librashader_filter_mode.GetValue(), 0, 2));
+    ui->retroarch_shader_scale_combobox->setCurrentIndex(
+        std::clamp(Settings::values.librashader_scale_mode.GetValue(), 0, 4));
     UpdateRetroArchStatusLabel();
 
     ui->fsr_mode_combobox->blockSignals(true);
@@ -340,11 +346,17 @@ void ConfigureEnhancements::ApplyConfiguration() {
         const bool next_enabled = ui->retroarch_shader_enable->isChecked();
         const std::string next_path =
             QDir::toNativeSeparators(ui->retroarch_shader_path->text().trimmed()).toStdString();
+        const int next_filter = std::clamp(ui->retroarch_shader_filter_combobox->currentIndex(), 0, 2);
+        const int next_scale = std::clamp(ui->retroarch_shader_scale_combobox->currentIndex(), 0, 4);
         const bool changed = (Settings::values.librashader_enabled.GetValue() != next_enabled) ||
-                             (Settings::values.librashader_preset_path.GetValue() != next_path);
+                             (Settings::values.librashader_preset_path.GetValue() != next_path) ||
+                             (Settings::values.librashader_filter_mode.GetValue() != next_filter) ||
+                             (Settings::values.librashader_scale_mode.GetValue() != next_scale);
         Settings::values.librashader_enabled.SetValue(next_enabled);
         Settings::values.librashader_preset_path.SetValue(next_path);
         Settings::values.librashader_parameters.SetValue(pending_librashader_parameters);
+        Settings::values.librashader_filter_mode.SetValue(next_filter);
+        Settings::values.librashader_scale_mode.SetValue(next_scale);
         if (changed) {
             VideoCore::StormLibrashader::RequestReload();
         }

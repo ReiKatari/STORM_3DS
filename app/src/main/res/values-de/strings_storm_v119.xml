@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_retroarch_shader_filter_title">Shader-Filter</string>
+    <string name="video_retroarch_shader_scale_title">Shader-Skalierung</string>
+    <string name="video_bezel_enabled_title">Konsolen-Bezel</string>
+    <string name="video_bezel_enabled_summary">System-Bezels mit automatischer Anpassung an Quer- und Hochformat</string>
+    <string name="video_bezel_style_title">Bezel-Variante und System</string>
+    <string name="video_bezel_opacity_title">Bezel-Deckkraft</string>
+    <string name="video_bezel_opacity_summary">Deckkraft des Rahmens anpassen (%1$d%%)</string>
+    <string name="video_bezel_custom_image_title">Eigenes PNG-Bezel</string>
+    <string name="video_bezel_custom_image_summary">Eigenes RetroArch- oder PNG-Bezel aus dem Speicher laden</string>
+    <string name="bezel_picker_title">Bezel auswahlen</string>
+    <string name="bezel_picker_subtitle">Automatische Anpassung an Quer- und Hochformat</string>
+    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_portrait">Vertikal</string>
+    <string name="bezel_filter_all">Alle</string>
+    <string name="bezel_filter_auto">Auto</string>
+</resources>
