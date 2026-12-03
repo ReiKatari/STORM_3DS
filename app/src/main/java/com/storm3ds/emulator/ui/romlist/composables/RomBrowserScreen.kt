@@ -598,7 +598,7 @@ fun RomBrowserScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .padding(start = 10.dp, end = 16.dp),
+                                .padding(start = 8.dp, end = 16.dp),
                         ) {
                             FilterChipsRow(
                                 selected = state.filter,
@@ -732,7 +732,7 @@ fun RomBrowserScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
+                            .padding(start = 12.dp, end = 16.dp),
                     ) {
                         FilterChipsRow(
                             selected = state.filter,

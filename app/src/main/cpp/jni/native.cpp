@@ -675,7 +675,7 @@ static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
             get(VK_NULL_HANDLE, "vk_icdNegotiateLoaderICDInterfaceVersion"));
     }
     uint32_t interface_version = 5;
-    if (!negotiate || negotiate(&interface_version) != VK_SUCCESS || interface_version != 5) {
+    if (!negotiate || negotiate(&interface_version) != VK_SUCCESS || interface_version < 4) {
         return nullptr;
     }
 
@@ -848,6 +848,11 @@ static bool ProbeVulkanGpuInfo(std::string& out_json, bool& out_supported) {
         get_proc(instance, "vkGetPhysicalDeviceQueueFamilyProperties"));
     auto fn_enum_dev_exts = reinterpret_cast<PFN_vkEnumerateDeviceExtensionProperties>(
         get_proc(instance, "vkEnumerateDeviceExtensionProperties"));
+    auto fn_get_dev_proc = reinterpret_cast<PFN_vkGetDeviceProcAddr>(
+        get_proc(instance, "vkGetDeviceProcAddr"));
+    if (!fn_get_dev_proc) {
+        LOG_WARNING(Frontend, "Vulkan probe: vkGetDeviceProcAddr unavailable on instance");
+    }
     if (!fn_enum_devs || !fn_get_props) {
         return false;
     }
@@ -1006,14 +1011,16 @@ void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& cus
 
         if (!custom_driver_name.empty()) {
             const bool is_panvk = ContainsCaseInsensitive(custom_driver_name, "panvk") ||
-                                ContainsCaseInsensitive(custom_driver_name, "panfrost");
+                                ContainsCaseInsensitive(custom_driver_name, "panfrost") ||
+                                ContainsCaseInsensitive(custom_driver_name, "malisx2") ||
+                                ContainsCaseInsensitive(custom_driver_name, "mali");
             if (is_panvk) {
-                setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 0);
-                setenv("MESA_NO_ERROR", "1", 0);
+                setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 1);
+                setenv("MESA_NO_ERROR", "1", 1);
                 handle = OpenDriverWithAndroidSurface(custom_driver_dir, custom_driver_name);
                 if (handle) {
                     LOG_INFO(Frontend,
-                             "Loaded PanVK/Panfrost driver with native Android surface: {}",
+                             "Loaded PanVK/Panfrost/MaliSX2 driver with native Android surface: {}",
                              custom_driver_name);
                     loaded_custom = true;
                 }

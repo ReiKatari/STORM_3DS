@@ -11,12 +11,12 @@ import java.nio.charset.StandardCharsets
 
 private const val MAX_LOGGED_RA_PARAMETER_VALUE_LENGTH = 200
 private val REDACTED_RA_PARAMETER_KEYS = setOf("m", "p", "t", "u", "v", "x")
-const val RETROACHIEVEMENTS_USER_AGENT = "STORM_3DS/1.19.0 (Android)"
+const val RETROACHIEVEMENTS_USER_AGENT = "STORM_3DS/1.20.0 (Android)"
 
 fun buildStorm3dsRaUserAgent(context: Context): String {
     val rawVersion = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
-    }.getOrNull().orEmpty().trim().removePrefix("v").removePrefix("V").ifBlank { "1.19.0" }
+    }.getOrNull().orEmpty().trim().removePrefix("v").removePrefix("V").ifBlank { "1.20.0" }
     val androidRel = android.os.Build.VERSION.RELEASE.orEmpty().trim().ifBlank { "10" }
     return "STORM_3DS/$rawVersion (Android $androidRel)"
 }

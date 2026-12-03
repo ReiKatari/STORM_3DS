@@ -195,6 +195,23 @@ class InputProcessor(
         return mapped == Input.SELECT
     }
 
+    fun isPauseHotkeyEvent(keyEvent: KeyEvent): Boolean {
+        if (keyEvent.action != KeyEvent.ACTION_DOWN || keyEvent.repeatCount > 0) {
+            return false
+        }
+        val keyCode = keyEvent.keyCode
+        val direct = controllerConfiguration.keyToInput(keyCode) ?: resolveTriggerKeyFallback(keyCode)
+        if (direct == Input.PAUSE) {
+            return true
+        }
+        if (isChordHotkeysEnabled() && (selectModifierHeld || heldPhysicalKeys.any { isSelectKeyCode(it) })) {
+            if (direct == Input.START || keyCode == KeyEvent.KEYCODE_BUTTON_START) {
+                return true
+            }
+        }
+        return false
+    }
+
     override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
         val keyCode = keyEvent.keyCode
         var input = controllerConfiguration.keyToInput(keyCode)
@@ -265,6 +282,16 @@ class InputProcessor(
                 heldPhysicalKeys.add(keyCode)
 
                 if (input == null) return false
+                if (keyEvent.repeatCount > 0 && (
+                        input == Input.FAST_FORWARD ||
+                            input == Input.HOLD_FAST_FORWARD ||
+                            input == Input.PAUSE ||
+                            input == Input.CYCLE_LAYOUT ||
+                            input == Input.LOCK_SCREEN_VIEW
+                        )
+                ) {
+                    return true
+                }
 
                 dispatchInputPressed(input, fromController)
                 return true
@@ -431,7 +458,7 @@ class InputProcessor(
                 systemInputListener.onKeyPress(input)
             }
         } else {
-            if (input != Input.HOLD_FAST_FORWARD) {
+            if (input != Input.HOLD_FAST_FORWARD && input != Input.FAST_FORWARD) {
                 val now = SystemClock.uptimeMillis()
                 val prev = lastFrontendInputPressMs[input] ?: 0L
                 if (now - prev < 250L) {

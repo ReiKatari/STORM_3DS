@@ -325,6 +325,10 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         val videoFilteringPreference = findPreference<InGameLockedListPreference>("video_filtering")!!
+        findPreference<Preference>("video_shader_catalog")?.setOnPreferenceClickListener {
+            showGroupedShaderCatalogDialog(videoFilteringPreference, findPreference<ListPreference>("video_retroarch_shader_preset"))
+            true
+        }
         videoFilteringPreference.isInGameLocked = launchedInGame &&
             requireActivity().intent.getBooleanExtra(SettingsActivity.KEY_LOCK_VIDEO_FILTERING, false)
         videoFilteringPreference.inGameLockedMessageRes = R.string.cannot_change_use_rom_settings
@@ -3154,4 +3158,98 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         Toast.makeText(requireContext(), getString(R.string.v794_video_preset_applied, presetTitle), Toast.LENGTH_SHORT).show()
     }
+
+    private data class CatalogShaderEntry(
+        val id: String,
+        val name: String,
+        val group: String,
+        val presetPath: String,
+        val slangpFallback: String,
+        val featured: Boolean,
+        val dsBuiltin: String,
+    )
+
+    private fun loadBundledShaderCatalog(): List<CatalogShaderEntry> {
+        return runCatching {
+            val raw = requireContext().assets.open("shaders/shaders_catalog.json").bufferedReader().use { it.readText() }
+            val arr = org.json.JSONArray(raw)
+            buildList(arr.length()) {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.getJSONObject(i)
+                    add(
+                        CatalogShaderEntry(
+                            id = obj.optString("id"),
+                            name = obj.optString("name"),
+                            group = obj.optString("group", obj.optString("category", "pixel")),
+                            presetPath = obj.optString("presetPath"),
+                            slangpFallback = obj.optString("slangpFallback"),
+                            featured = obj.optBoolean("featured", false),
+                            dsBuiltin = obj.optString("dsBuiltin"),
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun showGroupedShaderCatalogDialog(
+        videoFilteringPreference: InGameLockedListPreference,
+        retroArchShaderPresetPreference: ListPreference?,
+    ) {
+        val entries = loadBundledShaderCatalog()
+        if (entries.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.video_retroarch_shader_browser_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val categories = listOf(
+            "featured" to getString(R.string.shader_cat_featured),
+            "handheld" to getString(R.string.shader_cat_handheld),
+            "crt" to getString(R.string.shader_cat_crt),
+            "pixel" to getString(R.string.shader_cat_pixel),
+            "upscale_aa" to getString(R.string.shader_cat_upscale_aa),
+            "analog_fx" to getString(R.string.shader_cat_analog_fx),
+        )
+        val catLabels = categories.map { (key, title) ->
+            val count = if (key == "featured") entries.count { it.featured } else entries.count { it.group == key }
+            "$title ($count)"
+        }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.video_shader_catalog_title)
+            .setItems(catLabels) { _, catIdx ->
+                val (catKey, catTitle) = categories[catIdx]
+                val filtered = if (catKey == "featured") entries.filter { it.featured } else entries.filter { it.group == catKey }
+                val itemLabels = filtered.map { it.name }.toTypedArray()
+                AlertDialog.Builder(requireContext())
+                    .setTitle(catTitle)
+                    .setItems(itemLabels) { _, itemIdx ->
+                        val chosen = filtered[itemIdx]
+                        val targetFiltering = when (chosen.dsBuiltin.uppercase()) {
+                            "NONE" -> "none"
+                            "LINEAR" -> "linear"
+                            "QUILEZ" -> "quilez"
+                            "XBR2" -> "xbr2"
+                            "HQ2X" -> "hq2x"
+                            "HQ4X" -> "hq4x"
+                            "LCD" -> "lcd"
+                            "SCANLINES" -> "scanlines"
+                            "SCALE2X" -> "scale2x"
+                            "AI_UPSCALE" -> "ai_upscale"
+                            else -> "retroarch"
+                        }
+                        val effectivePreset = chosen.slangpFallback.ifBlank { chosen.presetPath }
+                        preferenceManager.sharedPreferences?.edit()
+                            ?.putString("video_filtering", targetFiltering)
+                            ?.putString("video_retroarch_shader_preset", effectivePreset)
+                            ?.apply()
+                        videoFilteringPreference.value = targetFiltering
+                        retroArchShaderPresetPreference?.value = effectivePreset
+                        Toast.makeText(requireContext(), chosen.name, Toast.LENGTH_SHORT).show()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
 }

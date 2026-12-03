@@ -3,6 +3,7 @@ package com.storm3ds.emulator.ui.emulator.input
 import android.hardware.input.InputManager
 import android.os.Build
 import android.view.InputDevice
+import android.view.KeyEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.storm3ds.emulator.domain.model.ControllerConfiguration
@@ -26,6 +28,9 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
     private var _managedControllers = MutableStateFlow<List<InputDevice>>(emptyList())
     val managedControllers = _managedControllers.asStateFlow()
 
+    private val _hasPhysicalGamepad = MutableStateFlow(false)
+    val hasPhysicalGamepad: StateFlow<Boolean> = _hasPhysicalGamepad.asStateFlow()
+
     private val _controllerState = MutableStateFlow<ConnectedControllersState>(ConnectedControllersState.NoControllers)
     val controllersState: StateFlow<ConnectedControllersState> = _controllerState.asStateFlow()
 
@@ -35,6 +40,11 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             it.launch {
                 observeConnectedControllersState()
             }
+            it.launch {
+                _managedControllers.map { it.isNotEmpty() }.collect {
+                    _hasPhysicalGamepad.value = it
+                }
+            }
         }
         initializeManagedInputControllers()
     }
@@ -43,6 +53,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
         coroutineScope?.cancel()
         coroutineScope = null
         _managedControllers.value = emptyList()
+        _hasPhysicalGamepad.value = false
     }
 
     fun setCurrentControllerConfiguration(controllerConfiguration: ControllerConfiguration) {
@@ -127,6 +138,7 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
             }
             deviceList
         }
+        _hasPhysicalGamepad.value = _managedControllers.value.isNotEmpty()
     }
 
     private fun isValidController(device: InputDevice): Boolean {
@@ -135,7 +147,12 @@ class ConnectedControllerManager : InputManager.InputDeviceListener {
         } else {
             true
         }
-        return isEnabled && !device.isVirtual && (device.supportsSource(InputDevice.SOURCE_GAMEPAD) || device.supportsSource(InputDevice.SOURCE_JOYSTICK))
+        val sources = device.sources
+        val hasGamepadSource = (sources and (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)) != 0 ||
+            device.supportsSource(InputDevice.SOURCE_GAMEPAD) ||
+            device.supportsSource(InputDevice.SOURCE_JOYSTICK)
+        val hasFaceButtons = device.hasKeys(KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B)[0]
+        return isEnabled && !device.isVirtual && hasGamepadSource && hasFaceButtons
     }
 
     /**

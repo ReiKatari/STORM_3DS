@@ -290,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.19.0";
+    return "1.20.0";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -1168,6 +1168,9 @@ void GMainWindow::InitializeHotkeys() {
     connect_shortcut(QStringLiteral("Toggle Custom Textures"),
                      [&] { Settings::values.custom_textures = !Settings::values.custom_textures; });
 
+    // N2/N3 Open Pause Menu + FastForwardMode (toggle or hold) wired with Toggle Turbo Mode + Turbo Mode (Hold)
+    const auto OpenPauseMenu = [&] { ui->action_Pause->trigger(); };
+    connect_shortcut(QStringLiteral("Open Pause Menu"), OpenPauseMenu);
     connect_shortcut(QStringLiteral("Toggle Turbo Mode"),
                      [&] { GMainWindow::SetTurboEnabled(!GMainWindow::IsTurboEnabled()); });
 

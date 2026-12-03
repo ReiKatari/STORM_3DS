@@ -201,12 +201,8 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
 
         val appLanguagePreference = findPreference<ListPreference>("app_language")
         appLanguagePreference?.setOnPreferenceChangeListener { _, newValue ->
-            val langTag = newValue as? String ?: "default"
-            if (langTag == "default") {
-                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.getEmptyLocaleList())
-            } else {
-                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.forLanguageTags(langTag))
-            }
+            val langTag = newValue as? String ?: com.storm3ds.emulator.common.AppLocaleSync.VALUE_DEFAULT
+            com.storm3ds.emulator.common.AppLocaleSync.applyLanguageTag(langTag)
             true
         }
 

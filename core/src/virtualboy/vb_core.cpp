@@ -1,4 +1,5 @@
 #include "virtualboy/vb_core.h"
+#include "virtualboy/v810_jit_runtime.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -45,6 +46,7 @@ uint32 g_irq_asserted = 0;
 struct MDFN_Surface g_surface{};
 struct MDFN_PixelFormat g_last_pixel_format{};
 uint16_t g_input_pad = 0;
+StormVB::V810JitRuntime g_v810_jit;
 uint16_t g_low_battery = 0;
 int16_t g_sound_buf[kSoundBufFrames * 2]{};
 uint32_t g_rom_padding_free = 0;
@@ -420,6 +422,7 @@ bool VirtualBoyCore::LoadRomBytes(const std::vector<u8>& rom_bytes, const std::s
     std::memcpy(padded_rom.data(), rom_bytes.data(), rom_bytes.size());
 
     g_v810 = new V810();
+    g_v810_jit.Initialize();
     g_v810->Init(V810_EMU_MODE_FAST, true);
     g_v810->SetMemReadHandlers(MemRead8, MemRead16, nullptr);
     g_v810->SetMemWriteHandlers(MemWrite8, MemWrite16, nullptr);

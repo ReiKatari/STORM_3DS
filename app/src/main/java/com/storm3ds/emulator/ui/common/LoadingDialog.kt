@@ -13,6 +13,7 @@ import android.widget.ProgressBar
 import com.storm3ds.emulator.ui.Theme
 import com.storm3ds.emulator.ui.theme.AppThemeManager
 import com.storm3ds.emulator.ui.theme.CyberpunkWatermelonColors
+import com.storm3ds.emulator.ui.theme.ClassicOledWatermelonColors
 import com.storm3ds.emulator.ui.theme.DarkWatermelonColors
 import com.storm3ds.emulator.ui.theme.GothicWatermelonColors
 import com.storm3ds.emulator.ui.theme.LightWatermelonColors
@@ -34,6 +35,7 @@ class LoadingDialog(context: Context) : Dialog(context) {
             Theme.MATRIX -> MatrixWatermelonColors
             Theme.SOLAR -> SolarWatermelonColors
             Theme.SAKURA -> SakuraWatermelonColors
+            Theme.CLASSIC_OLED -> ClassicOledWatermelonColors
             Theme.DARK, Theme.SYSTEM -> DarkWatermelonColors
         }
         val palette = getCustomizedAccentColors(baseColors, AppThemeManager.accentColorState.value)

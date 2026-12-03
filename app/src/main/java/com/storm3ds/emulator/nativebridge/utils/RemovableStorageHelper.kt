@@ -1,11 +1,26 @@
-// Copyright 2025-2026 Citra Emulator Project / Azahar Emulator Project
-// Licensed under GPLv2 or any later version
-// Refer to the misc/licenses/gplv2.txt file included.
-
 package com.storm3ds.emulator.nativebridge.utils
 
 import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.os.storage.StorageManager
+import android.provider.DocumentsContract
+import java.io.File
+
+enum class StorageVolumeKind {
+    INTERNAL,
+    MICRO_SD,
+    USB_OTG,
+}
+
+data class StorageVolumeDescriptor(
+    val kind: StorageVolumeKind,
+    val label: String,
+    val path: String?,
+    val uuid: String?,
+    val rootTreeUri: Uri?,
+)
 
 object RemovableStorageHelper {
 
@@ -17,7 +32,8 @@ object RemovableStorageHelper {
             return
         }
 
-        val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as StorageManager
+        val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
+            ?: return
 
         for (volume in storageManager.storageVolumes) {
             if (!volume.isRemovable) {
@@ -25,7 +41,14 @@ object RemovableStorageHelper {
             }
 
             val uuid = volume.uuid ?: continue
-            val dir = volume.directory ?: continue
+            val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                volume.directory
+            } else {
+                runCatching {
+                    val m = volume.javaClass.getMethod("getPathFile")
+                    m.invoke(volume) as? File
+                }.getOrNull()
+            } ?: continue
 
             pathCache[uuid.uppercase()] = dir.absolutePath
         }
@@ -34,7 +57,6 @@ object RemovableStorageHelper {
     }
 
     fun getRemovableStoragePath(context: Context, idString: String): String? {
-        BuildUtil.assertNotGooglePlay()
         val key = idString.uppercase()
 
         if (!scanned) {
@@ -42,5 +64,60 @@ object RemovableStorageHelper {
         }
 
         return pathCache[key]
+    }
+
+    fun listStorageVolumes(context: Context): List<StorageVolumeDescriptor> {
+        val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
+        val result = mutableListOf<StorageVolumeDescriptor>()
+        val internalDir = Environment.getExternalStorageDirectory()
+        val primaryUri = DocumentsContract.buildTreeDocumentUri(
+            "com.android.externalstorage.documents",
+            "primary:",
+        )
+        result += StorageVolumeDescriptor(
+            kind = StorageVolumeKind.INTERNAL,
+            label = "Internal Storage",
+            path = internalDir?.absolutePath,
+            uuid = "primary",
+            rootTreeUri = primaryUri,
+        )
+
+        if (storageManager != null) {
+            for (volume in storageManager.storageVolumes) {
+                if (!volume.isRemovable) continue
+                val state = volume.state
+                if (state != Environment.MEDIA_MOUNTED && state != Environment.MEDIA_MOUNTED_READ_ONLY) {
+                    continue
+                }
+                val uuid = volume.uuid ?: continue
+                val dir = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    volume.directory
+                } else {
+                    runCatching {
+                        val m = volume.javaClass.getMethod("getPathFile")
+                        m.invoke(volume) as? File
+                    }.getOrNull()
+                }
+                val desc = volume.getDescription(context).orEmpty()
+                val lower = "$desc ${dir?.absolutePath.orEmpty()}".lowercase()
+                val kind = if (lower.contains("usb") || lower.contains("otg")) {
+                    StorageVolumeKind.USB_OTG
+                } else {
+                    StorageVolumeKind.MICRO_SD
+                }
+                val treeUri = DocumentsContract.buildTreeDocumentUri(
+                    "com.android.externalstorage.documents",
+                    "$uuid:",
+                )
+                result += StorageVolumeDescriptor(
+                    kind = kind,
+                    label = desc.ifBlank { if (kind == StorageVolumeKind.USB_OTG) "USB OTG" else "MicroSD" },
+                    path = dir?.absolutePath,
+                    uuid = uuid,
+                    rootTreeUri = treeUri,
+                )
+            }
+        }
+        return result
     }
 }

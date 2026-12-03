@@ -409,7 +409,7 @@ fun FilterChipsRow(
     val accentColor = Color(com.storm3ds.emulator.ui.theme.AppThemeManager.getAccentColor())
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+        contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 10.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items, key = { (filter, _) -> filter.name }) { (filter, label) ->
@@ -461,7 +461,7 @@ fun ModFilterChipsRow(
 
     LazyRow(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp),
+        contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 2.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         item(key = "mod_all") {

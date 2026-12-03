@@ -33,6 +33,7 @@ enum class Input(val keyCode: Int) {
     TRANSLATE(-1),
     TOGGLE_EXTRA_BUTTONS(-1),
     LOCK_ROTATION(-1),
+    LOCK_SCREEN_VIEW(-1),
     TOGGLE_ANALOG_STICK(-1),
     SLOW_MOTION(-1),
     FRAME_ADVANCE(-1),

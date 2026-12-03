@@ -38,6 +38,7 @@ class SmartBackgroundAnalyzer {
             Theme.MATRIX to MatrixWatermelonColors,
             Theme.SOLAR to SolarWatermelonColors,
             Theme.SAKURA to SakuraWatermelonColors,
+            Theme.CLASSIC_OLED to com.storm3ds.emulator.ui.theme.ClassicOledWatermelonColors,
         )
 
         var bestTheme = Theme.DARK

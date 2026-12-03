@@ -90,6 +90,8 @@ struct Values {
     Settings::Setting<bool> confirm_before_closing{true, Settings::Keys::confirmClose};
     Settings::Setting<bool> save_state_warning{true, Settings::Keys::saveStateWarning};
     Settings::Setting<bool> first_start{true, Settings::Keys::firstStart};
+    Settings::Setting<std::string> fast_forward_mode{"toggle", "fast_forward_mode"};
+    Settings::Setting<bool> screen_view_locked{false, "screen_view_locked"};
     Settings::Setting<bool> pause_when_in_background{false, Settings::Keys::pauseWhenInBackground};
     Settings::Setting<bool> mute_when_in_background{false, Settings::Keys::muteWhenInBackground};
     Settings::Setting<bool> hide_mouse{false, Settings::Keys::hideInactiveMouse};

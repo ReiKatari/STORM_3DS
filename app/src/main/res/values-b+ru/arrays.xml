@@ -257,6 +257,7 @@
         <item>matrix</item>
         <item>solar</item>
         <item>sakura</item>
+        <item>classic_oled</item>
         </string-array>
     <string-array name="fast_forward_speed_multiplier_values">
         <item>-1</item>
@@ -413,6 +414,8 @@
         <item>🇮🇹 Italiano</item>
         <item>🇵🇹 Português (Brasil)</item>
         <item>🇮🇩 Bahasa Indonesia</item>
+        <item>🇮🇳 हिन्दी (Hindi)</item>
+        <item>🇰🇷 한국어 (Korean)</item>
         </string-array>
     <string-array name="app_language_values">
         <item>default</item>
@@ -426,6 +429,8 @@
         <item>it</item>
         <item>pt-BR</item>
         <item>id</item>
+        <item>hi</item>
+        <item>ko</item>
         </string-array>
     <string-array name="theme_accent_color_options">
         <item>@string/accent_theme_default</item>

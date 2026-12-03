@@ -290,7 +290,9 @@ class MelonDSApplication : Application(), Configuration.Provider {
         runCatching { AppThemeManager.init(this) }
         runCatching { AppOrientationManager.registerLifecycleCallbacks(this) }
         runCatching { createNotificationChannels() }
+        runCatching { com.storm3ds.emulator.common.AppLocaleSync.syncFromPreferences(this) }
         runCatching { applyTheme() }
+        runCatching { extractTurnkeySysdataBios() }
         migrationScope.launch(Dispatchers.IO) {
             runCatching { giveLibrashaderACacheDirectory() }
             runCatching { RomDisplayNameManager.init(this@MelonDSApplication) }
@@ -452,6 +454,29 @@ class MelonDSApplication : Application(), Configuration.Provider {
         super.onTerminate()
         appLogFileRecorder.stop()
         MelonDSAndroidInterface.cleanup()
+    }
+
+    
+    private fun extractTurnkeySysdataBios() {
+        val extRoot = runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull()
+        val sysTargets = buildList {
+            if (extRoot != null) add(File(extRoot, "STORM 3DS/sysdata"))
+            add(File(filesDir, "sysdata"))
+        }
+        val names = listOf("aes_keys.txt", "boot9.bin", "seeddb.bin")
+        for (dir in sysTargets) {
+            runCatching {
+                if (!dir.exists()) dir.mkdirs()
+                for (name in names) {
+                    val out = File(dir, name)
+                    if (!out.exists() || out.length() == 0L) {
+                        assets.open("bios/3ds/$name").use { inp ->
+                            out.outputStream().use { it.write(inp.readBytes()) }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override val workManagerConfiguration: Configuration get() {

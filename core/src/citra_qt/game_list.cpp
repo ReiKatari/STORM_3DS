@@ -1,3 +1,4 @@
+#include <QStorageInfo>
 // Copyright 2015-2026 Citra Emulator Project / Azahar Emulator Project
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
@@ -1325,6 +1326,17 @@ GameListPlaceholder::GameListPlaceholder(GMainWindow* parent) : QWidget{parent} 
 
     layout->addWidget(image);
     layout->addWidget(text);
+    auto* btn_row = new QHBoxLayout();
+    auto* add_folder_btn = new QPushButton(tr("Add ROM Folder"), this);
+    connect(add_folder_btn, &QPushButton::clicked, this, [this] { emit AddDirectory(); });
+    btn_row->addWidget(add_folder_btn);
+    for (const QStorageInfo& vol : QStorageInfo::mountedVolumes()) {
+        if (!vol.isValid() || !vol.isReady() || vol.isRoot()) continue;
+        auto* vol_btn = new QPushButton(QStringLiteral("%1 (%2)").arg(vol.displayName(), vol.rootPath()), this);
+        connect(vol_btn, &QPushButton::clicked, this, [this] { emit AddDirectory(); });
+        btn_row->addWidget(vol_btn);
+    }
+    layout->addLayout(btn_row);
     setLayout(layout);
 }
 

@@ -27,6 +27,8 @@ private:
 
     QPushButton* download_btn = nullptr;
     QPushButton* cancel_download_btn = nullptr;
+    QPushButton* bg_download_btn = nullptr;
+    bool detach_to_background = false;
     QPushButton* remind_later_btn = nullptr;
     QPushButton* skip_version_btn = nullptr;
     QPushButton* gh_source_btn = nullptr;

@@ -21,7 +21,7 @@ enum class IntSetting(
     CAMERA_OUTER_RIGHT_FLIP(SettingKeys.camera_outer_right_flip(), CitraSettings.SECTION_CAMERA, 0),
     GRAPHICS_API(SettingKeys.graphics_api(), CitraSettings.SECTION_RENDERER, 2),
     RESOLUTION_FACTOR(SettingKeys.resolution_factor(), CitraSettings.SECTION_RENDERER, 1),
-    STEREOSCOPIC_3D_MODE(SettingKeys.render_3d(), CitraSettings.SECTION_RENDERER, 2),
+    STEREOSCOPIC_3D_MODE(SettingKeys.render_3d(), CitraSettings.SECTION_RENDERER, 0),
     STEREOSCOPIC_3D_DEPTH(SettingKeys.factor_3d(), CitraSettings.SECTION_RENDERER, 0),
     STEPS_PER_HOUR(SettingKeys.steps_per_hour(), CitraSettings.SECTION_SYSTEM, 0),
     CARDBOARD_SCREEN_SIZE(SettingKeys.cardboard_screen_size(), CitraSettings.SECTION_LAYOUT, 85),

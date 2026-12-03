@@ -33,6 +33,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.runtime.Composable
@@ -83,6 +85,8 @@ fun InteractiveScreenEditorOverlay(
     initialBottomRect: Rect,
     surfaceWidth: Int,
     surfaceHeight: Int,
+    isScreenViewLocked: Boolean = false,
+    onToggleScreenViewLocked: () -> Unit = {},
     onRectsChanged: (topRect: Rect, bottomRect: Rect) -> Unit,
     onResetRequested: () -> Pair<Rect, Rect>,
     onCancel: () -> Unit,
@@ -131,10 +135,13 @@ fun InteractiveScreenEditorOverlay(
             defaultAspectRatio = ThreeDS.TOP_SCREEN_ASPECT_RATIO.toFloat(),
             isSelected = selectedId == 0,
             aspectLock = aspectLock,
+            isViewLocked = isScreenViewLocked,
             onSelect = { selectedId = 0 },
             onRectChange = { next ->
-                topRect = next
-                onRectsChanged(topRect, bottomRect)
+                if (!isScreenViewLocked) {
+                    topRect = next
+                    onRectsChanged(topRect, bottomRect)
+                }
             },
         )
 
@@ -148,10 +155,13 @@ fun InteractiveScreenEditorOverlay(
             defaultAspectRatio = ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO.toFloat(),
             isSelected = selectedId == 1,
             aspectLock = aspectLock,
+            isViewLocked = isScreenViewLocked,
             onSelect = { selectedId = 1 },
             onRectChange = { next ->
-                bottomRect = next
-                onRectsChanged(topRect, bottomRect)
+                if (!isScreenViewLocked) {
+                    bottomRect = next
+                    onRectsChanged(topRect, bottomRect)
+                }
             },
         )
 
@@ -175,14 +185,30 @@ fun InteractiveScreenEditorOverlay(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.screen_editor_hint),
+                    text = stringResource(if (isScreenViewLocked) R.string.screen_editor_view_locked_hint else R.string.screen_editor_hint),
                     fontFamily = SpaceGrotesk,
                     fontSize = 11.5.sp,
-                    color = colors.text2,
+                    color = if (isScreenViewLocked) colors.green else colors.text2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (isScreenViewLocked) colors.green.copy(alpha = 0.2f) else colors.surface2)
+                        .border(1.dp, if (isScreenViewLocked) colors.green else colors.line, RoundedCornerShape(10.dp))
+                        .clickable { onToggleScreenViewLocked() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (isScreenViewLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                        contentDescription = stringResource(R.string.screen_view_lock_title),
+                        tint = if (isScreenViewLocked) colors.green else colors.text2,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .size(32.dp)
@@ -226,10 +252,12 @@ fun InteractiveScreenEditorOverlay(
                     borderColor = colors.line,
                     textColor = colors.text,
                     onClick = {
-                        val (defTop, defBot) = onResetRequested()
-                        topRect = defTop
-                        bottomRect = defBot
-                        onRectsChanged(topRect, bottomRect)
+                        if (!isScreenViewLocked) {
+                            val (defTop, defBot) = onResetRequested()
+                            topRect = defTop
+                            bottomRect = defBot
+                            onRectsChanged(topRect, bottomRect)
+                        }
                     },
                     modifier = Modifier.weight(1f),
                 )
@@ -320,6 +348,7 @@ private fun EditableScreenFrame(
     defaultAspectRatio: Float,
     isSelected: Boolean,
     aspectLock: Boolean,
+    isViewLocked: Boolean = false,
     onSelect: () -> Unit,
     onRectChange: (Rect) -> Unit,
 ) {
@@ -329,6 +358,7 @@ private fun EditableScreenFrame(
     val currentSurfaceW by rememberUpdatedState(surfaceW)
     val currentSurfaceH by rememberUpdatedState(surfaceH)
     val currentAspectLock by rememberUpdatedState(aspectLock)
+    val currentViewLocked by rememberUpdatedState(isViewLocked)
     val currentOnChange by rememberUpdatedState(onRectChange)
     val currentOnSelect by rememberUpdatedState(onSelect)
 
@@ -352,6 +382,7 @@ private fun EditableScreenFrame(
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
                     currentOnSelect()
+                    if (currentViewLocked) return@awaitEachGesture
                     var floatX = currentRect.x.toFloat()
                     var floatY = currentRect.y.toFloat()
                     var floatW = currentRect.width.toFloat()
@@ -473,61 +504,63 @@ private fun EditableScreenFrame(
             )
         }
 
-        // 4 corner resize handles (large 40dp hit areas with visible glowing nodes)
-        CornerHandle(
-            alignment = Alignment.TopStart,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.TOP_LEFT, dx, dy, currentRect)) },
-        )
-        CornerHandle(
-            alignment = Alignment.TopEnd,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.TOP_RIGHT, dx, dy, currentRect)) },
-        )
-        CornerHandle(
-            alignment = Alignment.BottomStart,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.BOTTOM_LEFT, dx, dy, currentRect)) },
-        )
-        CornerHandle(
-            alignment = Alignment.BottomEnd,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.BOTTOM_RIGHT, dx, dy, currentRect)) },
-        )
+        if (!currentViewLocked) {
+            // 4 corner resize handles (large 40dp hit areas with visible glowing nodes)
+            CornerHandle(
+                alignment = Alignment.TopStart,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.TOP_LEFT, dx, dy, currentRect)) },
+            )
+            CornerHandle(
+                alignment = Alignment.TopEnd,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.TOP_RIGHT, dx, dy, currentRect)) },
+            )
+            CornerHandle(
+                alignment = Alignment.BottomStart,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.BOTTOM_LEFT, dx, dy, currentRect)) },
+            )
+            CornerHandle(
+                alignment = Alignment.BottomEnd,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.BOTTOM_RIGHT, dx, dy, currentRect)) },
+            )
 
-        // 4 edge resize handles
-        EdgeHandle(
-            alignment = Alignment.CenterStart,
-            vertical = true,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.LEFT, dx, dy, currentRect)) },
-        )
-        EdgeHandle(
-            alignment = Alignment.CenterEnd,
-            vertical = true,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.RIGHT, dx, dy, currentRect)) },
-        )
-        EdgeHandle(
-            alignment = Alignment.TopCenter,
-            vertical = false,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.TOP, dx, dy, currentRect)) },
-        )
-        EdgeHandle(
-            alignment = Alignment.BottomCenter,
-            vertical = false,
-            color = accentColor,
-            onStart = currentOnSelect,
-            onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.BOTTOM, dx, dy, currentRect)) },
-        )
+            // 4 edge resize handles
+            EdgeHandle(
+                alignment = Alignment.CenterStart,
+                vertical = true,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.LEFT, dx, dy, currentRect)) },
+            )
+            EdgeHandle(
+                alignment = Alignment.CenterEnd,
+                vertical = true,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.RIGHT, dx, dy, currentRect)) },
+            )
+            EdgeHandle(
+                alignment = Alignment.TopCenter,
+                vertical = false,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.TOP, dx, dy, currentRect)) },
+            )
+            EdgeHandle(
+                alignment = Alignment.BottomCenter,
+                vertical = false,
+                color = accentColor,
+                onStart = currentOnSelect,
+                onDrag = { dx, dy -> currentOnChange(handleResize(ResizeAnchor.BOTTOM, dx, dy, currentRect)) },
+            )
+        }
     }
 }
 

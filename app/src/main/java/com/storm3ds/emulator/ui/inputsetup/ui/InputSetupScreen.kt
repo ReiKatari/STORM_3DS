@@ -57,6 +57,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
@@ -186,7 +187,6 @@ private val CONSOLE_INPUTS = CONSOLE_INPUT_ORDER.toSet()
 private val SYSTEM_SPECIAL_INPUTS = setOf(
     Input.HINGE,
     Input.MICROPHONE,
-    Input.PAUSE,
     Input.RESET,
     Input.SWAP_SCREENS,
     Input.LOCK_ROTATION,
@@ -268,10 +268,19 @@ private fun InputSetupScreenContent(
         inputConfig.filter { it.input in SYSTEM_SPECIAL_INPUTS && getInputNameStringRes(it.input) != null }
     }
     val hotkeyConfig = remember(inputConfig) {
+        val priorityOrder = listOf(
+            Input.PAUSE,
+            Input.FAST_FORWARD,
+            Input.HOLD_FAST_FORWARD,
+            Input.LOCK_SCREEN_VIEW,
+        )
         inputConfig.filter {
             it.input !in CONSOLE_INPUTS &&
                 it.input !in SYSTEM_SPECIAL_INPUTS &&
                 getInputNameStringRes(it.input) != null
+        }.sortedBy { cfg ->
+            val idx = priorityOrder.indexOf(cfg.input)
+            if (idx >= 0) idx else priorityOrder.size + cfg.input.ordinal
         }
     }
     val visibleCount = remember(consoleConfig, systemSpecialConfig, hotkeyConfig) {
@@ -780,6 +789,7 @@ private fun ConsoleButtonCap3D(
         Input.REWIND -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.FastRewind)
         Input.TRANSLATE -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.Translate)
         Input.LOCK_ROTATION -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.ScreenLockRotation)
+        Input.LOCK_SCREEN_VIEW -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.Lock)
         Input.TOGGLE_EXTRA_BUTTONS -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.Tune)
         Input.TOGGLE_ANALOG_STICK -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.ControlCamera)
         Input.SLOW_MOTION -> Quad(colors.surface3 to colors.surface2, RoundedCornerShape(11.dp), null, Icons.Filled.Speed)
@@ -1376,6 +1386,7 @@ private fun getInputNameStringRes(input: Input): Int? {
         Input.REWIND -> R.string.rewind
         Input.TRANSLATE -> R.string.input_translate
         Input.LOCK_ROTATION -> R.string.input_lock_rotation
+        Input.LOCK_SCREEN_VIEW -> R.string.input_lock_screen_view
         Input.TOGGLE_EXTRA_BUTTONS -> R.string.input_toggle_extra_buttons
         Input.TOGGLE_ANALOG_STICK -> R.string.input_toggle_analog_stick
         Input.SLOW_MOTION -> R.string.input_slow_motion

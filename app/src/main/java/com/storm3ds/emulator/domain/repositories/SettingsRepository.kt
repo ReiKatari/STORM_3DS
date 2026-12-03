@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import com.storm3ds.emulator.domain.model.*
 import com.storm3ds.emulator.domain.model.camera.DSiCameraSourceType
+import com.storm3ds.emulator.domain.model.input.FastForwardMode
 import com.storm3ds.emulator.domain.model.input.SoftInputBehaviour
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.domain.model.rom.config.RomConfig
@@ -20,6 +21,7 @@ interface SettingsRepository {
     fun getAppOrientation(): AppOrientation = AppOrientation.AUTO
     fun observeAppOrientation(): Flow<AppOrientation> = kotlinx.coroutines.flow.flowOf(AppOrientation.AUTO)
     fun getFastForwardSpeedMultiplier(): Float
+    fun getFastForwardMode(): FastForwardMode = FastForwardMode.TOGGLE
     fun getFrameLimitSpeedMultiplier(): Float
     fun isMuteOnFastForwardEnabled(): Boolean
     fun isDrsEnabled(): Boolean
@@ -249,6 +251,8 @@ interface SettingsRepository {
     fun setDisplayColorProfile(profile: Int)
     fun getDisplayLcdGridMode(): Int
     fun setDisplayLcdGridMode(mode: Int)
+    fun isScreenViewLocked(): Boolean = false
+    fun setScreenViewLocked(locked: Boolean) {}
     fun getActiveAiUpscalePresetName(): String?
     fun getHingeGapPixels(): Int
     fun setHingeGapPixels(pixels: Int)

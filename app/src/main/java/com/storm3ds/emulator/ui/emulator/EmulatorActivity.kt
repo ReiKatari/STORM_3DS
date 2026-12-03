@@ -423,8 +423,18 @@ class EmulatorActivity : AppCompatActivity() {
         var fastForwardEnabled = false
             private set
         private var fastForwardHoldPressed = false
+        private var fastForwardHoldKeyPressed = false
         var microphoneEnabled = true
             private set
+
+        private val fastForwardMode: com.storm3ds.emulator.domain.model.input.FastForwardMode
+            get() = com.storm3ds.emulator.domain.model.input.FastForwardMode.fromPreferenceValue(
+                PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
+                    .getString(
+                        "input_fast_forward_mode",
+                        com.storm3ds.emulator.domain.model.input.FastForwardMode.TOGGLE.prefValue,
+                    )
+            )
 
         override fun onSoftInputTogglePressed() {
             binding.viewLayoutControls.toggleSoftInputVisibility()
@@ -439,9 +449,29 @@ class EmulatorActivity : AppCompatActivity() {
             if (!viewModel.onFastForwardToggleRequested()) {
                 return
             }
-            fastForwardEnabled = !fastForwardEnabled
-            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
-            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+            if (fastForwardMode == com.storm3ds.emulator.domain.model.input.FastForwardMode.HOLD) {
+                if (fastForwardHoldKeyPressed) {
+                    return
+                }
+                fastForwardHoldKeyPressed = true
+                binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
+                presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
+            } else {
+                fastForwardEnabled = !fastForwardEnabled
+                binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+                presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+            }
+            updateFastForwardState()
+        }
+
+        override fun onFastForwardReleased() {
+            if (!fastForwardHoldKeyPressed) {
+                return
+            }
+            fastForwardHoldKeyPressed = false
+            val active = fastForwardEnabled || fastForwardHoldPressed
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
             updateFastForwardState()
         }
 
@@ -477,6 +507,10 @@ class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onCycleLayout() {
+            if (isScreenViewLocked()) {
+                Toast.makeText(this@EmulatorActivity, R.string.screen_view_locked_blocked_toast, Toast.LENGTH_SHORT).show()
+                return
+            }
             cycleNextLayout()
         }
 
@@ -526,17 +560,24 @@ class EmulatorActivity : AppCompatActivity() {
             binding.viewLayoutControls.invalidate()
         }
 
+        override fun onToggleScreenViewLock() {
+            toggleScreenViewLock()
+        }
+
         fun clearFastForwardHold() {
-            if (!fastForwardHoldPressed) {
+            if (!fastForwardHoldPressed && !fastForwardHoldKeyPressed) {
                 return
             }
             fastForwardHoldPressed = false
+            fastForwardHoldKeyPressed = false
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
             updateFastForwardState()
         }
 
         private fun updateFastForwardState() {
             MelonEmulator.setMuteOnFastForwardEnabled(viewModel.isMuteOnFastForwardEnabled())
-            MelonEmulator.setFastForwardEnabled(fastForwardEnabled || fastForwardHoldPressed)
+            MelonEmulator.setFastForwardEnabled(fastForwardEnabled || fastForwardHoldPressed || fastForwardHoldKeyPressed)
         }
     }
 
@@ -694,6 +735,7 @@ class EmulatorActivity : AppCompatActivity() {
     private var customTouchBackupTopRect: Rect? = null
     private var customTouchBackupBottomRect: Rect? = null
     private val pauseMenuState = mutableStateOf<com.storm3ds.emulator.ui.emulator.model.PauseMenu?>(null)
+    private var pauseToggleConsumedKeyCode: Int? = null
 
     private val showBootAnimation = mutableStateOf(true)
     private val bootRomReady = mutableStateOf(false)
@@ -1216,11 +1258,17 @@ class EmulatorActivity : AppCompatActivity() {
                     }
                     showInteractiveScreenEditor.value -> {
                         val (surfW, surfH) = resolveActiveMainSurfaceSize()
+                        var editorViewLocked by remember { mutableStateOf(isScreenViewLocked()) }
                         com.storm3ds.emulator.ui.emulator.ui.InteractiveScreenEditorOverlay(
                             initialTopRect = customTouchEditorInitialTopRect,
                             initialBottomRect = customTouchEditorInitialBottomRect,
                             surfaceWidth = surfW,
                             surfaceHeight = surfH,
+                            isScreenViewLocked = editorViewLocked,
+                            onToggleScreenViewLocked = {
+                                toggleScreenViewLock()
+                                editorViewLocked = isScreenViewLocked()
+                            },
                             onRectsChanged = { topR, botR ->
                                 customTouchLiveTopRect = topR
                                 customTouchLiveBottomRect = botR
@@ -1752,6 +1800,14 @@ class EmulatorActivity : AppCompatActivity() {
                 connectedControllerManager.controllersState.collect {
                     binding.viewLayoutControls.setConnectedControllersState(it)
                     presentation?.layoutView?.setConnectedControllersState(it)
+                }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                connectedControllerManager.hasPhysicalGamepad.collect { connected ->
+                    binding.viewLayoutControls.setHasPhysicalGamepadConnected(connected)
+                    presentation?.layoutView?.setHasPhysicalGamepadConnected(connected)
                 }
             }
         }
@@ -3403,6 +3459,29 @@ class EmulatorActivity : AppCompatActivity() {
 
     private var isRotationLocked = false
 
+    private fun isScreenViewLocked(): Boolean {
+        return settingsRepository.isScreenViewLocked()
+    }
+
+    private fun toggleScreenViewLock() {
+        val next = !isScreenViewLocked()
+        settingsRepository.setScreenViewLocked(next)
+        if (next) {
+            applyOrientationOrRespectGlobalLock(
+                if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                },
+                lockRotation = true,
+            )
+            Toast.makeText(this, R.string.screen_view_locked_toast, Toast.LENGTH_SHORT).show()
+        } else {
+            applyOrientationOrRespectGlobalLock(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, lockRotation = false)
+            Toast.makeText(this, R.string.screen_view_unlocked_toast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun applyOrientationOrRespectGlobalLock(desiredOrientation: Int, lockRotation: Boolean) {
         if (com.storm3ds.emulator.ui.theme.AppOrientationManager.isLocked(this)) {
             isRotationLocked = true
@@ -3414,6 +3493,10 @@ class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun toggleRotationLock() {
+        if (isScreenViewLocked()) {
+            Toast.makeText(this, R.string.screen_view_locked_blocked_toast, Toast.LENGTH_SHORT).show()
+            return
+        }
         if (com.storm3ds.emulator.ui.theme.AppOrientationManager.isLocked(this)) {
             isRotationLocked = true
             com.storm3ds.emulator.ui.theme.AppOrientationManager.applyToActivity(this)
@@ -3574,6 +3657,13 @@ class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun applyScreenLayoutMode(mode: com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode) {
+        if (isScreenViewLocked() &&
+            mode != com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.CUSTOM_TOUCH &&
+            mode != com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.OPEN_LAYOUT_EDITOR
+        ) {
+            Toast.makeText(this, R.string.screen_view_locked_blocked_toast, Toast.LENGTH_SHORT).show()
+            return
+        }
         if (mode == com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.CUSTOM_TOUCH) {
             openInteractiveScreenEditor()
             return
@@ -6826,6 +6916,29 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_ESCAPE && event.action == KeyEvent.ACTION_UP) {
             if (hasComposeOverlayOpen() || activeOverlays.hasActiveOverlays()) {
                 onBackPressedDispatcher.onBackPressed()
+                return true
+            }
+        }
+
+        if (pauseMenuState.value != null &&
+            !showScreenLayoutDialog.value &&
+            !showDualScreenPresets.value &&
+            !showAchievementList.value &&
+            cheatsOverlayRomInfo.value == null &&
+            saveStatesOverlayState.value == null &&
+            rewindOverlayState.value == null &&
+            !showQuickSlotCarousel.value &&
+            raHardcoreLoadConfirmTarget.value == null &&
+            !raHardcorePeriodicLoadConfirm.value &&
+            !showSlowMotionSpeedDialog.value
+        ) {
+            if (event.action == KeyEvent.ACTION_UP && pauseToggleConsumedKeyCode == event.keyCode) {
+                pauseToggleConsumedKeyCode = null
+                return true
+            }
+            if ((nativeInputListener as? InputProcessor)?.isPauseHotkeyEvent(event) == true) {
+                pauseToggleConsumedKeyCode = event.keyCode
+                resumeGameDirectly()
                 return true
             }
         }

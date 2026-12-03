@@ -9,5 +9,7 @@
         <item>STORM MATRIX (Изумрудный кибер-код)</item>
         <item>STORM SOLAR (Солнечный янтарь и плазма)</item>
         <item>STORM SAKURA (Цветущая сакура / Светлая)</item>
+            <item>STORM CLASSIC OLED</item>
+        <item>STORM SYSTEM</item>
     </string-array>
 </resources>

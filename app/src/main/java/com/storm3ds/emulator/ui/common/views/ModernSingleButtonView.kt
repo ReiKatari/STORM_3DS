@@ -77,6 +77,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
 
     private var buttonScale = 1.0f
     private var buttonGlow = 0.0f
+    private var pressDepth = 0.0f
+    private var targetDown = false
     private var isToggledOn: Boolean = true
     private var animator: ValueAnimator? = null
 
@@ -91,44 +93,60 @@ class ModernSingleButtonView @JvmOverloads constructor(
     private var holdTimerRunnable: Runnable? = null
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
-    override fun updatePressedInputs(pressedInputs: Set<Input>) {
-        val isPressed = pressedInputs.isNotEmpty()
-        val isCurrentlyDown = buttonScale < 0.95f
-
-        if (isPressed) {
-            if (!isCurrentlyDown) {
-                buttonScale = 0.86f
-                buttonGlow = 1.0f
-
-                val holdRunnable = Runnable {
-                    isStickyLocked = true
-                    invalidate()
-                }
-                holdTimerRunnable = holdRunnable
-                mainHandler.postDelayed(holdRunnable, 3000L)
-            }
-        } else {
-            if (isCurrentlyDown) {
-                holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
-                holdTimerRunnable = null
-
-                if (isStickyLocked) {
-                    isStickyLocked = false
-                    buttonScale = 1.0f
-                    buttonGlow = 0.0f
-                } else {
-                    buttonScale = 1.0f
-                    buttonGlow = 0.0f
-                }
-            } else if (isStickyLocked) {
-                buttonScale = 1.0f
-                buttonGlow = 1.0f
+    private fun animatePress(down: Boolean) {
+        animator?.cancel()
+        val startScale = buttonScale
+        val startGlow = buttonGlow
+        val startDepth = pressDepth
+        val endScale = if (down) 0.86f else 1.0f
+        val endGlow = if (down || isStickyLocked) 1.0f else 0.0f
+        val endDepth = if (down) 1.0f else 0.0f
+        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (down) 75L else 165L
+            interpolator = if (down) {
+                android.view.animation.DecelerateInterpolator()
             } else {
-                buttonScale = 1.0f
-                buttonGlow = 0.0f
+                android.view.animation.OvershootInterpolator(2.2f)
+            }
+            addUpdateListener { va ->
+                val t = va.animatedValue as Float
+                buttonScale = startScale + (endScale - startScale) * t
+                buttonGlow = (startGlow + (endGlow - startGlow) * t).coerceIn(0f, 1f)
+                pressDepth = (startDepth + (endDepth - startDepth) * t).coerceIn(0f, 1f)
+                invalidate()
             }
         }
-        invalidate()
+        animator?.start()
+    }
+
+    override fun updatePressedInputs(pressedInputs: Set<Input>) {
+        val isPressed = pressedInputs.isNotEmpty()
+        if (isPressed && !targetDown) {
+            targetDown = true
+            animatePress(true)
+            val holdRunnable = Runnable {
+                isStickyLocked = true
+                invalidate()
+            }
+            holdTimerRunnable = holdRunnable
+            mainHandler.postDelayed(holdRunnable, 3000L)
+        } else if (!isPressed && targetDown) {
+            targetDown = false
+            holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
+            holdTimerRunnable = null
+            if (isStickyLocked) {
+                isStickyLocked = false
+            }
+            animatePress(false)
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        animator?.cancel()
+        animator = null
+        holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
+        holdTimerRunnable = null
+        super.onDetachedFromWindow()
     }
 
     private fun getLabel(): String {
@@ -161,7 +179,9 @@ class ModernSingleButtonView @JvmOverloads constructor(
         val cy = h / 2f
 
         canvas.save()
+        canvas.translate(0f, pressDepth * 3.0f)
         canvas.scale(buttonScale, buttonScale, cx, cy)
+        shadowPaint.alpha = (89 * (1f - 0.40f * pressDepth)).toInt().coerceIn(22, 110)
 
         val padding = 4f
         val rect = RectF(padding, padding, w - padding, h - padding)

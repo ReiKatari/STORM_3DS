@@ -153,10 +153,12 @@ Instance::Instance(Frontend::EmuWindow& window, u32 physical_device_index)
     available_extensions = GetSupportedExtensions(physical_device);
     properties = physical_device.getProperties();
     if (properties.apiVersion < TargetVulkanApiVersion) {
-        throw std::runtime_error(fmt::format(
-            "Vulkan {}.{} is required, but only {}.{} is supported by device!",
-            VK_VERSION_MAJOR(TargetVulkanApiVersion), VK_VERSION_MINOR(TargetVulkanApiVersion),
-            VK_VERSION_MAJOR(properties.apiVersion), VK_VERSION_MINOR(properties.apiVersion)));
+        LOG_WARNING(Render_Vulkan,
+                    "Vulkan {}.{} target exceeds device {}.{}; downgrading optional features instead of failing",
+                    VK_VERSION_MAJOR(TargetVulkanApiVersion),
+                    VK_VERSION_MINOR(TargetVulkanApiVersion),
+                    VK_VERSION_MAJOR(properties.apiVersion),
+                    VK_VERSION_MINOR(properties.apiVersion));
     }
 
     CreateDevice();
@@ -395,7 +397,7 @@ void Instance::CreateAttribTable() {
 }
 
 bool Instance::CreateDevice() {
-    const vk::StructureChain feature_chain = physical_device.getFeatures2<
+    vk::StructureChain<
         vk::PhysicalDeviceFeatures2, vk::PhysicalDevicePortabilitySubsetFeaturesKHR,
         vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT,
         vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR,
@@ -403,12 +405,38 @@ bool Instance::CreateDevice() {
         vk::PhysicalDeviceRobustness2FeaturesEXT,
         vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT,
         vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT,
-        vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
-    const vk::StructureChain properties_chain =
-        physical_device
-            .getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties,
-                            vk::PhysicalDevicePortabilitySubsetPropertiesKHR,
-                            vk::PhysicalDeviceExternalMemoryHostPropertiesEXT>();
+        vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>
+        feature_chain{};
+    vk::StructureChain<
+        vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties,
+        vk::PhysicalDevicePortabilitySubsetPropertiesKHR,
+        vk::PhysicalDeviceExternalMemoryHostPropertiesEXT>
+        properties_chain{};
+
+    if (VULKAN_HPP_DEFAULT_DISPATCHER.vkGetPhysicalDeviceFeatures2) {
+        feature_chain = physical_device.getFeatures2<
+            vk::PhysicalDeviceFeatures2, vk::PhysicalDevicePortabilitySubsetFeaturesKHR,
+            vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT,
+            vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR,
+            vk::PhysicalDeviceCustomBorderColorFeaturesEXT,
+            vk::PhysicalDeviceIndexTypeUint8FeaturesEXT,
+            vk::PhysicalDeviceRobustness2FeaturesEXT,
+            vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT,
+            vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT,
+            vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
+    } else {
+        feature_chain.get<vk::PhysicalDeviceFeatures2>().features = physical_device.getFeatures();
+    }
+
+    if (VULKAN_HPP_DEFAULT_DISPATCHER.vkGetPhysicalDeviceProperties2) {
+        properties_chain = physical_device.getProperties2<
+            vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties,
+            vk::PhysicalDevicePortabilitySubsetPropertiesKHR,
+            vk::PhysicalDeviceExternalMemoryHostPropertiesEXT>();
+    } else {
+        properties_chain.get<vk::PhysicalDeviceProperties2>().properties = properties;
+    }
+
     const vk::PhysicalDeviceDriverProperties driver =
         properties_chain.get<vk::PhysicalDeviceDriverProperties>();
 
@@ -653,9 +681,48 @@ bool Instance::CreateDevice() {
 #else
     try {
         device = physical_device.createDeviceUnique(device_chain.get());
-    } catch (vk::ExtensionNotPresentError& err) {
-        LOG_CRITICAL(Render_Vulkan, "Some required extensions are not available {}", err.what());
-        return false;
+    } catch (const vk::Error& err) {
+        LOG_WARNING(Render_Vulkan,
+                    "Vulkan device creation failed with optional extensions ({}); retrying minimal device setup",
+                    err.what());
+        enabled_extensions.clear();
+        if (std::find(available_extensions.begin(), available_extensions.end(),
+                      std::string(VK_KHR_SWAPCHAIN_EXTENSION_NAME)) != available_extensions.end()) {
+            enabled_extensions.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+        }
+        auto& create_info = device_chain.get<vk::DeviceCreateInfo>();
+        create_info.enabledExtensionCount = static_cast<u32>(enabled_extensions.size());
+        create_info.ppEnabledExtensionNames = enabled_extensions.data();
+        device_chain.unlink<vk::PhysicalDevicePortabilitySubsetFeaturesKHR>();
+        device_chain.unlink<vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR>();
+        device_chain.unlink<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
+        device_chain.unlink<vk::PhysicalDeviceCustomBorderColorFeaturesEXT>();
+        device_chain.unlink<vk::PhysicalDeviceIndexTypeUint8FeaturesEXT>();
+        device_chain.unlink<vk::PhysicalDeviceRobustness2FeaturesEXT>();
+        device_chain.unlink<vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT>();
+        device_chain.unlink<vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT>();
+        device_chain.unlink<vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
+        image_format_list = false;
+        create_renderpass2 = false;
+        depth_stencil_resolve = false;
+        shader_stencil_export = false;
+        external_memory_host = false;
+        tooling_info = false;
+        timeline_semaphores = false;
+        index_type_uint8 = false;
+        null_descriptor = false;
+        fragment_shader_interlock = false;
+        extended_dynamic_state = false;
+        custom_border_color = false;
+        pipeline_creation_cache_control = false;
+        fragment_shader_barycentric = false;
+        try {
+            device = physical_device.createDeviceUnique(device_chain.get());
+        } catch (const vk::Error& fallback_err) {
+            LOG_CRITICAL(Render_Vulkan, "Minimal Vulkan device creation failed: {}",
+                         fallback_err.what());
+            return false;
+        }
     }
 
     VULKAN_HPP_DEFAULT_DISPATCHER.init(*device);

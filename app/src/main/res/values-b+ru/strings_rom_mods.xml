@@ -5,7 +5,7 @@
     <string name="rom_filter_3ds">Nintendo 3DS</string>
     <string name="rom_filter_new_3ds">New Nintendo 3DS</string>
     <string name="rom_filter_cia">Nintendo 3DS (CIA)</string>
-    <string name="rom_filter_homebrew">Nintendo 3DS (Homebrew)</string>
+    <string name="rom_filter_homebrew">Nintendo 3DS (Домашняя сборка)</string>
     <string name="rom_filter_3ds_empty">Игры Nintendo 3DS не найдены</string>
     <string name="rom_filter_new_3ds_empty">Игры New Nintendo 3DS не найдены</string>
     <string name="rom_filter_cia_empty">Пакеты Nintendo 3DS (CIA) не найдены</string>

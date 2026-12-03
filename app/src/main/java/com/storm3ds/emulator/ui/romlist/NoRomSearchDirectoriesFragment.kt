@@ -97,6 +97,7 @@ class NoRomSearchDirectoriesFragment : Fragment() {
         val pickerNotFound = directoryPickerComponent == null && disabledFilePicker == null
         val isPickerDisabled = disabledFilePicker != null
         val isShortcutPickerMode = arguments?.getBoolean(KEY_SHORTCUT_PICKER_MODE, false) ?: false
+        val storageVolumes = com.storm3ds.emulator.nativebridge.utils.RemovableStorageHelper.listStorageVolumes(requireContext())
 
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -106,6 +107,8 @@ class NoRomSearchDirectoriesFragment : Fragment() {
                         isPickerDisabled = isPickerDisabled,
                         pickerNotFound = pickerNotFound,
                         isShortcutPickerMode = isShortcutPickerMode,
+                        storageVolumes = storageVolumes,
+                        onVolumeClick = { vol -> if (!pickerNotFound && !isPickerDisabled) romPickerLauncher.launch(vol.rootTreeUri) },
                         onOpenSettings = {
                             val host = activity
                             if (host is RomListActivity) {
@@ -151,6 +154,8 @@ private fun NoDirectoriesScreen(
     isPickerDisabled: Boolean,
     pickerNotFound: Boolean,
     isShortcutPickerMode: Boolean = false,
+    storageVolumes: List<com.storm3ds.emulator.nativebridge.utils.StorageVolumeDescriptor> = emptyList(),
+    onVolumeClick: (com.storm3ds.emulator.nativebridge.utils.StorageVolumeDescriptor) -> Unit = {},
     onOpenSettings: () -> Unit,
     onOpenSingleRom: () -> Unit = {},
     onActionClick: () -> Unit,
@@ -258,6 +263,30 @@ private fun NoDirectoriesScreen(
                             fontSize = 14.5.sp,
                         )
                     }
+
+                    
+                if (!pickerNotFound && storageVolumes.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        storageVolumes.forEach { vol ->
+                            androidx.compose.material.OutlinedButton(
+                                onClick = { onVolumeClick(vol) },
+                                shape = RoundedCornerShape(10.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
+                            ) {
+                                Text(
+                                    text = vol.label,
+                                    color = colors.text,
+                                    fontFamily = SpaceGrotesk,
+                                    fontSize = 12.sp,
+                                )
+                            }
+                        }
+                    }
+                }
 
                     if (!isShortcutPickerMode) {
                         Spacer(Modifier.height(12.dp))

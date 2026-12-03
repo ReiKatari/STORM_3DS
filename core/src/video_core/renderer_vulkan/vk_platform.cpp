@@ -321,11 +321,15 @@ vk::UniqueInstance CreateInstance(const Common::DynamicLibrary& library,
     const u32 available_version = VULKAN_HPP_DEFAULT_DISPATCHER.vkEnumerateInstanceVersion
                                       ? vk::enumerateInstanceVersion()
                                       : VK_API_VERSION_1_0;
+    if (available_version < VK_API_VERSION_1_0) {
+        throw std::runtime_error("Unsupported Vulkan instance version!");
+    }
     if (available_version < TargetVulkanApiVersion) {
-        throw std::runtime_error(fmt::format(
-            "Vulkan {}.{} is required, but only {}.{} is supported by instance!",
-            VK_VERSION_MAJOR(TargetVulkanApiVersion), VK_VERSION_MINOR(TargetVulkanApiVersion),
-            VK_VERSION_MAJOR(available_version), VK_VERSION_MINOR(available_version)));
+        LOG_WARNING(Render_Vulkan,
+                    "Vulkan {}.{} requested, but instance reports {}.{}; continuing with compatibility fallback",
+                    VK_VERSION_MAJOR(TargetVulkanApiVersion),
+                    VK_VERSION_MINOR(TargetVulkanApiVersion),
+                    VK_VERSION_MAJOR(available_version), VK_VERSION_MINOR(available_version));
     }
 
     const auto extensions = GetInstanceExtensions(window_type, enable_validation);
@@ -335,7 +339,7 @@ vk::UniqueInstance CreateInstance(const Common::DynamicLibrary& library,
         .applicationVersion = VK_MAKE_VERSION(1, 0, 0),
         .pEngineName = "Citra Vulkan",
         .engineVersion = VK_MAKE_VERSION(1, 0, 0),
-        .apiVersion = TargetVulkanApiVersion,
+        .apiVersion = std::min(available_version, TargetVulkanApiVersion),
     };
 
     boost::container::static_vector<const char*, 2> layers;

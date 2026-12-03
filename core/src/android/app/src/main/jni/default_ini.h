@@ -224,8 +224,8 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 )") DECLARE_KEY(custom_second_layer_opacity) BOOST_HANA_STRING(R"(
 
 # Whether and how Stereoscopic 3D should be rendered
-# 0: Off, 1: Half Width Side by Side, 2 (default): Full Width Side by Side, 3: Anaglyph, 4: Interlaced, 5: Reverse Interlaced, 6: Cardboard VR
-# 0 is no longer supported in the interface, as using render_3d_which_display = 0 has the same effect, but supported here for backwards compatibility
+# 0 (default): Off, 1: Half Width Side by Side, 2: Full Width Side by Side, 3: Anaglyph, 4: Interlaced, 5: Reverse Interlaced, 6: Cardboard VR
+# Supported for backwards compatibility alongside render_3d_which_display = 0
 )") DECLARE_KEY(render_3d) BOOST_HANA_STRING(R"(
 
 # Change 3D Intensity

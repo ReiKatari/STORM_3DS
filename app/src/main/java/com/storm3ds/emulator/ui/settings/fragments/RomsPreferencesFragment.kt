@@ -50,6 +50,23 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
     private var gameTdb3dCoversPref: SwitchPreference? = null
     private var raCoversPref: SwitchPreference? = null
 
+    
+    private val volumeFolderLauncher = registerForActivityResult(
+        com.storm3ds.emulator.common.contracts.DirectoryPickerContract(com.storm3ds.emulator.common.Permission.READ_WRITE)
+    ) { uri ->
+        if (uri != null) {
+            uriPermissionManager.persistDirectoryPermissions(uri, com.storm3ds.emulator.common.Permission.READ_WRITE)
+            val persistDirectory: () -> Unit = {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                val current = prefs.getStringSet("rom_search_dirs", emptySet())?.toMutableSet() ?: mutableSetOf()
+                current.add(uri.toString())
+                prefs.edit().putStringSet("rom_search_dirs", current).apply()
+                updateRomSearchDirsSummary(current)
+            }
+            handleSettingsMirror(uri, persistDirectory)
+        }
+    }
+
     override fun getTitle() = getString(R.string.category_roms)
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -77,6 +94,28 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 true
             }
             updateRomSearchDirsSummary()
+        }
+
+        
+        findPreference<Preference>("rom_storage_volumes")?.setOnPreferenceClickListener {
+            val volumes = com.storm3ds.emulator.nativebridge.utils.RemovableStorageHelper.listStorageVolumes(requireContext())
+            val labels = volumes.map { vol ->
+                val kindTitle = when (vol.kind) {
+                    com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind.INTERNAL -> getString(R.string.storage_volume_internal)
+                    com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind.MICRO_SD -> getString(R.string.storage_volume_microsd)
+                    com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind.USB_OTG -> getString(R.string.storage_volume_usb)
+                }
+                val suffix = vol.path?.let { " ($it)" }.orEmpty()
+                "$kindTitle$suffix"
+            }.toTypedArray()
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.storage_volumes_quick_title)
+                .setItems(labels) { _, idx ->
+                    volumeFolderLauncher.launch(volumes[idx].rootTreeUri)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            true
         }
 
         updateMaxCacheSizePreferenceSummary(cacheSizePreference, cacheSizePreference.value)

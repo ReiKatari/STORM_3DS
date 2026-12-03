@@ -90,10 +90,12 @@ void GameListWorker::AddFstEntriesToGameList(const std::string& dir_path, unsign
                     parent_dir);
                 return true;
             }
-            if (QFileInfo(QString::fromStdString(physical_name))
-                    .suffix()
-                    .compare(QStringLiteral("zip"), Qt::CaseInsensitive) == 0) {
-                return true;
+            const QString ext_lower = QFileInfo(QString::fromStdString(physical_name)).suffix().toLower();
+            if (ext_lower == QStringLiteral("zip") || ext_lower == QStringLiteral("7z") ||
+                ext_lower == QStringLiteral("rar") || ext_lower == QStringLiteral("cia") ||
+                ext_lower == QStringLiteral("zcia") || ext_lower == QStringLiteral("bcia") ||
+                ext_lower == QStringLiteral("artic")) {
+                // Allow Loader::GetLoader & STORM archive scanner to inspect 3DS / CIA / compressed entries
             }
 
             std::unique_ptr<Loader::AppLoader> loader = Loader::GetLoader(physical_name);

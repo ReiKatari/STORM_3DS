@@ -24,7 +24,7 @@
     <string name="system_archive_general">системные архивы</string>
     <string name="save_load_error">Ошибка быстрого сохранения</string>
     <string name="savestate_error_message">Не удалось загрузить состояние: %1$s</string>
-    <string name="artic_base">Artic Base</string>
+    <string name="artic_base">Сервер Artic Base</string>
     <string name="artic_server_comm_error">Соединение с сервером Artic Base потеряно.</string>
     <string name="invalid_system_mode">Требуется режим New 3DS</string>
     <string name="invalid_system_mode_message">Этой игре необходим профиль New Nintendo 3DS.</string>
@@ -134,7 +134,7 @@
     <string name="pref_3ds_tex_filter_anime4k">Anime4K (сверхбыстрый)</string>
     <string name="pref_3ds_tex_filter_bicubic">Бикубический</string>
     <string name="pref_3ds_tex_filter_scaleforce">ScaleForce</string>
-    <string name="pref_3ds_tex_filter_xbrz">xBRZ Freescale</string>
+    <string name="pref_3ds_tex_filter_xbrz">Масштабирование xBRZ Freescale</string>
     <string name="pref_3ds_tex_filter_mmpx">MMPX</string>
     <string name="video_vulkan_3d_depth_mode_sbs_full">Полная стереопара (SBS)</string>
     <string name="video_vulkan_3d_depth_mode_interlaced">Чересстрочный (Interlaced)</string>
@@ -501,7 +501,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_title">Масштабирование AMD FSR</string>
     <string name="pref_3ds_fsr_mode_off">Выключено</string>
     <string name="pref_3ds_fsr_mode_fsr1">AMD FSR 1 (EASU + RCAS)</string>
-    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
+    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Временное масштабирование + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">Пресет качества FSR</string>
     <string name="pref_3ds_fsr_quality_ultra">Ультра-качество (резкость 25%)</string>
     <string name="pref_3ds_fsr_quality_quality">Качество (резкость 50%)</string>

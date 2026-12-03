@@ -62,6 +62,12 @@
                 android:defaultValue="true" />
 
         <com.storm3ds.emulator.ui.settings.preferences.InGameLockedListPreference
+                android:key="video_shader_catalog"
+                android:title="@string/video_shader_catalog_title"
+                android:summary="@string/video_shader_catalog_summary"
+                app:iconSpaceReserved="false" />
+
+        <com.storm3ds.emulator.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_filtering"
                 android:title="@string/filter"
                 android:summary="%s"

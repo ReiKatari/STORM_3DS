@@ -32,7 +32,7 @@
     <string name="v792_stats_search_hint">Поиск по играм и коду...</string>
     <string name="v792_stats_filter_platform_all">Все</string>
     <string name="v792_stats_filter_platform_nds">Nintendo 3DS</string>
-    <string name="v792_stats_filter_platform_dsi">Nintendo 3DS (Homebrew)</string>
+    <string name="v792_stats_filter_platform_dsi">Nintendo 3DS (Домашняя сборка)</string>
     <string name="v792_stats_sort_time">По времени</string>
     <string name="v792_stats_sort_launches">По запускам</string>
     <string name="v792_stats_sort_recent">Недавние</string>
@@ -48,7 +48,7 @@
     <string name="v792_stats_biorhythm_peak">Пиковое время активности: %1$s</string>
     <string name="v792_stats_platform_title">Распределение по платформам</string>
     <string name="v792_stats_platform_nds_label">Nintendo 3DS</string>
-    <string name="v792_stats_platform_dsi_label">Nintendo 3DS (Homebrew)</string>
+    <string name="v792_stats_platform_dsi_label">Nintendo 3DS (Домашняя сборка)</string>
     <string name="v792_stats_platform_games_count">%1$d игр</string>
     <string name="v792_stats_milestones_title">Этапы и рекорды</string>
     <string name="v792_stats_milestones_unlocked_count">Открыто %1$d из %2$d</string>

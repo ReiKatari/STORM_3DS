@@ -396,7 +396,7 @@ bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
     }
 
     HINTERNET hSession =
-        WinHttpOpen(L"STORM-3DS-Updater/1.19.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+        WinHttpOpen(L"STORM-3DS-Updater/1.20.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return false;
@@ -762,6 +762,17 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
         cancel_flag->store(true);
         reject();
     });
+    bg_download_btn = new QPushButton(tr("Move to Background"), this);
+    bg_download_btn->setVisible(false);
+    bg_download_btn->setStyleSheet(
+        QStringLiteral("QPushButton { border: 1px solid %1; border-radius: 10px; padding: 9px 12px; "
+                       "background-color: %2; color: %3; }")
+            .arg(theme.border, theme.surface_alt, theme.text_primary));
+    connect(bg_download_btn, &QPushButton::clicked, this, [this] {
+        detach_to_background = true;
+        hide();
+    });
+    root->addWidget(bg_download_btn);
     root->addWidget(cancel_download_btn);
 
     auto* sec_row = new QHBoxLayout();
@@ -808,7 +819,7 @@ UpdateDialog::UpdateDialog(const QString& current_version, const UpdateChecker::
 }
 
 UpdateDialog::~UpdateDialog() {
-    if (cancel_flag) {
+    if (cancel_flag && !detach_to_background) {
         cancel_flag->store(true);
     }
 }
@@ -826,6 +837,7 @@ void UpdateDialog::StartDownload(const QString& primary_url, const QString& prim
     gh_source_btn->setEnabled(false);
     sgw_source_btn->setEnabled(false);
     cancel_download_btn->setVisible(true);
+    if (bg_download_btn) bg_download_btn->setVisible(true);
     download_progress->setRange(0, 100);
     download_progress->setValue(0);
     download_progress->setVisible(true);

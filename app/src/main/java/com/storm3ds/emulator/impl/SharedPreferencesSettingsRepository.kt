@@ -43,6 +43,7 @@ import com.storm3ds.emulator.domain.model.DldiSdCardConfiguration
 import com.storm3ds.emulator.domain.model.DualScreenPreset
 import com.storm3ds.emulator.domain.model.EmulatorConfiguration
 import com.storm3ds.emulator.domain.model.ExternalDisplayMode
+import com.storm3ds.emulator.domain.model.input.FastForwardMode
 import com.storm3ds.emulator.domain.model.FirmwareConfiguration
 import com.storm3ds.emulator.utils.getFloatCompat
 import com.storm3ds.emulator.domain.model.FpsCounterPosition
@@ -643,6 +644,12 @@ class SharedPreferencesSettingsRepository(
     override fun getFastForwardSpeedMultiplier(): Float {
         val speedMultiplierPreference = preferences.getString("fast_forward_speed_multiplier", "-1") ?: "-1"
         return speedMultiplierPreference.toFloatOrNull() ?: -1.0f
+    }
+
+    override fun getFastForwardMode(): FastForwardMode {
+        return FastForwardMode.fromPreferenceValue(
+            preferences.getString("input_fast_forward_mode", FastForwardMode.TOGGLE.prefValue)
+        )
     }
 
     override fun getFrameLimitSpeedMultiplier(): Float {
@@ -2966,6 +2973,16 @@ class SharedPreferencesSettingsRepository(
         preferences.edit {
             putFloat("slow_motion_speed", clamped)
             putString("slow_motion_speed_str", clamped.toString())
+        }
+    }
+
+    override fun isScreenViewLocked(): Boolean {
+        return preferences.getBoolean("screen_view_locked", false)
+    }
+
+    override fun setScreenViewLocked(locked: Boolean) {
+        preferences.edit {
+            putBoolean("screen_view_locked", locked)
         }
     }
 }
