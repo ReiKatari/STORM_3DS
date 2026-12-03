@@ -6,12 +6,12 @@
 
 <p align="center">
   <strong>Продвинутый гибридный эмулятор Nintendo 3DS для Android и Windows x64 (Vulkan + OpenGL ES 3.2 + интерфейс STORM)</strong><br />
-  Версия <code>1.7.0</code> | Платформы: <code>Android (arm64-v8a, x86_64)</code> и <code>Windows x64</code> | Лицензия: <code>GPL-3.0-or-later</code>
+  Версия <code>1.20.0</code> | Платформы: <code>Android (arm64-v8a, x86_64)</code> и <code>Windows x64</code> | Лицензия: <code>GPL-3.0-or-later</code>
 </p>
 
 <p align="center">
   <a href="https://github.com/ReiKatari/STORM_3DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.7.0">Релиз STORM 3DS 1.7.0</a> -
+  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.20.0">Релиз STORM 3DS 1.20.0</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_3DS">Страница на STORM GAMES WORLD</a>
 </p>
 
@@ -50,6 +50,15 @@
 - **Нативные 3DS-элементы управления**: аналоговый `Circle Pad`, мини-стик `C-Stick` (включая маппинг правого стика геймпада), кнопки `ZL`, `ZR`, `HOME`, слайдер 3D глубины и программируемые макро-кнопки **`Combo 1` / `Combo 2`**.
 - **10 новых 3DS-стилей кнопок** (34 стиля всего) и **30 консольных скинов Nintendo 3DS / 2DS / STORM** плюс **3D-анимация раскрытия раскладушки 3DS** при запуске игры (`Console3DBootScreen`).
 - **Инструменты, JIT и 3DS-система**: прокачанный ARM11 JIT Dynarmic (режимы `Точный` / `Быстрый` / `Турбо`, `ArchVersion::v6K`, `always_little_endian`, оптимизация констант `.text`/`.rodata`, адаптивный кэш JIT под ОЗУ устройства и HLE DSP аудио по умолчанию) + профиль оптимизации в 1 нажатие для слабых и старых устройств, режим `New 3DS`, разгон ЦП (`25%..200%`), автоопределение языка системы 3DS, профиль Nintendo 3DS (`SystemSaveGame`: никнейм, дата рождения, Play Coins, MAC, Console ID), автоматическая запись логов `STORM_3DS.log` по умолчанию, живой экранный переводчик **ML Kit OCR + TTS**, нативный C++ поиск читов (**RAM Cheat Finder**) + встроенная база MMJ на 123 игры + `3dstdb`, Zstd-буфер перемотки (**Auto-Timeline Rewind**), 29 авто-профилей игр, **Amiibo**, **Artic Base**, **Pretendo / Nimbus** (`api.pretendo.cc`), **NetPlay**, фильтрация логов по regex и `Storm3dsForegroundService`.
+
+---
+
+## Что нового в версии 1.20.0
+
+- **Единая фирменная иконка без границ**: переработанная насыщенная неоновая иконка в стиле семейства STORM для Android Adaptive Icon, Splash, Qt Desktop (`STORM_3DS.exe`) и установщика Windows x64.
+- **Унифицированный интерфейс и управление**: единая система фильтров, тем, акцентов, 3D-скинов, объёмных анимированных кнопок/Circle Pad, безелов и 12 языков по стандарту **STORM DS**.
+- **Сенсорное управление, Fast-Forward и горячая клавиша меню**: отключение и автоскрытие экранных кнопок при подключении геймпада, режимы ускорения Удержание (`Hold`) и Переключение (`Toggle`), горячая кнопка вызова меню.
+- **Графика, MaliSX2 и производительность**: полная поддержка новых драйверов ARM Mali PanVK (`malisx2`) + Qualcomm Adreno / Turnip с менеджером драйверов, FSR1/FSR3, 3D-глубина и ускорение **STORM CORE / STORM COMPILER**.
 
 ---
 
