@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM 3DS</string>
     <string name="ok">OK</string>
     <string name="yes">Sim</string>
@@ -71,9 +71,7 @@
     <string name="failed_reset_emulation">Falha ao reiniciar a emulação</string>
     <string name="save_states_not_supported">Salvar estados não são suportados durante a execução do firmware</string>
     <string name="rewind_time_seconds">%1$ss</string>
-    <!-- Ex: 43.56s -->
     <string name="rewind_time_minutes_seconds">%1$dm%2$ss</string>
-    <!-- Ex: 2m37.93s -->
     <string name="rewind_not_enabled">Rebobinar não ativado</string>
     <string name="action_sort_alphabetically">Alfabeticamente</string>
     <string name="action_sort_recently_played">Jogado recentemente</string>
@@ -200,7 +198,6 @@
     <string name="symbol_increase">+</string>
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Configurações da ROM</string>
-    <!-- Cadeia de caracteres de acessibilidade. Não se deve usar acrônimos (siglas) -->
     <string name="label_rom_config_console">Sistema Inicializador</string>
     <string name="label_rom_config_gba_rom_path">Caminho da ROM de GBA</string>
     <string name="label_rom_config_gba_save_path">Caminho do arquivo de salvamento GBA</string>
@@ -1442,7 +1439,7 @@ Importá-los para o STORM 3DS?</string>
         <item quantity="one">%1$d passo</item>
         <item quantity="other">%1$d passos</item>
     </plurals>
-        <string-array name="video_internal_resolution_options">
+    <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
         <item>2x nativo (800x480)</item>
         <item>3x nativo (1200x720)</item>
@@ -1454,7 +1451,6 @@ Importá-los para o STORM 3DS?</string>
         <item>9x nativo (3600x2160)</item>
         <item>10x nativo (4000x2400)</item>
     </string-array>
-
     <string name="wfc_custom_dns_invalid">Endereço IPv4 inválido (exemplo: 178.62.43.212)</string>
     <string name="settings_mirror_no_storage_permission">É necessário acesso a todos os arquivos para salvar a configuração em /STORM 3DS/settings/</string>
     <string name="firmware_colour_dialog_subtitle">Cor do perfil Nintendo 3DS (16 cores de hardware)</string>
@@ -1468,7 +1464,6 @@ Importá-los para o STORM 3DS?</string>
     <string name="bios_download_dsi_success_msg">Os arquivos BIOS do DSi (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) foram baixados e configurados.\n\nPasta: %1$s</string>
     <string name="bios_download_ds_error_msg">Falha ao baixar os arquivos BIOS do DS: %1$s</string>
     <string name="bios_download_dsi_error_msg">Falha ao baixar os arquivos BIOS do DSi: %1$s</string>
-
     <string name="video_console_skin_brightness_title">Brilho da skin 3D</string>
     <string name="video_console_skin_brightness_summary">Dim bright console shells for comfortable night play (%1$d%%)</string>
     <string name="skin_picker_title">Selecionar skin 3D</string>
@@ -1543,11 +1538,10 @@ Importá-los para o STORM 3DS?</string>
     <string name="cheats_import_finished">Banco de trapaças importado com sucesso</string>
     <string name="cheats_import_failed">Falha ao importar o banco de trapaças</string>
     <string name="rom_search_dir_saf_fallback_hint">Não foi possível acessar o diretório, selecione novamente</string>
-
-    <string name="about_app_description">Emulador de alto desempenho com núcleo unificado STORM CORE para Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL e Nintendo Virtual Boy.</string>
-    <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
-    <string name="about_fork_info_title">Núcleo: STORM CORE</string>
-    <string name="about_fork_info_summary">Motor unificado STORM CORE com STORM COMPILER, Vulkan e OpenGL, 3D estereoscópico e suporte multiplataforma completo.</string>
+    <string name="about_app_description">Emulador de alto desempenho de código aberto baseado em Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS e Mednafen VB para Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL e Nintendo Virtual Boy.</string>
+    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB</string>
+    <string name="about_fork_info_title">Núcleos e interface de código aberto</string>
+    <string name="about_fork_info_summary">Baseado em Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS e Mednafen VB com Vulkan e OpenGL, 3D estereoscópico e suporte multiplataforma completo.</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1573,8 +1567,6 @@ Importá-los para o STORM 3DS?</string>
     <string name="vulkan_driver_mali_midgard_v6_desc">%1$s detectada (Midgard / Bifrost v6). O malisx2 PanVK exige Mali Bifrost v7 (G31/G51/G52/G76) até 5th Gen v12 (G620/G720). Usando o driver de GPU do sistema; a importação manual de ZIP continua liberada.</string>
     <string name="vulkan_driver_mali_v13_plus_desc">%1$s detectada (v13+ / Immortalis-G925). O malisx2 PanVK atualmente suporta até Mali 5th Gen v12 (G720). Usando o driver de GPU do sistema; a importação manual de ZIP continua liberada.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s detectada, mas o malisx2 PanVK exige Android 10 (API 29)+, processo de 64 bits e nó de kernel /dev/mali0. Usando o driver de GPU do sistema; a importação manual de ZIP continua liberada.</string>
-
-    <!-- Virtual Boy &amp; 2DS / Parity 1.15.0 -->
     <string name="pref_3ds_console_model_title">Modelo do console</string>
     <string name="pref_3ds_console_model_auto">Automático (por modo New 3DS)</string>
     <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>

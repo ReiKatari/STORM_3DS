@@ -101,6 +101,7 @@ private:
     vk::Extent2D extent;
     vk::SurfaceTransformFlagBitsKHR transform;
     vk::CompositeAlphaFlagBitsKHR composite_alpha;
+    vk::ImageUsageFlags image_usage{vk::ImageUsageFlagBits::eColorAttachment};
     std::vector<vk::Image> images;
     std::vector<vk::Semaphore> image_acquired;
     std::vector<vk::Semaphore> present_ready;

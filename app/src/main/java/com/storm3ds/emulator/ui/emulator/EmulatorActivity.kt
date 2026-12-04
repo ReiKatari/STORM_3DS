@@ -4726,6 +4726,14 @@ class EmulatorActivity : AppCompatActivity() {
                     hasValidRetroArchShaderRoot = menuState.hasValidRetroArchShaderRoot,
                 )
             })
+            add(romSettingsMenuLabel(getString(R.string.shader_gallery_title), menuState.retroArchPresetPathValue) to {
+                showRomShaderGalleryDialog(
+                    renderer = renderer,
+                    initialFiltering = rom.config.videoFiltering,
+                    initialPresetPath = rom.config.retroArchShaderPresetPath,
+                    initialParameters = rom.config.retroArchShaderParameters,
+                )
+            })
             if (renderer != VideoRenderer.SOFTWARE) {
                 val fsrModeVal = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
                 val fsrModeEntries = resources.getStringArray(R.array.video_fsr_mode_options)
@@ -5181,6 +5189,87 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         )
     }
 
+    private fun showRomShaderGalleryDialog(
+        renderer: VideoRenderer,
+        initialFiltering: VideoFiltering?,
+        initialPresetPath: String?,
+        initialParameters: String?,
+    ) {
+        val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        val effectiveFilteringKey = initialFiltering?.name?.lowercase()
+            ?: prefs.getString("video_filtering", "quilez")
+            ?: "quilez"
+        val effectivePresetPath = initialPresetPath
+            ?: prefs.getString("video_retroarch_shader_preset", null)
+        val effectiveParams = initialParameters
+            ?: prefs.getString("video_retroarch_shader_parameters", null)
+            ?: ""
+
+        fun applyTemporaryNativeShader(filteringKey: String, presetPath: String?) {
+            if (filteringKey == "retroarch" && !presetPath.isNullOrBlank()) {
+                val resolved = com.storm3ds.emulator.ui.settings.RetroArchShaderDialogs.resolvePresetFilePath(this, presetPath)
+                    ?: presetPath
+                runCatching {
+                    com.storm3ds.emulator.nativebridge.NativeLibrary.configureLibrashader(
+                        true,
+                        resolved,
+                        effectiveParams,
+                        false,
+                    )
+                }
+            } else {
+                runCatching {
+                    com.storm3ds.emulator.nativebridge.NativeLibrary.configureLibrashader(
+                        false,
+                        "",
+                        "",
+                        false,
+                    )
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            val capturedBitmap = withContext(Dispatchers.IO) {
+                captureCurrentSurfaceBitmapSync(640, 360)
+            }
+            if (isFinishing || isDestroyed) return@launch
+            com.storm3ds.emulator.ui.settings.RetroArchShaderDialogs.showShaderGalleryDialog(
+                context = this@EmulatorActivity,
+                renderer = renderer,
+                initialFiltering = effectiveFilteringKey,
+                initialPresetPath = effectivePresetPath,
+                allowUseGlobal = true,
+                liveGameBitmap = capturedBitmap,
+                onLivePreview = { previewFiltering, previewPreset ->
+                    applyTemporaryNativeShader(previewFiltering, previewPreset)
+                },
+                onCancelPreview = {
+                    applyTemporaryNativeShader(effectiveFilteringKey, effectivePresetPath)
+                },
+                onApply = { chosenFiltering, chosenPreset, _ ->
+                    if (chosenFiltering == "__use_global__") {
+                        viewModel.onRunningRomVideoFilteringSelected(null)
+                        viewModel.onRunningRomRetroArchPresetPathSelected(null)
+                    } else {
+                        val mappedFiltering = VideoFiltering.entries.firstOrNull {
+                            it.name.equals(chosenFiltering, ignoreCase = true)
+                        }
+                        if (mappedFiltering != null) {
+                            viewModel.onRunningRomVideoFilteringSelected(mappedFiltering)
+                        }
+                        if (!chosenPreset.isNullOrBlank()) {
+                            viewModel.onRunningRomRetroArchPresetPathSelected(chosenPreset)
+                        } else if (mappedFiltering != VideoFiltering.RETROARCH) {
+                            viewModel.onRunningRomRetroArchPresetPathSelected(null)
+                        }
+                    }
+                    handler.post { refreshRomSettingsMenuIfOpen() }
+                },
+            )
+        }
+    }
+
     private fun showRomRetroArchPresetPathDialog(
         hasValidRetroArchShaderRoot: Boolean,
         selectedPresetPath: String?,
@@ -5189,14 +5278,16 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             Toast.makeText(this, R.string.retroarch_shader_root_not_valid, Toast.LENGTH_LONG).show()
             return
         }
-        com.storm3ds.emulator.ui.settings.RetroArchShaderDialogs.showPresetPickerDialog(
-            context = this,
-            currentSelection = selectedPresetPath,
-            allowUseGlobal = true,
-            onSelected = { selected ->
-                viewModel.onRunningRomRetroArchPresetPathSelected(selected?.ifBlank { null })
-                handler.post { refreshRomSettingsMenuIfOpen() }
-            },
+        val activeRenderer = currentRuntimeRendererConfiguration?.renderer ?: VideoRenderer.VULKAN
+        val activeParams = currentRuntimeRendererConfiguration?.retroArchShader?.parameterOverrides
+            ?.entries
+            ?.takeIf { it.isNotEmpty() }
+            ?.joinToString("\n") { "${it.key}=${it.value}" }
+        showRomShaderGalleryDialog(
+            renderer = activeRenderer,
+            initialFiltering = VideoFiltering.RETROARCH,
+            initialPresetPath = selectedPresetPath,
+            initialParameters = activeParams,
         )
     }
 

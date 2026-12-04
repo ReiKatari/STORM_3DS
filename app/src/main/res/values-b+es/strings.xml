@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM 3DS</string>
     <string name="ok">Ok</string>
     <string name="yes">Sí</string>
@@ -105,9 +105,7 @@
     <string name="save_states_not_supported">Los estados de guardado no son compatibles mientras se ejecuta el firmware</string>
     <string name="rewind_now">AHORA</string>
     <string name="rewind_time_seconds">%1$ss</string>
-    <!-- Ej: 43,56s -->
     <string name="rewind_time_minutes_seconds">%1$d min %2$s s</string>
-    <!-- Ej: 2min37,93s -->
     <string name="rewind_not_enabled">El rebobinado no está habilitado</string>
     <string name="rewind_unavailable_ra_hardcore_enabled">El rebobinado no disponible en modo Hardcore</string>
     <string name="no_image_selected">Ninguna imagen seleccionada</string>
@@ -276,9 +274,7 @@
     <string name="vibration_strength">Fuerza de vibración</string>
     <string name="soft_input_opacity">Opacidad de entrada suave</string>
     <string name="retroachievements">RetroAchievements</string>
-    <!-- Mantén las palabras unidas porque este es el nombre oficial -->
     <string name="retroachievements_summary">Iniciar sesión y gestionar la integración con RetroAchievements</string>
-    <!-- Mantén las palabras unidas porque este es el nombre oficial -->
     <string name="enable_rich_presence">Activar la opción para mostrar lo que estás haciendo</string>
     <string name="rich_presence_summary">Permite que otros usuarios de RetroAchievement vean lo que estás jugando</string>
     <string name="hardcore_mode">Modo Hardcore</string>
@@ -308,14 +304,12 @@
     <string name="symbol_increase">+</string>
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Configuración de ROM</string>
-    <!-- Cadena de accesibilidad. No debe usar acrónimos -->
     <string name="rom_options_read_error">No se pudo leer la configuración de la ROM. El archivo se recreará al guardar ajustes de ROM.</string>
     <string name="label_rom_config_console">Sistema de arranque</string>
     <string name="label_rom_config_gba_rom_path">Ruta de acceso de la ROM de GBA</string>
     <string name="label_rom_config_gba_save_path">Ruta de guardado de GBA</string>
     <string name="rom_details_configuration_tab">Configuración</string>
     <string name="retro_achievements_tab">Retro​Achievements</string>
-    <!-- Mantén las palabras separadas para ayudar con el ajuste de palabras -->
     <string name="offline_ra_softcore_enabled">Activar RetroAchievements Softcore offline</string>
     <string name="offline_ra_softcore_enabled_summary">Guarda desbloqueos Softcore localmente cuando RetroAchievements no puede enviarlos en línea.</string>
     <string name="offline_ra_mode_softcore_offline_hardcore_disabled">Softcore offline activado. Hardcore offline está desactivado.</string>
@@ -1461,7 +1455,7 @@ Rechazos permanentes del servidor: %7$d.</string>
         <item quantity="one">%1$d paso</item>
         <item quantity="other">%1$d pasos</item>
     </plurals>
-        <string-array name="video_internal_resolution_options">
+    <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
         <item>2x nativo (800x480)</item>
         <item>3x nativo (1200x720)</item>
@@ -1473,7 +1467,6 @@ Rechazos permanentes del servidor: %7$d.</string>
         <item>9x nativo (3600x2160)</item>
         <item>10x nativo (4000x2400)</item>
     </string-array>
-
     <string name="wfc_custom_dns_invalid">Dirección IPv4 no válida (ejemplo: 178.62.43.212)</string>
     <string name="settings_mirror_no_storage_permission">Se requiere acceso a todos los archivos para guardar la configuración en /STORM 3DS/settings/</string>
     <string name="firmware_colour_dialog_subtitle">Color del perfil de Nintendo 3DS (16 colores de hardware)</string>
@@ -1487,7 +1480,6 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="bios_download_dsi_success_msg">Los archivos BIOS de DSi (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) se descargaron y configuraron.\n\nCarpeta: %1$s</string>
     <string name="bios_download_ds_error_msg">Error al descargar los archivos BIOS de DS: %1$s</string>
     <string name="bios_download_dsi_error_msg">Error al descargar los archivos BIOS de DSi: %1$s</string>
-
     <string name="video_console_skin_brightness_title">Brillo del skin 3D</string>
     <string name="video_console_skin_brightness_summary">Dim bright console shells for comfortable night play (%1$d%%)</string>
     <string name="skin_picker_title">Seleccionar skin 3D</string>
@@ -1562,11 +1554,10 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="cheats_import_finished">Base de datos de trucos importada correctamente</string>
     <string name="cheats_import_failed">Error al importar la base de datos de trucos</string>
     <string name="rom_search_dir_saf_fallback_hint">No se pudo acceder al directorio, por favor selecciónalo de nuevo</string>
-
-    <string name="about_app_description">Emulador de alto rendimiento basado en el núcleo unificado STORM CORE para Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL y Nintendo Virtual Boy.</string>
-    <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
-    <string name="about_fork_info_title">Núcleo: STORM CORE</string>
-    <string name="about_fork_info_summary">Motor unificado STORM CORE con STORM COMPILER, Vulkan y OpenGL, 3D estereoscópico y soporte multiplataforma completo.</string>
+    <string name="about_app_description">Emulador de alto rendimiento de código abierto basado en Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS y Mednafen VB para Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL y Nintendo Virtual Boy.</string>
+    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB</string>
+    <string name="about_fork_info_title">Núcleos e interfaz de código abierto</string>
+    <string name="about_fork_info_summary">Basado en Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS y Mednafen VB con Vulkan y OpenGL, 3D estereoscópico y soporte multiplataforma completo.</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1592,8 +1583,6 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="vulkan_driver_mali_midgard_v6_desc">Se detectó %1$s (Midgard / Bifrost v6). malisx2 PanVK requiere Mali Bifrost v7 (G31/G51/G52/G76) hasta 5.ª gen. v12 (G620/G720). Se usa el driver GPU del sistema; la importación manual de ZIP sigue desbloqueada.</string>
     <string name="vulkan_driver_mali_v13_plus_desc">Se detectó %1$s (v13+ / Immortalis-G925). malisx2 PanVK actualmente admite hasta Mali 5.ª gen. v12 (G720). Se usa el driver GPU del sistema; la importación manual de ZIP sigue desbloqueada.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">Se detectó %1$s, pero malisx2 PanVK requiere Android 10 (API 29)+, proceso de 64 bits y el nodo de kernel /dev/mali0. Se usa el driver GPU del sistema; la importación manual de ZIP sigue desbloqueada.</string>
-
-    <!-- Virtual Boy &amp; 2DS / Parity 1.15.0 -->
     <string name="pref_3ds_console_model_title">Modelo de consola</string>
     <string name="pref_3ds_console_model_auto">Automático (según New 3DS)</string>
     <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>

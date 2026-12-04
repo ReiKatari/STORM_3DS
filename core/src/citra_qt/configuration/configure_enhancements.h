@@ -5,6 +5,8 @@
 #pragma once
 
 #include <memory>
+#include <vector>
+#include <QString>
 #include <QWidget>
 #include "common/common_types.h"
 
@@ -39,8 +41,26 @@ private:
     void updateTextureFilter(int index);
     void UpdateRetroArchStatusLabel();
     void OpenRetroArchParametersDialog();
+    void LoadShaderCatalog();
+    void PopulateShaderCategoryCombo();
+    void PopulateShaderCatalogCombo();
+    void UpdateShaderPreview();
+
+    struct ShaderCatalogItem {
+        QString id;
+        QString name;
+        QString group;
+        QString preset_rel_path;
+        QString resolved_file_path;
+        QString ds_builtin;
+        bool featured = false;
+    };
+
+    class ShaderPreviewCanvas;
 
     std::unique_ptr<Ui::ConfigureEnhancements> ui;
+    std::vector<ShaderCatalogItem> shader_catalog_items;
+    ShaderPreviewCanvas* shader_preview_canvas = nullptr;
     std::string pending_librashader_parameters;
     ConfigurationShared::CheckState linear_filter;
     ConfigurationShared::CheckState use_integer_scaling;

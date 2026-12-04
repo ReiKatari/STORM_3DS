@@ -43,7 +43,8 @@ void Swapchain::Create(u32 width_, u32 height_, vk::SurfaceKHR surface_, bool lo
     }
 
     SetSurfaceProperties();
-    if (needs_recreation) {
+    if (needs_recreation || extent.width == 0 || extent.height == 0) {
+        needs_recreation = true;
         return;
     }
 
@@ -63,8 +64,7 @@ void Swapchain::Create(u32 width_, u32 height_, vk::SurfaceKHR surface_, bool lo
         .imageColorSpace = surface_format.colorSpace,
         .imageExtent = extent,
         .imageArrayLayers = 1,
-        .imageUsage = vk::ImageUsageFlagBits::eColorAttachment |
-                      vk::ImageUsageFlagBits::eTransferSrc | vk::ImageUsageFlagBits::eTransferDst,
+        .imageUsage = image_usage,
         .imageSharingMode = sharing_mode,
         .queueFamilyIndexCount = queue_family_indices_count,
         .pQueueFamilyIndices = queue_family_indices.data(),
@@ -81,6 +81,10 @@ void Swapchain::Create(u32 width_, u32 height_, vk::SurfaceKHR surface_, bool lo
         LOG_ERROR(Render_Vulkan, "Surface lost during swapchain creation");
         needs_recreation = true;
         return;
+    } catch (vk::OutOfDateKHRError&) {
+        LOG_WARNING(Render_Vulkan, "Surface out of date during swapchain creation");
+        needs_recreation = true;
+        return;
     } catch (vk::SystemError& err) {
         LOG_CRITICAL(Render_Vulkan, "{}", err.what());
         throw;
@@ -91,15 +95,29 @@ void Swapchain::Create(u32 width_, u32 height_, vk::SurfaceKHR surface_, bool lo
 }
 
 bool Swapchain::AcquireNextImage() {
-    if (needs_recreation) {
+    if (needs_recreation || !swapchain) {
+        needs_recreation = true;
         return false;
     }
 
     MICROPROFILE_SCOPE(Vulkan_Acquire);
     const vk::Device device = instance.GetDevice();
-    const vk::Result result =
-        device.acquireNextImageKHR(swapchain, std::numeric_limits<u64>::max(),
-                                   image_acquired[frame_index], VK_NULL_HANDLE, &image_index);
+    vk::Result result = vk::Result::eErrorUnknown;
+    try {
+        result = device.acquireNextImageKHR(swapchain, std::numeric_limits<u64>::max(),
+                                            image_acquired[frame_index], VK_NULL_HANDLE,
+                                            &image_index);
+    } catch (const vk::OutOfDateKHRError&) {
+        needs_recreation = true;
+        return false;
+    } catch (const vk::SurfaceLostKHRError&) {
+        needs_recreation = true;
+        return false;
+    } catch (const vk::SystemError& err) {
+        LOG_WARNING(Render_Vulkan, "Swapchain acquire threw error {}; recreating", err.what());
+        needs_recreation = true;
+        return false;
+    }
 
     switch (result) {
     case vk::Result::eSuccess:
@@ -110,8 +128,9 @@ bool Swapchain::AcquireNextImage() {
         needs_recreation = true;
         break;
     default:
-        LOG_CRITICAL(Render_Vulkan, "Swapchain acquire returned unknown result {}", result);
-        UNREACHABLE();
+        LOG_WARNING(Render_Vulkan, "Swapchain acquire returned unexpected result {}; recreating",
+                    vk::to_string(result));
+        needs_recreation = true;
         break;
     }
 
@@ -119,6 +138,11 @@ bool Swapchain::AcquireNextImage() {
 }
 
 void Swapchain::Present() {
+    if (needs_recreation || !swapchain) {
+        needs_recreation = true;
+        return;
+    }
+
     const vk::PresentInfoKHR present_info = {
         .waitSemaphoreCount = 1,
         .pWaitSemaphores = &present_ready[image_index],
@@ -129,7 +153,12 @@ void Swapchain::Present() {
 
     MICROPROFILE_SCOPE(Vulkan_Present);
     try {
-        [[maybe_unused]] vk::Result result = instance.GetPresentQueue().presentKHR(present_info);
+        const vk::Result result = instance.GetPresentQueue().presentKHR(present_info);
+        if (result == vk::Result::eSuboptimalKHR || result == vk::Result::eErrorOutOfDateKHR ||
+            result == vk::Result::eErrorSurfaceLostKHR) {
+            needs_recreation = true;
+            return;
+        }
     } catch (vk::OutOfDateKHRError&) {
         needs_recreation = true;
         return;
@@ -137,37 +166,70 @@ void Swapchain::Present() {
         needs_recreation = true;
         return;
     } catch (const vk::SystemError& err) {
-        LOG_CRITICAL(Render_Vulkan, "Swapchain presentation failed {}", err.what());
-        UNREACHABLE();
+        LOG_WARNING(Render_Vulkan, "Swapchain presentation failed ({}); recreating", err.what());
+        needs_recreation = true;
+        return;
     }
 
     frame_index = (frame_index + 1) % image_count;
 }
 
 void Swapchain::FindPresentFormat() {
-    const auto formats = instance.GetPhysicalDevice().getSurfaceFormatsKHR(surface);
+    std::vector<vk::SurfaceFormatKHR> formats;
+    try {
+        formats = instance.GetPhysicalDevice().getSurfaceFormatsKHR(surface);
+    } catch (const vk::SystemError& err) {
+        LOG_WARNING(Render_Vulkan, "Failed to query surface formats ({}); using RGBA8 fallback",
+                    err.what());
+    }
 
-    // If there is a single undefined surface format, the device doesn't care, so we'll just use
-    // RGBA.
-    if (formats[0].format == vk::Format::eUndefined) {
+    if (formats.empty() || formats[0].format == vk::Format::eUndefined) {
         surface_format.format = vk::Format::eR8G8B8A8Unorm;
         surface_format.colorSpace = vk::ColorSpaceKHR::eSrgbNonlinear;
         return;
     }
 
-    // Try to find a suitable format.
-    for (const vk::SurfaceFormatKHR& sformat : formats) {
-        vk::Format format = sformat.format;
-        if (format != vk::Format::eR8G8B8A8Unorm && format != vk::Format::eB8G8R8A8Unorm) {
-            continue;
-        }
+    const auto is_abgr = [](vk::Format fmt) {
+        return fmt == vk::Format::eA8B8G8R8UnormPack32 ||
+               fmt == vk::Format::eA8B8G8R8SrgbPack32 ||
+               fmt == vk::Format::eA8B8G8R8SnormPack32 ||
+               fmt == vk::Format::eA8B8G8R8UscaledPack32 ||
+               fmt == vk::Format::eA8B8G8R8SscaledPack32 ||
+               fmt == vk::Format::eA8B8G8R8UintPack32 ||
+               fmt == vk::Format::eA8B8G8R8SintPack32;
+    };
 
-        surface_format.format = format;
-        surface_format.colorSpace = sformat.colorSpace;
-        return;
+    std::vector<vk::SurfaceFormatKHR> candidates;
+    candidates.reserve(formats.size());
+    for (const auto& sformat : formats) {
+        if (!is_abgr(sformat.format)) {
+            candidates.push_back(sformat);
+        }
+    }
+    if (candidates.empty()) {
+        candidates = formats;
     }
 
-    UNREACHABLE_MSG("Unable to find required swapchain format!");
+    constexpr std::array preferred_formats = {
+        vk::Format::eR8G8B8A8Unorm,
+        vk::Format::eB8G8R8A8Unorm,
+        vk::Format::eR8G8B8A8Srgb,
+        vk::Format::eB8G8R8A8Srgb,
+        vk::Format::eR5G6B5UnormPack16,
+    };
+
+    for (const vk::Format preferred : preferred_formats) {
+        for (const auto& sformat : candidates) {
+            if (sformat.format == preferred) {
+                surface_format = sformat;
+                return;
+            }
+        }
+    }
+
+    surface_format = candidates[0];
+    LOG_WARNING(Render_Vulkan, "Using fallback swapchain format {}",
+                vk::to_string(surface_format.format));
 }
 
 void Swapchain::SetPresentMode() {
@@ -229,15 +291,31 @@ void Swapchain::SetSurfaceProperties() {
         LOG_ERROR(Render_Vulkan, "Surface lost during swapchain creation");
         needs_recreation = true;
         return;
+    } catch (const vk::SystemError& err) {
+        LOG_WARNING(Render_Vulkan, "Failed to query surface capabilities ({}); recreating",
+                    err.what());
+        needs_recreation = true;
+        return;
     }
 
     extent = capabilities.currentExtent;
-    if (capabilities.currentExtent.width == std::numeric_limits<u32>::max()) {
+    if (capabilities.currentExtent.width == std::numeric_limits<u32>::max() ||
+        capabilities.currentExtent.height == std::numeric_limits<u32>::max()) {
         extent.width = std::max(capabilities.minImageExtent.width,
                                 std::min(capabilities.maxImageExtent.width, width));
         extent.height = std::max(capabilities.minImageExtent.height,
                                  std::min(capabilities.maxImageExtent.height, height));
     }
+    if (extent.width == 0 || extent.height == 0) {
+        needs_recreation = true;
+        return;
+    }
+
+    const vk::ImageUsageFlags desired_usage = vk::ImageUsageFlagBits::eColorAttachment |
+                                              vk::ImageUsageFlagBits::eTransferSrc |
+                                              vk::ImageUsageFlagBits::eTransferDst;
+    image_usage =
+        (desired_usage & capabilities.supportedUsageFlags) | vk::ImageUsageFlagBits::eColorAttachment;
 
     // Cap swapchain images to 3 (or minImageCount) to avoid an extra frame of input latency
     image_count = std::max(capabilities.minImageCount, 3u);
@@ -251,10 +329,18 @@ void Swapchain::SetSurfaceProperties() {
         transform = capabilities.currentTransform;
     }
 
-    // Opaque is not supported everywhere.
+    constexpr std::array alpha_candidates = {
+        vk::CompositeAlphaFlagBitsKHR::eOpaque,
+        vk::CompositeAlphaFlagBitsKHR::eInherit,
+        vk::CompositeAlphaFlagBitsKHR::ePreMultiplied,
+        vk::CompositeAlphaFlagBitsKHR::ePostMultiplied,
+    };
     composite_alpha = vk::CompositeAlphaFlagBitsKHR::eOpaque;
-    if (!(capabilities.supportedCompositeAlpha & vk::CompositeAlphaFlagBitsKHR::eOpaque)) {
-        composite_alpha = vk::CompositeAlphaFlagBitsKHR::eInherit;
+    for (const auto candidate : alpha_candidates) {
+        if (capabilities.supportedCompositeAlpha & candidate) {
+            composite_alpha = candidate;
+            break;
+        }
     }
 }
 

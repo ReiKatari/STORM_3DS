@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM 3DS</string>
     <string name="ok">OKE</string>
     <string name="yes">Ya</string>
@@ -83,9 +83,7 @@
     <string name="no_dsiware_roms_found">Tidak ada ROM DSiWare yang ditemukan</string>
     <string name="info_fps">FPDetik: %1$d</string>
     <string name="info_play_time_hours_minutes">Waktu bermain: %1$dj %2$dm</string>
-    <!-- Contoh: 4j 28m -->
     <string name="info_play_time_minutes">Waktu bermain: %1$dm</string>
-    <!-- Contoh: 28m -->
     <string name="info_loading">MEMUAT…</string>
     <string name="save_state_slot">%1$s.</string>
     <string name="failed_save_state">Gagal menyimpan status</string>
@@ -94,9 +92,7 @@
     <string name="failed_reset_emulation">Gagal mengatur ulang emulasi</string>
     <string name="save_states_not_supported">Penyimpanan status tidak didukung saat menjalankan firmware</string>
     <string name="rewind_time_seconds">%1$ss</string>
-    <!-- Ex: 43.56s -->
     <string name="rewind_time_minutes_seconds">%1$dm%2$ss</string>
-    <!-- Ex: 2m37.93s -->
     <string name="rewind_not_enabled">Putar ulang tidak diaktifkan</string>
     <string name="rewind_unavailable_ra_hardcore_enabled">Putar ulang tidak tersedia saat moda Hardcore diaktifkan</string>
     <string name="no_image_selected">Tidak ada gambar terpilih</string>
@@ -249,9 +245,7 @@
     <string name="vibration_strength">Kekuatan getaran</string>
     <string name="soft_input_opacity">Opasitas masukan lunak</string>
     <string name="retroachievements">RetroAchievements</string>
-    <!-- Keep words together because this is the official name -->
     <string name="retroachievements_summary">Masuk dan kelola integrasi RetroAchievements</string>
-    <!-- Keep words together because this is the official name -->
     <string name="enable_rich_presence">Aktifkan tampilan kaya</string>
     <string name="rich_presence_summary">Memungkinkan pengguna RetroAchievements lain untuk melihat apa yang anda mainkan</string>
     <string name="hardcore_mode">Moda Hardcore</string>
@@ -299,7 +293,6 @@
     <string name="symbol_increase">+</string>
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Pengaturan Rom</string>
-    <!-- Accessibility string. Should not use acronyms -->
     <string name="label_rom_config_console">Sistem mulai</string>
     <string name="label_rom_config_custom_name">Nama tampilan ROM</string>
     <string name="label_rom_config_gba_slot">Slot GBA</string>
@@ -307,7 +300,6 @@
     <string name="label_rom_config_gba_save_path">Jalur simpan GBA</string>
     <string name="rom_details_configuration_tab">Konfigurasi</string>
     <string name="retro_achievements_tab">Pencapaian Retro</string>
-    <!-- Keep words separated to help with word wrapping -->
     <string name="theme_option_light">Terang</string>
     <string name="theme_option_dark">Gelap</string>
     <string name="theme_option_system_default">Bawaan sistem</string>
@@ -427,11 +419,9 @@
     <string name="achievement_missable">Dapat terlewatkan</string>
     <string name="achievement_missable_description">Pencapaian ini dapat terlewatkan selama permainan</string>
     <string name="achievement_progress">%1$d/%2$d</string>
-    <!-- Eg.: 12/38 -->
     <string name="challenge_started">Tantangan dimulai</string>
     <string name="leaderboard_attempt_started">Usaha masuk peringkat dimulai!</string>
     <string name="leaderboard_submission_info">%1$s • Peringkat %2$d dari %3$d</string>
-    <!-- Eg.: 01:42.95 • Rank 73 of 145 -->
     <string name="game_completed">Diselesaikan %1$s</string>
     <string name="game_mastered">Dikuasai %1$s</string>
     <string name="retroachievements_unsynchronized_data">Data RetroAchievements tidak tersinkronisasi</string>
@@ -503,7 +493,7 @@
         <item>Vulkan</item>
         <item>Compute</item>
     </string-array>
-        <string-array name="video_internal_resolution_options">
+    <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
         <item>2x asli (800x480)</item>
         <item>3x asli (1200x720)</item>
@@ -1491,7 +1481,6 @@ Impor ke STORM 3DS?</string>
     <plurals name="ir_pedometer_steps">
         <item quantity="other">%1$d langkah</item>
     </plurals>
-
     <string name="wfc_custom_dns_invalid">Alamat IPv4 tidak valid (contoh: 178.62.43.212)</string>
     <string name="settings_mirror_no_storage_permission">Akses semua file diperlukan untuk menyimpan konfigurasi ke /STORM 3DS/settings/</string>
     <string name="firmware_colour_dialog_subtitle">Warna profil Nintendo 3DS (16 warna perangkat keras)</string>
@@ -1505,7 +1494,6 @@ Impor ke STORM 3DS?</string>
     <string name="bios_download_dsi_success_msg">File BIOS DSi (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) berhasil diunduh dan dikonfigurasi.\n\nFolder: %1$s</string>
     <string name="bios_download_ds_error_msg">Gagal mengunduh file BIOS DS: %1$s</string>
     <string name="bios_download_dsi_error_msg">Gagal mengunduh file BIOS DSi: %1$s</string>
-
     <string name="video_console_skin_brightness_title">Kecerahan skin 3D</string>
     <string name="video_console_skin_brightness_summary">Dim bright console shells for comfortable night play (%1$d%%)</string>
     <string name="skin_picker_title">Pilih skin 3D</string>
@@ -1580,11 +1568,10 @@ Impor ke STORM 3DS?</string>
     <string name="cheats_import_finished">Basis data cheat berhasil diimpor</string>
     <string name="cheats_import_failed">Gagal mengimpor basis data cheat</string>
     <string name="rom_search_dir_saf_fallback_hint">Tidak dapat mengakses direktori, silakan pilih lagi</string>
-
-    <string name="about_app_description">Emulator berkinerja tinggi dengan inti terpadu STORM CORE untuk Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL, dan Nintendo Virtual Boy.</string>
-    <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
-    <string name="about_fork_info_title">Inti: STORM CORE</string>
-    <string name="about_fork_info_summary">Mesin terpadu STORM CORE dengan STORM COMPILER, render Vulkan dan OpenGL, 3D stereoskopik, dan dukungan multi-platform penuh.</string>
+    <string name="about_app_description">Emulator berkinerja tinggi sumber terbuka berbasis Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, dan Mednafen VB untuk Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL, dan Nintendo Virtual Boy.</string>
+    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB</string>
+    <string name="about_fork_info_title">Inti &amp; antarmuka sumber terbuka</string>
+    <string name="about_fork_info_summary">Dibangun di atas Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, dan Mednafen VB dengan render Vulkan dan OpenGL, 3D stereoskopik, dan dukungan multi-platform penuh.</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1610,8 +1597,6 @@ Impor ke STORM 3DS?</string>
     <string name="vulkan_driver_mali_midgard_v6_desc">%1$s terdeteksi (Midgard / Bifrost v6). malisx2 PanVK memerlukan Mali Bifrost v7 (G31/G51/G52/G76) hingga 5th Gen v12 (G620/G720). Menggunakan driver GPU sistem; impor ZIP manual tetap terbuka.</string>
     <string name="vulkan_driver_mali_v13_plus_desc">%1$s terdeteksi (v13+ / Immortalis-G925). malisx2 PanVK saat ini mendukung hingga Mali 5th Gen v12 (G720). Menggunakan driver GPU sistem; impor ZIP manual tetap terbuka.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">%1$s terdeteksi, tetapi malisx2 PanVK memerlukan Android 10 (API 29)+, proses 64-bit, dan node kernel /dev/mali0. Menggunakan driver GPU sistem; impor ZIP manual tetap terbuka.</string>
-
-    <!-- Virtual Boy &amp; 2DS / Parity 1.15.0 -->
     <string name="pref_3ds_console_model_title">Model perangkat keras</string>
     <string name="pref_3ds_console_model_auto">Otomatis (sesuai mode New 3DS)</string>
     <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>

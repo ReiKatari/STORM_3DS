@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
     <string name="app_name">STORM 3DS</string>
     <string name="ok">Ok</string>
     <string name="yes">Sì</string>
@@ -88,9 +88,7 @@
     <string name="failed_reset_emulation">Reset dell\'emulazione fallito</string>
     <string name="save_states_not_supported">Il salvataggio dello stato non è supportato mentre è in esecuzione il firmware</string>
     <string name="rewind_time_seconds">%1$ss</string>
-    <!-- Ex: 43.56s -->
     <string name="rewind_time_minutes_seconds">%1$dm%2$ss</string>
-    <!-- Ex: 2m37.93s -->
     <string name="rewind_not_enabled">Il riavvolgimento è disattivato</string>
     <string name="rewind_unavailable_ra_hardcore_enabled">Il riavvolgimento non è disponibile in modalità Hardcore</string>
     <string name="no_image_selected">Nessuna immagine selezionata</string>
@@ -203,9 +201,7 @@
     <string name="vibration_strength">Intensità vibrazione</string>
     <string name="soft_input_opacity">Opacità comandi a schermo</string>
     <string name="retroachievements">RetroAchievements</string>
-    <!-- Keep words together because this is the official name -->
     <string name="retroachievements_summary">Accedi e gestisci l\'integrazione con RetroAchievements</string>
-    <!-- Keep words together because this is the official name -->
     <string name="enable_rich_presence">Attiva rich presence</string>
     <string name="rich_presence_summary">Permette agli altri utenti di RetroAchievement di vedere a cosa stai giocando</string>
     <string name="hardcore_mode">Modalità Hardcore</string>
@@ -247,14 +243,12 @@
     <string name="symbol_increase">+</string>
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Impostazioni rom</string>
-    <!-- Accessibility string. Should not use acronyms -->
     <string name="label_rom_config_console">Console di avvio</string>
     <string name="label_rom_config_gba_slot">Slot GBA</string>
     <string name="label_rom_config_gba_rom_path">Cartella ROM GBA</string>
     <string name="label_rom_config_gba_save_path">Cartella salvataggi GBA</string>
     <string name="rom_details_configuration_tab">Impostazioni</string>
     <string name="retro_achievements_tab">Retro​Achievements</string>
-    <!-- Keep zero-width space to allow line breaks in the middle of the word -->
     <string name="theme_option_light">Chiaro</string>
     <string name="theme_option_dark">Scuro</string>
     <string name="theme_option_system_default">Predefinito di sistema</string>
@@ -401,7 +395,7 @@
         <item>Vulkan</item>
         <item>Compute</item>
     </string-array>
-        <string-array name="video_internal_resolution_options">
+    <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
         <item>Nativa x2 (800x480)</item>
         <item>Nativa x3 (1200x720)</item>
@@ -1475,7 +1469,6 @@ Importarli in STORM 3DS?</string>
         <item quantity="one">%1$d passo</item>
         <item quantity="other">%1$d passi</item>
     </plurals>
-
     <string name="wfc_custom_dns_invalid">Indirizzo IPv4 non valido (esempio: 178.62.43.212)</string>
     <string name="settings_mirror_no_storage_permission">È necessario l\'accesso a tutti i file per salvare la configurazione in /STORM 3DS/settings/</string>
     <string name="firmware_colour_dialog_subtitle">Colore profilo Nintendo 3DS (16 colori hardware)</string>
@@ -1489,7 +1482,6 @@ Importarli in STORM 3DS?</string>
     <string name="bios_download_dsi_success_msg">I file BIOS DSi (bios7.bin, bios9.bin, firmware.bin, nand.bin, sd_card.bin) sono stati scaricati e configurati.\n\nCartella: %1$s</string>
     <string name="bios_download_ds_error_msg">Impossibile scaricare i file BIOS DS: %1$s</string>
     <string name="bios_download_dsi_error_msg">Impossibile scaricare i file BIOS DSi: %1$s</string>
-
     <string name="video_console_skin_brightness_title">Luminosità skin 3D</string>
     <string name="video_console_skin_brightness_summary">Dim bright console shells for comfortable night play (%1$d%%)</string>
     <string name="skin_picker_title">Seleziona skin 3D</string>
@@ -1564,11 +1556,10 @@ Importarli in STORM 3DS?</string>
     <string name="cheats_import_finished">Database dei trucchi importato correttamente</string>
     <string name="cheats_import_failed">Errore durante l\'importazione del database dei trucchi</string>
     <string name="rom_search_dir_saf_fallback_hint">Impossibile accedere alla directory, selezionala nuovamente</string>
-
-    <string name="about_app_description">Emulatore ad alte prestazioni basato sul nucleo unificato STORM CORE per Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL e Nintendo Virtual Boy.</string>
-    <string name="about_app_summary">Azahar, Citra MMJ, Borked3DS, AzaharPlus, WatermelonDS UI and licenses</string>
-    <string name="about_fork_info_title">Nucleo: STORM CORE</string>
-    <string name="about_fork_info_summary">Motore unificato STORM CORE con STORM COMPILER, Vulkan e OpenGL, 3D stereoscopico e supporto multipiattaforma completo.</string>
+    <string name="about_app_description">Emulatore ad alte prestazioni open-source basato su Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS e Mednafen VB per Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL e Nintendo Virtual Boy.</string>
+    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB</string>
+    <string name="about_fork_info_title">Core e interfaccia open-source</string>
+    <string name="about_fork_info_summary">Basato su Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS e Mednafen VB con Vulkan e OpenGL, 3D stereoscopico e supporto multipiattaforma completo.</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1594,8 +1585,6 @@ Importarli in STORM 3DS?</string>
     <string name="vulkan_driver_mali_midgard_v6_desc">Rilevato %1$s (Midgard / Bifrost v6). malisx2 PanVK richiede Mali Bifrost v7 (G31/G51/G52/G76) fino alla 5a gen. v12 (G620/G720). In uso il driver GPU di sistema; l\'importazione manuale di ZIP resta sbloccata.</string>
     <string name="vulkan_driver_mali_v13_plus_desc">Rilevato %1$s (v13+ / Immortalis-G925). malisx2 PanVK attualmente supporta fino a Mali 5a gen. v12 (G720). In uso il driver GPU di sistema; l\'importazione manuale di ZIP resta sbloccata.</string>
     <string name="vulkan_driver_mali_api_or_kernel_desc">Rilevato %1$s, ma malisx2 PanVK richiede Android 10 (API 29)+, processo a 64 bit e nodo kernel /dev/mali0. In uso il driver GPU di sistema; l\'importazione manuale di ZIP resta sbloccata.</string>
-
-    <!-- Virtual Boy &amp; 2DS / Parity 1.15.0 -->
     <string name="pref_3ds_console_model_title">Modello di console</string>
     <string name="pref_3ds_console_model_auto">Automatico (in base a New 3DS)</string>
     <string name="pref_3ds_console_model_o3ds">Nintendo 3DS</string>

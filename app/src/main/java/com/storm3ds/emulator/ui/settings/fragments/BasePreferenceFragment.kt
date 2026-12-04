@@ -68,12 +68,12 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
         pref.isEnabled = false
         val lockNotice = getString(com.storm3ds.emulator.R.string.video_setting_cannot_change_ingame)
         val current = pref.summary?.toString()
-        pref.summaryProvider = null
-        pref.summary = when {
+        val text = when {
             current.isNullOrBlank() || current == "%s" -> lockNotice
             current.contains(lockNotice) -> current
             else -> "$current ($lockNotice)"
         }
+        pref.summaryProvider = Preference.SummaryProvider<Preference> { text }
     }
 
     protected fun hideDependentsWhenInactive(

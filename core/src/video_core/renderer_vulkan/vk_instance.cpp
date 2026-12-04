@@ -3,10 +3,12 @@
 // Refer to the LICENSE.txt file included.
 
 #include <span>
+#include <stdexcept>
 #include <boost/container/static_vector.hpp>
 #include <fmt/ranges.h>
 
 #include "common/assert.h"
+#include "common/scope_exit.h"
 #include "common/settings.h"
 #include "core/frontend/emu_window.h"
 #include "video_core/custom_textures/custom_format.h"
@@ -144,24 +146,91 @@ Instance::Instance(Frontend::EmuWindow& window, u32 physical_device_index)
                               Settings::values.dump_command_buffers.GetValue())},
       debug_callback{CreateDebugCallback(*instance, debug_utils_supported)},
       physical_devices{instance->enumeratePhysicalDevices()} {
-    const std::size_t num_physical_devices = static_cast<u16>(physical_devices.size());
-    ASSERT_MSG(physical_device_index < num_physical_devices,
-               "Invalid physical device index {} provided when only {} devices exist",
-               physical_device_index, num_physical_devices);
-
-    physical_device = physical_devices[physical_device_index];
-    available_extensions = GetSupportedExtensions(physical_device);
-    properties = physical_device.getProperties();
-    if (properties.apiVersion < TargetVulkanApiVersion) {
-        LOG_WARNING(Render_Vulkan,
-                    "Vulkan {}.{} target exceeds device {}.{}; downgrading optional features instead of failing",
-                    VK_VERSION_MAJOR(TargetVulkanApiVersion),
-                    VK_VERSION_MINOR(TargetVulkanApiVersion),
-                    VK_VERSION_MAJOR(properties.apiVersion),
-                    VK_VERSION_MINOR(properties.apiVersion));
+    const std::size_t num_physical_devices = physical_devices.size();
+    if (num_physical_devices == 0) {
+        throw std::runtime_error("No Vulkan physical devices available");
     }
 
-    CreateDevice();
+    vk::SurfaceKHR probe_surface{};
+    const auto& window_info = window.GetWindowInfo();
+    if (window_info.type != Frontend::WindowSystemType::Headless &&
+        window_info.render_surface != nullptr) {
+        try {
+            probe_surface = CreateSurface(*instance, window);
+        } catch (const std::exception& err) {
+            LOG_WARNING(Render_Vulkan, "Surface support probe skipped: {}", err.what());
+            probe_surface = VK_NULL_HANDLE;
+        }
+    }
+    SCOPE_EXIT({
+        if (probe_surface && instance) {
+            instance->destroySurfaceKHR(probe_surface);
+        }
+    });
+
+    std::vector<u32> candidate_indices;
+    candidate_indices.reserve(num_physical_devices);
+    if (physical_device_index < num_physical_devices) {
+        candidate_indices.push_back(physical_device_index);
+    } else {
+        LOG_WARNING(Render_Vulkan,
+                    "Requested physical device index {} out of range ({} available); trying GPUs",
+                    physical_device_index, num_physical_devices);
+    }
+    // Prefer hardware GPUs (discrete / integrated) before virtual / CPU fallback devices.
+    auto append_by_type = [&](bool hardware_only) {
+        for (u32 idx = 0; idx < static_cast<u32>(num_physical_devices); ++idx) {
+            if (std::find(candidate_indices.begin(), candidate_indices.end(), idx) !=
+                candidate_indices.end()) {
+                continue;
+            }
+            const auto dev_type = physical_devices[idx].getProperties().deviceType;
+            const bool is_hardware = dev_type == vk::PhysicalDeviceType::eDiscreteGpu ||
+                                     dev_type == vk::PhysicalDeviceType::eIntegratedGpu;
+            if (hardware_only == is_hardware) {
+                candidate_indices.push_back(idx);
+            }
+        }
+    };
+    append_by_type(true);
+    append_by_type(false);
+
+    bool created = false;
+    for (const u32 idx : candidate_indices) {
+        if (allocator) {
+            vmaDestroyAllocator(allocator);
+            allocator = nullptr;
+        }
+        device.reset();
+        driver_id = vk::DriverIdKHR{};
+        vendor_name.clear();
+        queue_family_index = 0;
+
+        physical_device = physical_devices[idx];
+        available_extensions = GetSupportedExtensions(physical_device);
+        properties = physical_device.getProperties();
+        if (properties.apiVersion < TargetVulkanApiVersion) {
+            LOG_WARNING(
+                Render_Vulkan,
+                "Vulkan {}.{} target exceeds device {}.{}; downgrading optional features instead "
+                "of failing",
+                VK_VERSION_MAJOR(TargetVulkanApiVersion),
+                VK_VERSION_MINOR(TargetVulkanApiVersion),
+                VK_VERSION_MAJOR(properties.apiVersion), VK_VERSION_MINOR(properties.apiVersion));
+        }
+
+        if (CreateDevice(probe_surface) && device) {
+            created = true;
+            break;
+        }
+        LOG_WARNING(Render_Vulkan, "Failed to initialize Vulkan device {} ({}); trying next GPU",
+                    idx, properties.deviceName.data());
+    }
+
+    if (!created || !device) {
+        throw std::runtime_error("Failed to create Vulkan device on any physical device");
+    }
+
     CreateFormatTable();
     CollectToolingInfo();
     CreateCustomFormatTable();
@@ -169,7 +238,10 @@ Instance::Instance(Frontend::EmuWindow& window, u32 physical_device_index)
 }
 
 Instance::~Instance() {
-    vmaDestroyAllocator(allocator);
+    if (allocator) {
+        vmaDestroyAllocator(allocator);
+        allocator = nullptr;
+    }
 }
 
 const FormatTraits& Instance::GetTraits(VideoCore::PixelFormat pixel_format) const {
@@ -396,7 +468,34 @@ void Instance::CreateAttribTable() {
     }
 }
 
-bool Instance::CreateDevice() {
+bool Instance::CreateDevice(vk::SurfaceKHR probe_surface) {
+    if (available_extensions.empty()) {
+        LOG_CRITICAL(Render_Vulkan, "No extensions supported by device.");
+        return false;
+    }
+
+    const auto has_ext = [&](std::string_view extension) {
+        return std::find(available_extensions.begin(), available_extensions.end(), extension) !=
+               available_extensions.end();
+    };
+
+    const bool avail_portability_subset = has_ext(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME);
+    const bool avail_extended_dynamic_state = has_ext(VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME);
+    const bool avail_timeline_semaphores = has_ext(VK_KHR_TIMELINE_SEMAPHORE_EXTENSION_NAME);
+    const bool avail_custom_border_color = has_ext(VK_EXT_CUSTOM_BORDER_COLOR_EXTENSION_NAME);
+    const bool avail_index_type_uint8 = has_ext(VK_EXT_INDEX_TYPE_UINT8_EXTENSION_NAME);
+    const bool avail_robustness2 = has_ext(VK_EXT_ROBUSTNESS_2_EXTENSION_NAME);
+    const bool avail_fragment_shader_interlock =
+        has_ext(VK_EXT_FRAGMENT_SHADER_INTERLOCK_EXTENSION_NAME);
+    const bool avail_pipeline_cache_control =
+        has_ext(VK_EXT_PIPELINE_CREATION_CACHE_CONTROL_EXTENSION_NAME);
+    const bool avail_fragment_shader_barycentric =
+        has_ext(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME);
+    const bool avail_driver_properties =
+        has_ext(VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME) ||
+        properties.apiVersion >= VK_API_VERSION_1_2;
+    const bool avail_external_memory_host = has_ext(VK_EXT_EXTERNAL_MEMORY_HOST_EXTENSION_NAME);
+
     vk::StructureChain<
         vk::PhysicalDeviceFeatures2, vk::PhysicalDevicePortabilitySubsetFeaturesKHR,
         vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT,
@@ -413,41 +512,68 @@ bool Instance::CreateDevice() {
         vk::PhysicalDeviceExternalMemoryHostPropertiesEXT>
         properties_chain{};
 
+    if (!avail_portability_subset) {
+        feature_chain.unlink<vk::PhysicalDevicePortabilitySubsetFeaturesKHR>();
+        properties_chain.unlink<vk::PhysicalDevicePortabilitySubsetPropertiesKHR>();
+    }
+    if (!avail_extended_dynamic_state) {
+        feature_chain.unlink<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>();
+    }
+    if (!avail_timeline_semaphores) {
+        feature_chain.unlink<vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR>();
+    }
+    if (!avail_custom_border_color) {
+        feature_chain.unlink<vk::PhysicalDeviceCustomBorderColorFeaturesEXT>();
+    }
+    if (!avail_index_type_uint8) {
+        feature_chain.unlink<vk::PhysicalDeviceIndexTypeUint8FeaturesEXT>();
+    }
+    if (!avail_robustness2) {
+        feature_chain.unlink<vk::PhysicalDeviceRobustness2FeaturesEXT>();
+    }
+    if (!avail_fragment_shader_interlock) {
+        feature_chain.unlink<vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT>();
+    }
+    if (!avail_pipeline_cache_control) {
+        feature_chain.unlink<vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT>();
+    }
+    if (!avail_fragment_shader_barycentric) {
+        feature_chain.unlink<vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
+    }
+    if (!avail_driver_properties) {
+        properties_chain.unlink<vk::PhysicalDeviceDriverProperties>();
+    }
+    if (!avail_external_memory_host) {
+        properties_chain.unlink<vk::PhysicalDeviceExternalMemoryHostPropertiesEXT>();
+    }
+
     if (VULKAN_HPP_DEFAULT_DISPATCHER.vkGetPhysicalDeviceFeatures2) {
-        feature_chain = physical_device.getFeatures2<
-            vk::PhysicalDeviceFeatures2, vk::PhysicalDevicePortabilitySubsetFeaturesKHR,
-            vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT,
-            vk::PhysicalDeviceTimelineSemaphoreFeaturesKHR,
-            vk::PhysicalDeviceCustomBorderColorFeaturesEXT,
-            vk::PhysicalDeviceIndexTypeUint8FeaturesEXT,
-            vk::PhysicalDeviceRobustness2FeaturesEXT,
-            vk::PhysicalDeviceFragmentShaderInterlockFeaturesEXT,
-            vk::PhysicalDevicePipelineCreationCacheControlFeaturesEXT,
-            vk::PhysicalDeviceFragmentShaderBarycentricFeaturesKHR>();
+        physical_device.getFeatures2(&feature_chain.get<vk::PhysicalDeviceFeatures2>());
     } else {
         feature_chain.get<vk::PhysicalDeviceFeatures2>().features = physical_device.getFeatures();
     }
 
     if (VULKAN_HPP_DEFAULT_DISPATCHER.vkGetPhysicalDeviceProperties2) {
-        properties_chain = physical_device.getProperties2<
-            vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties,
-            vk::PhysicalDevicePortabilitySubsetPropertiesKHR,
-            vk::PhysicalDeviceExternalMemoryHostPropertiesEXT>();
+        physical_device.getProperties2(&properties_chain.get<vk::PhysicalDeviceProperties2>());
     } else {
         properties_chain.get<vk::PhysicalDeviceProperties2>().properties = properties;
     }
 
-    const vk::PhysicalDeviceDriverProperties driver =
-        properties_chain.get<vk::PhysicalDeviceDriverProperties>();
-
-    driver_id = driver.driverID;
-    vendor_name = driver.driverName.data();
+    if (avail_driver_properties && VULKAN_HPP_DEFAULT_DISPATCHER.vkGetPhysicalDeviceProperties2) {
+        const vk::PhysicalDeviceDriverProperties driver =
+            properties_chain.get<vk::PhysicalDeviceDriverProperties>();
+        driver_id = driver.driverID;
+        vendor_name = driver.driverName.data();
+        if (driver_id == vk::DriverIdKHR::eMesaPanvk) {
+            LOG_INFO(Render_Vulkan, "Active Mali PanVK driver: {} ({})", driver.driverName.data(),
+                     driver.driverInfo.data());
+        }
+    } else {
+        driver_id = vk::DriverIdKHR{};
+        vendor_name = properties.deviceName.data();
+    }
 
     features = feature_chain.get().features;
-    if (available_extensions.empty()) {
-        LOG_CRITICAL(Render_Vulkan, "No extensions supported by device.");
-        return false;
-    }
 
     boost::container::static_vector<const char*, 16> enabled_extensions;
     const auto add_extension = [&](std::string_view extension, bool blacklist = false,
@@ -473,13 +599,8 @@ bool Instance::CreateDevice() {
     const bool is_nvidia = driver_id == vk::DriverIdKHR::eNvidiaProprietary;
     const bool is_moltenvk = driver_id == vk::DriverIdKHR::eMoltenvk;
     const bool is_arm = driver_id == vk::DriverIdKHR::eArmProprietary;
-    const bool is_panvk = driver_id == vk::DriverIdKHR::eMesaPanvk;
     const bool is_qualcomm = driver_id == vk::DriverIdKHR::eQualcommProprietary;
     const bool is_turnip = driver_id == vk::DriverIdKHR::eMesaTurnip;
-    if (is_panvk) {
-        LOG_INFO(Render_Vulkan, "Active Mali PanVK driver: {} ({})", driver.driverName.data(),
-                 driver.driverInfo.data());
-    }
 
     add_extension(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     image_format_list = add_extension(VK_KHR_IMAGE_FORMAT_LIST_EXTENSION_NAME);
@@ -520,14 +641,27 @@ bool Instance::CreateDevice() {
     }
 
 #ifndef HAVE_LIBRETRO
-    // Find graphics queue family. LibRetro builds skip this since queue_family_index
+    // Find graphics + present queue family. LibRetro builds skip this since queue_family_index
     // is already set by LibRetroVKInstance from the frontend-provided context.
     bool graphics_queue_found = false;
     for (std::size_t i = 0; i < family_properties.size(); i++) {
         const u32 index = static_cast<u32>(i);
-        if (family_properties[i].queueFlags & vk::QueueFlagBits::eGraphics) {
+        if (family_properties[i].queueCount == 0 ||
+            !(family_properties[i].queueFlags & vk::QueueFlagBits::eGraphics)) {
+            continue;
+        }
+        bool present_supported = true;
+        if (probe_surface) {
+            try {
+                present_supported = physical_device.getSurfaceSupportKHR(index, probe_surface);
+            } catch (const vk::SystemError&) {
+                present_supported = false;
+            }
+        }
+        if (present_supported) {
             queue_family_index = index;
             graphics_queue_found = true;
+            break;
         }
     }
 
@@ -725,12 +859,22 @@ bool Instance::CreateDevice() {
         }
     }
 
+    if (!device) {
+        return false;
+    }
+
     VULKAN_HPP_DEFAULT_DISPATCHER.init(*device);
 
     graphics_queue = device->getQueue(queue_family_index, 0);
     present_queue = device->getQueue(queue_family_index, 0);
 
-    CreateAllocator();
+    try {
+        CreateAllocator();
+    } catch (const std::exception& err) {
+        LOG_CRITICAL(Render_Vulkan, "VMA allocator initialization failed: {}", err.what());
+        device.reset();
+        return false;
+    }
     return true;
 #endif
 }
@@ -746,12 +890,12 @@ void Instance::CreateAllocator() {
         .device = GetDevice(),
         .pVulkanFunctions = &functions,
         .instance = GetInstance(),
-        .vulkanApiVersion = TargetVulkanApiVersion,
+        .vulkanApiVersion = std::min(properties.apiVersion, TargetVulkanApiVersion),
     };
 
     const VkResult result = vmaCreateAllocator(&allocator_info, &allocator);
     if (result != VK_SUCCESS) {
-        UNREACHABLE_MSG("Failed to initialize VMA with error {}", result);
+        throw std::runtime_error(fmt::format("Failed to initialize VMA with error {}", result));
     }
 }
 
@@ -759,14 +903,21 @@ void Instance::CollectToolingInfo() {
     if (!tooling_info) {
         return;
     }
-    const vk::StructureChain property_chain =
-        physical_device
-            .getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties>();
-    const vk::PhysicalDeviceDriverProperties driver =
-        property_chain.get<vk::PhysicalDeviceDriverProperties>();
+    const bool has_driver_props =
+        properties.apiVersion >= VK_API_VERSION_1_2 ||
+        std::find(available_extensions.begin(), available_extensions.end(),
+                  std::string(VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME)) !=
+            available_extensions.end();
+    if (has_driver_props && VULKAN_HPP_DEFAULT_DISPATCHER.vkGetPhysicalDeviceProperties2) {
+        const vk::StructureChain property_chain =
+            physical_device
+                .getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDriverProperties>();
+        const vk::PhysicalDeviceDriverProperties driver =
+            property_chain.get<vk::PhysicalDeviceDriverProperties>();
 
-    driver_id = driver.driverID;
-    vendor_name = driver.driverName.data();
+        driver_id = driver.driverID;
+        vendor_name = driver.driverName.data();
+    }
 
     const std::string model_name{GetModelName()};
     const std::string driver_version = GetDriverVersionName();

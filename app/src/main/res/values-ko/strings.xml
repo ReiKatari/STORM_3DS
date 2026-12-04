@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">STORM 3DS</string>
     <string name="ok">확인</string>
@@ -408,7 +408,7 @@
     <string name="enable_storm_compiler_summary">빠른 메모리 디코드 파이프라인을 갖춘 통합 STORM CORE 동적 재컴파일러 (ARM64 및 x64)</string>
     <string name="jit_not_supported">JIT는 64비트 기기에서만 지원됩니다.</string>
     <string name="save_internal_config_as_file">내부 구성을 파일로 저장</string>
-    <string name="save_internal_config_as_file_summary">저장 파일 디렉터리 또는 ROM 디렉터리에 STORM DS.opts를 동기화하여 보관합니다.</string>
+    <string name="save_internal_config_as_file_summary">저장 파일 디렉터리 또는 ROM 디렉터리에 STORM_3DS.opts를 동기화하여 보관합니다.</string>
     <string name="system_app_log_file_enabled">ROM 폴더에 앱 로그 기록</string>
     <string name="system_app_log_file_enabled_summary">첫 번째 ROM 폴더에 melonDualLog.log를 생성하여 디버깅용 로그를 기록합니다. 문제를 재현할 때만 활성화하세요.</string>
     <string name="system_dldi_sd_card_enabled">Nintendo DS SD 카드 사용</string>
@@ -434,7 +434,7 @@
     <string name="settings_restore_success">설정이 복원되었습니다.\n\n다음 항목은 변경되지 않음:\n• RetroAchievements 세션 토큰\n• ROM 검색 디렉터리\n• DS BIOS 디렉터리\n• DSi BIOS 디렉터리</string>
     <string name="settings_restore_error">설정 복원 실패</string>
     <string name="settings_mirror_detected_title">이전 설정 감지됨</string>
-    <string name="settings_mirror_detected_message">이 디렉터리에서 STORM DS.opts 파일을 찾았습니다. 이전 설치에서 설정을 복원할까요?</string>
+    <string name="settings_mirror_detected_message">이 디렉터리에서 STORM_3DS.opts 파일을 찾았습니다. 이전 설치에서 설정을 복원할까요?</string>
     <string name="settings_mirror_restore">복원</string>
     <string name="settings_mirror_ignore">사용 안 함</string>
     <string name="backup_internal_layout">내부 레이아웃 백업</string>
@@ -582,8 +582,8 @@
     <string name="hardcore_mode">하드코어 모드</string>
     <string name="hardcore_mode_summary">Hardcore 업적을 획득할 수 있습니다. 치트, 상태 저장, 슬로우 모션 및 되감기가 비활성화됩니다</string>
     <string name="ra_offline_backend_title">오프라인 업적 공급자</string>
-    <string name="ra_offline_backend_summary">내장 STORM DS 공급자 또는 RAOfflineProxy 선택</string>
-    <string name="ra_offline_backend_built_in">STORM DS 내장</string>
+    <string name="ra_offline_backend_summary">내장 STORM 3DS 공급자 또는 RAOfflineProxy 선택</string>
+    <string name="ra_offline_backend_built_in">STORM 3DS 내장</string>
     <string name="ra_offline_backend_proxy">RAOfflineProxy</string>
     <string name="ra_offline_proxy_active_summary">RAOfflineProxy가 활성화되어 있습니다. 공급자를 변경한 후 현재 게임 세션을 다시 시작하세요.</string>
     <string name="ra_offline_proxy_not_active">RAOfflineProxy가 선택되었지만 실행 중이 아닙니다. 게임을 시작하기 전에 RAOfflineProxy를 시작하세요.</string>
@@ -970,9 +970,9 @@
     <string name="video_retroarch_shader_clear_history_summary">다음 화면 구성 업데이트 시 멀티패스 기록을 재설정합니다.</string>
     <string name="video_retroarch_shader_source_title">셰이더 소스</string>
     <string name="video_retroarch_shader_source_scan_retroarch">기기에서 찾기 (RetroArch)</string>
-    <string name="video_retroarch_shader_source_scan_retroarch_description">설치된 RetroArch 셰이더를 자동으로 검색하여 STORM DS로 가져옵니다.</string>
+    <string name="video_retroarch_shader_source_scan_retroarch_description">설치된 RetroArch 셰이더를 자동으로 검색하여 STORM 3DS로 가져옵니다.</string>
     <string name="video_retroarch_shader_scan_found_title">RetroArch 셰이더 가져오기</string>
-    <string name="video_retroarch_shader_scan_found_msg">다음 위치에서 RetroArch 셰이더를 찾았습니다:\n%1$s\n\nSTORM DS로 가져올까요?</string>
+    <string name="video_retroarch_shader_scan_found_msg">다음 위치에서 RetroArch 셰이더를 찾았습니다:\n%1$s\n\nSTORM 3DS로 가져올까요?</string>
     <string name="video_retroarch_shader_scan_not_found">표준 디렉터리에서 RetroArch 셰이더를 찾지 못했습니다. 폴더를 수동으로 선택하세요.</string>
     <string name="video_retroarch_shader_scan_import_success">%1$d개의 셰이더 파일을 성공적으로 가져왔습니다!</string>
     <string name="video_retroarch_shader_source_internal">GitHub에서 다운로드 (권장)</string>
@@ -1012,8 +1012,8 @@
     <string name="about_app_title">앱 정보</string>
     <string name="about_version_title">버전</string>
     <string name="about_credits_title">크레딧 및 감사의 글</string>
-    <string name="about_github_title">STORM DS 저장소</string>
-    <string name="about_github_summary">https://github.com/ReiKatari/STORM_DS</string>
+    <string name="about_github_title">STORM 3DS 저장소</string>
+    <string name="about_github_summary">https://github.com/ReiKatari/STORM_3DS</string>
     <string name="button_color_theme">버튼 색상 스타일</string>
     <string name="rom_display_name_mode">게임 제목 표시</string>
     <string name="rom_display_name_mode_file_name">파일 이름 (확장자 제외)</string>
@@ -1155,7 +1155,7 @@
     <string name="rom_status_decrypted">ROM 복호화됨</string>
     <string name="rom_status_encrypted">ROM 암호화됨</string>
     <string name="app_language">앱 언어</string>
-    <string name="app_language_summary">STORM DS 인터페이스 언어 선택</string>
+    <string name="app_language_summary">STORM 3DS 인터페이스 언어 선택</string>
     <string name="dual_screen_info_title">듀얼 스크린 프리셋 작동 방식</string>
     <string name="dual_screen_info_desc">기기 화면과 외부 모니터/TV(USB-C, HDMI 또는 무선 캐스트) 사이에 Nintendo DS 상/하단 화면을 배치할 수 있습니다.\n\n• 📱 DS 비율 유지: 화면 늘어남 없이 4:3 비율을 유지합니다.\n• 🔲 정수 배율: 흐림 없는 선명한 픽셀(1x, 2x, 3x)을 표시합니다.\n• 📏 영역 채우기 및 정렬: 수직 정렬 및 표시 범위를 사용자 지정합니다.</string>
     <string name="theme_accent_color_title">강조 색상</string>
@@ -1237,7 +1237,7 @@
     <string name="settings_sub_firmware">BIOS, NAND, 펌웨어 및 시스템 설정</string>
     <string name="settings_sub_save">저장 파일 및 백업</string>
     <string name="settings_sub_cheats">전역 치트 코드 및 데이터베이스</string>
-    <string name="settings_sub_about">STORM DS 프로젝트 및 개발자 정보</string>
+    <string name="settings_sub_about">STORM 3DS 프로젝트 및 개발자 정보</string>
     <string name="settings_sub_main">에뮬레이터 매개변수 및 구성</string>
     <string name="settings_sub_default">매개변수 및 설정</string>
     <string name="translator_error_mlkit_model">오프라인 번역 모델을 사용할 수 없거나 불러오지 못했습니다</string>
@@ -1254,14 +1254,14 @@
     <string name="translator_voice_model_dialog_title">음성 모델 팩</string>
     <string name="translator_action_all_settings">모든 설정 ⚙️</string>
     <string name="pref_cat_updates">업데이트</string>
-    <string name="import_storm_folder_settings">STORM DS 폴더에서 설정 적용</string>
-    <string name="import_storm_folder_settings_summary">STORM DS / settings에서 settings.json 및 STORM_DS.opts 불러오기</string>
+    <string name="import_storm_folder_settings">STORM 3DS 폴더에서 설정 적용</string>
+    <string name="import_storm_folder_settings_summary">STORM 3DS / settings에서 settings.json 및 STORM_3DS.opts 불러오기</string>
     <string name="manage_setting_snapshots">설정 스냅샷 및 빠른 되돌리기</string>
-    <string name="manage_setting_snapshots_summary">STORM DS / settings / backups의 로컬 복원 지점 (dd.MM.yyyy HH:mm)</string>
+    <string name="manage_setting_snapshots_summary">STORM 3DS / settings / backups의 로컬 복원 지점 (dd.MM.yyyy HH:mm)</string>
     <string name="export_import_stormlayout">화면 레이아웃(.stormlayout) 내보내기 및 가져오기</string>
-    <string name="export_import_stormlayout_summary">STORM DS / settings에 사용자 지정 화면 레이아웃 저장 및 불러오기</string>
+    <string name="export_import_stormlayout_summary">STORM 3DS / settings에 사용자 지정 화면 레이아웃 저장 및 불러오기</string>
     <string name="backup_settings_summary">모든 설정, 레이아웃 및 프로필을 선택한 폴더로 내보내기</string>
-    <string name="restore_settings_summary">폴더에서 settings.json 또는 STORM_DS.opts 가져오기</string>
+    <string name="restore_settings_summary">폴더에서 settings.json 또는 STORM_3DS.opts 가져오기</string>
     <string name="label_rom_config_translator_section">자동 번역기</string>
     <string name="label_rom_config_translator_source_lang">게임 원본 언어</string>
     <string name="label_rom_config_dual_screen_preset">듀얼 스크린 레이아웃 프리셋</string>
@@ -1305,7 +1305,7 @@
     <string name="rom_settings_solar_sensor_title">태양광 센서 (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Pokéwalker IR 만보기</string>
     <string name="wfc_custom_dns_invalid">잘못된 IPv4 주소 (예: 178.62.43.212)</string>
-    <string name="settings_mirror_no_storage_permission">/STORM DS/settings/에 설정을 미러링하려면 모든 파일 접근 권한이 필요합니다</string>
+    <string name="settings_mirror_no_storage_permission">/STORM 3DS/settings/에 설정을 미러링하려면 모든 파일 접근 권한이 필요합니다</string>
     <string name="firmware_colour_dialog_subtitle">Nintendo DS 프로필 색상 (16가지 하드웨어 색상)</string>
     <string name="mac_address_dialog_subtitle">Nintendo DS Wi-Fi 네트워크 주소</string>
     <string name="bios_download_blocked_error">설정에서 BIOS 다운로드가 차단되어 있습니다.</string>
@@ -1332,7 +1332,7 @@
     <string name="wfc_test_success">서버 %1$s 연결됨 (%2$d ms)</string>
     <string name="wfc_test_failed">서버 %1$s 연결 불가: %2$s</string>
     <string name="system_share_log_title">시스템 로그 공유</string>
-    <string name="system_share_log_summary">Android 공유를 통해 STORM_DS.log / STORM_INFO.txt 내보내기</string>
+    <string name="system_share_log_summary">Android 공유를 통해 STORM_3DS.log / STORM_INFO.txt 내보내기</string>
     <string name="system_share_log_empty">로그 파일이 생성되어 공유할 준비가 되었습니다</string>
     <string name="system_share_log_error">로그 파일을 내보낼 수 없습니다</string>
     <string name="video_ai_upscale_active_preset">활성 프리셋: %1$s</string>
@@ -1390,10 +1390,10 @@
     <string name="cheats_download_fallback_embedded">온라인 저장소에 연결할 수 없음 - 내장 게임 %1$d개 로드됨</string>
     <string name="cheats_import_finished">치트 데이터베이스를 성공적으로 가져왔습니다</string>
     <string name="cheats_import_failed">치트 데이터베이스 가져오기 실패 (유효하지 않거나 읽을 수 없는 파일)</string>
-    <string name="about_app_description">Vulkan 3D, RetroArch 셰이더 및 RetroAchievements를 지원하는 Android용 고성능 STORM DS (melonDS 코어 기반) 에뮬레이터입니다.</string>
-    <string name="about_app_summary">STORM DS, melonDS, 제작자 및 오픈 소스 라이선스</string>
-    <string name="about_fork_info_title">프로젝트 기반: WatermelonDS 포크</string>
-    <string name="about_fork_info_summary">STORM DS는 melonDS 코어(StapleButter, Nadia, RSDuck, genericretrogeek, Arisotura 및 팀) 기반의 WatermelonDS(SapphireRhodonite, rafaelvcaetano 등)를 확장한 고성능 포크입니다.</string>
+    <string name="about_app_description">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB 기반의 고성능 오픈 소스 에뮬레이터로 Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL 및 Nintendo Virtual Boy에서 Vulkan / OpenGL, 입체 3D, RetroAchievements를 지원합니다.</string>
+    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB</string>
+    <string name="about_fork_info_title">오픈 소스 코어 및 UI</string>
+    <string name="about_fork_info_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB를 기반으로 Vulkan 및 OpenGL 렌더링, 입체 3D, 멀티 플랫폼을 지원합니다.</string>
     <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
     <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
@@ -1405,12 +1405,12 @@
     <string name="about_credits_watermelonds_title">WatermelonDS (Android UI Interface)</string>
     <string name="about_credits_watermelonds_summary">SapphireRhodonite and contributors - Android Jetpack Compose UI architecture, themes, layout editor, Live OCR translator and touch controls</string>
     <string name="about_credits_libraries_title">오픈소스 라이브러리 및 도구</string>
-    <string name="about_credits_libraries_summary">melonDS, FreeBIOS, Dolphin ARMJIT, Teakra, Oboe, librashader, libadrenotools, rcheevos, ENet, libslirp, Zstandard, Google ML Kit, Jetpack Compose, Avalonia UI, SkiaSharp</string>
+    <string name="about_credits_libraries_summary">librashader (RetroArch Slang shaders), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Freedreno 설정</string>
     <string name="freedreno_summary">고급 Turnip/Freedreno 옵션입니다. 드라이버 기본값을 사용하려면 비워 두세요. 변경 시 앱 재시작이 필요합니다.</string>
     <string name="freedreno_default">드라이버 기본값</string>
     <string name="freedreno_invalid">줄 바꿈 없이 최대 2048자의 ASCII 문자를 사용하세요.</string>
-    <string name="freedreno_restart">이 변경 사항을 저장하고 적용하려면 STORM DS를 다시 시작하세요.</string>
+    <string name="freedreno_restart">이 변경 사항을 저장하고 적용하려면 STORM 3DS를 다시 시작하세요.</string>
     <string name="freedreno_restart_button">다시 시작</string>
     <string name="freedreno_save_failed">설정을 저장할 수 없습니다. 다시 시도하려면 다시 시작을 누르세요.</string>
     <string name="vulkan_driver_mali_supported_title">Arm Mali PanVK 지원됨 (%1$s)</string>
@@ -1612,7 +1612,7 @@
     <string name="video_vulkan_3d_depth_mode_interlaced">Interlaced</string>
     <string name="video_vulkan_3d_depth_mode_reverse_interlaced">Reverse Interlaced</string>
     <string name="video_vulkan_3d_depth_mode_cardboard_vr">Cardboard VR</string>
-    <string name="app_language_system_default">🌐 System Default</string>
+    <string name="app_language_system_default">🌐 시스템 기본값</string>
     <string name="res_hud_pos_hidden">Hidden</string>
     <string name="res_hud_pos_top_left">Top-left corner</string>
     <string name="res_hud_pos_top_right">Top-right corner</string>

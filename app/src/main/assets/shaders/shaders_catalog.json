@@ -44,7 +44,7 @@
   },
   {
     "id": "storm_lcd3x_sharp",
-    "name": "STORM LCD3x Sharp",
+    "name": "STORM LCD3X SHARP",
     "group": "handheld",
     "category": "handheld",
     "presetPath": "lcd3x-sharp.slangp",
@@ -94,7 +94,7 @@
   },
   {
     "id": "ds_builtin_lcd",
-    "name": "STORM LCD Matrix",
+    "name": "STORM LCD MATRIX",
     "group": "handheld",
     "category": "handheld",
     "presetPath": "handheld/lcd-grid-v2.slangp",
@@ -225,7 +225,7 @@
   },
   {
     "id": "storm_crt_scanlines",
-    "name": "STORM CRT Scanlines",
+    "name": "STORM CRT SCANLINES",
     "group": "crt",
     "category": "crt",
     "presetPath": "crt-scanlines.slangp",
@@ -235,7 +235,7 @@
   },
   {
     "id": "ds_builtin_scanlines",
-    "name": "STORM Scanlines",
+    "name": "STORM SCANLINES",
     "group": "crt",
     "category": "crt",
     "presetPath": "crt-scanlines.slangp",
@@ -268,7 +268,7 @@
   },
   {
     "id": "storm_sharp_bilinear",
-    "name": "STORM Sharp Bilinear",
+    "name": "STORM SHARP BILINEAR",
     "group": "pixel",
     "category": "pixel",
     "presetPath": "sharp-bilinear.slangp",
@@ -299,7 +299,7 @@
   },
   {
     "id": "storm_xbrz_smooth",
-    "name": "STORM xBRZ Smooth",
+    "name": "STORM XBRZ SMOOTH",
     "group": "pixel",
     "category": "pixel",
     "presetPath": "xbrz-smooth.slangp",
@@ -396,7 +396,7 @@
   },
   {
     "id": "ds_builtin_ai_upscale",
-    "name": "STORM AI Upscale (Anime4K)",
+    "name": "STORM AI UPSCALE (ANIME4K)",
     "group": "upscale_aa",
     "category": "aa_ntsc",
     "presetPath": "sharpen/adaptive-sharpen.slangp",
@@ -488,7 +488,7 @@
   },
   {
     "id": "storm_vibrant_hd",
-    "name": "STORM Vibrant HD",
+    "name": "STORM VIBRANT HD",
     "group": "analog_fx",
     "category": "aa_ntsc",
     "presetPath": "vibrant-hd.slangp",

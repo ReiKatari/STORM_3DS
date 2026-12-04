@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <string-array name="theme_options" tools:ignore="InconsistentArrays">
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="theme_options">
         <item>STORM NIGHT (OLED ダーク)</item>
         <item>STORM DAY (ライト)</item>
         <item>STORM MIDNIGHT (ディープバイオレット)</item>
@@ -9,5 +9,7 @@
         <item>STORM MATRIX (エメラルド・サイバーコード)</item>
         <item>STORM SOLAR (プラズマゴールド)</item>
         <item>STORM SAKURA (チェリーブロッサム・ライト)</item>
+        <item>STORM CLASSIC OLED</item>
+        <item>STORM SYSTEM</item>
     </string-array>
 </resources>

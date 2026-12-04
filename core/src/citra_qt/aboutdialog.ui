@@ -83,7 +83,7 @@
           </sizepolicy>
          </property>
          <property name="text">
-          <string>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS is a free and open source emulator powered by unified STORM CORE (GPLv2/GPLv3).&lt;/p&gt;&lt;p&gt;This software should not be used to play games you have not legally obtained.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          <string>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS is a free and open source emulator built upon Azahar, Citra, Citra MMJ, Borked3DS, and Mednafen VB open-source cores (GPLv2/GPLv3).&lt;/p&gt;&lt;p&gt;This software should not be used to play games you have not legally obtained.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
          </property>
          <property name="alignment">
           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>

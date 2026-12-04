@@ -2,6 +2,7 @@
 // Licensed under GPLv2 or any later version
 // Refer to the misc/licenses/gplv2.txt file included.
 
+#include <exception>
 #include "common/logging/log.h"
 #include "common/settings.h"
 #include "video_core/gpu.h"
@@ -39,7 +40,29 @@ std::unique_ptr<RendererBase> CreateRenderer(Frontend::EmuWindow& emu_window,
             SDL_Init(SDL_INIT_VIDEO);
         }
 #endif // ENABLE_SDL2
-        return std::make_unique<Vulkan::RendererVulkan>(system, pica, emu_window, secondary_window);
+        try {
+            return std::make_unique<Vulkan::RendererVulkan>(system, pica, emu_window,
+                                                            secondary_window);
+        } catch (const std::exception& err) {
+            LOG_ERROR(Render, "Vulkan renderer initialization failed ({}); falling back to OpenGL",
+                      err.what());
+#ifdef ENABLE_OPENGL
+            Settings::values.graphics_api.SetValue(Settings::GraphicsAPI::OpenGL);
+#ifdef ANDROID
+            // Android Vulkan windows do not hold an EGL context; rethrow so the Android host can
+            // recreate an EmuWindow_Android_OpenGL before initializing RendererOpenGL.
+            throw;
+#else
+            return std::make_unique<OpenGL::RendererOpenGL>(system, pica, emu_window,
+                                                            secondary_window);
+#endif
+#elif defined(ENABLE_SOFTWARE_RENDERER)
+            Settings::values.graphics_api.SetValue(Settings::GraphicsAPI::Software);
+            return std::make_unique<SwRenderer::RendererSoftware>(system, pica, emu_window);
+#else
+            throw;
+#endif
+        }
 #endif
 #ifdef ENABLE_OPENGL
     case Settings::GraphicsAPI::OpenGL:

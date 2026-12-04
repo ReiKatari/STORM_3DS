@@ -486,8 +486,36 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
 
     window->MakeCurrent();
 
-    const Core::System::ResultStatus load_result{
-        system.Load(*window, filepath, secondary_window.get())};
+    Core::System::ResultStatus load_result{Core::System::ResultStatus::ErrorNotInitialized};
+    try {
+        load_result = system.Load(*window, filepath, secondary_window.get());
+    } catch (const std::exception& err) {
+#if defined(ENABLE_VULKAN) && defined(ENABLE_OPENGL)
+        if (!opengl_windows) {
+            LOG_ERROR(Frontend,
+                      "Vulkan startup failed during system.Load ({}); falling back to OpenGL",
+                      err.what());
+            system.Shutdown();
+            Settings::values.graphics_api.SetValue(Settings::GraphicsAPI::OpenGL);
+            {
+                std::scoped_lock wlock(window_lifecycle_mutex);
+                secondary_window.reset();
+                window.reset();
+                window = std::make_unique<EmuWindow_Android_OpenGL>(system, s_surface, false);
+                opengl_windows = true;
+                shared_context = window->GetEGLContext();
+                secondary_window = std::make_unique<EmuWindow_Android_OpenGL>(
+                    system, s_secondary_surface, true, shared_context);
+            }
+            window->MakeCurrent();
+            load_result = system.Load(*window, filepath, secondary_window.get());
+        } else {
+            throw;
+        }
+#else
+        throw;
+#endif
+    }
 
     // At this point, the surface has already been used, so the mutex can be unlocked.
     surface_lock.unlock();
@@ -965,7 +993,7 @@ static bool ProbeVulkanGpuInfo(std::string& out_json, bool& out_supported) {
     out_json = header_buf;
     out_json += "\"driverName\":\"" + driver_name + "\",\"driverInfo\":\"" + driver_info + "\"}";
 
-    out_supported = instance_api_version >= VK_API_VERSION_1_1 && props.apiVersion >= VK_API_VERSION_1_1;
+    out_supported = props.apiVersion >= VK_API_VERSION_1_0;
     s_cached_gpu_info_json = out_json;
     s_cached_vulkan_supported = out_supported;
     s_has_cached_gpu_info = true;

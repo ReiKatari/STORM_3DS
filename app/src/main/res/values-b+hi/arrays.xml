@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="theme_options">
+        <item>STORM NIGHT (OLED डार्क)</item>
+        <item>STORM DAY (लाइट)</item>
+        <item>STORM MIDNIGHT (डीप वायलेट)</item>
+        <item>STORM CYBERPUNK (CYBERPUNK 2077)</item>
+        <item>STORM GOTHIC (ब्लैक एंड रेड)</item>
+        <item>STORM MATRIX (एमराल्ड साइबर कोड)</item>
+        <item>STORM SOLAR (प्लाज़्मा गोल्ड)</item>
+        <item>STORM SAKURA (चेरी ब्लॉसम लाइट)</item>
+        <item>STORM CLASSIC OLED</item>
+        <item>STORM SYSTEM</item>
+    </string-array>
+    <string-array name="theme_values">
+        <item>dark</item>
+        <item>light</item>
+        <item>midnight</item>
+        <item>cyberpunk</item>
+        <item>gothic</item>
+        <item>matrix</item>
+        <item>solar</item>
+        <item>sakura</item>
+        <item>classic_oled</item>
+        <item>system</item>
+    </string-array>
+    <string-array name="app_language_options">
+        <item>@string/app_language_system_default</item>
+        <item>🇷🇺 Русский</item>
+        <item>🇬🇧 English</item>
+        <item>🇩🇪 Deutsch</item>
+        <item>🇫🇷 Français</item>
+        <item>🇨🇳 简体中文</item>
+        <item>🇯🇵 日本語</item>
+        <item>🇪🇸 Español</item>
+        <item>🇮🇹 Italiano</item>
+        <item>🇵🇹 Português (Brasil)</item>
+        <item>🇮🇩 Bahasa Indonesia</item>
+        <item>🇮🇳 हिन्दी (Hindi)</item>
+        <item>🇰🇷 한국어 (Korean)</item>
+    </string-array>
+    <string-array name="app_language_values">
+        <item>default</item>
+        <item>ru</item>
+        <item>en</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>zh-Hans</item>
+        <item>ja</item>
+        <item>es</item>
+        <item>it</item>
+        <item>pt-BR</item>
+        <item>id</item>
+        <item>hi</item>
+        <item>ko</item>
+    </string-array>
+</resources>

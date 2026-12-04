@@ -117,36 +117,56 @@ class RetroArchShaderLibraryManager @Inject constructor(
     }
 
     @Synchronized
-    fun ensureBundledShadersExtracted(): Boolean {
-        if (bundledSeedAttempted) {
+    fun ensureBundledShadersExtracted(force: Boolean = false): Boolean {
+        val presetDir = File(installedRoot, "3ds-presets")
+        if (bundledSeedAttempted && !force && presetDir.isDirectory && File(presetDir, "crt/crt-lottes.slangp").isFile) {
             return installedRoot.isDirectory
         }
         bundledSeedAttempted = true
         return runCatching {
-            val bundledFiles = context.assets.list("shaders").orEmpty()
-                .filter { isSupportedShaderFileName(it) }
-            if (bundledFiles.isEmpty()) return@runCatching installedRoot.isDirectory
+            val topEntries = context.assets.list("shaders").orEmpty()
+            if (topEntries.isEmpty()) return@runCatching installedRoot.isDirectory
 
-            val presetDir = File(installedRoot, "3ds-presets").apply { mkdirs() }
+            if (!presetDir.exists()) {
+                presetDir.mkdirs()
+            }
             if (!presetDir.isDirectory || !presetDir.canWrite()) return@runCatching installedRoot.isDirectory
 
             var copiedBytes = 0L
             var copiedCount = 0
             var anyNew = false
-            for (assetName in bundledFiles) {
-                val outFile = File(presetDir, assetName)
-                if (!outFile.isFile || outFile.length() == 0L) {
-                    context.assets.open("shaders/$assetName").use { input ->
-                        FileOutputStream(outFile).use { output ->
-                            copiedBytes += input.copyTo(output)
+
+            fun copyAssetDirRecursive(assetDir: String, targetDir: File) {
+                val children = context.assets.list(assetDir).orEmpty()
+                for (child in children) {
+                    val childAssetPath = "$assetDir/$child"
+                    val subChildren = runCatching { context.assets.list(childAssetPath) }.getOrNull()
+                    if (subChildren != null && subChildren.isNotEmpty()) {
+                        val subTargetDir = File(targetDir, child)
+                        if (!subTargetDir.exists()) {
+                            subTargetDir.mkdirs()
                         }
+                        copyAssetDirRecursive(childAssetPath, subTargetDir)
+                    } else {
+                        val outFile = File(targetDir, child)
+                        val bytes = runCatching {
+                            context.assets.open(childAssetPath).use { it.readBytes() }
+                        }.getOrNull() ?: continue
+                        if (!outFile.isFile || outFile.length() != bytes.size.toLong()) {
+                            outFile.parentFile?.mkdirs()
+                            FileOutputStream(outFile).use { output ->
+                                output.write(bytes)
+                            }
+                            anyNew = true
+                        }
+                        copiedBytes += outFile.length()
+                        copiedCount++
                     }
-                    anyNew = true
-                } else {
-                    copiedBytes += outFile.length()
                 }
-                copiedCount++
             }
+
+            copyAssetDirRecursive("shaders", presetDir)
+
             if (!manifestFile.isFile) {
                 val json = JSONObject().apply {
                     put("sourceUrl", "bundled://assets/shaders")

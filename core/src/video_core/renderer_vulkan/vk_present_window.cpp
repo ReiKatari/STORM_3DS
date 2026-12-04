@@ -486,7 +486,7 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
 
     while (!swapchain.AcquireNextImage()) {
         recreate_swapchain();
-        if (shutting_down.load()) {
+        if (shutting_down.load() || !swapchain.GetHandle()) {
             return;
         }
     }
@@ -786,7 +786,7 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
                 }
                 while (!swapchain.AcquireNextImage()) {
                     recreate_swapchain();
-                    if (shutting_down.load()) {
+                    if (shutting_down.load() || !swapchain.GetHandle()) {
                         if (fg_fence_pending && fg_fence) {
                             for (int attempt = 0; attempt < 20; ++attempt) {
                                 const vk::Result r =

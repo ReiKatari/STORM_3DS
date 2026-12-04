@@ -288,10 +288,16 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 depthPref.value = "off"
                 preferenceManager.sharedPreferences?.edit()?.putString("video_vulkan_3d_depth_mode", "off")?.apply()
             }
-            updateListPreferenceSummary(depthPref)
             val consoleModel = (preferenceManager.sharedPreferences?.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull() ?: -1
             if (consoleModel == 3 || consoleModel == 5) {
-                depthPref.summary = "${depthPref.entry ?: ""} (${getString(R.string.pref_2ds_3d_notice_short)})"
+                val notice = getString(R.string.pref_2ds_3d_notice_short)
+                depthPref.summaryProvider = Preference.SummaryProvider<ListPreference> { lp ->
+                    val idx = lp.value?.let { lp.findIndexOfValue(it) } ?: -1
+                    val entry = lp.entries?.getOrNull(idx)?.toString() ?: lp.value ?: ""
+                    if (entry.isNotBlank()) "$entry ($notice)" else notice
+                }
+            } else {
+                updateListPreferenceSummary(depthPref)
             }
             depthPref.setOnPreferenceChangeListener { _, newValue ->
                 val modeVal = (newValue as? String)?.lowercase() ?: "off"
@@ -322,6 +328,16 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 "video_conservative_coverage_depth_bias",
             ).forEach { findPreference<Preference>(it)?.isVisible = on }
             true
+        }
+
+        listOf(
+            "video_vulkan_3d_depth_strength",
+            "3ds_delay_render_thread_us",
+            "3ds_texture_sampling",
+            "3ds_antialiasing",
+            "external_display_mode",
+        ).forEach { key ->
+            findPreference<ListPreference>(key)?.let { updateListPreferenceSummary(it) }
         }
 
         val videoFilteringPreference = findPreference<InGameLockedListPreference>("video_filtering")!!
@@ -408,9 +424,14 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                     preferenceManager.sharedPreferences?.edit()?.putString("video_renderer", "vulkan")?.apply()
                 }
                 isEnabled = false
-                summary = getString(R.string.pref_3ds_angle_opengl_disabled_summary)
+                summaryProvider = Preference.SummaryProvider<ListPreference> {
+                    getString(R.string.pref_3ds_angle_opengl_disabled_summary)
+                }
             } else if (value != "vulkan" && value != "opengl") {
                 value = "vulkan"
+                updateListPreferenceSummary(this)
+            } else {
+                updateListPreferenceSummary(this)
             }
 
             enforceAnime4kOpenGlOnly(
@@ -3159,97 +3180,60 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         Toast.makeText(requireContext(), getString(R.string.v794_video_preset_applied, presetTitle), Toast.LENGTH_SHORT).show()
     }
 
-    private data class CatalogShaderEntry(
-        val id: String,
-        val name: String,
-        val group: String,
-        val presetPath: String,
-        val slangpFallback: String,
-        val featured: Boolean,
-        val dsBuiltin: String,
-    )
-
-    private fun loadBundledShaderCatalog(): List<CatalogShaderEntry> {
-        return runCatching {
-            val raw = requireContext().assets.open("shaders/shaders_catalog.json").bufferedReader().use { it.readText() }
-            val arr = org.json.JSONArray(raw)
-            buildList(arr.length()) {
-                for (i in 0 until arr.length()) {
-                    val obj = arr.getJSONObject(i)
-                    add(
-                        CatalogShaderEntry(
-                            id = obj.optString("id"),
-                            name = obj.optString("name"),
-                            group = obj.optString("group", obj.optString("category", "pixel")),
-                            presetPath = obj.optString("presetPath"),
-                            slangpFallback = obj.optString("slangpFallback"),
-                            featured = obj.optBoolean("featured", false),
-                            dsBuiltin = obj.optString("dsBuiltin"),
-                        )
-                    )
-                }
-            }
-        }.getOrDefault(emptyList())
-    }
-
     private fun showGroupedShaderCatalogDialog(
         videoFilteringPreference: InGameLockedListPreference,
         retroArchShaderPresetPreference: ListPreference?,
     ) {
-        val entries = loadBundledShaderCatalog()
-        if (entries.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.video_retroarch_shader_browser_empty, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val categories = listOf(
-            "featured" to getString(R.string.shader_cat_featured),
-            "handheld" to getString(R.string.shader_cat_handheld),
-            "crt" to getString(R.string.shader_cat_crt),
-            "pixel" to getString(R.string.shader_cat_pixel),
-            "upscale_aa" to getString(R.string.shader_cat_upscale_aa),
-            "analog_fx" to getString(R.string.shader_cat_analog_fx),
-        )
-        val catLabels = categories.map { (key, title) ->
-            val count = if (key == "featured") entries.count { it.featured } else entries.count { it.group == key }
-            "$title ($count)"
-        }.toTypedArray()
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.video_shader_catalog_title)
-            .setItems(catLabels) { _, catIdx ->
-                val (catKey, catTitle) = categories[catIdx]
-                val filtered = if (catKey == "featured") entries.filter { it.featured } else entries.filter { it.group == catKey }
-                val itemLabels = filtered.map { it.name }.toTypedArray()
-                AlertDialog.Builder(requireContext())
-                    .setTitle(catTitle)
-                    .setItems(itemLabels) { _, itemIdx ->
-                        val chosen = filtered[itemIdx]
-                        val targetFiltering = when (chosen.dsBuiltin.uppercase()) {
-                            "NONE" -> "none"
-                            "LINEAR" -> "linear"
-                            "QUILEZ" -> "quilez"
-                            "XBR2" -> "xbr2"
-                            "HQ2X" -> "hq2x"
-                            "HQ4X" -> "hq4x"
-                            "LCD" -> "lcd"
-                            "SCANLINES" -> "scanlines"
-                            "SCALE2X" -> "scale2x"
-                            "AI_UPSCALE" -> "ai_upscale"
-                            else -> "retroarch"
-                        }
-                        val effectivePreset = chosen.slangpFallback.ifBlank { chosen.presetPath }
-                        preferenceManager.sharedPreferences?.edit()
-                            ?.putString("video_filtering", targetFiltering)
-                            ?.putString("video_retroarch_shader_preset", effectivePreset)
-                            ?.apply()
-                        videoFilteringPreference.value = targetFiltering
-                        retroArchShaderPresetPreference?.value = effectivePreset
-                        Toast.makeText(requireContext(), chosen.name, Toast.LENGTH_SHORT).show()
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+        val ctx = context ?: return
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                shaderLibraryManager.ensureBundledShadersExtracted()
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            if (!isAdded) return@launch
+            val rendererPref = findPreference<ListPreference>("video_renderer")
+            val activeRenderer = videoRendererOrDefault(rendererPref?.value, VideoRenderer.VULKAN)
+            val customFolderUri = preferenceManager.sharedPreferences
+                ?.getStringSet("video_retroarch_shader_root", null)
+                ?.firstOrNull()
+                ?.toUri()
+            com.storm3ds.emulator.ui.settings.RetroArchShaderDialogs.showShaderGalleryDialog(
+                context = ctx,
+                renderer = activeRenderer,
+                initialFiltering = videoFilteringPreference.value ?: "quilez",
+                initialPresetPath = retroArchShaderPresetPreference?.value,
+                allowUseGlobal = false,
+                customFolderUri = customFolderUri,
+                onApply = { chosenFiltering, chosenPresetPath, chosenName ->
+                    val edit = preferenceManager.sharedPreferences?.edit()
+                        ?.putString("video_filtering", chosenFiltering)
+                    if (!chosenPresetPath.isNullOrBlank()) {
+                        edit?.putString("video_retroarch_shader_preset", chosenPresetPath)
+                    } else if (chosenFiltering != "retroarch") {
+                        edit?.remove("video_retroarch_shader_preset")
+                    }
+                    edit?.apply()
+
+                    videoFilteringPreference.value = chosenFiltering
+                    updateListPreferenceSummary(videoFilteringPreference)
+                    if (retroArchShaderPresetPreference != null) {
+                        retroArchShaderPresetPreference.value = chosenPresetPath
+                        bindRetroArchPresetSummaryProvider(retroArchShaderPresetPreference)
+                    }
+                    if (::shaderRootPreference.isInitialized && ::shaderPresetPreference.isInitialized) {
+                        updateShaderPickerPreferences(
+                            renderer = activeRenderer,
+                            filteringValue = chosenFiltering,
+                            retroArchShaderRootPreference = shaderRootPreference,
+                            retroArchShaderPresetPreference = shaderPresetPreference,
+                            retroArchShaderParametersPreference = findPreference("video_retroarch_shader_parameters"),
+                            retroArchShaderClearHistoryPreference = findPreference("video_retroarch_shader_clear_history"),
+                        )
+                    }
+                    refreshConditionalVideoVisibility()
+                    Toast.makeText(ctx, chosenName, Toast.LENGTH_SHORT).show()
+                },
+            )
+        }
     }
 
 }

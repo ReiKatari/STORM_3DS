@@ -1,6 +1,8 @@
 package com.storm3ds.emulator.ui.settings
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -50,13 +52,28 @@ object RetroArchShaderDialogs {
     }
 
     fun resolveInstalledPresetRoots(context: Context): List<File> {
-        val roots = mutableListOf<File>()
+        val baseDirs = mutableListOf<File>()
         runCatching { Environment.getExternalStorageDirectory() }.getOrNull()?.let { ext ->
-            roots += File(ext, "STORM 3DS/shaders/retroarch-shaders/installed")
-            roots += File(ext, "STORM 3DS/shaders/retroarch-shaders/current")
+            baseDirs += File(ext, "STORM 3DS/shaders/retroarch-shaders")
         }
-        roots += File(context.filesDir, "retroarch-shaders/installed")
-        roots += File(context.filesDir, "retroarch-shaders/current")
+        baseDirs += File(context.filesDir, "retroarch-shaders")
+
+        val roots = linkedSetOf<File>()
+        for (base in baseDirs) {
+            val installedDir = File(base, "installed")
+            val manifestFile = File(base, "installed.json")
+            if (manifestFile.isFile) {
+                runCatching {
+                    val sub = org.json.JSONObject(manifestFile.readText()).optString("rootSubdirectory")
+                    if (sub.isNotBlank()) {
+                        roots += File(installedDir, sub)
+                    }
+                }
+            }
+            roots += File(installedDir, "3ds-presets")
+            roots += installedDir
+            roots += File(base, "current")
+        }
         return roots.filter { it.isDirectory }
     }
 
@@ -101,6 +118,34 @@ object RetroArchShaderDialogs {
                 }
         }
         return found.sorted()
+    }
+
+    fun showShaderGalleryDialog(
+        context: Context,
+        renderer: com.storm3ds.emulator.domain.model.VideoRenderer,
+        initialFiltering: String,
+        initialPresetPath: String?,
+        allowUseGlobal: Boolean = false,
+        customFolderUri: Uri? = null,
+        liveGameBitmap: Bitmap? = null,
+        onLivePreview: ((filtering: String, presetPath: String?) -> Unit)? = null,
+        onCancelPreview: (() -> Unit)? = null,
+        onApply: (filtering: String, presetPath: String?, displayName: String) -> Unit,
+    ) {
+        com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog(context) { dismiss ->
+            com.storm3ds.emulator.ui.settings.dialogs.StormShaderGalleryDialogContent(
+                renderer = renderer,
+                initialFiltering = initialFiltering,
+                initialPresetPath = initialPresetPath,
+                allowUseGlobal = allowUseGlobal,
+                customFolderUri = customFolderUri,
+                liveGameBitmap = liveGameBitmap,
+                onLivePreview = onLivePreview,
+                onCancelPreview = onCancelPreview,
+                onApply = onApply,
+                onDismiss = dismiss,
+            )
+        }
     }
 
     fun showPresetPickerDialog(

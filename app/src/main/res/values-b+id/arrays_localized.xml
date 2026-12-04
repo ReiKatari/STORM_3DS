@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="button_color_theme_options">
         <item>Nintendo 3DS (Biru Cosmo Aqua)</item>
@@ -51,14 +51,16 @@
         <item>Kustom</item>
     </string-array>
     <string-array name="theme_options">
-        <item>STORM NIGHT (Gelap OLED)</item>
-        <item>STORM DAY (Terang)</item>
-        <item>STORM MIDNIGHT (Ungu Pekat)</item>
-        <item>STORM CYBERPUNK (Cyberpunk 2077)</item>
-        <item>STORM GOTHIC (Hitam dan Merah)</item>
-        <item>STORM MATRIX (Kode Siber Zamrud)</item>
-        <item>STORM SOLAR (Emas Plasma Bercahaya)</item>
-        <item>STORM SAKURA (Bunga Sakura Terang)</item>
+        <item>STORM NIGHT (GELAP OLED)</item>
+        <item>STORM DAY (TERANG)</item>
+        <item>STORM MIDNIGHT (UNGU PEKAT)</item>
+        <item>STORM CYBERPUNK (CYBERPUNK 2077)</item>
+        <item>STORM GOTHIC (HITAM DAN MERAH)</item>
+        <item>STORM MATRIX (KODE SIBER ZAMRUD)</item>
+        <item>STORM SOLAR (EMAS PLASMA BERCAHAYA)</item>
+        <item>STORM SAKURA (BUNGA SAKURA TERANG)</item>
+        <item>STORM CLASSIC OLED</item>
+        <item>STORM SYSTEM</item>
     </string-array>
     <string-array name="translator_local_voice_model_options">
         <item>🎭 24 suara (Distribusi neural otomatis sesuai konteks dan karakter)</item>

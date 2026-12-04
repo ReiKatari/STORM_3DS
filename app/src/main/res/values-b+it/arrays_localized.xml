@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="button_color_theme_options">
         <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
@@ -63,14 +63,16 @@
         <item>Sempre invisibili</item>
     </string-array>
     <string-array name="theme_options">
-        <item>STORM NIGHT (OLED Scuro)</item>
-        <item>STORM DAY (Chiaro)</item>
-        <item>STORM MIDNIGHT (Viola profondo)</item>
-        <item>STORM CYBERPUNK (Cyberpunk 2077)</item>
-        <item>STORM GOTHIC (Nero e Rosso)</item>
-        <item>STORM MATRIX (Codice cyber smeraldo)</item>
-        <item>STORM SOLAR (Oro plasma radiante)</item>
-        <item>STORM SAKURA (Fiori di ciliegio chiaro)</item>
+        <item>STORM NIGHT (OLED SCURO)</item>
+        <item>STORM DAY (CHIARO)</item>
+        <item>STORM MIDNIGHT (VIOLA PROFONDO)</item>
+        <item>STORM CYBERPUNK (CYBERPUNK 2077)</item>
+        <item>STORM GOTHIC (NERO E ROSSO)</item>
+        <item>STORM MATRIX (CODICE CYBER SMERALDO)</item>
+        <item>STORM SOLAR (ORO PLASMA RADIANTE)</item>
+        <item>STORM SAKURA (FIORE DI CILIEGIO CHIARO)</item>
+        <item>STORM CLASSIC OLED</item>
+        <item>STORM SYSTEM</item>
     </string-array>
     <string-array name="translator_local_voice_model_options">
         <item>🎭 24 voci (Distribuzione neurale automatica per contesto e personaggio)</item>

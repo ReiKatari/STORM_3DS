@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="console_skin_entries_v792">
-        <item>STORM AURORA FLUID (Под тему приложения)</item>
-        <item>STORM AURORA FLUID (Полуночный циан-фиолет)</item>
-        <item>STORM AURORA FLUID (Кибер-неон)</item>
-        <item>STORM AURORA FLUID (Имперское золото)</item>
+        <item>STORM AURORA FLUID (ПОД ТЕМУ ПРИЛОЖЕНИЯ)</item>
+        <item>STORM AURORA FLUID (ПОЛУНОЧНЫЙ ЦИАН-ФИОЛЕТ)</item>
+        <item>STORM AURORA FLUID (КИБЕР-НЕОН)</item>
+        <item>STORM AURORA FLUID (ИМПЕРСКОЕ ЗОЛОТО)</item>
         <item>Nintendo 3DS (Аквамарин)</item>
         <item>Nintendo 3DS (Космо-черный)</item>
         <item>Nintendo 3DS (Огненно-красный)</item>
@@ -30,14 +30,14 @@
         <item>New Nintendo 2DS XL (Белый и оранжевый)</item>
         <item>New Nintendo 2DS XL (Покебол)</item>
         <item>New Nintendo 2DS XL (Щит Хайлии)</item>
-        <item>STORM 3DS ОБСИДИАН ПРО (Карбон)</item>
+        <item>STORM 3DS ОБСИДИАН ПРО (КАРБОН)</item>
         <item>Nintendo 2DS (Синий электрик)</item>
         <item>Nintendo 2DS (Бело-красный)</item>
         <item>Nintendo 2DS (Морская волна)</item>
         <item>New Nintendo 2DS XL (Лавандовый и белый)</item>
         <item>Nintendo Virtual Boy (Классический красный)</item>
         <item>Nintendo Virtual Boy (Багровое издание)</item>
-        <item>STORM NINTENDO VIRTUAL BOY (Карбон VR)</item>
+        <item>STORM NINTENDO VIRTUAL BOY (КАРБОН VR)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>

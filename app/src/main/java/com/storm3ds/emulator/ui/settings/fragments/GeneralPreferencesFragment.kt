@@ -558,7 +558,9 @@ class GeneralPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentT
         val hardcoreEnabled = preferences.getBoolean("ra_hardcore_enabled", false)
         frameLimitSpeedPreference.isVisible = !hardcoreEnabled
         if (!hardcoreEnabled && frameLimitSpeedPreference.summaryProvider == null) {
-            frameLimitSpeedPreference.summary = frameLimitSpeedPreference.entry ?: getString(R.string.not_set)
+            frameLimitSpeedPreference.summaryProvider = Preference.SummaryProvider<ListPreference> { lp ->
+                lp.entry ?: getString(R.string.not_set)
+            }
         }
     }
     private fun exportSettingsToJson(uri: android.net.Uri) {

@@ -1,10 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="console_skin_entries_v792">
-        <item>STORM AURORA FLUID (Adaptavel ao tema)</item>
-        <item>STORM AURORA FLUID (Midnight Cyan-Violet)</item>
-        <item>STORM AURORA FLUID (Cyber Neon)</item>
-        <item>STORM AURORA FLUID (Ouro Imperial)</item>
+        <item>STORM AURORA FLUID (ADAPTAVEL AO TEMA)</item>
+        <item>STORM AURORA FLUID (MIDNIGHT CYAN-VIOLET)</item>
+        <item>STORM AURORA FLUID (CYBER NEON)</item>
+        <item>STORM AURORA FLUID (OURO IMPERIAL)</item>
         <item>Nintendo 3DS (Azul Aqua)</item>
         <item>Nintendo 3DS (Preto Cosmo)</item>
         <item>Nintendo 3DS (Vermelho Chama)</item>
@@ -30,14 +30,14 @@
         <item>New Nintendo 2DS XL (Branco e Laranja)</item>
         <item>New Nintendo 2DS XL (Edicao Pokeball)</item>
         <item>New Nintendo 2DS XL (Escudo Hylian)</item>
-        <item>STORM 3DS OBSIDIAN PRO (Carbon)</item>
+        <item>STORM 3DS OBSIDIAN PRO (CARBON)</item>
         <item>Nintendo 2DS (Azul elétrico)</item>
         <item>Nintendo 2DS (Branco e Vermelho)</item>
         <item>Nintendo 2DS (Verde-mar)</item>
         <item>New Nintendo 2DS XL (Lavanda e Branco)</item>
         <item>Nintendo Virtual Boy (Vermelho clássico)</item>
         <item>Nintendo Virtual Boy (Edição Carmesim)</item>
-        <item>STORM NINTENDO VIRTUAL BOY (Carbono VR)</item>
+        <item>STORM NINTENDO VIRTUAL BOY (CARBONO VR)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>

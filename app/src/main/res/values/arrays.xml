@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string-array name="ra_offline_backend_options">
         <item>@string/ra_offline_backend_built_in</item>
@@ -14,8 +14,6 @@
     <string-array name="update_channel_values">
         <item>stable</item>
     </string-array>
-
-    <!-- Auto-Translator Arrays -->
     <string-array name="translator_engine_options">
         <item>@string/translator_engine_google</item>
         <item>@string/translator_engine_offline</item>
@@ -28,7 +26,6 @@
         <item>deepl</item>
         <item>custom_ai</item>
     </string-array>
-
     <string-array name="translator_source_lang_options">
         <item>@string/lang_auto</item>
         <item>@string/lang_ja</item>
@@ -51,7 +48,6 @@
         <item>es</item>
         <item>it</item>
     </string-array>
-
     <string-array name="translator_target_lang_options">
         <item>@string/lang_ru</item>
         <item>@string/lang_en</item>
@@ -76,7 +72,6 @@
         <item>it</item>
         <item>pt</item>
     </string-array>
-
     <string-array name="translator_trigger_mode_options">
         <item>@string/translator_trigger_mode_on_demand</item>
         <item>@string/translator_trigger_mode_auto</item>
@@ -85,7 +80,6 @@
         <item>on_demand</item>
         <item>auto_screen_change</item>
     </string-array>
-
     <string-array name="translator_overlay_style_options">
         <item>@string/translator_style_smart_match</item>
         <item>@string/translator_style_semi_transparent</item>
@@ -98,7 +92,6 @@
         <item>translucent_bubble</item>
         <item>outline_only</item>
     </string-array>
-
     <string-array name="rom_display_name_mode_options">
         <item>@string/rom_display_name_mode_file_name</item>
         <item>@string/rom_display_name_mode_internal</item>
@@ -111,12 +104,10 @@
         <item>none</item>
         <item>linear</item>
     </string-array>
-
     <string-array name="console_type_values">
         <item>ds</item>
         <item>dsi</item>
     </string-array>
-
     <string-array name="firmware_settings_language_values">
         <item>1</item>
         <item>2</item>
@@ -125,7 +116,6 @@
         <item>5</item>
         <item>0</item>
     </string-array>
-
     <string-array name="fps_counter_position_values">
         <item>hidden</item>
         <item>top_left</item>
@@ -135,14 +125,12 @@
         <item>bottom_center</item>
         <item>bottom_right</item>
     </string-array>
-
     <string-array name="video_renderer_values">
         <item>software</item>
         <item>opengl</item>
         <item>vulkan</item>
         <item>compute</item>
     </string-array>
-
     <string-array name="video_internal_resolution_values">
         <item>1</item>
         <item>2</item>
@@ -155,7 +143,6 @@
         <item>9</item>
         <item>10</item>
     </string-array>
-
     <string-array name="video_filtering_values">
         <item>none</item>
         <item>linear</item>
@@ -169,60 +156,50 @@
         <item>ai_upscale</item>
         <item>retroarch</item>
     </string-array>
-
     <string-array name="video_vulkan_driver_mode_values">
         <item>system</item>
         <item>custom</item>
     </string-array>
-
     <string-array name="dsi_camera_source_values">
         <item>black_screen</item>
         <item>physical_cameras</item>
         <item>static_image</item>
     </string-array>
-
     <string-array name="external_display_screen_values">
         <item>top</item>
         <item>bottom</item>
     </string-array>
-
     <string-array name="external_display_mode_values">
         <item>mirror</item>
         <item>melon_dual_ds</item>
     </string-array>
-
     <string-array name="audio_interpolation_values">
         <item>none</item>
         <item>linear</item>
         <item>cosine</item>
         <item>cubic</item>
     </string-array>
-
     <string-array name="audio_bitrate_values">
         <item>auto</item>
         <item>bit10</item>
         <item>bit16</item>
     </string-array>
-
     <string-array name="audio_latency_values">
         <item>low</item>
         <item>medium</item>
         <item>high</item>
     </string-array>
-
     <string-array name="mic_source_values">
         <item>none</item>
         <item>blow</item>
         <item>device</item>
     </string-array>
-
     <string-array name="soft_input_behaviour">
         <item>always_visible</item>
         <item>hide_system_buttons_when_controller_connected</item>
         <item>hide_mapped_buttons_when_controller_connected</item>
         <item>always_invisible</item>
     </string-array>
-
     <string-array name="theme_values">
         <item>dark</item>
         <item>light</item>
@@ -233,8 +210,8 @@
         <item>solar</item>
         <item>sakura</item>
         <item>classic_oled</item>
+        <item>system</item>
     </string-array>
-
     <string-array name="fast_forward_speed_multiplier_values">
         <item>-1</item>
         <item>1.5</item>
@@ -243,14 +220,12 @@
         <item>4</item>
         <item>8</item>
     </string-array>
-
     <string-array name="frame_limit_speed_multiplier_values">
         <item>1</item>
         <item>0.75</item>
         <item>0.5</item>
         <item>0.25</item>
     </string-array>
-
     <string-array name="dldi_sd_card_image_size_values">
         <item>0</item>
         <item>1</item>
@@ -259,14 +234,12 @@
         <item>4</item>
         <item>5</item>
     </string-array>
-
     <string-array name="save_state_location_values">
         <item>save_dir</item>
         <item>rom_dir</item>
         <item>internal_dir</item>
         <item>custom_dir</item>
     </string-array>
-
     <string-array name="wfc_server_options">
         <item>@string/wfc_server_disabled</item>
         <item>Wiimmfi.de (167.235.229.36)</item>
@@ -274,7 +247,6 @@
         <item>Kaeru WFC (178.62.43.212)</item>
         <item>@string/wfc_server_custom</item>
     </string-array>
-
     <string-array name="wfc_server_values">
         <item>none</item>
         <item>wiimmfi</item>
@@ -282,7 +254,6 @@
         <item>kaeru</item>
         <item>custom</item>
     </string-array>
-
     <string-array name="translator_tts_lang_options">
         <item>@string/lang_auto</item>
         <item>@string/lang_ru</item>
@@ -293,7 +264,6 @@
         <item>@string/lang_fr</item>
         <item>@string/lang_es</item>
     </string-array>
-
     <string-array name="translator_tts_lang_values">
         <item>auto</item>
         <item>ru</item>
@@ -304,19 +274,16 @@
         <item>fr</item>
         <item>es</item>
     </string-array>
-
     <string-array name="video_ai_upscale_scale_options">
         <item>@string/video_ai_scale_2x</item>
         <item>@string/video_ai_scale_4x</item>
         <item>@string/video_ai_scale_8x</item>
     </string-array>
-
     <string-array name="video_ai_upscale_scale_values">
         <item>2x</item>
         <item>4x</item>
         <item>8x</item>
     </string-array>
-
     <string-array name="video_console_skin_type_options">
         <item>@string/video_skin_type_aurora</item>
         <item>@string/video_skin_type_cosmo_black</item>
@@ -327,7 +294,6 @@
         <item>@string/video_skin_type_snes</item>
         <item>@string/video_skin_type_obsidian_pro</item>
     </string-array>
-
     <string-array name="video_console_skin_type_values">
         <item>aurora_auto_theme</item>
         <item>classic_3ds_cosmo_black</item>
@@ -338,19 +304,16 @@
         <item>new_3ds_xl_snes</item>
         <item>storm_3ds_obsidian_pro</item>
     </string-array>
-
     <string-array name="translator_tts_voice_engine_options">
         <item>@string/translator_voice_engine_neural</item>
         <item>@string/translator_voice_engine_local_multi</item>
         <item>@string/translator_voice_engine_system</item>
     </string-array>
-
     <string-array name="translator_tts_voice_engine_values">
         <item>neural_edge</item>
         <item>local_multi</item>
         <item>single</item>
     </string-array>
-
     <string-array name="resolution_hud_position_options">
         <item>@string/res_hud_pos_hidden</item>
         <item>@string/res_hud_pos_top_left</item>
@@ -358,7 +321,6 @@
         <item>@string/res_hud_pos_bottom_left</item>
         <item>@string/res_hud_pos_bottom_right</item>
     </string-array>
-
     <string-array name="resolution_hud_position_values">
         <item>hidden</item>
         <item>top_left</item>
@@ -366,7 +328,6 @@
         <item>bottom_left</item>
         <item>bottom_right</item>
     </string-array>
-
     <string-array name="translator_local_voice_model_options">
         <item>🎭 24 voices (Auto neural distribution by context and character)</item>
         <item>🎙️ Dmitry (Neural Baritone)</item>
@@ -394,7 +355,6 @@
         <item>⚔️ Noble Knight / Meta Knight (Firm Baritone)</item>
         <item>🕊️ Goddess / Angel Palutena (Sacred Crystal)</item>
     </string-array>
-
     <string-array name="translator_local_voice_model_values">
         <item>auto_multi</item>
         <item>piper_ru_dmitri_medium</item>
@@ -422,7 +382,6 @@
         <item>piper_ru_knight</item>
         <item>piper_ru_angelic</item>
     </string-array>
-
     <string-array name="app_language_options">
         <item>@string/app_language_system_default</item>
         <item>🇷🇺 Русский</item>
@@ -438,7 +397,6 @@
         <item>🇮🇳 हिन्दी (Hindi)</item>
         <item>🇰🇷 한국어 (Korean)</item>
     </string-array>
-
     <string-array name="app_language_values">
         <item>default</item>
         <item>ru</item>
@@ -454,7 +412,6 @@
         <item>hi</item>
         <item>ko</item>
     </string-array>
-
     <string-array name="dsiware_boot_mode_entries">
         <item>@string/dsiware_boot_mode_autoload</item>
         <item>@string/dsiware_boot_mode_direct</item>
@@ -465,7 +422,6 @@
         <item>direct</item>
         <item>system_menu</item>
     </string-array>
-
     <string-array name="theme_accent_color_options">
         <item>@string/accent_theme_default</item>
         <item>@string/accent_electric_cyan</item>
@@ -496,7 +452,6 @@
         <item>hot_pink</item>
         <item>oled_white</item>
     </string-array>
-
     <string-array name="rom_card_style_options">
         <item>@string/card_style_glassmorphism</item>
         <item>@string/card_style_flat_minimal</item>
@@ -507,7 +462,6 @@
         <item>flat_minimal</item>
         <item>3d_boxart</item>
     </string-array>
-
     <string-array name="arm9_overclock_options">
         <item>@string/arm9_overclock_1x</item>
         <item>@string/arm9_overclock_2x</item>
@@ -518,7 +472,6 @@
         <item>2</item>
         <item>4</item>
     </string-array>
-
     <string-array name="video_vulkan_compositor_mode_options">
         <item>@string/video_vulkan_compositor_mode_precise</item>
         <item>@string/video_vulkan_compositor_mode_legacy</item>
@@ -527,7 +480,6 @@
         <item>precise</item>
         <item>legacy</item>
     </string-array>
-
     <string-array name="video_vulkan_3d_depth_mode_options">
         <item>@string/video_vulkan_3d_depth_mode_off</item>
         <item>@string/video_vulkan_3d_depth_mode_gyro</item>
@@ -548,7 +500,6 @@
         <item>reverse_interlaced</item>
         <item>cardboard_vr</item>
     </string-array>
-
     <string-array name="video_vulkan_3d_depth_strength_options">
         <item>0%</item>
         <item>25%</item>
@@ -563,7 +514,6 @@
         <item>75</item>
         <item>100</item>
     </string-array>
-
     <string-array name="cpu_clock_percentage_options">
         <item>@string/cpu_clock_25</item>
         <item>@string/cpu_clock_50</item>
@@ -582,7 +532,6 @@
         <item>150</item>
         <item>200</item>
     </string-array>
-
     <string-array name="region_value_options">
         <item>@string/pref_3ds_region_auto</item>
         <item>@string/pref_3ds_region_jpn</item>
@@ -603,7 +552,6 @@
         <item>5</item>
         <item>6</item>
     </string-array>
-
     <string-array name="system_language_options">
         <item>@string/pref_3ds_lang_system_default</item>
         <item>@string/pref_3ds_lang_jp</item>
@@ -634,7 +582,6 @@
         <item>10</item>
         <item>11</item>
     </string-array>
-
     <string-array name="texture_filter_options">
         <item>@string/pref_3ds_tex_filter_none</item>
         <item>@string/pref_3ds_tex_filter_anime4k</item>
@@ -651,7 +598,6 @@
         <item>4</item>
         <item>5</item>
     </string-array>
-
     <string-array name="video_ds_color_profile_options">
         <item>@string/video_ds_color_profile_standard</item>
         <item>@string/video_ds_color_profile_ds_phat</item>
@@ -664,7 +610,6 @@
         <item>ds_lite</item>
         <item>dsi_xl</item>
     </string-array>
-
     <string-array name="video_ds_hinge_gap_options">
         <item>@string/video_ds_hinge_gap_0</item>
         <item>@string/video_ds_hinge_gap_32</item>
@@ -683,8 +628,6 @@
         <item>10</item>
         <item>15</item>
     </string-array>
-
-
     <string-array name="video_ds_lcd_grid_options">
         <item>@string/video_ds_lcd_grid_off</item>
         <item>@string/video_ds_lcd_grid_ds_lite</item>
@@ -695,7 +638,6 @@
         <item>ds_lite_grid</item>
         <item>dsi_xl_subpixel</item>
     </string-array>
-
     <string-array name="input_gyro_activation_mode_options">
         <item>@string/input_gyro_activation_always</item>
         <item>@string/input_gyro_activation_hold_l</item>
@@ -728,7 +670,6 @@
         <item>LLE (Single-core Accurate)</item>
         <item>LLE Multithreaded</item>
     </string-array>
-
     <string-array name="delay_render_thread_us_values" translatable="false">
         <item>0</item>
         <item>250</item>
@@ -749,7 +690,6 @@
         <item>8000 us</item>
         <item>16000 us</item>
     </string-array>
-
     <string-array name="texture_sampling_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -760,7 +700,6 @@
         <item>@string/pref_3ds_tex_sampling_nearest</item>
         <item>@string/pref_3ds_tex_sampling_linear</item>
     </string-array>
-
     <string-array name="antialiasing_3ds_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -775,7 +714,6 @@
         <item>MSAA 8x</item>
         <item>MSAA 16x</item>
     </string-array>
-
     <string-array name="battery_state_source_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -784,7 +722,6 @@
         <item>@string/pref_3ds_battery_source_system</item>
         <item>@string/pref_3ds_battery_source_fixed</item>
     </string-array>
-
     <string-array name="battery_level_3ds_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -799,7 +736,6 @@
         <item>75%</item>
         <item>100%</item>
     </string-array>
-
     <string-array name="layouts_to_cycle_values" translatable="false">
         <item>UNEVEN_LANDSCAPE</item>
         <item>EVEN_LANDSCAPE</item>
@@ -822,7 +758,6 @@
         <item>@string/layout_even_portrait_locked</item>
         <item>@string/layout_auto_rotate</item>
     </string-array>
-
     <string-array name="video_fsr_mode_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -833,7 +768,6 @@
         <item>@string/pref_3ds_fsr_mode_fsr1</item>
         <item>@string/pref_3ds_fsr_mode_fsr3</item>
     </string-array>
-
     <string-array name="video_fsr_quality_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -848,7 +782,6 @@
         <item>@string/pref_3ds_fsr_quality_performance</item>
         <item>@string/pref_3ds_fsr_quality_custom</item>
     </string-array>
-
     <string-array name="update_download_source_values" translatable="false">
         <item>ask</item>
         <item>github</item>
@@ -859,13 +792,11 @@
         <item>@string/update_download_source_github</item>
         <item>@string/update_download_source_sgw</item>
     </string-array>
-
     <string-array name="app_orientation_values" translatable="false">
         <item>auto</item>
         <item>portrait</item>
         <item>landscape</item>
     </string-array>
-
     <string-array name="console_model_values" translatable="false">
         <item>-1</item>
         <item>0</item>
@@ -884,7 +815,6 @@
         <item>@string/pref_3ds_console_model_n3ds_xl</item>
         <item>@string/pref_3ds_console_model_n2ds_xl</item>
     </string-array>
-
     <string-array name="vb_color_palette_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -903,7 +833,6 @@
         <item>@string/vb_palette_blue</item>
         <item>@string/vb_palette_sepia</item>
     </string-array>
-
     <string-array name="vb_anaglyph_preset_values" translatable="false">
         <item>0</item>
         <item>1</item>
@@ -916,7 +845,6 @@
         <item>@string/vb_anaglyph_green_magenta</item>
         <item>@string/vb_anaglyph_yellow_blue</item>
     </string-array>
-
     <string-array name="input_fast_forward_mode_values" translatable="false">
         <item>toggle</item>
         <item>hold</item>

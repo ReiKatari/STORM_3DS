@@ -305,7 +305,7 @@ protected:
     void CreateAttribTable();
 
     /// Creates the logical device opportunistically enabling extensions
-    bool CreateDevice();
+    bool CreateDevice(vk::SurfaceKHR probe_surface = VK_NULL_HANDLE);
 
     /// Creates the VMA allocator handle
     void CreateAllocator();

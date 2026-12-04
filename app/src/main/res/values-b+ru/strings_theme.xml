@@ -1,15 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <string-array name="theme_options" tools:ignore="InconsistentArrays">
-        <item>STORM NIGHT (Тёмная OLED)</item>
-        <item>STORM DAY (Светлая)</item>
-        <item>STORM MIDNIGHT (Фиолетовый)</item>
-        <item>STORM CYBERPUNK (В стиле Cyberpunk 2077)</item>
-        <item>STORM GOTHIC (Черно-красная)</item>
-        <item>STORM MATRIX (Изумрудный кибер-код)</item>
-        <item>STORM SOLAR (Солнечный янтарь и плазма)</item>
-        <item>STORM SAKURA (Цветущая сакура / Светлая)</item>
-            <item>STORM CLASSIC OLED</item>
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string-array name="theme_options">
+        <item>STORM NIGHT (ТЁМНАЯ OLED)</item>
+        <item>STORM DAY (СВЕТЛАЯ)</item>
+        <item>STORM MIDNIGHT (ФИОЛЕТОВЫЙ)</item>
+        <item>STORM CYBERPUNK (В СТИЛЕ CYBERPUNK 2077)</item>
+        <item>STORM GOTHIC (ЧЕРНО-КРАСНАЯ)</item>
+        <item>STORM MATRIX (ИЗУМРУДНЫЙ КИБЕР-КОД)</item>
+        <item>STORM SOLAR (СОЛНЕЧНЫЙ ЯНТАРЬ И ПЛАЗМА)</item>
+        <item>STORM SAKURA (ЦВЕТУЩАЯ САКУРА / СВЕТЛАЯ)</item>
+        <item>STORM CLASSIC OLED</item>
         <item>STORM SYSTEM</item>
     </string-array>
 </resources>

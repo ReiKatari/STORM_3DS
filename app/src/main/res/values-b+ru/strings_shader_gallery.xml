@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_gallery_title">Галерея шейдеров</string>
+    <string name="shader_gallery_subtitle">Живой предпросмотр До / После перед применением</string>
+    <string name="shader_gallery_search_hint">Поиск шейдеров и фильтров...</string>
+    <string name="shader_gallery_cat_all">Все</string>
+    <string name="shader_gallery_cat_builtin">Встроенные</string>
+    <string name="shader_gallery_cat_featured">Избранные</string>
+    <string name="shader_gallery_cat_handheld">Портативные (LCD)</string>
+    <string name="shader_gallery_cat_crt">ЭЛТ (CRT)</string>
+    <string name="shader_gallery_cat_pixel">Пиксель-арт</string>
+    <string name="shader_gallery_cat_upscale">Апскейл</string>
+    <string name="shader_gallery_cat_analog">Аналоговые</string>
+    <string name="shader_gallery_cat_custom">Пользовательские</string>
+    <string name="shader_gallery_before_label">Оригинал</string>
+    <string name="shader_gallery_after_label">Предпросмотр</string>
+    <string name="shader_gallery_mode_split">Разделение</string>
+    <string name="shader_gallery_mode_after">После</string>
+    <string name="shader_gallery_mode_before">До</string>
+    <string name="shader_gallery_apply">Применить</string>
+    <string name="shader_gallery_cancel">Отмена</string>
+    <string name="shader_gallery_empty">Шейдеры не найдены</string>
+    <string name="shader_gallery_passes_fmt">Проходов: %1$d</string>
+</resources>
