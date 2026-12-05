@@ -210,7 +210,7 @@ object NativeLibrary {
         botW: Int,
         botH: Int,
         secondLayerOpacity: Int
-    )
+    ): Boolean
     external fun getAesKeyStatusMask(): Int
     external fun createBundleNative(outPath: String, mainFile: String, deps: Array<String>): Int
     external fun setLogFilterAndRegex(filter: String, regex: String)

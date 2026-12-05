@@ -336,9 +336,9 @@ vk::UniqueInstance CreateInstance(const Common::DynamicLibrary& library,
 
     vk::ApplicationInfo application_info = {
         .pApplicationName = "STORM 3DS",
-        .applicationVersion = VK_MAKE_VERSION(1, 21, 0),
+        .applicationVersion = VK_MAKE_VERSION(1, 21, 1),
         .pEngineName = "STORM 3DS Vulkan",
-        .engineVersion = VK_MAKE_VERSION(1, 21, 0),
+        .engineVersion = VK_MAKE_VERSION(1, 21, 1),
         .apiVersion = std::min(available_version, TargetVulkanApiVersion),
     };
 

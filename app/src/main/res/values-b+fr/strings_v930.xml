@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Contrôles tactiles</string>
     <string name="pause_quick_auto_hide_gamepad">Masquer avec manette</string>
     <string name="screen_editor_view_locked_hint">La vue est verrouillee. Deverrouillez-la pour deplacer ou redimensionner les ecrans.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Garder les raccourcis avec manette connectee</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Masquer les touches tactiles de jeu avec une manette physique, tout en gardant visibles pause, sauvegarde, chargement et avance rapide</string>
 </resources>

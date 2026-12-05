@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">タッチ操作</string>
     <string name="pause_quick_auto_hide_gamepad">パッド接続時非表示</string>
     <string name="screen_editor_view_locked_hint">画面表示はロックされています。移動やサイズ変更をするにはロックを解除してください。</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">ゲームパッド接続時にホットキーを残す</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">物理コントローラー接続時にゲーム用タッチ操作を隠し、ポーズ・セーブ・ロード・早送りなどのホットキーのみ表示したままにします</string>
 </resources>

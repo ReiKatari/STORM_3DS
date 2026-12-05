@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">触控按键</string>
     <string name="pause_quick_auto_hide_gamepad">手柄连接时隐藏</string>
     <string name="screen_editor_view_locked_hint">屏幕视图已锁定。解锁后才能拖动、缩放或旋转屏幕。</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">连接手柄时保留快捷键按钮</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">连接实体手柄后隐藏游戏触控按键，但保留暂停、存档、读档和快进等快捷键在屏幕上</string>
 </resources>

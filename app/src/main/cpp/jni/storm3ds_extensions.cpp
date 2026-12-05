@@ -240,7 +240,7 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
         code_cache_mb <= 0 ? 0u : static_cast<u32>(std::clamp<int>(code_cache_mb, 32, 256));
 }
 
-JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setCustomScreenLayout(
+JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setCustomScreenLayout(
     JNIEnv*, jobject, jboolean is_portrait, jint top_x, jint top_y, jint top_w, jint top_h,
     jint bot_x, jint bot_y, jint bot_w, jint bot_h, jint second_layer_opacity) {
     const int opacity = std::clamp(static_cast<int>(second_layer_opacity), 0, 100);
@@ -302,10 +302,15 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
         Config::AddDefaultSettingValue("custom_bottom_width", std::to_string(bw));
         Config::AddDefaultSettingValue("custom_bottom_height", std::to_string(bh));
     }
-    std::scoped_lock lock{StormBridge::GetSurfaceMutex()};
-    if (auto* w = StormBridge::GetPrimaryWindow()) {
-        w->RefreshFramebufferLayout();
+    bool applied = false;
+    {
+        std::scoped_lock lock{StormBridge::GetSurfaceMutex()};
+        if (auto* w = StormBridge::GetPrimaryWindow()) {
+            w->RefreshFramebufferLayout();
+            applied = true;
+        }
     }
+    return applied ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT jint JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getAesKeyStatusMask(

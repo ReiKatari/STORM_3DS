@@ -116,8 +116,7 @@ class Storm3dsSurfaceRenderCoordinator(
             botH = (bot?.height ?: 0).coerceAtLeast(0),
         )
         if (lastSentLayout == key) return
-        lastSentLayout = key
-        NativeLibrary.setCustomScreenLayout(
+        val applied = NativeLibrary.setCustomScreenLayout(
             isPortrait = key.isPortrait,
             topX = key.topX,
             topY = key.topY,
@@ -129,6 +128,7 @@ class Storm3dsSurfaceRenderCoordinator(
             botH = key.botH,
             secondLayerOpacity = 100,
         )
+        lastSentLayout = if (applied) key else null
     }
 
     override fun renderFrame(frameDeadlineNanos: Long?) {

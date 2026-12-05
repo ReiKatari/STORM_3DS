@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Touch-Steuerung</string>
     <string name="pause_quick_auto_hide_gamepad">Bei Gamepad ausblenden</string>
     <string name="screen_editor_view_locked_hint">Bildschirmansicht ist gesperrt. Zum Verschieben oder Skalieren zuerst entsperren.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Hotkey-Tasten bei angeschlossenem Gamepad behalten</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Touch-Steuertasten bei angeschlossenem Gamepad ausblenden, aber Hotkeys fur Pause, Speichern, Laden und Vorspulen behalten</string>
 </resources>

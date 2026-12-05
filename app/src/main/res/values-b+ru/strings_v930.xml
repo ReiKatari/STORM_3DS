@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Сенсорные кнопки</string>
     <string name="pause_quick_auto_hide_gamepad">Скрывать с геймпадом</string>
     <string name="screen_editor_view_locked_hint">Вид экрана закреплен. Разблокируйте его, чтобы перемещать или менять размер экранов.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Оставлять горячие клавиши при подключении геймпада</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Скрывать игровые сенсорные кнопки при подключении геймпада, оставляя на экране горячие клавиши паузы, сохранения, загрузки и перемотки</string>
 </resources>

@@ -3246,4 +3246,6 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
     <string name="pause_quick_touch_controls">टच बटन</string>
     <string name="pause_quick_auto_hide_gamepad">गेमपैड पर छिपाएँ</string>
     <string name="screen_editor_view_locked_hint">स्क्रीन दृश्य लॉक है। स्क्रीन को खिसकाने या आकार बदलने के लिए इसे अनलॉक करें।</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">गेमपैड जुड़ने पर हॉटकी बटन रखें</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">भौतिक गेमपैड जुड़ने पर गेम के टच बटन छिपाएँ, लेकिन पॉज, सेव, लोड और फास्ट-फॉरवर्ड हॉटकी स्क्रीन पर रखें</string>
 </resources>

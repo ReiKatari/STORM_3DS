@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Controlli touch</string>
     <string name="pause_quick_auto_hide_gamepad">Nascondi con gamepad</string>
     <string name="screen_editor_view_locked_hint">La vista e bloccata. Sbloccala per spostare o ridimensionare gli schermi.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Mantieni tasti scorciatoia con gamepad connesso</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Nascondi i controlli touch di gioco con gamepad fisico connesso, mantenendo visibili pausa, salvataggio, caricamento e avanzamento rapido</string>
 </resources>

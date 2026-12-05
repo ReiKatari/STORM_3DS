@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Controles táctiles</string>
     <string name="pause_quick_auto_hide_gamepad">Auto-ocultar con mando</string>
     <string name="screen_editor_view_locked_hint">La vista esta bloqueada. Desbloqueala para mover o ajustar las pantallas.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Mantener botones de atajo con mando conectado</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Ocultar controles tactiles de juego al conectar un mando fisico, manteniendo visibles pausa, guardado, carga y avance rapido</string>
 </resources>

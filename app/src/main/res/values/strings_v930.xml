@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Touch controls</string>
     <string name="pause_quick_auto_hide_gamepad">Auto-hide on gamepad</string>
     <string name="screen_editor_view_locked_hint">Screen view is locked. Unlock it to drag, resize, or rotate screens.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Keep hotkey buttons when gamepad connected</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Hide gameplay touch controls when a physical gamepad connects, but keep Pause, Save/Load, Rewind, and Fast-Forward hotkeys visible</string>
 </resources>

@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Controles de toque</string>
     <string name="pause_quick_auto_hide_gamepad">Ocultar com gamepad</string>
     <string name="screen_editor_view_locked_hint">A tela esta fixada. Desbloqueie para mover ou redimensionar.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Manter botoes de atalho com gamepad conectado</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Ocultar controles de toque de jogo ao conectar controle fisico, mantendo visiveis pausa, salvar, carregar e avanco rapido</string>
 </resources>

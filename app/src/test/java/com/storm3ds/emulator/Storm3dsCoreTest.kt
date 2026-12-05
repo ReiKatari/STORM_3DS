@@ -2180,4 +2180,28 @@ class Storm3dsCoreTest {
         val libraTxt = File(coreDir, "src/video_core/storm_librashader.cpp").readText()
         assertTrue("storm_librashader.cpp must disable dynamic rendering for Mali compat", "c_opt.use_dynamic_rendering = false;" in libraTxt)
     }
+
+    @Test
+    fun `touch responsiveness custom layout retry and gamepad hotkey preservation hold`() {
+        val jniDir = File("src/main/cpp/jni").takeIf { it.exists() } ?: File("app/src/main/cpp/jni")
+        val nativeTxt = File(jniDir, "native.cpp").readText()
+        val extTxt = File(jniDir, "storm3ds_extensions.cpp").readText()
+        val unlockIdx = nativeTxt.indexOf("surface_lock.unlock();")
+        val loadIdx = nativeTxt.indexOf("system.Load(*window")
+        assertTrue("surface_lock must unlock before system.Load to prevent UI/touch stalls", unlockIdx in 1 until loadIdx)
+        assertTrue("setCustomScreenLayout must return jboolean", "jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setCustomScreenLayout" in extTxt)
+
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val coordTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/render/Storm3dsSurfaceRenderCoordinator.kt").readText()
+        assertTrue("Coordinator must retry layout if window wasn't ready", "lastSentLayout = if (applied) key else null" in coordTxt)
+
+        val skinTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/skin/ConsoleSkinOverlayView.kt").readText()
+        assertFalse("ConsoleSkinOverlayView must not spin 60fps infiniteTransition during play", "rememberInfiniteTransition" in skinTxt)
+
+        val runtimeTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/RuntimeLayoutView.kt").readText()
+        assertTrue("RuntimeLayoutView must support input_keep_hotkeys_on_gamepad", "input_keep_hotkeys_on_gamepad" in runtimeTxt)
+        assertTrue(LayoutComponent.BUTTON_PAUSE.isHotkeyButton())
+        assertTrue(LayoutComponent.BUTTON_QUICK_SAVE.isHotkeyButton())
+        assertFalse(LayoutComponent.BUTTON_A.isHotkeyButton())
+    }
 }

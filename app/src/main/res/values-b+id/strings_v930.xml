@@ -88,4 +88,6 @@
     <string name="pause_quick_touch_controls">Kontrol sentuh</string>
     <string name="pause_quick_auto_hide_gamepad">Sembunyikan di gamepad</string>
     <string name="screen_editor_view_locked_hint">Tampilan layar dikunci. Buka kunci untuk menggeser atau mengubah ukuran layar.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">Pertahankan tombol pintas saat gamepad terhubung</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">Sembunyikan tombol kontrol sentuh saat gamepad terhubung, namun tetap tampilkan tombol jeda, simpan, muat, dan percepat</string>
 </resources>

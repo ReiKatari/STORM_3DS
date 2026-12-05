@@ -3246,4 +3246,6 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
     <string name="pause_quick_touch_controls">터치 조작</string>
     <string name="pause_quick_auto_hide_gamepad">패드 연결 시 숨김</string>
     <string name="screen_editor_view_locked_hint">화면 보기가 잠겨 있습니다. 이동하거나 크기를 조절하려면 잠금을 해제하세요.</string>
+    <string name="input_keep_hotkeys_on_gamepad_title">게임패드 연결 시 단축키 버튼 유지</string>
+    <string name="input_keep_hotkeys_on_gamepad_summary">물리 컨트롤러 연결 시 게임 조작 버튼을 숨기면서 일시정지, 저장, 불러오기, 빨리감기 단축키는 화면에 유지합니다</string>
 </resources>

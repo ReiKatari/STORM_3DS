@@ -461,6 +461,10 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
         }
     }
 
+    // Release surface_mutex once ANativeWindow-backed windows are constructed so UI touch
+    // and surface callbacks never stall during slow Camera/Input/ROM/Vulkan init below.
+    surface_lock.unlock();
+
     Camera::RegisterFactory("image", std::make_unique<Camera::StillImage::Factory>());
 
     auto ndk_factory = std::make_unique<Camera::NDK::Factory>();
@@ -498,6 +502,7 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
             system.Shutdown();
             Settings::values.graphics_api.SetValue(Settings::GraphicsAPI::OpenGL);
             {
+                std::unique_lock<std::recursive_mutex> fb_surface_lock(surface_mutex);
                 std::scoped_lock wlock(window_lifecycle_mutex);
                 secondary_window.reset();
                 window.reset();
@@ -517,8 +522,9 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
 #endif
     }
 
-    // At this point, the surface has already been used, so the mutex can be unlocked.
-    surface_lock.unlock();
+    if (surface_lock.owns_lock()) {
+        surface_lock.unlock();
+    }
 
     if (load_result != Core::System::ResultStatus::Success) {
         return load_result;
