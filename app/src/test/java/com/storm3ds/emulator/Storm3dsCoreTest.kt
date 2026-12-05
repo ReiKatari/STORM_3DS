@@ -2162,4 +2162,22 @@ class Storm3dsCoreTest {
         assertTrue("ConsoleBezelPickerDialog must expose CONSOLE_BEZEL_OFF_KEY", "CONSOLE_BEZEL_OFF_KEY" in pickerTxt)
         assertTrue("ConsoleBezelPickerDialog must preview both landscape and portrait", "previewLandscape" in pickerTxt)
     }
+
+    @Test
+    fun `vulkan 1_0 midgard mali fallback and panvk driver support hold`() {
+        val jniNative = File("src/main/cpp/jni/native.cpp").takeIf { it.exists() } ?: File("app/src/main/cpp/jni/native.cpp")
+        val nativeTxt = jniNative.readText()
+        assertTrue("native.cpp must accept Vulkan 1.0 custom ICDs", "api_version < VK_API_VERSION_1_0" in nativeTxt)
+        assertTrue("native.cpp must configure PanVK/MaliSX2 env flags", "PAN_I_WANT_A_BROKEN_VULKAN_DRIVER" in nativeTxt)
+
+        val coreDir = File("../core").canonicalFile.let { if (it.exists()) it else File("core") }
+        val vkPlatformTxt = File(coreDir, "src/video_core/renderer_vulkan/vk_platform.cpp").readText()
+        assertTrue("vk_platform.cpp must retry with Vulkan 1.0 compatibility", "retrying with Vulkan 1.0 compatibility" in vkPlatformTxt)
+
+        val vkInstanceTxt = File(coreDir, "src/video_core/renderer_vulkan/vk_instance.cpp").readText()
+        assertTrue("vk_instance.cpp must fall back to minimal device setup", "retrying minimal device setup" in vkInstanceTxt)
+
+        val libraTxt = File(coreDir, "src/video_core/storm_librashader.cpp").readText()
+        assertTrue("storm_librashader.cpp must disable dynamic rendering for Mali compat", "c_opt.use_dynamic_rendering = false;" in libraTxt)
+    }
 }

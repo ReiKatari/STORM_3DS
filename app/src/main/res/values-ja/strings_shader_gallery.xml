@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_gallery_title">シェーダーギャラリー</string>
+    <string name="shader_gallery_subtitle">適用前にビフォー / アフターをリアルタイムプレビュー</string>
+    <string name="shader_gallery_search_hint">シェーダーとフィルターを検索...</string>
+    <string name="shader_gallery_cat_all">すべて</string>
+    <string name="shader_gallery_cat_builtin">内蔵</string>
+    <string name="shader_gallery_cat_featured">注目</string>
+    <string name="shader_gallery_cat_handheld">携帯機 (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">ドット絵</string>
+    <string name="shader_gallery_cat_upscale">高解像度化</string>
+    <string name="shader_gallery_cat_analog">アナログ FX</string>
+    <string name="shader_gallery_cat_custom">カスタム</string>
+    <string name="shader_gallery_before_label">オリジナル</string>
+    <string name="shader_gallery_after_label">プレビュー</string>
+    <string name="shader_gallery_mode_split">分割</string>
+    <string name="shader_gallery_mode_after">適用後</string>
+    <string name="shader_gallery_mode_before">適用前</string>
+    <string name="shader_gallery_apply">適用</string>
+    <string name="shader_gallery_cancel">キャンセル</string>
+    <string name="shader_gallery_empty">一致するシェーダーが見つかりません</string>
+    <string name="shader_gallery_passes_fmt">%1$d パス</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_gallery_title">Galerie de shaders</string>
+    <string name="shader_gallery_subtitle">Apercu Avant / Apres en direct avant application</string>
+    <string name="shader_gallery_search_hint">Rechercher des shaders et filtres...</string>
+    <string name="shader_gallery_cat_all">Tous</string>
+    <string name="shader_gallery_cat_builtin">Integres</string>
+    <string name="shader_gallery_cat_featured">Selection</string>
+    <string name="shader_gallery_cat_handheld">Portable (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_upscale">Mise a l echelle</string>
+    <string name="shader_gallery_cat_analog">Analogique FX</string>
+    <string name="shader_gallery_cat_custom">Personnalises</string>
+    <string name="shader_gallery_before_label">Original</string>
+    <string name="shader_gallery_after_label">Apercu</string>
+    <string name="shader_gallery_mode_split">Divise</string>
+    <string name="shader_gallery_mode_after">Apres</string>
+    <string name="shader_gallery_mode_before">Avant</string>
+    <string name="shader_gallery_apply">Appliquer</string>
+    <string name="shader_gallery_cancel">Annuler</string>
+    <string name="shader_gallery_empty">Aucun shader correspondant trouve</string>
+    <string name="shader_gallery_passes_fmt">%1$d passe(s)</string>
+</resources>

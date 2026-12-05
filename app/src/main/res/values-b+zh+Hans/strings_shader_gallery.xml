@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_gallery_title">着色器图库</string>
+    <string name="shader_gallery_subtitle">应用前实时对比预览</string>
+    <string name="shader_gallery_search_hint">搜索着色器和滤镜...</string>
+    <string name="shader_gallery_cat_all">全部</string>
+    <string name="shader_gallery_cat_builtin">内置</string>
+    <string name="shader_gallery_cat_featured">精选</string>
+    <string name="shader_gallery_cat_handheld">掌机 (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">像素风</string>
+    <string name="shader_gallery_cat_upscale">超分辨率</string>
+    <string name="shader_gallery_cat_analog">模拟信号</string>
+    <string name="shader_gallery_cat_custom">自定义</string>
+    <string name="shader_gallery_before_label">原画面</string>
+    <string name="shader_gallery_after_label">预览</string>
+    <string name="shader_gallery_mode_split">分屏</string>
+    <string name="shader_gallery_mode_after">效果后</string>
+    <string name="shader_gallery_mode_before">效果前</string>
+    <string name="shader_gallery_apply">应用</string>
+    <string name="shader_gallery_cancel">取消</string>
+    <string name="shader_gallery_empty">未找到匹配的着色器</string>
+    <string name="shader_gallery_passes_fmt">%1$d 个通道</string>
+</resources>

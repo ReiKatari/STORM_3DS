@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_gallery_title">Shader-Galerie</string>
+    <string name="shader_gallery_subtitle">Live-Vorher/Nachher-Vorschau vor dem Anwenden</string>
+    <string name="shader_gallery_search_hint">Shader und Filter suchen...</string>
+    <string name="shader_gallery_cat_all">Alle</string>
+    <string name="shader_gallery_cat_builtin">Integriert</string>
+    <string name="shader_gallery_cat_featured">Empfohlen</string>
+    <string name="shader_gallery_cat_handheld">Handheld (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Pixel-Art</string>
+    <string name="shader_gallery_cat_upscale">Hochskalierung</string>
+    <string name="shader_gallery_cat_analog">Analog-FX</string>
+    <string name="shader_gallery_cat_custom">Benutzerdefiniert</string>
+    <string name="shader_gallery_before_label">Original</string>
+    <string name="shader_gallery_after_label">Vorschau</string>
+    <string name="shader_gallery_mode_split">Geteilt</string>
+    <string name="shader_gallery_mode_after">Nachher</string>
+    <string name="shader_gallery_mode_before">Vorher</string>
+    <string name="shader_gallery_apply">Anwenden</string>
+    <string name="shader_gallery_cancel">Abbrechen</string>
+    <string name="shader_gallery_empty">Keine passenden Shader gefunden</string>
+    <string name="shader_gallery_passes_fmt">%1$d Durchgang/Durchgange</string>
+</resources>

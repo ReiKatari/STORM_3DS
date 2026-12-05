@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_gallery_title">Galeri Shader</string>
+    <string name="shader_gallery_subtitle">Pratinjau langsung Sebelum / Sesudah sebelum diterapkan</string>
+    <string name="shader_gallery_search_hint">Cari shader dan filter...</string>
+    <string name="shader_gallery_cat_all">Semua</string>
+    <string name="shader_gallery_cat_builtin">Bawaan</string>
+    <string name="shader_gallery_cat_featured">Unggulan</string>
+    <string name="shader_gallery_cat_handheld">Genggam (LCD)</string>
+    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_pixel">Seni Piksel</string>
+    <string name="shader_gallery_cat_upscale">Peningkatan Skala</string>
+    <string name="shader_gallery_cat_analog">Analog FX</string>
+    <string name="shader_gallery_cat_custom">Kustom</string>
+    <string name="shader_gallery_before_label">Asli</string>
+    <string name="shader_gallery_after_label">Pratinjau</string>
+    <string name="shader_gallery_mode_split">Pisah</string>
+    <string name="shader_gallery_mode_after">Sesudah</string>
+    <string name="shader_gallery_mode_before">Sebelum</string>
+    <string name="shader_gallery_apply">Terapkan</string>
+    <string name="shader_gallery_cancel">Batal</string>
+    <string name="shader_gallery_empty">Shader yang cocok tidak ditemukan</string>
+    <string name="shader_gallery_passes_fmt">%1$d lintasan</string>
+</resources>

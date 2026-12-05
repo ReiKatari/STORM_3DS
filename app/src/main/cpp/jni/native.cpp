@@ -711,10 +711,12 @@ static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
         get(VK_NULL_HANDLE, "vkEnumerateInstanceVersion"));
     auto enumerate_exts = reinterpret_cast<PFN_vkEnumerateInstanceExtensionProperties>(
         get(VK_NULL_HANDLE, "vkEnumerateInstanceExtensionProperties"));
-    uint32_t api_version = 0;
+    uint32_t api_version = VK_API_VERSION_1_0;
+    if (enumerate_version && enumerate_version(&api_version) != VK_SUCCESS) {
+        api_version = VK_API_VERSION_1_0;
+    }
     uint32_t count = 0;
-    if (!enumerate_version || enumerate_version(&api_version) != VK_SUCCESS ||
-        api_version < VK_API_VERSION_1_1 || !get(VK_NULL_HANDLE, "vkCreateInstance") ||
+    if (api_version < VK_API_VERSION_1_0 || !get(VK_NULL_HANDLE, "vkCreateInstance") ||
         !get(VK_NULL_HANDLE, "vkEnumerateInstanceLayerProperties") || !enumerate_exts ||
         enumerate_exts(nullptr, &count, nullptr) != VK_SUCCESS || count == 0) {
         return nullptr;

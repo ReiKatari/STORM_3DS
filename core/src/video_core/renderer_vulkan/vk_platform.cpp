@@ -334,11 +334,11 @@ vk::UniqueInstance CreateInstance(const Common::DynamicLibrary& library,
 
     const auto extensions = GetInstanceExtensions(window_type, enable_validation);
 
-    const vk::ApplicationInfo application_info = {
-        .pApplicationName = "Citra",
-        .applicationVersion = VK_MAKE_VERSION(1, 0, 0),
-        .pEngineName = "Citra Vulkan",
-        .engineVersion = VK_MAKE_VERSION(1, 0, 0),
+    vk::ApplicationInfo application_info = {
+        .pApplicationName = "STORM 3DS",
+        .applicationVersion = VK_MAKE_VERSION(1, 21, 0),
+        .pEngineName = "STORM 3DS Vulkan",
+        .engineVersion = VK_MAKE_VERSION(1, 21, 0),
         .apiVersion = std::min(available_version, TargetVulkanApiVersion),
     };
 
@@ -407,7 +407,19 @@ vk::UniqueInstance CreateInstance(const Common::DynamicLibrary& library,
     }
 #endif
 
-    auto instance = vk::createInstanceUnique(instance_ci);
+    vk::UniqueInstance instance;
+    try {
+        instance = vk::createInstanceUnique(instance_ci);
+    } catch (const vk::Error& err) {
+        if (application_info.apiVersion <= VK_API_VERSION_1_0) {
+            throw;
+        }
+        LOG_WARNING(Render_Vulkan,
+                    "vkCreateInstance failed ({}); retrying with Vulkan 1.0 compatibility",
+                    err.what());
+        application_info.apiVersion = VK_API_VERSION_1_0;
+        instance = vk::createInstanceUnique(instance_ci);
+    }
 
     VULKAN_HPP_DEFAULT_DISPATCHER.init(*instance);
 
