@@ -59,8 +59,6 @@ struct StylePalette {
 const SystemInfo kSystems[] = {
     {"3ds", "Nintendo", "3DS", "3DS", "bezel_3ds_classic"},
     {"new_3ds", "New Nintendo", "3DS", "NEW 3DS", "bezel_n3ds_classic"},
-    {"2ds", "Nintendo", "2DS", "2DS", "bezel_2ds_classic"},
-    {"new_2ds_xl", "New Nintendo", "2DS XL", "2DS XL", "bezel_n2dsxl_classic"},
     {"virtual_boy", "Nintendo", "VIRTUAL BOY", "VIRTUAL BOY", "bezel_vb_classic"},
 };
 
@@ -116,42 +114,6 @@ const StylePalette kPalettes[] = {
      QColor(0x38, 0xBD, 0xF8), QColor(0xFA, 0xCC, 0x15),
      QColor(0x0E, 0x3A, 0x63), QColor(0x06, 0x1B, 0x32), QColor(0x7D, 0xD3, 0xFC)},
 
-    {"bezel_2ds_classic", "2ds", ArtMode::ClassicSideArt,
-     QColor(0x16, 0x25, 0x42), QColor(0x0E, 0x18, 0x2B), QColor(0x08, 0x0E, 0x1B),
-     QColor(0xE2, 0xE8, 0xF0), QColor(0x25, 0x63, 0xEB), QColor(0x0F, 0x17, 0x2A),
-     QColor(0x3B, 0x82, 0xF6), QColor(0xEF, 0x44, 0x44),
-     QColor(0x1D, 0x4E, 0xD8), QColor(0x11, 0x18, 0x27), QColor(0x60, 0xA5, 0xFA)},
-
-    {"bezel_2ds_crystal", "2ds", ArtMode::CrystalSmoked,
-     QColor(0x1A, 0x2A, 0x35), QColor(0x10, 0x1C, 0x24), QColor(0x0A, 0x11, 0x18),
-     QColor(0x1E, 0x29, 0x3B), QColor(0x67, 0xE8, 0xF9), QColor(0xEC, 0xFE, 0xFF),
-     QColor(0x67, 0xE8, 0xF9), QColor(0xA5, 0xF3, 0xFC),
-     QColor(0x27, 0x42, 0x54), QColor(0x10, 0x20, 0x2B), QColor(0x94, 0xA3, 0xB8)},
-
-    {"bezel_2ds_retro", "2ds", ArtMode::VintagePoster,
-     QColor(0x36, 0x2A, 0x20), QColor(0x24, 0x1B, 0x14), QColor(0x16, 0x10, 0x0C),
-     QColor(0xF5, 0xEC, 0xE0), QColor(0xDC, 0x26, 0x26), QColor(0x1C, 0x19, 0x17),
-     QColor(0xDC, 0x26, 0x26), QColor(0xF5, 0x9E, 0x0B),
-     QColor(0x57, 0x44, 0x35), QColor(0x23, 0x19, 0x12), QColor(0xD6, 0xC2, 0xA8)},
-
-    {"bezel_n2dsxl_classic", "new_2ds_xl", ArtMode::ClassicSideArt,
-     QColor(0x11, 0x24, 0x2D), QColor(0x0B, 0x18, 0x20), QColor(0x06, 0x0E, 0x14),
-     QColor(0xE2, 0xE8, 0xF0), QColor(0x06, 0xB6, 0xD4), QColor(0x0F, 0x17, 0x2A),
-     QColor(0x06, 0xB6, 0xD4), QColor(0x22, 0xD3, 0xEE),
-     QColor(0x18, 0x22, 0x2B), QColor(0x0A, 0x0F, 0x14), QColor(0x06, 0xB6, 0xD4)},
-
-    {"bezel_n2dsxl_orange", "new_2ds_xl", ArtMode::ClassicSideArt,
-     QColor(0x3B, 0x24, 0x15), QColor(0x24, 0x15, 0x0C), QColor(0x14, 0x0C, 0x07),
-     QColor(0xF8, 0xFA, 0xFC), QColor(0xF9, 0x73, 0x16), QColor(0x1E, 0x29, 0x3B),
-     QColor(0xF9, 0x73, 0x16), QColor(0xFB, 0x92, 0x3C),
-     QColor(0xE2, 0xE8, 0xF0), QColor(0x94, 0xA3, 0xB8), QColor(0xF9, 0x73, 0x16)},
-
-    {"bezel_n2dsxl_blueprint", "new_2ds_xl", ArtMode::Blueprint,
-     QColor(0x0B, 0x35, 0x48), QColor(0x08, 0x28, 0x38), QColor(0x05, 0x1B, 0x27),
-     QColor(0x07, 0x23, 0x30), QColor(0x22, 0xD3, 0xEE), QColor(0xEC, 0xFE, 0xFF),
-     QColor(0x22, 0xD3, 0xEE), QColor(0x67, 0xE8, 0xF9),
-     QColor(0x0E, 0x41, 0x58), QColor(0x06, 0x20, 0x2C), QColor(0x67, 0xE8, 0xF9)},
-
     {"bezel_vb_classic", "virtual_boy", ArtMode::ClassicSideArt,
      QColor(0x33, 0x06, 0x0A), QColor(0x1E, 0x04, 0x07), QColor(0x0F, 0x02, 0x03),
      QColor(0x18, 0x18, 0x1B), QColor(0xEF, 0x44, 0x44), QColor(0xFC, 0xA5, 0xA5),
@@ -175,6 +137,10 @@ const StylePalette& ResolvePalette(const std::string& style_key, const std::stri
     std::string target = style_key;
     if (target.empty() || target == "auto_system") {
         target = FindSystemInfo(active_system).default_style;
+    } else if (target.rfind("bezel_2ds_", 0) == 0) {
+        target = "bezel_3ds_classic";
+    } else if (target.rfind("bezel_n2dsxl_", 0) == 0) {
+        target = "bezel_n3ds_classic";
     }
     for (const auto& p : kPalettes) {
         if (target == p.key) {
@@ -487,16 +453,6 @@ void DrawRightConsoleArt(QPainter& p, const StylePalette& pal, const SystemInfo&
         p.setPen(leg_pen);
         p.drawLine(QPointF(-vw * 0.10, 0), QPointF(-vw * 0.28, bh * 0.36));
         p.drawLine(QPointF(vw * 0.10, 0), QPointF(vw * 0.26, bh * 0.36));
-    } else if (sid == "new_2ds_xl") {
-        const qreal top_y = -bh * 0.38;
-        const qreal sh = (bh * 0.34) / 8.0;
-        p.setPen(QPen(WithAlpha(pal.hw_highlight, 0.38 * alpha), std::max<qreal>(1.2, sh * 0.34)));
-        for (int i = 0; i < 8; ++i) {
-            p.drawLine(QPointF(-bw * 0.35, top_y + i * sh), QPointF(bw * 0.35, top_y + i * sh));
-        }
-        DrawAbxy(p, QPointF(-bw * 0.04, bh * 0.16),
-                 std::max<qreal>(5.0, std::min(art_w * 0.22, h * 0.085)), false,
-                 pal.accent_primary, pal.hw_dark, alpha);
     } else if (sid == "new_3ds") {
         const qreal cr = std::max<qreal>(3.5, std::min(art_w, h) * 0.06);
         p.setPen(Qt::NoPen);
@@ -529,12 +485,6 @@ const std::vector<StyleDescriptor>& GetStyleDescriptors() {
         {"bezel_n3ds_classic", "New Nintendo 3DS - Classic Side-Art (SFC)"},
         {"bezel_n3ds_carbon", "New Nintendo 3DS - Carbon Pro"},
         {"bezel_n3ds_blueprint", "New Nintendo 3DS - Hardware Blueprint"},
-        {"bezel_2ds_classic", "Nintendo 2DS - Classic Side-Art"},
-        {"bezel_2ds_crystal", "Nintendo 2DS - Crystal Smoked"},
-        {"bezel_2ds_retro", "Nintendo 2DS - Vintage Print"},
-        {"bezel_n2dsxl_classic", "New Nintendo 2DS XL - Classic Side-Art"},
-        {"bezel_n2dsxl_orange", "New Nintendo 2DS XL - White and Orange"},
-        {"bezel_n2dsxl_blueprint", "New Nintendo 2DS XL - Hardware Blueprint"},
         {"bezel_vb_classic", "Nintendo Virtual Boy - Classic Side-Art"},
         {"bezel_vb_cyber", "Nintendo Virtual Boy - 1995 Cyber Grid"},
         {"bezel_vb_blueprint", "Nintendo Virtual Boy - Optical Blueprint"},
@@ -549,15 +499,13 @@ std::string DetectActiveSystem(bool is_virtual_boy) {
     }
     const s32 model = Settings::values.console_model.GetValue();
     switch (model) {
-    case 5:
-        return "new_2ds_xl";
-    case 3:
-        return "2ds";
     case 2:
     case 4:
+    case 5:
         return "new_3ds";
     case 0:
     case 1:
+    case 3:
         return "3ds";
     default:
         return Settings::values.is_new_3ds.GetValue() ? "new_3ds" : "3ds";

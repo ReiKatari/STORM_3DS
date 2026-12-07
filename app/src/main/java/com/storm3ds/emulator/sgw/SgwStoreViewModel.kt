@@ -40,8 +40,6 @@ data class SgwStoreUiState(
     val updates: List<SgwGameUpdateInfo> = emptyList(),
     val threeDsCount: Int = 0,
     val newThreeDsCount: Int = 0,
-    val twoDsCount: Int = 0,
-    val newTwoDsXlCount: Int = 0,
     val virtualBoyCount: Int = 0,
     val translationsCount: Int = 0,
     val updatesCount: Int = 0,
@@ -130,8 +128,6 @@ class SgwStoreViewModel @Inject constructor(
 
         val threeDsCount = catalog.count { it.platform == SgwPlatform.THREEDS }
         val newThreeDsCount = catalog.count { it.platform == SgwPlatform.NEW_THREEDS }
-        val twoDsCount = catalog.count { it.platform == SgwPlatform.TWODS }
-        val newTwoDsXlCount = catalog.count { it.platform == SgwPlatform.NEW_TWODS_XL }
         val virtualBoyCount = catalog.count { it.platform == SgwPlatform.VIRTUAL_BOY }
         val translationsCount = catalog.count { it.hasTranslation || it.hasRussian }
         val updatesCount = allUpdates.size
@@ -164,12 +160,6 @@ class SgwStoreViewModel @Inject constructor(
             SgwCatalogFilter.NEW_THREEDS -> catalog.filter {
                 it.platform == SgwPlatform.NEW_THREEDS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
-            SgwCatalogFilter.TWODS -> catalog.filter {
-                it.platform == SgwPlatform.TWODS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
-            }
-            SgwCatalogFilter.NEW_TWODS_XL -> catalog.filter {
-                it.platform == SgwPlatform.NEW_TWODS_XL && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
-            }
             SgwCatalogFilter.VIRTUAL_BOY -> catalog.filter {
                 it.platform == SgwPlatform.VIRTUAL_BOY && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
@@ -200,8 +190,6 @@ class SgwStoreViewModel @Inject constructor(
             updates = filteredUpdates,
             threeDsCount = threeDsCount,
             newThreeDsCount = newThreeDsCount,
-            twoDsCount = twoDsCount,
-            newTwoDsXlCount = newTwoDsXlCount,
             virtualBoyCount = virtualBoyCount,
             translationsCount = translationsCount,
             updatesCount = updatesCount,

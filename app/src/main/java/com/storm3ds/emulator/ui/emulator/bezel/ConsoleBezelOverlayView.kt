@@ -50,18 +50,14 @@ enum class BezelSystem(
 ) {
     THREEDS("3ds", "Nintendo", "3DS", "3DS", "bezel_3ds_classic"),
     NEW_THREEDS("new_3ds", "New Nintendo", "3DS", "NEW 3DS", "bezel_n3ds_classic"),
-    TWODS("2ds", "Nintendo", "2DS", "2DS", "bezel_2ds_classic"),
-    NEW_TWODS_XL("new_2ds_xl", "New Nintendo", "2DS XL", "2DS XL", "bezel_n2dsxl_classic"),
     VIRTUAL_BOY("virtual_boy", "Nintendo", "VIRTUAL BOY", "VIRTUAL BOY", "bezel_vb_classic");
 
     companion object {
         fun detect(isVirtualBoy: Boolean, isNew3ds: Boolean, consoleModel: Int): BezelSystem {
             if (isVirtualBoy) return VIRTUAL_BOY
             return when (consoleModel) {
-                5 -> NEW_TWODS_XL
-                3 -> TWODS
-                2, 4 -> NEW_THREEDS
-                0, 1 -> THREEDS
+                2, 4, 5 -> NEW_THREEDS
+                0, 1, 3 -> THREEDS
                 else -> if (isNew3ds) NEW_THREEDS else THREEDS
             }
         }
@@ -238,106 +234,6 @@ enum class ConsoleBezelStyle(
         hardwareHighlight = Color(0xFF7DD3FC),
     ),
 
-    // --- Nintendo 2DS ---
-    TWODS_CLASSIC(
-        key = "bezel_2ds_classic",
-        system = BezelSystem.TWODS,
-        artMode = BezelArtMode.CLASSIC_SIDE_ART,
-        bgTop = Color(0xFF162542),
-        bgMid = Color(0xFF0E182B),
-        bgBottom = Color(0xFF080E1B),
-        ribbonBg = Color(0xFFE2E8F0),
-        ribbonBorder = Color(0xFF2563EB),
-        ribbonText = Color(0xFF0F172A),
-        accentPrimary = Color(0xFF3B82F6),
-        accentSecondary = Color(0xFFEF4444),
-        hardwareBody = Color(0xFF1D4ED8),
-        hardwareDark = Color(0xFF111827),
-        hardwareHighlight = Color(0xFF60A5FA),
-    ),
-    TWODS_CRYSTAL(
-        key = "bezel_2ds_crystal",
-        system = BezelSystem.TWODS,
-        artMode = BezelArtMode.CRYSTAL_SMOKED,
-        bgTop = Color(0xFF1A2A35),
-        bgMid = Color(0xFF101C24),
-        bgBottom = Color(0xFF0A1118),
-        ribbonBg = Color(0xFF1E293B),
-        ribbonBorder = Color(0xFF67E8F9),
-        ribbonText = Color(0xFFECFEFF),
-        accentPrimary = Color(0xFF67E8F9),
-        accentSecondary = Color(0xFFA5F3FC),
-        hardwareBody = Color(0xFF274254),
-        hardwareDark = Color(0xFF10202B),
-        hardwareHighlight = Color(0xFF94A3B8),
-    ),
-    TWODS_RETRO(
-        key = "bezel_2ds_retro",
-        system = BezelSystem.TWODS,
-        artMode = BezelArtMode.VINTAGE_POSTER,
-        bgTop = Color(0xFF362A20),
-        bgMid = Color(0xFF241B14),
-        bgBottom = Color(0xFF16100C),
-        ribbonBg = Color(0xFFF5ECE0),
-        ribbonBorder = Color(0xFFDC2626),
-        ribbonText = Color(0xFF1C1917),
-        accentPrimary = Color(0xFFDC2626),
-        accentSecondary = Color(0xFFF59E0B),
-        hardwareBody = Color(0xFF574435),
-        hardwareDark = Color(0xFF231912),
-        hardwareHighlight = Color(0xFFD6C2A8),
-    ),
-
-    // --- New Nintendo 2DS XL ---
-    NEW_TWODS_XL_CLASSIC(
-        key = "bezel_n2dsxl_classic",
-        system = BezelSystem.NEW_TWODS_XL,
-        artMode = BezelArtMode.CLASSIC_SIDE_ART,
-        bgTop = Color(0xFF11242D),
-        bgMid = Color(0xFF0B1820),
-        bgBottom = Color(0xFF060E14),
-        ribbonBg = Color(0xFFE2E8F0),
-        ribbonBorder = Color(0xFF06B6D4),
-        ribbonText = Color(0xFF0F172A),
-        accentPrimary = Color(0xFF06B6D4),
-        accentSecondary = Color(0xFF22D3EE),
-        hardwareBody = Color(0xFF18222B),
-        hardwareDark = Color(0xFF0A0F14),
-        hardwareHighlight = Color(0xFF06B6D4),
-    ),
-    NEW_TWODS_XL_ORANGE(
-        key = "bezel_n2dsxl_orange",
-        system = BezelSystem.NEW_TWODS_XL,
-        artMode = BezelArtMode.CLASSIC_SIDE_ART,
-        bgTop = Color(0xFF3B2415),
-        bgMid = Color(0xFF24150C),
-        bgBottom = Color(0xFF140C07),
-        ribbonBg = Color(0xFFF8FAFC),
-        ribbonBorder = Color(0xFFF97316),
-        ribbonText = Color(0xFF1E293B),
-        accentPrimary = Color(0xFFF97316),
-        accentSecondary = Color(0xFFFB923C),
-        hardwareBody = Color(0xFFE2E8F0),
-        hardwareDark = Color(0xFF94A3B8),
-        hardwareHighlight = Color(0xFFF97316),
-    ),
-    NEW_TWODS_XL_BLUEPRINT(
-        key = "bezel_n2dsxl_blueprint",
-        system = BezelSystem.NEW_TWODS_XL,
-        artMode = BezelArtMode.BLUEPRINT,
-        bgTop = Color(0xFF0B3548),
-        bgMid = Color(0xFF082838),
-        bgBottom = Color(0xFF051B27),
-        ribbonBg = Color(0xFF072330),
-        ribbonBorder = Color(0xFF22D3EE),
-        ribbonText = Color(0xFFECFEFF),
-        accentPrimary = Color(0xFF22D3EE),
-        accentSecondary = Color(0xFF67E8F9),
-        hardwareBody = Color(0xFF0E4158),
-        hardwareDark = Color(0xFF06202C),
-        hardwareHighlight = Color(0xFF67E8F9),
-    ),
-
     // --- Nintendo Virtual Boy ---
     VB_CLASSIC(
         key = "bezel_vb_classic",
@@ -414,7 +310,10 @@ enum class ConsoleBezelStyle(
     companion object {
         fun fromKey(key: String?): ConsoleBezelStyle {
             if (key.isNullOrBlank()) return AUTO_SYSTEM
-            return entries.firstOrNull { it.key.equals(key.trim(), ignoreCase = true) } ?: AUTO_SYSTEM
+            val trimmed = key.trim().lowercase()
+            if (trimmed.startsWith("bezel_2ds_")) return THREEDS_CLASSIC
+            if (trimmed.startsWith("bezel_n2dsxl_")) return NEW_THREEDS_CLASSIC
+            return entries.firstOrNull { it.key.equals(trimmed, ignoreCase = true) } ?: AUTO_SYSTEM
         }
     }
 }
@@ -1037,28 +936,6 @@ private fun DrawScope.drawRightConsoleIllustration(
                 val legW = max(2.5f, artW * 0.06f)
                 drawLine(legCol, Offset(cx - visorW * 0.10f, cy), Offset(cx - visorW * 0.28f, cy + bodyH * 0.36f), strokeWidth = legW, cap = StrokeCap.Round)
                 drawLine(legCol, Offset(cx + visorW * 0.10f, cy), Offset(cx + visorW * 0.26f, cy + bodyH * 0.36f), strokeWidth = legW, cap = StrokeCap.Round)
-            }
-            BezelSystem.NEW_TWODS_XL -> {
-                // Signature horizontal ribbed lid stripes + dual camera bar
-                val stripeCount = 8
-                val topY = cy - bodyH * 0.38f
-                val stripeH = (bodyH * 0.34f) / stripeCount
-                for (i in 0 until stripeCount) {
-                    drawLine(
-                        color = style.hardwareHighlight.copy(alpha = 0.38f * alpha),
-                        start = Offset(cx - bodyW * 0.35f, topY + i * stripeH),
-                        end = Offset(cx + bodyW * 0.35f, topY + i * stripeH),
-                        strokeWidth = max(1.2f, stripeH * 0.34f),
-                    )
-                }
-                drawAbxyDiamond(
-                    center = Offset(cx - bodyW * 0.04f, cy + bodyH * 0.16f),
-                    spread = min(artW * 0.22f, h * 0.085f).coerceAtLeast(5f),
-                    sfcColors = false,
-                    accent = style.accentPrimary,
-                    dark = style.hardwareDark,
-                    alpha = alpha,
-                )
             }
             BezelSystem.NEW_THREEDS -> {
                 // C-Stick nub + classic Super Famicom 4-color ABXY buttons

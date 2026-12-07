@@ -63,16 +63,7 @@ enum class ConsoleSkinTheme {
     NEW_3DS_XL_SAMUS_METROID,
     NEW_3DS_XL_PIKACHU,
 
-    // Nintendo 2DS / New 2DS XL & STORM PRO SERIES
-    TWODS_SLAB_CRIMSON,
-    TWODS_SLAB_ELECTRIC_BLUE,
-    TWODS_SLAB_WHITE_RED,
-    TWODS_SLAB_SEA_GREEN,
-    NEW_2DS_XL_BLACK_TURQUOISE,
-    NEW_2DS_XL_WHITE_ORANGE,
-    NEW_2DS_XL_LAVENDER_WHITE,
-    NEW_2DS_XL_POKEBALL,
-    NEW_2DS_XL_HYLIAN_SHIELD,
+    // STORM PRO SERIES
     STORM_3DS_OBSIDIAN_PRO,
 
     // Nintendo Virtual Boy Visor Series
@@ -115,17 +106,10 @@ enum class ConsoleSkinTheme {
                 "new_3ds_xl_samus_metroid" -> NEW_3DS_XL_SAMUS_METROID
                 "new_3ds_xl_pikachu", "n3ds_pikachu" -> NEW_3DS_XL_PIKACHU
 
-                // 2DS / New 2DS XL & STORM PRO SERIES
-                "twods_slab_crimson", "2ds_slab_crimson" -> TWODS_SLAB_CRIMSON
-                "twods_slab_electric_blue", "2ds_slab_electric_blue" -> TWODS_SLAB_ELECTRIC_BLUE
-                "twods_slab_white_red", "2ds_slab_white_red" -> TWODS_SLAB_WHITE_RED
-                "twods_slab_sea_green", "2ds_slab_sea_green" -> TWODS_SLAB_SEA_GREEN
-                "new_2ds_xl_black_turquoise", "switch_neon", "switch_lite_turquoise" -> NEW_2DS_XL_BLACK_TURQUOISE
-                "new_2ds_xl_white_orange", "switch_oled_white" -> NEW_2DS_XL_WHITE_ORANGE
-                "new_2ds_xl_lavender_white" -> NEW_2DS_XL_LAVENDER_WHITE
-                "new_2ds_xl_pokeball" -> NEW_2DS_XL_POKEBALL
-                "new_2ds_xl_hylian_shield", "switch_totk_oled" -> NEW_2DS_XL_HYLIAN_SHIELD
-                "storm_3ds_obsidian_pro", "switch_pro_gray" -> STORM_3DS_OBSIDIAN_PRO
+                // STORM PRO SERIES
+                "switch_neon", "switch_lite_turquoise", "storm_3ds_obsidian_pro", "switch_pro_gray" -> STORM_3DS_OBSIDIAN_PRO
+                "switch_oled_white" -> NEW_3DS_PEARL_WHITE
+                "switch_totk_oled" -> NEW_3DS_XL_HYRULE_GOLD
 
                 // Virtual Boy Visor Series
                 "virtual_boy_classic", "vb_classic" -> VIRTUAL_BOY_CLASSIC
@@ -143,8 +127,6 @@ private enum class HardwareFormFactor {
     CLASSIC_3DS,
     THREEDS_XL,
     NEW_3DS,
-    TWODS_SLAB,
-    NEW_2DS_XL,
     STORM_PRO,
     VIRTUAL_BOY
 }
@@ -622,103 +604,7 @@ private fun resolveSkinPalette(
             hasColoredAbxyHint = true,
         )
 
-        // Nintendo 2DS / New 2DS XL & STORM PRO SERIES
-        ConsoleSkinTheme.TWODS_SLAB_CRIMSON -> ConsoleSkinPalette(
-            primaryBody = Color(0xFF1B1D23),
-            secondaryBody = Color(0xFF282B34),
-            upperLidBody = Color(0xFF9F1226),
-            upperLidShade = Color(0xFF7A0D1C),
-            upperInnerGlass = Color(0xFF101116),
-            bezelAccent = Color(0xFFE11D48),
-            innerBevelDark = Color(0xCC000000),
-            innerBevelLight = Color(0x55FDA4AF),
-            brandTitle = "Nintendo 2DS",
-            formFactor = HardwareFormFactor.TWODS_SLAB,
-            finish = ShellFinish.MATTE,
-            accentGlow = Color(0xFF10B981),
-            trimAccent = Color(0xFFF43F5E),
-            brandTextColor = Color(0xFFFFE4E6),
-            controlsColor = Color(0xFF9F1226),
-            has3DSlider = false,
-            hasClamshellHinge = false,
-            powerLedColor = Color(0xFF00B0FF),
-        )
-        ConsoleSkinTheme.NEW_2DS_XL_BLACK_TURQUOISE -> ConsoleSkinPalette(
-            primaryBody = Color(0xFF181A20),
-            secondaryBody = Color(0xFF232730),
-            upperInnerGlass = Color(0xFF08090C),
-            bezelAccent = Color(0xFF06B6D4),
-            innerBevelDark = Color(0xDD000000),
-            innerBevelLight = Color(0x7722D3EE),
-            brandTitle = "New Nintendo 2DS XL",
-            formFactor = HardwareFormFactor.NEW_2DS_XL,
-            finish = ShellFinish.MATTE,
-            accentGlow = Color(0xFF10B981),
-            trimAccent = Color(0xFF06B6D4),
-            brandTextColor = Color(0xFFCFFAFE),
-            controlsColor = Color(0xFF0E7490),
-            has3DSlider = false,
-            powerLedColor = Color(0xFF06B6D4),
-        )
-        ConsoleSkinTheme.NEW_2DS_XL_WHITE_ORANGE -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFF3F5F8),
-            secondaryBody = Color(0xFFE2E6ED),
-            upperInnerGlass = Color(0xFF16181D),
-            bezelAccent = Color(0xFFF97316),
-            innerBevelDark = Color(0x4464748B),
-            innerBevelLight = Color(0xEEFFFFFF),
-            brandTitle = "New Nintendo 2DS XL",
-            formFactor = HardwareFormFactor.NEW_2DS_XL,
-            finish = ShellFinish.MATTE,
-            isLightSkin = true,
-            accentGlow = Color(0xFF10B981),
-            trimAccent = Color(0xFFF97316),
-            brandTextColor = Color(0xFF334155),
-            screenRimColor = Color(0xFF94A3B8),
-            controlsColor = Color(0xFFFB923C),
-            has3DSlider = false,
-            powerLedColor = Color(0xFF10B981),
-        )
-        ConsoleSkinTheme.NEW_2DS_XL_POKEBALL -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFF1F5F9),
-            secondaryBody = Color(0xFFE2E8F0),
-            upperLidBody = Color(0xFFDC2626),
-            upperLidShade = Color(0xFF991B1B),
-            upperInnerGlass = Color(0xFF121318),
-            bezelAccent = Color(0xFFDC2626),
-            innerBevelDark = Color(0x661F2937),
-            innerBevelLight = Color(0xEEFFFFFF),
-            brandTitle = "New Nintendo 2DS XL Pokeball",
-            formFactor = HardwareFormFactor.NEW_2DS_XL,
-            finish = ShellFinish.GLOSS,
-            isLightSkin = true,
-            accentGlow = Color(0xFF10B981),
-            trimAccent = Color(0xFFDC2626),
-            brandTextColor = Color(0xFFFEE2E2),
-            screenRimColor = Color(0xFF1E293B),
-            controlsColor = Color(0xFF1E293B),
-            has3DSlider = false,
-            hasTwoToneDeck = true,
-            powerLedColor = Color(0xFF10B981),
-        )
-        ConsoleSkinTheme.NEW_2DS_XL_HYLIAN_SHIELD -> ConsoleSkinPalette(
-            primaryBody = Color(0xFF143570),
-            secondaryBody = Color(0xFF1E4996),
-            upperInnerGlass = Color(0xFF091224),
-            bezelAccent = Color(0xFFD4AF37),
-            innerBevelDark = Color(0xCC061024),
-            innerBevelLight = Color(0x88FDE68A),
-            brandTitle = "New Nintendo 2DS XL Hylian",
-            formFactor = HardwareFormFactor.NEW_2DS_XL,
-            finish = ShellFinish.BRUSHED,
-            accentGlow = Color(0xFF10B981),
-            trimAccent = Color(0xFFEAB308),
-            brandTextColor = Color(0xFFFEF3C7),
-            screenRimColor = Color(0xFF9CA3AF),
-            controlsColor = Color(0xFF1E3A8A),
-            has3DSlider = false,
-            powerLedColor = Color(0xFF2DD4BF),
-        )
+        // STORM PRO SERIES
         ConsoleSkinTheme.STORM_3DS_OBSIDIAN_PRO -> ConsoleSkinPalette(
             primaryBody = Color(0xFF0E1015),
             secondaryBody = Color(0xFF181C24),
@@ -735,92 +621,6 @@ private fun resolveSkinPalette(
             controlsColor = Color(0xFF1E2430),
             hasFaceTrackingIr = true,
             hasColoredAbxyHint = true,
-            powerLedColor = Color(0xFF10B981),
-        )
-        ConsoleSkinTheme.TWODS_SLAB_ELECTRIC_BLUE -> ConsoleSkinPalette(
-            primaryBody = Color(0xFF141820),
-            secondaryBody = Color(0xFF1F2633),
-            upperLidBody = Color(0xFF0077CC),
-            upperLidShade = Color(0xFF005599),
-            upperInnerGlass = Color(0xFF0C1018),
-            bezelAccent = Color(0xFF38BDF8),
-            innerBevelDark = Color(0xCC000000),
-            innerBevelLight = Color(0x667DD3FC),
-            brandTitle = "Nintendo 2DS",
-            formFactor = HardwareFormFactor.TWODS_SLAB,
-            finish = ShellFinish.MATTE,
-            accentGlow = Color(0xFF38BDF8),
-            trimAccent = Color(0xFF0284C7),
-            brandTextColor = Color(0xFFE0F2FE),
-            controlsColor = Color(0xFF0369A1),
-            has3DSlider = false,
-            hasClamshellHinge = false,
-            powerLedColor = Color(0xFF38BDF8),
-        )
-        ConsoleSkinTheme.TWODS_SLAB_WHITE_RED -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFF3F4F6),
-            secondaryBody = Color(0xFFE5E7EB),
-            upperLidBody = Color(0xFFF8FAFC),
-            upperLidShade = Color(0xFFE2E8F0),
-            upperInnerGlass = Color(0xFF171717),
-            bezelAccent = Color(0xFFDC2626),
-            innerBevelDark = Color(0x55475569),
-            innerBevelLight = Color(0xEEFFFFFF),
-            brandTitle = "Nintendo 2DS",
-            formFactor = HardwareFormFactor.TWODS_SLAB,
-            finish = ShellFinish.MATTE,
-            isLightSkin = true,
-            accentGlow = Color(0xFFEF4444),
-            trimAccent = Color(0xFFDC2626),
-            brandTextColor = Color(0xFF991B1B),
-            screenRimColor = Color(0xFF94A3B8),
-            controlsColor = Color(0xFFDC2626),
-            has3DSlider = false,
-            hasClamshellHinge = false,
-            powerLedColor = Color(0xFF10B981),
-        )
-        ConsoleSkinTheme.TWODS_SLAB_SEA_GREEN -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFF1F5F9),
-            secondaryBody = Color(0xFFE2E8F0),
-            upperLidBody = Color(0xFF10B981),
-            upperLidShade = Color(0xFF059669),
-            upperInnerGlass = Color(0xFF0F172A),
-            bezelAccent = Color(0xFF34D399),
-            innerBevelDark = Color(0x55064E3B),
-            innerBevelLight = Color(0xEEFFFFFF),
-            brandTitle = "Nintendo 2DS",
-            formFactor = HardwareFormFactor.TWODS_SLAB,
-            finish = ShellFinish.MATTE,
-            isLightSkin = true,
-            accentGlow = Color(0xFF34D399),
-            trimAccent = Color(0xFF059669),
-            brandTextColor = Color(0xFF065F46),
-            screenRimColor = Color(0xFF64748B),
-            controlsColor = Color(0xFF10B981),
-            has3DSlider = false,
-            hasClamshellHinge = false,
-            powerLedColor = Color(0xFF10B981),
-        )
-        ConsoleSkinTheme.NEW_2DS_XL_LAVENDER_WHITE -> ConsoleSkinPalette(
-            primaryBody = Color(0xFFF5F3FF),
-            secondaryBody = Color(0xFFEDE9FE),
-            upperLidBody = Color(0xFFA78BFA),
-            upperLidShade = Color(0xFF8B5CF6),
-            upperInnerGlass = Color(0xFF181426),
-            bezelAccent = Color(0xFF8B5CF6),
-            innerBevelDark = Color(0x445B21B6),
-            innerBevelLight = Color(0xEEFFFFFF),
-            brandTitle = "New Nintendo 2DS XL",
-            formFactor = HardwareFormFactor.NEW_2DS_XL,
-            finish = ShellFinish.MATTE,
-            isLightSkin = true,
-            accentGlow = Color(0xFFA78BFA),
-            trimAccent = Color(0xFF8B5CF6),
-            brandTextColor = Color(0xFF4C1D95),
-            screenRimColor = Color(0xFFA78BFA),
-            controlsColor = Color(0xFFC4B5FD),
-            has3DSlider = false,
-            hasTwoToneDeck = true,
             powerLedColor = Color(0xFF10B981),
         )
         ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC -> ConsoleSkinPalette(
@@ -1745,7 +1545,7 @@ private fun DrawScope.drawPortraitLayout(
     drawShellFinishShader(Offset(0f, upperZoneH), Size(w, (h - upperZoneH).coerceAtLeast(0f)), palette, density, isUpperLid = false)
 
     // 2. Authentic Classic 3DS Glossy Black Inner Glass Surround Framing 5:3 Top Screen
-    if (palette.formFactor == HardwareFormFactor.CLASSIC_3DS || palette.formFactor == HardwareFormFactor.NEW_2DS_XL) {
+    if (palette.formFactor == HardwareFormFactor.CLASSIC_3DS) {
         val glassPadX = (upperScreen.x.toFloat() * 0.42f).coerceIn(6f * density, 20f * density)
         val glassPadTop = (upperTop * 0.35f).coerceIn(3f * density, 14f * density)
         val glassLeft = (upperScreen.x - glassPadX).coerceAtLeast(4f * density)

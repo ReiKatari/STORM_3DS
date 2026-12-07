@@ -107,8 +107,8 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `console skin theme has 37 3ds 2ds vb skins and preserves legacy fallback aliases`() {
-        assertEquals(37, ConsoleSkinTheme.entries.size)
+    fun `console skin theme has 28 3ds vb skins and preserves legacy fallback aliases`() {
+        assertEquals(28, ConsoleSkinTheme.entries.size)
         assertEquals(ConsoleSkinTheme.NEW_3DS_XL_GALAXY, ConsoleSkinTheme.fromKey("n3ds_galaxy"))
         assertEquals(ConsoleSkinTheme.CLASSIC_3DS_AQUA_BLUE, ConsoleSkinTheme.fromKey("n3ds_aqua"))
         assertEquals(ConsoleSkinTheme.STORM_3DS_OBSIDIAN_PRO, ConsoleSkinTheme.fromKey("storm_3ds_obsidian_pro"))
@@ -1798,10 +1798,8 @@ class Storm3dsCoreTest {
     @Test
     fun `console skins locales and ru translation pass parity and dash checks`() {
         val skinKeys = listOf(
-            "twods_slab_electric_blue" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.TWODS_SLAB_ELECTRIC_BLUE,
-            "twods_slab_white_red" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.TWODS_SLAB_WHITE_RED,
-            "twods_slab_sea_green" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.TWODS_SLAB_SEA_GREEN,
-            "new_2ds_xl_lavender_white" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.NEW_2DS_XL_LAVENDER_WHITE,
+            "threeds_xl_nes_retro" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.THREEDS_XL_NES_RETRO,
+            "new_3ds_xl_snes" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.NEW_3DS_XL_SNES,
             "virtual_boy_classic" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC,
             "virtual_boy_crimson_edition" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CRIMSON_EDITION,
             "virtual_boy_carbon_vr" to com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CARBON_VR,
@@ -1837,18 +1835,15 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `sgw platforms and catalog filters expose all five platforms with full labels`() {
+    fun `sgw platforms and catalog filters expose all three platforms with full labels`() {
         val platforms = com.storm3ds.emulator.sgw.SgwPlatform.entries
-        assertEquals(5, platforms.size)
+        assertEquals(3, platforms.size)
         assertEquals("Nintendo 3DS", com.storm3ds.emulator.sgw.SgwPlatform.THREEDS.label)
         assertEquals("New Nintendo 3DS", com.storm3ds.emulator.sgw.SgwPlatform.NEW_THREEDS.label)
-        assertEquals("Nintendo 2DS", com.storm3ds.emulator.sgw.SgwPlatform.TWODS.label)
-        assertEquals("New Nintendo 2DS XL", com.storm3ds.emulator.sgw.SgwPlatform.NEW_TWODS_XL.label)
         assertEquals("Nintendo Virtual Boy", com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY.label)
 
         assertEquals(180, com.storm3ds.emulator.sgw.SgwPlatform.THREEDS.platformId)
         assertEquals(519, com.storm3ds.emulator.sgw.SgwPlatform.NEW_THREEDS.platformId)
-        assertEquals(179, com.storm3ds.emulator.sgw.SgwPlatform.TWODS.platformId)
         assertEquals(320, com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY.platformId)
 
         assertEquals(
@@ -1856,14 +1851,14 @@ class Storm3dsCoreTest {
             com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(320, null),
         )
         assertEquals(
-            com.storm3ds.emulator.sgw.SgwPlatform.NEW_TWODS_XL,
+            com.storm3ds.emulator.sgw.SgwPlatform.NEW_THREEDS,
             com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(999, "New Nintendo 2DS XL"),
         )
         assertEquals(
-            com.storm3ds.emulator.sgw.SgwPlatform.TWODS,
+            com.storm3ds.emulator.sgw.SgwPlatform.THREEDS,
             com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(179, "Nintendo 2DS"),
         )
-        assertEquals(8, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
+        assertEquals(6, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
     }
 
     @Test
@@ -1939,9 +1934,11 @@ class Storm3dsCoreTest {
             ?: File("core/src/citra_qt/sgw_store_dialog.cpp")
         assertTrue("Missing sgw_store_dialog.cpp", qtSgw.exists())
         val qtTxt = qtSgw.readText()
-        for (name in listOf("Nintendo 3DS", "New Nintendo 3DS", "Nintendo 2DS", "New Nintendo 2DS XL", "Nintendo Virtual Boy")) {
+        for (name in listOf("Nintendo 3DS", "New Nintendo 3DS", "Nintendo Virtual Boy")) {
             assertTrue("Missing $name in sgw_store_dialog.cpp", name in qtTxt)
         }
+        assertFalse("Nintendo 2DS must not remain in sgw_store_dialog.cpp", "Nintendo 2DS" in qtTxt)
+        assertFalse("New Nintendo 2DS XL must not remain in sgw_store_dialog.cpp", "New Nintendo 2DS XL" in qtTxt)
         assertTrue("Missing .vb extension in sgw_store_dialog.cpp", "\".vb\"" in qtTxt)
         assertTrue("Missing .vboy extension in sgw_store_dialog.cpp", "\".vboy\"" in qtTxt)
     }
@@ -2023,23 +2020,24 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `sgw platforms and rom filters include all 5 full platform names`() {
+    fun `sgw platforms and rom filters include all 3 full platform names`() {
         val sgwLabels = com.storm3ds.emulator.sgw.SgwPlatform.entries.map { it.label }
         assertEquals(
             listOf(
                 "Nintendo 3DS",
                 "New Nintendo 3DS",
-                "Nintendo 2DS",
-                "New Nintendo 2DS XL",
                 "Nintendo Virtual Boy",
             ),
             sgwLabels,
         )
         assertTrue(
-            com.storm3ds.emulator.domain.model.RomFilter.TWODS_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
+            com.storm3ds.emulator.domain.model.RomFilter.THREEDS_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
         )
         assertTrue(
-            com.storm3ds.emulator.domain.model.RomFilter.NEW_TWODS_XL_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
+            com.storm3ds.emulator.domain.model.RomFilter.NEW_THREEDS_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
+        )
+        assertTrue(
+            com.storm3ds.emulator.domain.model.RomFilter.VIRTUAL_BOY_ONLY in com.storm3ds.emulator.domain.model.RomFilter.entries,
         )
     }
 
@@ -2124,7 +2122,7 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `per-system auto-adapting console bezels default off and cover all 5 platforms`() {
+    fun `per-system auto-adapting console bezels default off and cover all 3 platforms`() {
         val resDir = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
         val prefVideoTxt = File(resDir, "xml/pref_video.xml").readText()
         val bezelKeyIdx = prefVideoTxt.indexOf("""android:key="video_bezel_enabled"""")
@@ -2136,9 +2134,9 @@ class Storm3dsCoreTest {
         val settingsH = File(coreDir, "src/common/settings.h").readText()
         assertTrue("C++ settings.h must default bezel_enabled to false", "Setting<bool> bezel_enabled{false" in settingsH)
 
-        // Verify all 5 BezelSystem platforms have dedicated curated bezel styles
+        // Verify all 3 BezelSystem platforms have dedicated curated bezel styles
         val systems = com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.entries
-        assertEquals(5, systems.size)
+        assertEquals(3, systems.size)
         for (sys in systems) {
             val matching = com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.entries.filter { it.system == sys }
             assertTrue("System ${sys.name} must have at least 3 distinct bezel variants", matching.size >= 3)
@@ -2149,11 +2147,11 @@ class Storm3dsCoreTest {
             com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(isVirtualBoy = true, isNew3ds = true, consoleModel = 2),
         )
         assertEquals(
-            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.TWODS,
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.THREEDS,
             com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(isVirtualBoy = false, isNew3ds = false, consoleModel = 3),
         )
         assertEquals(
-            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.NEW_TWODS_XL,
+            com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.NEW_THREEDS,
             com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(isVirtualBoy = false, isNew3ds = true, consoleModel = 5),
         )
 
@@ -2206,18 +2204,15 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `v1_21_3 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.21.3", BuildConfig.VERSION_NAME)
-        assertEquals(12103, BuildConfig.VERSION_CODE)
+    fun `v1_21_4 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
+        assertEquals("1.21.4", BuildConfig.VERSION_NAME)
+        assertEquals(12104, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
             val expectedRelPaths = listOf(
                 "GAMES/HANDHELDS/Nintendo 3DS",
                 "GAMES/HANDHELDS/New Nintendo 3DS",
-                "GAMES/HANDHELDS/Nintendo 2DS",
-                "GAMES/HANDHELDS/New Nintendo 2DS XL",
-                "GAMES/HANDHELDS/Nintendo 2DS XL",
                 "GAMES/VR AR HEADSETS/Nintendo Virtual Boy",
             )
             for (rel in expectedRelPaths) {
@@ -2231,12 +2226,9 @@ class Storm3dsCoreTest {
                 existingDirectoryUris = existing,
                 storageRoots = listOf(tempRoot),
             )
-            assertEquals(5, missing.size)
+            assertEquals(2, missing.size)
             assertTrue(missing.none { it.endsWith("%2FNintendo%203DS") })
             assertTrue(missing.any { it.endsWith("New%20Nintendo%203DS") })
-            assertTrue(missing.any { it.endsWith("Nintendo%202DS") })
-            assertTrue(missing.any { it.endsWith("New%20Nintendo%202DS%20XL") })
-            assertTrue(missing.any { it.endsWith("Nintendo%202DS%20XL") })
             assertTrue(missing.any { it.endsWith("Nintendo%20Virtual%20Boy") })
         } finally {
             tempRoot.deleteRecursively()

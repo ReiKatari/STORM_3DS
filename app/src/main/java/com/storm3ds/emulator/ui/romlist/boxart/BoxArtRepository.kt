@@ -618,7 +618,7 @@ class BoxArtRepository @Inject constructor(
         return runCatching {
             val request = Request.Builder()
                 .url(GITHUB_TREE_API_3DS)
-                .header("User-Agent", "Mozilla/5.0 STORM_3DS/1.21.3")
+                .header("User-Agent", "Mozilla/5.0 STORM_3DS/1.21.4")
                 .header("Accept", "application/vnd.github+json")
                 .build()
             httpClient.newCall(request).execute().use { response ->

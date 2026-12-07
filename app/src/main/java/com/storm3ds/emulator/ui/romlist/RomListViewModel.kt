@@ -683,19 +683,13 @@ class RomListViewModel @Inject constructor(
         val ext = rom.fileName.substringAfterLast('.', "").lowercase()
         val isCia = !isVb && ext in setOf("cia", "zcia", "bcia")
         val isHomebrew = !isVb && ext in setOf("3dsx", "elf", "axf", "z3dsx")
-        val isNew2dsXl = !isVb && !isCia && !isHomebrew &&
-            com.storm3ds.emulator.ui.romlist.composables.isNew2dsXlRom(rom)
-        val is2ds = !isVb && !isCia && !isHomebrew && !isNew2dsXl &&
-            com.storm3ds.emulator.ui.romlist.composables.is2dsRom(rom)
-        val isNew3ds = !isVb && !isCia && !isHomebrew && !isNew2dsXl && !is2ds &&
+        val isNew3ds = !isVb && !isCia && !isHomebrew &&
             com.storm3ds.emulator.ui.romlist.composables.isNew3dsRom(rom)
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.THREEDS_ONLY -> !isVb && !isCia && !isHomebrew && !isNew2dsXl && !is2ds && !isNew3ds
+            RomFilter.THREEDS_ONLY -> !isVb && !isCia && !isHomebrew && !isNew3ds
             RomFilter.NEW_THREEDS_ONLY -> isNew3ds
-            RomFilter.TWODS_ONLY -> is2ds
-            RomFilter.NEW_TWODS_XL_ONLY -> isNew2dsXl
             RomFilter.VIRTUAL_BOY_ONLY -> isVb
             RomFilter.CIA_ONLY -> isCia
             RomFilter.HOMEBREW_ONLY -> isHomebrew

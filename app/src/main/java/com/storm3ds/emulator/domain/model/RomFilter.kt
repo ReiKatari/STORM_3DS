@@ -8,8 +8,6 @@ enum class RomFilter {
     HAS_SAVES,
     THREEDS_ONLY,
     NEW_THREEDS_ONLY,
-    TWODS_ONLY,
-    NEW_TWODS_XL_ONLY,
     VIRTUAL_BOY_ONLY,
     CIA_ONLY,
     HOMEBREW_ONLY,

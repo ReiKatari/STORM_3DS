@@ -1281,7 +1281,7 @@ Importarli in STORM 3DS?</string>
     <string name="translator_tts_neural_title">Sintesi vocale neurale cloud (alta qualità)</string>
     <string name="translator_tts_neural_summary">Voci naturali ed espressive tramite rete neurale in streaming</string>
     <string name="video_console_skin_title">3D Animated Console Skin</string>
-    <string name="video_console_skin_summary">Scocca Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy</string>
+    <string name="video_console_skin_summary">Scocca Nintendo 3DS / New Nintendo 3DS XL / Nintendo Virtual Boy</string>
     <string name="video_console_skin_type_title">Modello e colore della console</string>
     <string name="video_oled_battery_saver_title">Risparmio batteria OLED intelligente</string>
     <string name="video_oled_battery_saver_summary">Usa uno sfondo nero puro e disattiva la skin della console per risparmiare batteria sugli schermi OLED</string>
@@ -1531,7 +1531,7 @@ Importarli in STORM 3DS?</string>
     <string name="cheats_import_finished">Database dei trucchi importato correttamente</string>
     <string name="cheats_import_failed">Errore durante l\'importazione del database dei trucchi</string>
     <string name="rom_search_dir_saf_fallback_hint">Impossibile accedere alla directory, selezionala nuovamente</string>
-    <string name="about_app_description">Emulatore ad alte prestazioni open-source basato su Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS e Mednafen VB per Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL e Nintendo Virtual Boy.</string>
+    <string name="about_app_description">Emulatore ad alte prestazioni open-source basato su Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS e Mednafen VB per Nintendo 3DS, New Nintendo 3DS e Nintendo Virtual Boy.</string>
     <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS, Mednafen VB</string>
     <string name="about_fork_info_title">Core e interfaccia open-source</string>
     <string name="about_fork_info_summary">Basato su Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS e Mednafen VB con Vulkan e OpenGL, 3D stereoscopico e supporto multipiattaforma completo.</string>

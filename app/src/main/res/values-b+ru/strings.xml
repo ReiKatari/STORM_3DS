@@ -1403,7 +1403,7 @@
     <string name="translator_tts_neural_title">Нейросетевая облачная озвучка (высокое качество)</string>
     <string name="translator_tts_neural_summary">Естественные живые голоса с выразительными эмоциями через нейросеть</string>
     <string name="video_console_skin_title">3D-корпус консоли</string>
-    <string name="video_console_skin_summary">Реалистичный корпус Nintendo 3DS, New Nintendo 3DS XL, Nintendo 2DS и Nintendo Virtual Boy с подсветкой диодов</string>
+    <string name="video_console_skin_summary">Реалистичный корпус Nintendo 3DS, New Nintendo 3DS XL и Nintendo Virtual Boy с подсветкой диодов</string>
     <string name="video_console_skin_type_title">Модель и цвет консоли</string>
     <string name="video_oled_battery_saver_title">Энергосбережение для OLED-экранов</string>
     <string name="video_oled_battery_saver_summary">Глубокий чёрный фон #000000 для экономии заряда аккумулятора на AMOLED и OLED-экранах</string>
@@ -1649,7 +1649,7 @@
     <string name="cheats_import_finished">База чит-кодов успешно импортирована</string>
     <string name="cheats_import_failed">Ошибка импорта базы читов (неподдерживаемый или повреждённый файл)</string>
     <string name="rom_search_dir_saf_fallback_hint">Не удалось получить доступ к каталогу, выберите снова</string>
-    <string name="about_app_description">Высокопроизводительный эмулятор с открытым исходным кодом на базе Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS и Mednafen VB для Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL и Nintendo Virtual Boy с поддержкой Vulkan / OpenGL, стерео-3D и RetroAchievements.</string>
+    <string name="about_app_description">Высокопроизводительный эмулятор с открытым исходным кодом на базе Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS и Mednafen VB для Nintendo 3DS, New Nintendo 3DS и Nintendo Virtual Boy с поддержкой Vulkan / OpenGL, стерео-3D и RetroAchievements.</string>
     <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS, Mednafen VB</string>
     <string name="about_fork_info_title">Открытые ядра и интерфейс</string>
     <string name="about_fork_info_summary">Построен на базе Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS и Mednafen VB с рендерерами Vulkan и OpenGL, стерео-3D и поддержкой всех платформ.</string>

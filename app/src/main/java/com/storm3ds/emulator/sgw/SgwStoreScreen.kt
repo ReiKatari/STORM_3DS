@@ -124,8 +124,6 @@ private fun sgwPlatformPillColors(platform: SgwPlatform, pills: StormPillPalette
     return when (platform) {
         SgwPlatform.THREEDS -> pills.cyanBg to pills.cyanText
         SgwPlatform.NEW_THREEDS -> pills.purpleBg to pills.purpleText
-        SgwPlatform.TWODS -> pills.blueBg to pills.blueText
-        SgwPlatform.NEW_TWODS_XL -> pills.amberBg to pills.amberText
         SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
     }
 }
@@ -261,16 +259,12 @@ fun SgwStoreScreen(
 
     val totalCatalogCount = state.threeDsCount +
         state.newThreeDsCount +
-        state.twoDsCount +
-        state.newTwoDsXlCount +
         state.virtualBoyCount
 
     val rawTotalForTab = when (state.filter) {
         SgwCatalogFilter.ALL -> totalCatalogCount
         SgwCatalogFilter.THREEDS -> state.threeDsCount
         SgwCatalogFilter.NEW_THREEDS -> state.newThreeDsCount
-        SgwCatalogFilter.TWODS -> state.twoDsCount
-        SgwCatalogFilter.NEW_TWODS_XL -> state.newTwoDsXlCount
         SgwCatalogFilter.VIRTUAL_BOY -> state.virtualBoyCount
         SgwCatalogFilter.TRANSLATIONS -> state.translationsCount
         SgwCatalogFilter.UPDATES -> state.updatesCount
@@ -409,8 +403,6 @@ fun SgwStoreScreen(
                             val parts = buildList {
                                 if (state.threeDsCount > 0) add("Nintendo 3DS: ${state.threeDsCount}")
                                 if (state.newThreeDsCount > 0) add("New Nintendo 3DS: ${state.newThreeDsCount}")
-                                if (state.twoDsCount > 0) add("Nintendo 2DS: ${state.twoDsCount}")
-                                if (state.newTwoDsXlCount > 0) add("New Nintendo 2DS XL: ${state.newTwoDsXlCount}")
                                 if (state.virtualBoyCount > 0) add("Nintendo Virtual Boy: ${state.virtualBoyCount}")
                             }.joinToString(", ")
                             if (parts.isNotEmpty()) {
@@ -514,8 +506,6 @@ fun SgwStoreScreen(
                 SgwCatalogFilter.ALL to "${stringResource(R.string.sgw_filter_all)} ($totalCatalogCount)",
                 SgwCatalogFilter.THREEDS to "Nintendo 3DS (${state.threeDsCount})",
                 SgwCatalogFilter.NEW_THREEDS to "New Nintendo 3DS (${state.newThreeDsCount})",
-                SgwCatalogFilter.TWODS to "Nintendo 2DS (${state.twoDsCount})",
-                SgwCatalogFilter.NEW_TWODS_XL to "New Nintendo 2DS XL (${state.newTwoDsXlCount})",
                 SgwCatalogFilter.VIRTUAL_BOY to "Nintendo Virtual Boy (${state.virtualBoyCount})",
                 SgwCatalogFilter.TRANSLATIONS to stringResource(R.string.sgw_tab_translations_count, state.translationsCount),
                 SgwCatalogFilter.UPDATES to stringResource(R.string.sgw_tab_updates, state.updatesCount),
@@ -530,24 +520,18 @@ fun SgwStoreScreen(
                     val selected = state.filter == tab
                     val activeBorder = when {
                         selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
-                        selected && tab == SgwCatalogFilter.TWODS -> pills.blueText
-                        selected && tab == SgwCatalogFilter.NEW_TWODS_XL -> pills.amberText
                         selected && tab == SgwCatalogFilter.VIRTUAL_BOY -> Color(0xFFF87171)
                         selected -> colors.green
                         else -> colors.line
                     }
                     val activeBg = when {
                         selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleBg
-                        selected && tab == SgwCatalogFilter.TWODS -> pills.blueBg
-                        selected && tab == SgwCatalogFilter.NEW_TWODS_XL -> pills.amberBg
                         selected && tab == SgwCatalogFilter.VIRTUAL_BOY -> Color(0xFF991B1B)
                         selected -> colors.red
                         else -> colors.surface
                     }
                     val activeTextColor = when {
                         selected && tab == SgwCatalogFilter.NEW_THREEDS -> pills.purpleText
-                        selected && tab == SgwCatalogFilter.TWODS -> pills.blueText
-                        selected && tab == SgwCatalogFilter.NEW_TWODS_XL -> pills.amberText
                         selected -> Color.White
                         else -> colors.text2
                     }

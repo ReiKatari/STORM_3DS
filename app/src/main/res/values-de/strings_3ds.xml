@@ -519,8 +519,8 @@ SDMC: %7$s</string>
     <string name="sgw_filter_3ds">Nintendo 3DS</string>
     <string name="sgw_filter_new_3ds">New Nintendo 3DS</string>
     <string name="sgw_filter_rus">Übersetzungen</string>
-    <string name="sgw_filter_updates">Updates</string>
-    <string name="sgw_filter_updates_count">Updates (%1$d)</string>
+    <string name="sgw_filter_updates">Aktualisierungen</string>
+    <string name="sgw_filter_updates_count">Aktualisierungen (%1$d)</string>
     <string name="sgw_loading_catalog">Katalog wird von STORM GAMES WORLD geladen...</string>
     <string name="sgw_empty_results">Keine Spiele für den ausgewählten Filter gefunden.</string>
     <string name="sgw_installed_badge">In Bibliothek</string>
@@ -541,7 +541,7 @@ SDMC: %7$s</string>
     <string name="sgw_http_404_error">Datei nicht im Speicher von STORM GAMES WORLD gefunden (HTTP 404)</string>
     <string name="sgw_library_updates_banner">Spiel-Updates oder Übersetzungen gefunden: %1$d</string>
     <string name="sgw_library_updates_open">Öffnen</string>
-    <string name="sgw_rom_update_badge">Update</string>
+    <string name="sgw_rom_update_badge">Aktualisieren</string>
     <string name="update_download_source_ask">Jedes Mal fragen</string>
     <string name="update_download_source_github">GitHub</string>
     <string name="update_download_source_sgw">STORM GAMES WORLD</string>

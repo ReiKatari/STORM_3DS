@@ -1138,7 +1138,7 @@
     <string name="translator_tts_neural_title">ニューラルクラウドTTS (高音質)</string>
     <string name="translator_tts_neural_summary">ストリーミングニューラルネットワークによる自然で表情豊かな声優ボイス</string>
     <string name="video_console_skin_title">3Dアニメーション本体スキン</string>
-    <string name="video_console_skin_summary">Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy 本体スキン</string>
+    <string name="video_console_skin_summary">Nintendo 3DS / New Nintendo 3DS XL / Nintendo Virtual Boy 本体スキン</string>
     <string name="video_console_skin_type_title">本体モデルとカラー</string>
     <string name="video_oled_battery_saver_title">スマートOLED省電力</string>
     <string name="video_oled_battery_saver_summary">OLED画面での節電のため、純黒の背景を使用し、本体スキンを無効にします</string>
@@ -1632,7 +1632,7 @@
     <string name="cheats_import_finished">チートデータベースのインポートが完了しました</string>
     <string name="cheats_import_failed">チートデータベースのインポートに失敗しました</string>
     <string name="rom_search_dir_saf_fallback_hint">ディレクトリにアクセスできませんでした。もう一度選択してください</string>
-    <string name="about_app_description">Azahar、Citra、Citra MMJ、Borked3DS、STORM 3DS、Mednafen VB を基盤とする高性能オープンソースエミュレータ（Nintendo 3DS、New Nintendo 3DS、Nintendo 2DS、New Nintendo 2DS XL、Nintendo Virtual Boy 対応）。</string>
+    <string name="about_app_description">Azahar、Citra、Citra MMJ、Borked3DS、STORM 3DS、Mednafen VB を基盤とする高性能オープンソースエミュレータ（Nintendo 3DS、New Nintendo 3DS、Nintendo Virtual Boy 対応）。</string>
     <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS, Mednafen VB</string>
     <string name="about_fork_info_title">オープンソースコアと UI</string>
     <string name="about_fork_info_summary">Azahar、Citra、Citra MMJ、Borked3DS、STORM 3DS、Mednafen VB を基盤に、Vulkan / OpenGL レンダラ、立体視 3D、マルチプラットフォームに対応。</string>

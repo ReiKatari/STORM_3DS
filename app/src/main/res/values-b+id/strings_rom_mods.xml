@@ -10,8 +10,4 @@
     <string name="rom_filter_new_3ds_empty">Tidak ada game New Nintendo 3DS ditemukan</string>
     <string name="rom_filter_cia_empty">Tidak ada paket 3DS CIA ditemukan</string>
     <string name="rom_filter_homebrew_empty">Tidak ada aplikasi 3DS Homebrew ditemukan</string>
-    <string name="rom_filter_2ds">Nintendo 2DS</string>
-    <string name="rom_filter_new_2ds_xl">New Nintendo 2DS XL</string>
-    <string name="rom_filter_2ds_empty">Tidak ada game Nintendo 2DS ditemukan</string>
-    <string name="rom_filter_new_2ds_xl_empty">Tidak ada game New Nintendo 2DS XL ditemukan</string>
 </resources>

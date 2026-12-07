@@ -93,18 +93,6 @@ class FileSystemRomsRepository(
                 treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNew%20Nintendo%203DS",
             ),
             PlatformFolderSpec(
-                relativePath = "GAMES/HANDHELDS/Nintendo 2DS",
-                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%202DS",
-            ),
-            PlatformFolderSpec(
-                relativePath = "GAMES/HANDHELDS/New Nintendo 2DS XL",
-                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNew%20Nintendo%202DS%20XL",
-            ),
-            PlatformFolderSpec(
-                relativePath = "GAMES/HANDHELDS/Nintendo 2DS XL",
-                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%202DS%20XL",
-            ),
-            PlatformFolderSpec(
                 relativePath = "GAMES/VR AR HEADSETS/Nintendo Virtual Boy",
                 treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FVR%20AR%20HEADSETS%2FNintendo%20Virtual%20Boy",
             ),

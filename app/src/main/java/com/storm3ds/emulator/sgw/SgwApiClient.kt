@@ -36,7 +36,7 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.21.3 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.21.4 (Android)"
     private val TRANSIENT_IMAGE_HTTP_CODES = setOf(408, 429, 500, 502, 503, 504)
     private val LIBRETRO_HOST_PREFIXES = listOf(
         "https://cdn.jsdelivr.net/gh/libretro-thumbnails/",

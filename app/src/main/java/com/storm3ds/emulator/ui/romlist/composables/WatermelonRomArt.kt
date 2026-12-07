@@ -106,10 +106,16 @@ fun isVirtualBoyRom(rom: Rom): Boolean {
     }
 }
 
-fun isNew2dsXlRom(rom: Rom): Boolean {
+fun isNew3dsRom(rom: Rom): Boolean {
     if (isVirtualBoyRom(rom)) return false
+    if (rom.config.isNew3ds == true) return true
     return romPathCandidates(rom).any { raw ->
-        raw.contains("New Nintendo 2DS XL", ignoreCase = true) ||
+        raw.contains("New Nintendo 3DS", ignoreCase = true) ||
+            raw.contains("New 3DS", ignoreCase = true) ||
+            raw.contains("[N3DS]", ignoreCase = true) ||
+            raw.contains("(N3DS)", ignoreCase = true) ||
+            raw.contains("KTR-", ignoreCase = true) ||
+            raw.contains("New Nintendo 2DS XL", ignoreCase = true) ||
             raw.contains("Nintendo 2DS XL", ignoreCase = true) ||
             raw.contains("New 2DS XL", ignoreCase = true) ||
             raw.contains("[N2DSXL]", ignoreCase = true) ||
@@ -119,36 +125,12 @@ fun isNew2dsXlRom(rom: Rom): Boolean {
     }
 }
 
-fun is2dsRom(rom: Rom): Boolean {
-    if (isVirtualBoyRom(rom) || isNew2dsXlRom(rom)) return false
-    return romPathCandidates(rom).any { raw ->
-        val withoutXl = raw.replace(Regex("(?:New\\s+)?(?:Nintendo\\s+)?2DS\\s+XL", RegexOption.IGNORE_CASE), "")
-        withoutXl.contains("Nintendo 2DS", ignoreCase = true) ||
-            withoutXl.contains("[2DS]", ignoreCase = true) ||
-            withoutXl.contains("(2DS)", ignoreCase = true)
-    }
-}
-
-fun isNew3dsRom(rom: Rom): Boolean {
-    if (isVirtualBoyRom(rom) || isNew2dsXlRom(rom) || is2dsRom(rom)) return false
-    if (rom.config.isNew3ds == true) return true
-    return romPathCandidates(rom).any { raw ->
-        raw.contains("New Nintendo 3DS", ignoreCase = true) ||
-            raw.contains("New 3DS", ignoreCase = true) ||
-            raw.contains("[N3DS]", ignoreCase = true) ||
-            raw.contains("(N3DS)", ignoreCase = true) ||
-            raw.contains("KTR-", ignoreCase = true)
-    }
-}
-
 fun romPlatformLabel(rom: Rom): String {
     if (isVirtualBoyRom(rom)) return "Nintendo Virtual Boy"
     val ext = rom.fileName.substringAfterLast('.', "").lowercase()
     return when {
         ext in setOf("cia", "zcia", "bcia") -> "Nintendo 3DS (CIA)"
         ext in setOf("3dsx", "elf", "axf", "z3dsx") -> "Nintendo 3DS (Homebrew)"
-        isNew2dsXlRom(rom) -> "New Nintendo 2DS XL"
-        is2dsRom(rom) -> "Nintendo 2DS"
         isNew3dsRom(rom) -> "New Nintendo 3DS"
         else -> "Nintendo 3DS"
     }

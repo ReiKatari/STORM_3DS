@@ -35,12 +35,6 @@
         <item>New Nintendo 3DS - Classic Side-Art (SFC)</item>
         <item>New Nintendo 3DS - Carbon Pro</item>
         <item>New Nintendo 3DS - Hardware Blueprint</item>
-        <item>Nintendo 2DS - Classic Side-Art</item>
-        <item>Nintendo 2DS - Crystal Smoked</item>
-        <item>Nintendo 2DS - Vintage Print</item>
-        <item>New Nintendo 2DS XL - Classic Side-Art</item>
-        <item>New Nintendo 2DS XL - White and Orange</item>
-        <item>New Nintendo 2DS XL - Hardware Blueprint</item>
         <item>Nintendo Virtual Boy - Classic Side-Art</item>
         <item>Nintendo Virtual Boy - 1995 Cyber Grid</item>
         <item>Nintendo Virtual Boy - Optical Blueprint</item>
@@ -55,12 +49,6 @@
         <item>bezel_n3ds_classic</item>
         <item>bezel_n3ds_carbon</item>
         <item>bezel_n3ds_blueprint</item>
-        <item>bezel_2ds_classic</item>
-        <item>bezel_2ds_crystal</item>
-        <item>bezel_2ds_retro</item>
-        <item>bezel_n2dsxl_classic</item>
-        <item>bezel_n2dsxl_orange</item>
-        <item>bezel_n2dsxl_blueprint</item>
         <item>bezel_vb_classic</item>
         <item>bezel_vb_cyber</item>
         <item>bezel_vb_blueprint</item>

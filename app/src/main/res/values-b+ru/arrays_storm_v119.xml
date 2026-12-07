@@ -35,12 +35,6 @@
         <item>New Nintendo 3DS - Классический (SFC)</item>
         <item>New Nintendo 3DS - Карбон Про</item>
         <item>New Nintendo 3DS - Чертеж консоли</item>
-        <item>Nintendo 2DS - Классический безел</item>
-        <item>Nintendo 2DS - Прозрачный кристалл</item>
-        <item>Nintendo 2DS - Винтажный постер</item>
-        <item>New Nintendo 2DS XL - Классический безел</item>
-        <item>New Nintendo 2DS XL - Белый и оранжевый</item>
-        <item>New Nintendo 2DS XL - Чертеж консоли</item>
         <item>Nintendo Virtual Boy - Классический безел</item>
         <item>Nintendo Virtual Boy - Киберсетка 1995</item>
         <item>Nintendo Virtual Boy - Оптический чертеж</item>
@@ -55,12 +49,6 @@
         <item>bezel_n3ds_classic</item>
         <item>bezel_n3ds_carbon</item>
         <item>bezel_n3ds_blueprint</item>
-        <item>bezel_2ds_classic</item>
-        <item>bezel_2ds_crystal</item>
-        <item>bezel_2ds_retro</item>
-        <item>bezel_n2dsxl_classic</item>
-        <item>bezel_n2dsxl_orange</item>
-        <item>bezel_n2dsxl_blueprint</item>
         <item>bezel_vb_classic</item>
         <item>bezel_vb_cyber</item>
         <item>bezel_vb_blueprint</item>

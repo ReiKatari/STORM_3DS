@@ -55,8 +55,6 @@ private enum class BezelPickerFilter(val labelRes: Int?, val rawLabel: String?) 
     AUTO(R.string.bezel_filter_auto, null),
     THREEDS(null, "Nintendo 3DS"),
     NEW_THREEDS(null, "New Nintendo 3DS"),
-    TWODS(null, "Nintendo 2DS"),
-    NEW_TWODS_XL(null, "New Nintendo 2DS XL"),
     VIRTUAL_BOY(null, "Nintendo Virtual Boy"),
 }
 
@@ -118,8 +116,6 @@ private fun ConsoleBezelPickerDialogContent(
                 BezelPickerFilter.AUTO -> style == ConsoleBezelStyle.AUTO_SYSTEM || style == ConsoleBezelStyle.CUSTOM_PNG
                 BezelPickerFilter.THREEDS -> style.system == BezelSystem.THREEDS
                 BezelPickerFilter.NEW_THREEDS -> style.system == BezelSystem.NEW_THREEDS
-                BezelPickerFilter.TWODS -> style.system == BezelSystem.TWODS
-                BezelPickerFilter.NEW_TWODS_XL -> style.system == BezelSystem.NEW_TWODS_XL
                 BezelPickerFilter.VIRTUAL_BOY -> style.system == BezelSystem.VIRTUAL_BOY
             }
         }

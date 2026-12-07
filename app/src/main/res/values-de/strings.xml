@@ -1142,7 +1142,7 @@
     <string name="translator_tts_neural_title">Neuronales Cloud-TTS (hohe Qualität)</string>
     <string name="translator_tts_neural_summary">Natürlich klingende emotionale Stimmen über neuronales Netzwerk im Streaming</string>
     <string name="video_console_skin_title">Animierter 3D-Konsolen-Skin</string>
-    <string name="video_console_skin_summary">Nintendo 3DS / New Nintendo 3DS XL / Nintendo 2DS / Nintendo Virtual Boy Gehäuse</string>
+    <string name="video_console_skin_summary">Nintendo 3DS / New Nintendo 3DS XL / Nintendo Virtual Boy Gehäuse</string>
     <string name="video_console_skin_type_title">Konsolenmodell und Farbe</string>
     <string name="video_oled_battery_saver_title">Intelligenter OLED-Akkuschoner</string>
     <string name="video_oled_battery_saver_summary">Reiner Schwarzhintergrund und deaktivierter Konsolen-Skin, um auf OLED-Bildschirmen Strom zu sparen</string>
@@ -1252,7 +1252,7 @@
     <string name="translator_local_voice_pitch_variance_title">Tonhöhenvariation zwischen Charakteren</string>
     <string name="translator_voice_model_dialog_title">Sprachmodellpaket</string>
     <string name="translator_action_all_settings">Alle Einstellungen ⚙️</string>
-    <string name="pref_cat_updates">Updates</string>
+    <string name="pref_cat_updates">Aktualisierungen</string>
     <string name="import_storm_folder_settings">Einstellungen aus dem Ordner STORM 3DS anwenden</string>
     <string name="import_storm_folder_settings_summary">settings.json und STORM_3DS.opts aus STORM 3DS / settings laden</string>
     <string name="manage_setting_snapshots">Einstellungs-Snapshots und schnelles Zurücksetzen</string>
@@ -1400,7 +1400,7 @@
     <string name="cheats_import_finished">Cheat-Datenbank erfolgreich importiert</string>
     <string name="cheats_import_failed">Import der Cheat-Datenbank fehlgeschlagen</string>
     <string name="rom_search_dir_saf_fallback_hint">Zugriff auf das Verzeichnis fehlgeschlagen, bitte erneut auswählen</string>
-    <string name="about_app_description">Leistungsstarker Open-Source-Emulator auf Basis von Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS und Mednafen VB für Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL und Nintendo Virtual Boy.</string>
+    <string name="about_app_description">Leistungsstarker Open-Source-Emulator auf Basis von Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS und Mednafen VB für Nintendo 3DS, New Nintendo 3DS und Nintendo Virtual Boy.</string>
     <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS, Mednafen VB</string>
     <string name="about_fork_info_title">Open-Source-Kerne und UI</string>
     <string name="about_fork_info_summary">Aufgebaut auf Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS und Mednafen VB mit Vulkan und OpenGL, stereoskopischem 3D und voller Multi-Plattform-Unterstützung.</string>
