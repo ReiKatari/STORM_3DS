@@ -101,6 +101,15 @@ abstract class MultiButtonInputHandler(
         return true
     }
 
+    fun release(view: View? = null) {
+        if (pressedInputs.isNotEmpty()) {
+            pressedInputs.forEach { inputListener.onKeyReleased(it) }
+            pressedInputs.clear()
+        }
+        newPressedInputs.clear()
+        (view as? com.storm3ds.emulator.ui.common.views.IAnimatedInputView)?.updatePressedInputs(emptySet())
+    }
+
     private fun processAccurateButtons(px: Float, py: Float, outInputs: MutableList<Input>) {
         if (buttonCircles.isEmpty()) {
             if (viewWidth > 0 && viewHeight > 0) {

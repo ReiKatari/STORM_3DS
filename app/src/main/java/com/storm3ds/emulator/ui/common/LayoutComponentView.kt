@@ -6,6 +6,7 @@ import androidx.core.view.updateLayoutParams
 import com.storm3ds.emulator.domain.model.layout.LayoutComponent
 import com.storm3ds.emulator.domain.model.Point
 import com.storm3ds.emulator.domain.model.Rect
+import com.storm3ds.emulator.ui.emulator.input.BaseInputHandler
 
 class LayoutComponentView(val view: View, val aspectRatio: Float, val component: LayoutComponent) {
     var baseAlpha: Float = 1f
@@ -17,6 +18,7 @@ class LayoutComponentView(val view: View, val aspectRatio: Float, val component:
     var onTop: Boolean = false
     var locked: Boolean = false
     var initialRect: Rect? = null
+    var baseInputHandler: BaseInputHandler? = null
 
     fun setPosition(position: Point) {
         view.updateLayoutParams<FrameLayout.LayoutParams> {

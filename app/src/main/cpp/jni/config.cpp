@@ -451,6 +451,7 @@ void Config::Reload() {
         }
     }
     LoadINI(DefaultINI::android_config_default_file_content);
+    ReadValues();
 }
 
 void Config::LoadPerGameConfig(u64 title_id) {

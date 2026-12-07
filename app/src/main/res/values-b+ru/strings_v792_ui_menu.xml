@@ -71,7 +71,6 @@
     <string name="v794_audio_preset_applied">Звуковой профиль применён: %s</string>
     <string name="v794_cat_cfw_mode">Режим прошивки и BIOS</string>
     <string name="v794_cat_cfw_ds_bios">Образы DS BIOS и микропрограммы</string>
-    <string name="v794_cat_cfw_dsi_bios">Образы DSi BIOS, NAND и микропрограммы</string>
 
     <!-- v800 Manual Update Checker -->
     <string name="v800_check_updates_title">Проверить обновления</string>

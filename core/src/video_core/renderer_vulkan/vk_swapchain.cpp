@@ -123,6 +123,14 @@ bool Swapchain::AcquireNextImage() {
     case vk::Result::eSuccess:
         break;
     case vk::Result::eSuboptimalKHR:
+#ifdef ANDROID
+        // Android SurfaceFlinger reports eSuboptimalKHR whenever identity preTransform differs from
+        // device currentTransform; keep presenting without triggering swapchain recreation stalls.
+        break;
+#else
+        needs_recreation = true;
+        break;
+#endif
     case vk::Result::eErrorSurfaceLostKHR:
     case vk::Result::eErrorOutOfDateKHR:
         needs_recreation = true;
@@ -154,8 +162,13 @@ void Swapchain::Present() {
     MICROPROFILE_SCOPE(Vulkan_Present);
     try {
         const vk::Result result = instance.GetPresentQueue().presentKHR(present_info);
+#ifdef ANDROID
+        if (result == vk::Result::eErrorOutOfDateKHR ||
+            result == vk::Result::eErrorSurfaceLostKHR) {
+#else
         if (result == vk::Result::eSuboptimalKHR || result == vk::Result::eErrorOutOfDateKHR ||
             result == vk::Result::eErrorSurfaceLostKHR) {
+#endif
             needs_recreation = true;
             return;
         }
@@ -323,7 +336,8 @@ void Swapchain::SetSurfaceProperties() {
         image_count = std::min(image_count, capabilities.maxImageCount);
     }
 
-    // Prefer identity transform if possible
+    // Prefer identity transform so blitImage matches SurfaceFlinger cleanly without CPU/GPU pre-rotation
+    // stalls; Android ignores eSuboptimalKHR in AcquireNextImage/Present when currentTransform differs.
     transform = vk::SurfaceTransformFlagBitsKHR::eIdentity;
     if (!(capabilities.supportedTransforms & transform)) {
         transform = capabilities.currentTransform;

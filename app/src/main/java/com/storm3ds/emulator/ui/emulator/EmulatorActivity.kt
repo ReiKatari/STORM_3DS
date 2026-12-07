@@ -737,7 +737,7 @@ class EmulatorActivity : AppCompatActivity() {
     private val pauseMenuState = mutableStateOf<com.storm3ds.emulator.ui.emulator.model.PauseMenu?>(null)
     private var pauseToggleConsumedKeyCode: Int? = null
 
-    private val showBootAnimation = mutableStateOf(true)
+    private val showBootAnimation = mutableStateOf(false)
     private val bootRomReady = mutableStateOf(false)
     private val bootRomTitle = mutableStateOf<String?>(null)
     private val bootIsDsi = mutableStateOf(false)
@@ -2190,7 +2190,7 @@ class EmulatorActivity : AppCompatActivity() {
                         }
                         is EmulatorState.ValidatingFirmware -> {
                             bootRomReady.value = false
-                            showBootAnimation.value = true
+                            showBootAnimation.value = settingsRepository.showBootScreen()
                             bootStatus.value = null
                             lastVulkanCompileProgress = null
                             lastRaLoadStage = null
@@ -2201,7 +2201,7 @@ class EmulatorActivity : AppCompatActivity() {
                         }
                         is EmulatorState.ValidatingRom -> {
                             bootRomReady.value = false
-                            showBootAnimation.value = true
+                            showBootAnimation.value = settingsRepository.showBootScreen()
                             bootStatus.value = null
                             lastVulkanCompileProgress = null
                             lastRaLoadStage = null

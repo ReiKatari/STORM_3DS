@@ -22,7 +22,6 @@
     <string name="v780_clear_rom_cache_confirm_title">清理 ROM 缓存</string>
     <string name="v780_clear_rom_cache_confirm_message">确定要清理 ROM 和提取的图标缓存吗？下次扫描游戏库时将重新提取。</string>
     <string name="v780_clear_rom_cache_success">ROM 缓存已成功清理</string>
-    <string name="v780_bios_ready_status">DS: %1$s, DSi: %2$s</string>
     <string name="v780_bios_status_ready">已就绪</string>
     <string name="v780_bios_status_not_ready">未配置</string>
     <string name="v780_bios_size_valid">有效</string>

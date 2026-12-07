@@ -236,11 +236,16 @@ private fun Content(
     fun useGlobalWithValue(value: String): String {
         return context.getString(R.string.use_global_preference_with_value, value)
     }
+    fun rendererLabel(r: VideoRenderer): String = when (r) {
+        VideoRenderer.VULKAN -> "Vulkan"
+        VideoRenderer.OPENGL -> "OpenGL"
+        else -> r.name
+    }
     val globalConsoleLabel = runtimeConsoleOptions.getOrNull(romConfig.globalRuntimeConsoleType.ordinal + 1) ?: romConfig.globalRuntimeConsoleType.name
     val globalMicLabel = micOptions.getOrNull(romConfig.globalRuntimeMicSource.ordinal + 1) ?: micOptions.firstOrNull().orEmpty()
     val globalInputModeLabel = context.getString(R.string.global_controller_mapping)
     val globalLayoutLabel = romConfig.globalLayoutName ?: context.getString(R.string.not_set)
-    val globalRendererLabel = rendererOptions.getOrNull(romConfig.globalVideoRenderer.ordinal) ?: romConfig.globalVideoRenderer.name
+    val globalRendererLabel = rendererLabel(romConfig.globalVideoRenderer)
     val globalThreadedRenderingLabel = if (romConfig.globalThreadedRendering) {
         context.getString(R.string.on)
     } else {
@@ -251,11 +256,6 @@ private fun Content(
     val globalVideoFilteringLabel = videoFilteringOptions.getOrNull(effectiveGlobalFiltering.ordinal) ?: effectiveGlobalFiltering.name
     val globalRetroArchPresetPathLabel = romConfig.globalRetroArchShaderPresetPath ?: context.getString(R.string.not_set)
     val globalRetroArchParametersLabel = romConfig.globalRetroArchShaderParameters ?: context.getString(R.string.not_set)
-    fun rendererLabel(r: VideoRenderer): String = when (r) {
-        VideoRenderer.VULKAN -> "Vulkan"
-        VideoRenderer.OPENGL -> "OpenGL"
-        else -> r.name
-    }
     val rendererItems = buildList<VideoRenderer?> {
         add(null)
         add(VideoRenderer.VULKAN)

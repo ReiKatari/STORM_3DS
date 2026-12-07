@@ -421,10 +421,16 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
             else -> context.dpToPixels(40f).toInt()
         }
         val componentBuilder = viewBuilderFactory.getLayoutComponentViewBuilder(component)
-        val componentHeight = (baseWidth / componentBuilder.getAspectRatio()).toInt().coerceAtLeast(minComponentSize)
-        val startX = ((width - baseWidth) / 2).coerceAtLeast(0)
+        val aspectRatio = componentBuilder.getAspectRatio().coerceAtLeast(0.1f)
+        var finalWidth = baseWidth
+        var componentHeight = (finalWidth / aspectRatio).toInt().coerceAtLeast(minComponentSize)
+        if (height > 0 && componentHeight > height) {
+            componentHeight = height.coerceAtLeast(minComponentSize)
+            finalWidth = (componentHeight * aspectRatio).toInt().coerceIn(minComponentSize, width.coerceAtLeast(minComponentSize))
+        }
+        val startX = ((width - finalWidth) / 2).coerceAtLeast(0)
         val startY = ((height - componentHeight) / 2).coerceAtLeast(0)
-        val componentView = addPositionedLayoutComponent(PositionedLayoutComponent(Rect(startX, startY, baseWidth, componentHeight), component))
+        val componentView = addPositionedLayoutComponent(PositionedLayoutComponent(Rect(startX, startY, finalWidth, componentHeight), component))
         views[component] = componentView
         modifiedByUser = true
         notifyLayoutChanged()
@@ -871,10 +877,15 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
 
     private fun componentToInput(component: LayoutComponent): Input? {
         return when (component) {
+            LayoutComponent.BUTTON_A -> Input.A
+            LayoutComponent.BUTTON_B -> Input.B
             LayoutComponent.BUTTON_L -> Input.L
             LayoutComponent.BUTTON_R -> Input.R
+            LayoutComponent.BUTTON_ZL -> Input.ZL
+            LayoutComponent.BUTTON_ZR -> Input.ZR
             LayoutComponent.BUTTON_START -> Input.START
             LayoutComponent.BUTTON_SELECT -> Input.SELECT
+            LayoutComponent.BUTTON_HOME -> Input.HOME
             LayoutComponent.BUTTON_PAUSE -> Input.PAUSE
             LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> Input.FAST_FORWARD
             LayoutComponent.BUTTON_RESET -> Input.RESET
@@ -889,6 +900,8 @@ class LayoutEditorView(context: Context, attrs: AttributeSet?) : LayoutView(cont
             LayoutComponent.BUTTON_LOCK_ROTATION -> Input.LOCK_ROTATION
             LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> Input.TOGGLE_EXTRA_BUTTONS
             LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> Input.TOGGLE_ANALOG_STICK
+            LayoutComponent.BUTTON_COMBO_1 -> Input.COMBO_1
+            LayoutComponent.BUTTON_COMBO_2 -> Input.COMBO_2
             else -> null
         }
     }

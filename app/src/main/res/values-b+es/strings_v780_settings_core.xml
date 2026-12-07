@@ -22,7 +22,6 @@
     <string name="v780_clear_rom_cache_confirm_title">Borrar caché de ROMs</string>
     <string name="v780_clear_rom_cache_confirm_message">¿Seguro que desea borrar la caché de ROMs e iconos? Los datos se volverán a extraer en la próxima exploración.</string>
     <string name="v780_clear_rom_cache_success">Caché de ROMs borrada correctamente</string>
-    <string name="v780_bios_ready_status">DS: %1$s, DSi: %2$s</string>
     <string name="v780_bios_status_ready">Listo</string>
     <string name="v780_bios_status_not_ready">No configurado</string>
     <string name="v780_bios_size_valid">Válido</string>

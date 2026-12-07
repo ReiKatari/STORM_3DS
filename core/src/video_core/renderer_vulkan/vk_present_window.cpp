@@ -442,14 +442,20 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
 #ifdef ANDROID
         {
             std::unique_lock lock{recreate_surface_mutex};
-            recreate_surface_cv.wait(lock, [this]() {
-                return surface != next_surface || surface_needs_recreate || shutting_down.load();
-            });
-            if (shutting_down.load()) {
-                return;
-            }
             if (surface != next_surface) {
                 surface = next_surface;
+            }
+            if (!surface && !shutting_down.load()) {
+                recreate_surface_cv.wait_for(lock, std::chrono::milliseconds(250), [this]() {
+                    return next_surface != nullptr || surface != nullptr ||
+                           surface_needs_recreate || shutting_down.load();
+                });
+                if (surface != next_surface) {
+                    surface = next_surface;
+                }
+            }
+            if (shutting_down.load() || !surface) {
+                return;
             }
             surface_needs_recreate = false;
         }

@@ -90,7 +90,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
         // 2. ROMs
         findPreference<Preference>("settings_home_roms")?.let { pref ->
             val dirs = prefs.getStringSet("rom_search_dirs", emptySet()) ?: emptySet()
-            val viewMode = prefs.getString("rom_view_mode", "grid") ?: "grid"
+            val viewMode = prefs.getString("rom_view_mode", "list") ?: "list"
             val modeStr = getString(if (viewMode == "grid") R.string.v793_view_mode_grid else R.string.v793_view_mode_list)
             val cardStyle = prefs.getString("rom_card_style", "glassmorphism") ?: "glassmorphism"
             val styleStr = getLocalizedEntry(cardStyle, R.array.rom_card_style_values, R.array.rom_card_style_options)

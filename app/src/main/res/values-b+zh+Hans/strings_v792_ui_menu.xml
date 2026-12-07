@@ -71,7 +71,6 @@
     <string name="v794_audio_preset_applied">已应用音频预设：%s</string>
     <string name="v794_cat_cfw_mode">固件模式与BIOS</string>
     <string name="v794_cat_cfw_ds_bios">DS BIOS与固件镜像</string>
-    <string name="v794_cat_cfw_dsi_bios">DSi BIOS、NAND与固件镜像</string>
 
     <!-- v800 Manual Update Checker -->
     <string name="v800_check_updates_title">检查更新</string>

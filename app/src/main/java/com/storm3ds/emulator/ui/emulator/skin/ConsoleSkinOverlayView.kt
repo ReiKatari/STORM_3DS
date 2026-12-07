@@ -63,7 +63,7 @@ enum class ConsoleSkinTheme {
     NEW_3DS_XL_SAMUS_METROID,
     NEW_3DS_XL_PIKACHU,
 
-    // Nintendo 2DS / New 2DS XL & STORM Pro Series
+    // Nintendo 2DS / New 2DS XL & STORM PRO SERIES
     TWODS_SLAB_CRIMSON,
     TWODS_SLAB_ELECTRIC_BLUE,
     TWODS_SLAB_WHITE_RED,
@@ -115,7 +115,7 @@ enum class ConsoleSkinTheme {
                 "new_3ds_xl_samus_metroid" -> NEW_3DS_XL_SAMUS_METROID
                 "new_3ds_xl_pikachu", "n3ds_pikachu" -> NEW_3DS_XL_PIKACHU
 
-                // 2DS / New 2DS XL & STORM Pro Series
+                // 2DS / New 2DS XL & STORM PRO SERIES
                 "twods_slab_crimson", "2ds_slab_crimson" -> TWODS_SLAB_CRIMSON
                 "twods_slab_electric_blue", "2ds_slab_electric_blue" -> TWODS_SLAB_ELECTRIC_BLUE
                 "twods_slab_white_red", "2ds_slab_white_red" -> TWODS_SLAB_WHITE_RED
@@ -622,7 +622,7 @@ private fun resolveSkinPalette(
             hasColoredAbxyHint = true,
         )
 
-        // Nintendo 2DS / New 2DS XL & STORM Pro Series
+        // Nintendo 2DS / New 2DS XL & STORM PRO SERIES
         ConsoleSkinTheme.TWODS_SLAB_CRIMSON -> ConsoleSkinPalette(
             primaryBody = Color(0xFF1B1D23),
             secondaryBody = Color(0xFF282B34),

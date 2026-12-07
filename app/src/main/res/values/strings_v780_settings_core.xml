@@ -22,7 +22,6 @@
     <string name="v780_clear_rom_cache_confirm_title">Clear ROM cache</string>
     <string name="v780_clear_rom_cache_confirm_message">Are you sure you want to clear the ROM and icon cache? Data will be re-extracted on next library scan.</string>
     <string name="v780_clear_rom_cache_success">ROM cache successfully cleared</string>
-    <string name="v780_bios_ready_status">DS: %1$s, DSi: %2$s</string>
     <string name="v780_bios_status_ready">Ready</string>
     <string name="v780_bios_status_not_ready">Not configured</string>
     <string name="v780_bios_size_valid">Valid</string>

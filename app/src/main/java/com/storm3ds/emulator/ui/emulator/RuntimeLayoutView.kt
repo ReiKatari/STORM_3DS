@@ -14,11 +14,13 @@ import com.storm3ds.emulator.domain.model.Input
 import com.storm3ds.emulator.domain.model.input.SoftInputBehaviour
 import com.storm3ds.emulator.domain.model.layout.LayoutComponent
 import com.storm3ds.emulator.ui.common.LayoutView
+import com.storm3ds.emulator.ui.emulator.input.BaseInputHandler
 import com.storm3ds.emulator.ui.emulator.input.ButtonsInputHandler
 import com.storm3ds.emulator.ui.emulator.input.DpadInputHandler
 import com.storm3ds.emulator.ui.emulator.input.FrontendInputHandler
 import com.storm3ds.emulator.ui.emulator.input.HybridScreenTouchscreenInputHandler
 import com.storm3ds.emulator.ui.emulator.input.IInputListener
+import com.storm3ds.emulator.ui.emulator.input.MultiButtonInputHandler
 import com.storm3ds.emulator.ui.emulator.input.SingleButtonInputHandler
 import com.storm3ds.emulator.ui.emulator.input.TouchscreenInputHandler
 import com.storm3ds.emulator.ui.emulator.input.view.ToggleableImageView
@@ -146,9 +148,16 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         val inputAlpha = currentRuntimeLayout.softInputOpacity / 100f
 
         val enableHapticFeedback = currentRuntimeLayout.isHapticFeedbackEnabled
+        fun bindTouch(component: LayoutComponent, handler: BaseInputHandler) {
+            getLayoutComponentView(component)?.let { comp ->
+                comp.baseInputHandler = handler
+                comp.view.setOnTouchListener(handler)
+            }
+        }
         systemInputHandler?.let {
-            getLayoutComponentView(LayoutComponent.DPAD)?.view?.setOnTouchListener(DpadInputHandler(it, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.RIGHT_DPAD)?.view?.setOnTouchListener(
+            bindTouch(LayoutComponent.DPAD, DpadInputHandler(it, enableHapticFeedback, touchVibrator))
+            bindTouch(
+                LayoutComponent.RIGHT_DPAD,
                 DpadInputHandler(
                     it,
                     enableHapticFeedback,
@@ -159,17 +168,17 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                     Input.VB_R_RIGHT,
                 ),
             )
-            getLayoutComponentView(LayoutComponent.BUTTONS)?.view?.setOnTouchListener(ButtonsInputHandler(it, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_A)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.A, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_B)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.B, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_L)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.L, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_R)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.R, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_SELECT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.SELECT, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_START)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.START, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_HOME)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.HOME, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_ZL)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.ZL, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_ZR)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.ZR, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_HINGE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.HINGE, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTONS, ButtonsInputHandler(it, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_A, SingleButtonInputHandler(it, Input.A, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_B, SingleButtonInputHandler(it, Input.B, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_L, SingleButtonInputHandler(it, Input.L, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_R, SingleButtonInputHandler(it, Input.R, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_SELECT, SingleButtonInputHandler(it, Input.SELECT, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_START, SingleButtonInputHandler(it, Input.START, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_HOME, SingleButtonInputHandler(it, Input.HOME, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_ZL, SingleButtonInputHandler(it, Input.ZL, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_ZR, SingleButtonInputHandler(it, Input.ZR, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_HINGE, SingleButtonInputHandler(it, Input.HINGE, enableHapticFeedback, touchVibrator))
             (getLayoutComponentView(LayoutComponent.CIRCLE_PAD)?.view as? com.storm3ds.emulator.ui.common.views.ModernCirclePadView)?.onAxisChanged = { x, y ->
                 com.storm3ds.emulator.MelonEmulator.setCirclePadAxis(x, y)
             }
@@ -193,19 +202,19 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             wireComboComponent(LayoutComponent.BUTTON_COMBO_2, 2, it, enableHapticFeedback)
         }
         frontendInputHandler?.let {
-            getLayoutComponentView(LayoutComponent.BUTTON_RESET)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.RESET, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_PAUSE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.PAUSE, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_MICROPHONE_TOGGLE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.MICROPHONE, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_SOFT_INPUT, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_SWAP_SCREENS)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.SWAP_SCREENS, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_QUICK_SAVE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.QUICK_SAVE, enableHapticFeedback, touchVibrator, onLongPress = { onQuickSlotCarouselRequested?.invoke() }))
-            getLayoutComponentView(LayoutComponent.BUTTON_QUICK_LOAD)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.QUICK_LOAD, enableHapticFeedback, touchVibrator, onLongPress = { onQuickSlotCarouselRequested?.invoke() }))
-            getLayoutComponentView(LayoutComponent.BUTTON_REWIND)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_TRANSLATE)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TRANSLATE, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_EXTRA_BUTTONS, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_LOCK_ROTATION)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.LOCK_ROTATION, enableHapticFeedback, touchVibrator))
-            getLayoutComponentView(LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK)?.view?.setOnTouchListener(SingleButtonInputHandler(it, Input.TOGGLE_ANALOG_STICK, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_RESET, SingleButtonInputHandler(it, Input.RESET, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_PAUSE, SingleButtonInputHandler(it, Input.PAUSE, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, SingleButtonInputHandler(it, Input.MICROPHONE, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT, SingleButtonInputHandler(it, Input.TOGGLE_SOFT_INPUT, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_SWAP_SCREENS, SingleButtonInputHandler(it, Input.SWAP_SCREENS, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_QUICK_SAVE, SingleButtonInputHandler(it, Input.QUICK_SAVE, enableHapticFeedback, touchVibrator, onLongPress = { onQuickSlotCarouselRequested?.invoke() }))
+            bindTouch(LayoutComponent.BUTTON_QUICK_LOAD, SingleButtonInputHandler(it, Input.QUICK_LOAD, enableHapticFeedback, touchVibrator, onLongPress = { onQuickSlotCarouselRequested?.invoke() }))
+            bindTouch(LayoutComponent.BUTTON_REWIND, SingleButtonInputHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_TRANSLATE, SingleButtonInputHandler(it, Input.TRANSLATE, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS, SingleButtonInputHandler(it, Input.TOGGLE_EXTRA_BUTTONS, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_LOCK_ROTATION, SingleButtonInputHandler(it, Input.LOCK_ROTATION, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK, SingleButtonInputHandler(it, Input.TOGGLE_ANALOG_STICK, enableHapticFeedback, touchVibrator))
         }
 
         getLayoutComponentViews().forEach {
@@ -335,13 +344,22 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
         hiddenComponents.forEach { component ->
             if (!component.isScreen()) {
-                getLayoutComponentView(component)?.view?.isVisible = false
+                val componentView = getLayoutComponentView(component)
+                componentView?.view?.isVisible = false
+                (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
+                (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
             }
         }
         visibleComponents.forEach { component ->
             if (!component.isScreen()) {
-                val show = areExtraButtonsVisible || !isExtraOverlayComponent(component)
-                getLayoutComponentView(component)?.view?.isVisible = show
+                val keepVisibleHotkey = hideGamepadOnly && keepHotkeysOnGamepad && component.isHotkeyButton()
+                val show = keepVisibleHotkey || areExtraButtonsVisible || !isExtraOverlayComponent(component)
+                val componentView = getLayoutComponentView(component)
+                componentView?.view?.isVisible = show
+                if (!show) {
+                    (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
+                    (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
+                }
             }
         }
         setLayoutComponentToggleState(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS, areExtraButtonsVisible)

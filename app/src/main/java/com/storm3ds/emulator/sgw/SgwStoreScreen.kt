@@ -104,7 +104,11 @@ import com.storm3ds.emulator.ui.common.rememberStormPillPalette
 import com.storm3ds.emulator.ui.theme.Manrope
 import com.storm3ds.emulator.ui.theme.WatermelonMono
 import com.storm3ds.emulator.ui.theme.watermelon
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.OkHttpClient
 import java.util.Locale
 
@@ -299,18 +303,25 @@ fun SgwStoreScreen(
     }
 
     LaunchedEffect(sortedCatalogItems, boxArtIndexReady) {
-        for (entry in sortedCatalogItems.take(12)) {
-            val topUrl = resolveCoverCandidates(entry).firstOrNull() ?: continue
-            sgwImageLoader.enqueue(
-                ImageRequest.Builder(context)
-                    .data(topUrl)
-                    .size(256, 256)
-                    .precision(Precision.INEXACT)
-                    .allowRgb565(true)
-                    .diskCachePolicy(CachePolicy.ENABLED)
-                    .memoryCachePolicy(CachePolicy.ENABLED)
-                    .build(),
-            )
+        val semaphore = Semaphore(6)
+        coroutineScope {
+            for (entry in sortedCatalogItems.take(12)) {
+                launch {
+                    semaphore.withPermit {
+                        val topUrl = resolveCoverCandidates(entry).firstOrNull() ?: return@withPermit
+                        sgwImageLoader.enqueue(
+                            ImageRequest.Builder(context)
+                                .data(topUrl)
+                                .size(256, 256)
+                                .precision(Precision.INEXACT)
+                                .allowRgb565(true)
+                                .diskCachePolicy(CachePolicy.ENABLED)
+                                .memoryCachePolicy(CachePolicy.ENABLED)
+                                .build(),
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -1541,7 +1552,7 @@ private fun SgwSelectedDetailsCard(
                     val trTeam = entry.effectiveTranslator
                     if (trTeam.isNotBlank()) {
                         val trProgressPct = entry.translationProgress ?: entry.latestTranslation?.progressPercent
-                        val trSuffix = trProgressPct?.let { " · $it%" }.orEmpty()
+                        val trSuffix = trProgressPct?.let { " $it%" }.orEmpty()
                         StormColorPill(
                             text = "$trTeam$trSuffix",
                             bg = pills.emeraldBg,
@@ -1555,7 +1566,7 @@ private fun SgwSelectedDetailsCard(
                         val label = listOfNotNull(
                             cleanTransVer.takeIf { it.isNotBlank() }?.let { stringResource(R.string.sgw_translation_ver_short, it) },
                             typeStr,
-                        ).joinToString(" · ")
+                        ).joinToString(" ")
                         if (label.isNotBlank()) {
                             StormColorPill(
                                 text = label,
@@ -2005,8 +2016,10 @@ private fun SgwEntryCoverBox(
     LaunchedEffect(entry.gameId, entry.platform, entry.coverUrl, entry.regions, entry.serialId, boxArtIndexReady) {
         val resolved = resolveCoverCandidates(entry).filter { it.isNotBlank() }.distinct()
         if (resolved != candidates && resolved.isNotEmpty()) {
+            val currentActive = candidates.getOrNull(candidateIndex)
+            val preservedIdx = if (currentActive != null) resolved.indexOf(currentActive).coerceAtLeast(0) else 0
             candidates = resolved
-            candidateIndex = 0
+            candidateIndex = preservedIdx
         }
     }
 

@@ -9,8 +9,11 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import okhttp3.Call
+import okhttp3.Dispatcher
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -33,7 +36,14 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.21.0 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.21.2 (Android)"
+    private val TRANSIENT_IMAGE_HTTP_CODES = setOf(408, 429, 500, 502, 503, 504)
+    private val LIBRETRO_HOST_PREFIXES = listOf(
+        "https://cdn.jsdelivr.net/gh/libretro-thumbnails/",
+        "https://fastly.jsdelivr.net/gh/libretro-thumbnails/",
+        "https://thumbnails.libretro.com/",
+        "https://raw.githubusercontent.com/libretro-thumbnails/",
+    )
     private const val CACHE_TTL_MS = 10 * 60_000L
 
     private val REGION_TOKEN_REGEX = Regex("""\[([A-Za-z]{2,4}(?:[,/][A-Za-z]{2,4})*)]""")
@@ -64,8 +74,35 @@ object SgwApiClient {
     }
 
     val imageHttpClient: OkHttpClient by lazy {
+        val dispatcher = Dispatcher().apply {
+            maxRequests = 24
+            maxRequestsPerHost = 6
+        }
+        val retryInterceptor = Interceptor { chain ->
+            val request = chain.request()
+            var lastIo: IOException? = null
+            var response: Response? = null
+            for (attempt in 0..2) {
+                response?.close()
+                response = null
+                try {
+                    val res = chain.proceed(request)
+                    if (res.code !in TRANSIENT_IMAGE_HTTP_CODES || attempt == 2) {
+                        return@Interceptor res
+                    }
+                    response = res
+                } catch (e: IOException) {
+                    lastIo = e
+                    if (attempt == 2) throw e
+                }
+                runCatching { Thread.sleep(150L * (attempt + 1)) }
+            }
+            response ?: throw (lastIo ?: IOException("Image request failed"))
+        }
         SgwSmartDns.createHttpClient(readTimeoutSeconds = 20L)
             .newBuilder()
+            .dispatcher(dispatcher)
+            .addInterceptor(retryInterceptor)
             .connectTimeout(12, TimeUnit.SECONDS)
             .callTimeout(25, TimeUnit.SECONDS)
             .build()
@@ -472,6 +509,7 @@ object SgwApiClient {
                         }
                     }
                 }
+                expandLibretroMirrorUrl(trimmed).forEach { out.add(it) }
             } else {
                 for (host in PRIMARY_HOSTS) {
                     out.add(resolveAbsoluteUrl(trimmed, host))
@@ -479,6 +517,31 @@ object SgwApiClient {
             }
         }
         return out.toList()
+    }
+
+    private fun expandLibretroMirrorUrl(url: String): List<String> {
+        val rest = when {
+            url.startsWith(LIBRETRO_HOST_PREFIXES[0], ignoreCase = true) ->
+                url.substring(LIBRETRO_HOST_PREFIXES[0].length).replace("@master/", "/")
+            url.startsWith(LIBRETRO_HOST_PREFIXES[1], ignoreCase = true) ->
+                url.substring(LIBRETRO_HOST_PREFIXES[1].length).replace("@master/", "/")
+            url.startsWith(LIBRETRO_HOST_PREFIXES[2], ignoreCase = true) ->
+                url.substring(LIBRETRO_HOST_PREFIXES[2].length).replace("Nintendo%20-%20", "Nintendo_-_").replace("%20-%20", "_-_")
+            url.startsWith(LIBRETRO_HOST_PREFIXES[3], ignoreCase = true) ->
+                url.substring(LIBRETRO_HOST_PREFIXES[3].length).replace("/master/", "/")
+            else -> return emptyList()
+        }
+        val slash = rest.indexOf('/')
+        if (slash <= 0) return emptyList()
+        val repo = rest.substring(0, slash)
+        val tail = rest.substring(slash + 1)
+        val libretroRepo = repo.replace("_-_", "%20-%20").replace("_", "%20")
+        return listOf(
+            "https://cdn.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$tail",
+            "https://fastly.jsdelivr.net/gh/libretro-thumbnails/$repo@master/$tail",
+            "https://thumbnails.libretro.com/$libretroRepo/$tail",
+            "https://raw.githubusercontent.com/libretro-thumbnails/$repo/master/$tail",
+        )
     }
 
     suspend fun downloadWithResume(
@@ -862,7 +925,9 @@ object SgwApiClient {
                 finalTitle = gameFinalTitle.takeIf { it.isNotBlank() },
                 serialId = extractSerialId(g, gameFinalTitle).takeIf { it.isNotBlank() },
                 codeName = extractCodeName(g, gameFinalTitle).takeIf { it.isNotBlank() },
-                cover = g.optNullableString("cover") ?: g.optNullableString("coverUrl"),
+                cover = g.optNullableString("cover")
+                    ?: g.optNullableString("coverUrl")
+                    ?: g.optNullableString("boxArtUrl"),
                 platformId = platform.platformId,
                 platformName = platform.label,
                 version = baseGameVersion.takeIf { it.isNotBlank() },

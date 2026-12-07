@@ -71,7 +71,6 @@
     <string name="v794_audio_preset_applied">Profil audio appliqué : %s</string>
     <string name="v794_cat_cfw_mode">Mode de micrologiciel et BIOS</string>
     <string name="v794_cat_cfw_ds_bios">Images BIOS et micrologiciel DS</string>
-    <string name="v794_cat_cfw_dsi_bios">Images BIOS, NAND et micrologiciel DSi</string>
 
     <!-- v800 Manual Update Checker -->
     <string name="v800_check_updates_title">Rechercher des mises à jour</string>
