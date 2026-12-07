@@ -218,6 +218,7 @@ class RomListViewModel @Inject constructor(
     private val romsWithParents = MutableStateFlow<List<RomWithParent>>(emptyList())
     private val _romsWithSavesUris = MutableStateFlow<Set<String>>(emptySet())
     private val savesRefreshTrigger = MutableStateFlow(0)
+    private val sgwUpdatesRefreshTrigger = MutableStateFlow(0L)
     private val rootDirectories = MutableStateFlow<List<RootDirectory>>(emptyList())
     private val _browserState = MutableStateFlow(
         RomBrowserUiState(
@@ -274,8 +275,15 @@ class RomListViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             @OptIn(FlowPreview::class)
-            romsWithParents
-                .debounce(1500L)
+            combine(
+                romsWithParents,
+                com.storm3ds.emulator.sgw.SgwInstalledIndexStore.revisionFlow,
+                romsRepository.observeScanCompletionSequence(),
+                sgwUpdatesRefreshTrigger,
+            ) { list, _, _, _ ->
+                list
+            }
+                .debounce(400L)
                 .collectLatest { list ->
                     if (list.isEmpty()) {
                         _sgwUpdatesByUri.value = emptyMap()
@@ -415,6 +423,16 @@ class RomListViewModel @Inject constructor(
             )
         }.onSuccess { found ->
             _sgwUpdatesByUri.value = found
+        }
+    }
+
+    fun refreshSgwUpdatesOnResume() {
+        sgwUpdatesRefreshTrigger.value = sgwUpdatesRefreshTrigger.value + 1L
+        val currentRoms = romsWithParents.value.map { it.rom }
+        if (currentRoms.isNotEmpty()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                refreshSgwGameUpdates(roms = currentRoms, forceRefresh = false)
+            }
         }
     }
 
@@ -661,23 +679,24 @@ class RomListViewModel @Inject constructor(
         if (!isRomAllowedByDsiStorage(rom)) {
             return false
         }
+        val isVb = com.storm3ds.emulator.ui.romlist.composables.isVirtualBoyRom(rom)
         val ext = rom.fileName.substringAfterLast('.', "").lowercase()
-        val isCia = !rom.isVirtualBoy && ext in setOf("cia", "zcia", "bcia")
-        val isHomebrew = !rom.isVirtualBoy && ext in setOf("3dsx", "elf", "axf", "z3dsx")
-        val isNew2dsXl = !rom.isVirtualBoy && !isCia && !isHomebrew &&
+        val isCia = !isVb && ext in setOf("cia", "zcia", "bcia")
+        val isHomebrew = !isVb && ext in setOf("3dsx", "elf", "axf", "z3dsx")
+        val isNew2dsXl = !isVb && !isCia && !isHomebrew &&
             com.storm3ds.emulator.ui.romlist.composables.isNew2dsXlRom(rom)
-        val is2ds = !rom.isVirtualBoy && !isCia && !isHomebrew && !isNew2dsXl &&
+        val is2ds = !isVb && !isCia && !isHomebrew && !isNew2dsXl &&
             com.storm3ds.emulator.ui.romlist.composables.is2dsRom(rom)
-        val isNew3ds = !rom.isVirtualBoy && !isCia && !isHomebrew && !isNew2dsXl && !is2ds &&
+        val isNew3ds = !isVb && !isCia && !isHomebrew && !isNew2dsXl && !is2ds &&
             com.storm3ds.emulator.ui.romlist.composables.isNew3dsRom(rom)
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.THREEDS_ONLY -> !rom.isVirtualBoy && !isCia && !isHomebrew && !isNew2dsXl && !is2ds && !isNew3ds
+            RomFilter.THREEDS_ONLY -> !isVb && !isCia && !isHomebrew && !isNew2dsXl && !is2ds && !isNew3ds
             RomFilter.NEW_THREEDS_ONLY -> isNew3ds
             RomFilter.TWODS_ONLY -> is2ds
             RomFilter.NEW_TWODS_XL_ONLY -> isNew2dsXl
-            RomFilter.VIRTUAL_BOY_ONLY -> rom.isVirtualBoy
+            RomFilter.VIRTUAL_BOY_ONLY -> isVb
             RomFilter.CIA_ONLY -> isCia
             RomFilter.HOMEBREW_ONLY -> isHomebrew
             RomFilter.WITH_RETRO_ACHIEVEMENTS -> rom.retroAchievementsHash.isNotBlank() && (rom.retroAchievementsHash in knownRaHashes)

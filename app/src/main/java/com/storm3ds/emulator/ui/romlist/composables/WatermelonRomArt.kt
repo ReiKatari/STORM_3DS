@@ -82,32 +82,57 @@ fun romGradient(title: String): Brush {
     return Brush.linearGradient(colors = listOf(start, end))
 }
 
+private fun decodeRomUriSafe(raw: String?): String {
+    if (raw.isNullOrBlank()) return ""
+    return runCatching { android.net.Uri.decode(raw) }
+        .getOrElse {
+            runCatching { java.net.URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8") }.getOrDefault(raw)
+        }
+}
+
+private fun romPathCandidates(rom: Rom): List<String> {
+    val decodedUri = decodeRomUriSafe(rom.uri.toString())
+    val decodedParent = rom.parentTreeUri?.let { decodeRomUriSafe(it.toString()) }.orEmpty()
+    val lastSeg = runCatching { rom.uri.lastPathSegment.orEmpty() }.getOrDefault("")
+    return listOf(rom.fileName, rom.name, lastSeg, decodedUri, decodedParent)
+}
+
+fun isVirtualBoyRom(rom: Rom): Boolean {
+    if (rom.isVirtualBoy) return true
+    return romPathCandidates(rom).any { raw ->
+        raw.contains("Nintendo Virtual Boy", ignoreCase = true) ||
+            raw.endsWith(".vb", ignoreCase = true) ||
+            raw.endsWith(".vboy", ignoreCase = true)
+    }
+}
+
 fun isNew2dsXlRom(rom: Rom): Boolean {
-    if (rom.isVirtualBoy) return false
-    val candidates = listOf(rom.fileName, rom.name, rom.uri.lastPathSegment.orEmpty())
-    return candidates.any { raw ->
+    if (isVirtualBoyRom(rom)) return false
+    return romPathCandidates(rom).any { raw ->
         raw.contains("New Nintendo 2DS XL", ignoreCase = true) ||
+            raw.contains("Nintendo 2DS XL", ignoreCase = true) ||
             raw.contains("New 2DS XL", ignoreCase = true) ||
             raw.contains("[N2DSXL]", ignoreCase = true) ||
-            raw.contains("(N2DSXL)", ignoreCase = true)
+            raw.contains("(N2DSXL)", ignoreCase = true) ||
+            raw.contains("[2DSXL]", ignoreCase = true) ||
+            raw.contains("(2DSXL)", ignoreCase = true)
     }
 }
 
 fun is2dsRom(rom: Rom): Boolean {
-    if (rom.isVirtualBoy || isNew2dsXlRom(rom)) return false
-    val candidates = listOf(rom.fileName, rom.name, rom.uri.lastPathSegment.orEmpty())
-    return candidates.any { raw ->
-        raw.contains("Nintendo 2DS", ignoreCase = true) ||
-            raw.contains("[2DS]", ignoreCase = true) ||
-            raw.contains("(2DS)", ignoreCase = true)
+    if (isVirtualBoyRom(rom) || isNew2dsXlRom(rom)) return false
+    return romPathCandidates(rom).any { raw ->
+        val withoutXl = raw.replace(Regex("(?:New\\s+)?(?:Nintendo\\s+)?2DS\\s+XL", RegexOption.IGNORE_CASE), "")
+        withoutXl.contains("Nintendo 2DS", ignoreCase = true) ||
+            withoutXl.contains("[2DS]", ignoreCase = true) ||
+            withoutXl.contains("(2DS)", ignoreCase = true)
     }
 }
 
 fun isNew3dsRom(rom: Rom): Boolean {
-    if (rom.isVirtualBoy || isNew2dsXlRom(rom) || is2dsRom(rom)) return false
+    if (isVirtualBoyRom(rom) || isNew2dsXlRom(rom) || is2dsRom(rom)) return false
     if (rom.config.isNew3ds == true) return true
-    val candidates = listOf(rom.fileName, rom.name)
-    return candidates.any { raw ->
+    return romPathCandidates(rom).any { raw ->
         raw.contains("New Nintendo 3DS", ignoreCase = true) ||
             raw.contains("New 3DS", ignoreCase = true) ||
             raw.contains("[N3DS]", ignoreCase = true) ||
@@ -117,7 +142,7 @@ fun isNew3dsRom(rom: Rom): Boolean {
 }
 
 fun romPlatformLabel(rom: Rom): String {
-    if (rom.isVirtualBoy) return "Nintendo Virtual Boy"
+    if (isVirtualBoyRom(rom)) return "Nintendo Virtual Boy"
     val ext = rom.fileName.substringAfterLast('.', "").lowercase()
     return when {
         ext in setOf("cia", "zcia", "bcia") -> "Nintendo 3DS (CIA)"

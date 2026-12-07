@@ -141,21 +141,7 @@ class RomListFragment : Fragment() {
                     var contextRomUri by remember { mutableStateOf<String?>(null) }
                     var netplayLobbyOpen by remember { mutableStateOf(false) }
                     val fragmentContext = LocalContext.current
-                    val sharedPrefs = remember(fragmentContext) {
-                        androidx.preference.PreferenceManager.getDefaultSharedPreferences(fragmentContext)
-                    }
-                    var showTopBarMultiplayerButton by remember {
-                        mutableStateOf(sharedPrefs.getBoolean("show_topbar_multiplayer_button", true))
-                    }
-                    DisposableEffect(sharedPrefs) {
-                        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sp, key ->
-                            if (key == null || key == "show_topbar_multiplayer_button") {
-                                showTopBarMultiplayerButton = sp.getBoolean("show_topbar_multiplayer_button", true)
-                            }
-                        }
-                        sharedPrefs.registerOnSharedPreferenceChangeListener(listener)
-                        onDispose { sharedPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
-                    }
+                    val showTopBarMultiplayerButton = true
 
                     val currentContextRom: Rom? = remember(contextRomUri, state.entries, state.continuePlaying) {
                         val target = contextRomUri ?: return@remember null

@@ -80,6 +80,7 @@ class RomListActivity : AppCompatActivity() {
     private var romBrowserDpadDownGate: (() -> Boolean)? = null
     private var hasPromptedStoragePermissionThisSession = false
     private var hasPromptedNotificationPermissionThisSession = false
+    private var hasCompletedInitialResume = false
     private val externalInfoController by lazy { com.storm3ds.emulator.ui.common.ExternalInfoDisplayController(this) }
     private val highlightedRom = kotlinx.coroutines.flow.MutableStateFlow<Rom?>(null)
 
@@ -722,6 +723,11 @@ class RomListActivity : AppCompatActivity() {
         com.storm3ds.emulator.MelonDSApplication.migrateStorageToRoot(this)
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             settingsBackupManager.syncExternalSettingsIfModified(force = false)
+        }
+        if (hasCompletedInitialResume) {
+            viewModel.refreshSgwUpdatesOnResume()
+        } else {
+            hasCompletedInitialResume = true
         }
         val pendingPath = pendingUpdateApkPath
         if (pendingPath != null) {

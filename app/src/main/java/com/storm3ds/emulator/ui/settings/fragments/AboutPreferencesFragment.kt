@@ -150,7 +150,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         }
 
         findPreference<Preference>("credits_watermelonds")?.setOnPreferenceClickListener {
-            openExternalUrl("https://github.com/SapphireRhodonite/WatermelonDS")
+            openExternalUrl("https://github.com/ReiKatari/STORM_3DS")
             true
         }
 
@@ -167,7 +167,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 "- Citra MMJ (weihuoya - Speedhacks, Cheat DB & Memory Tools)\n" +
                 "- Borked3DS (SPIRV-Tools-opt Shader Optimization)\n" +
                 "- AzaharPlus, Lime3DS & Mandarine (Decryption & Formats)\n" +
-                "- WatermelonDS (SapphireRhodonite - Android UI Interface)\n" +
+                "- STORM 3DS (Jetpack Compose Android UI Interface)\n" +
                 "- Librashader (SnowflakePowered - RetroArch .slangp Shaders)\n" +
                 "- libadrenotools (Bylaws - Custom Turnip Vulkan Drivers)\n" +
                 "- Dynarmic, Teakra, SoundTouch, Cubeb, Zstandard, Crypto++\n" +

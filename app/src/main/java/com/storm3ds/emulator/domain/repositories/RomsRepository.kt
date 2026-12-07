@@ -2,6 +2,7 @@ package com.storm3ds.emulator.domain.repositories
 
 import android.net.Uri
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.domain.model.rom.config.RomConfig
@@ -14,6 +15,7 @@ interface RomsRepository {
     fun getRoms(): Flow<List<Rom>>
     fun getRomScanningStatus(): StateFlow<RomScanningStatus>
     fun observeRomDirectoryScanStatuses(): Flow<List<RomDirectoryScanStatus>>
+    fun observeScanCompletionSequence(): StateFlow<Long> = MutableStateFlow(0L)
     suspend fun getRomAtPath(path: String): Rom?
     suspend fun getRomAtUri(uri: Uri): Rom?
 

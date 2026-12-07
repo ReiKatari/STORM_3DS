@@ -28,7 +28,19 @@ data class Rom(
     val isVirtualBoy: Boolean
         get() = gameCode.startsWith("5642", ignoreCase = true) ||
             fileName.endsWith(".vb", ignoreCase = true) ||
-            fileName.endsWith(".vboy", ignoreCase = true)
+            fileName.endsWith(".vboy", ignoreCase = true) ||
+            hasVirtualBoyUriHint(uri) ||
+            (parentTreeUri != null && hasVirtualBoyUriHint(parentTreeUri))
+
+    private fun hasVirtualBoyUriHint(targetUri: Uri): Boolean {
+        val raw = targetUri.toString()
+        val decoded = runCatching {
+            java.net.URLDecoder.decode(raw.replace("+", "%2B"), "UTF-8")
+        }.getOrDefault(raw)
+        return decoded.endsWith(".vb", ignoreCase = true) ||
+            decoded.endsWith(".vboy", ignoreCase = true) ||
+            decoded.contains("Nintendo Virtual Boy", ignoreCase = true)
+    }
 
     fun hasSameFileAsRom(other: Rom): Boolean {
         return uri == other.uri

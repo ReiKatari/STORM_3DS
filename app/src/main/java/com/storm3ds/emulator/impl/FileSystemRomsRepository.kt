@@ -77,6 +77,87 @@ class FileSystemRomsRepository(
         private const val ROM_DATA_FILE = "rom_data.json"
         private const val ROM_METADATA_MIRROR_FILE = "rom_metadata_mirror.json"
         private const val ROM_DIRECTORY_STATE_FILE = "rom_directory_state.json"
+
+        internal data class PlatformFolderSpec(
+            val relativePath: String,
+            val treeUriString: String,
+        )
+
+        internal val PLATFORM_FOLDER_SPECS = listOf(
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo 3DS",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%203DS",
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/New Nintendo 3DS",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNew%20Nintendo%203DS",
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo 2DS",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%202DS",
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/New Nintendo 2DS XL",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNew%20Nintendo%202DS%20XL",
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/HANDHELDS/Nintendo 2DS XL",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%202DS%20XL",
+            ),
+            PlatformFolderSpec(
+                relativePath = "GAMES/VR AR HEADSETS/Nintendo Virtual Boy",
+                treeUriString = "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FVR%20AR%20HEADSETS%2FNintendo%20Virtual%20Boy",
+            ),
+        )
+
+        internal fun normalizeDirectoryKey(rawUriOrPath: String): String {
+            val trimmed = rawUriOrPath.trim().trimEnd('/')
+            val decoded = runCatching {
+                java.net.URLDecoder.decode(trimmed.replace("+", "%2B"), "UTF-8")
+            }.getOrDefault(trimmed)
+            val normalizedSlashes = decoded.replace('\\', '/').trimEnd('/')
+            val primaryMarker = "primary:"
+            val primaryIdx = normalizedSlashes.indexOf(primaryMarker, ignoreCase = true)
+            if (primaryIdx >= 0) {
+                val rel = normalizedSlashes.substring(primaryIdx + primaryMarker.length)
+                    .substringBefore("/document/")
+                    .trim('/')
+                if (rel.isNotEmpty()) {
+                    return "primary:${rel.lowercase()}"
+                }
+            }
+            val emulatedPrefix = "/storage/emulated/0/"
+            val emuIdx = normalizedSlashes.indexOf(emulatedPrefix, ignoreCase = true)
+            if (emuIdx >= 0) {
+                val rel = normalizedSlashes.substring(emuIdx + emulatedPrefix.length).trim('/')
+                if (rel.isNotEmpty()) {
+                    return "primary:${rel.lowercase()}"
+                }
+            }
+            return normalizedSlashes.lowercase()
+        }
+
+        internal fun findMissingReadablePlatformUriStrings(
+            existingDirectoryUris: List<String>,
+            storageRoots: List<File>,
+        ): List<String> {
+            val seenKeys = LinkedHashSet<String>(existingDirectoryUris.size + PLATFORM_FOLDER_SPECS.size)
+            existingDirectoryUris.forEach { seenKeys.add(normalizeDirectoryKey(it)) }
+
+            val toAdd = ArrayList<String>()
+            for (spec in PLATFORM_FOLDER_SPECS) {
+                val isReadable = storageRoots.any { root ->
+                    val dir = File(root, spec.relativePath)
+                    dir.exists() && dir.isDirectory && dir.canRead()
+                }
+                if (!isReadable) continue
+                val key = normalizeDirectoryKey(spec.treeUriString)
+                if (seenKeys.add(key)) {
+                    toAdd.add(spec.treeUriString)
+                }
+            }
+            return toAdd
+        }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -92,6 +173,9 @@ class FileSystemRomsRepository(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     private val scanningStatusSubject = MutableStateFlow(RomScanningStatus.NOT_SCANNING)
+    private val scanCompletionSequence = MutableStateFlow(0L)
+    private val forceNextRescan = AtomicBoolean(false)
+    @Volatile private var lastScannedSgwRevision: Long = -1L
     private val roms: java.util.concurrent.CopyOnWriteArrayList<Rom> = java.util.concurrent.CopyOnWriteArrayList()
     private var areRomsLoaded = AtomicBoolean(false)
     private val directoryStatesLock = Any()
@@ -151,22 +235,25 @@ class FileSystemRomsRepository(
     }
 
     private fun ensureRomSearchDirectoriesInitialized() {
-        if (settingsRepository.getRomSearchDirectories().isNotEmpty()) {
-            return
+        if (settingsRepository.getRomSearchDirectories().isEmpty()) {
+            val stateUris = synchronized(directoryStatesLock) {
+                directoryStates.keys.mapNotNull { runCatching { it.toUri() }.getOrNull() }
+            }
+            if (stateUris.isNotEmpty()) {
+                stateUris.forEach { settingsRepository.addRomSearchDirectory(it) }
+            }
         }
-        val stateUris = synchronized(directoryStatesLock) {
-            directoryStates.keys.mapNotNull { runCatching { it.toUri() }.getOrNull() }
+        val roots = buildList {
+            runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull()?.let { add(it) }
+            val canonicalEmulated = File("/storage/emulated/0")
+            if (none { it.absolutePath == canonicalEmulated.absolutePath }) {
+                add(canonicalEmulated)
+            }
         }
-        if (stateUris.isNotEmpty()) {
-            stateUris.forEach { settingsRepository.addRomSearchDirectory(it) }
-            return
-        }
-        val extRoot = runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull() ?: return
-        val defaultNdsFolder = File(extRoot, "GAMES/HANDHELDS/Nintendo 3DS")
-        if (defaultNdsFolder.exists() && defaultNdsFolder.isDirectory) {
-            settingsRepository.addRomSearchDirectory(
-                "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%203DS".toUri()
-            )
+        val existing = settingsRepository.getRomSearchDirectories().map { it.toString() }
+        val missingUris = findMissingReadablePlatformUriStrings(existing, roots)
+        missingUris.forEach { uriString ->
+            settingsRepository.addRomSearchDirectory(uriString.toUri())
         }
     }
 
@@ -206,18 +293,20 @@ class FileSystemRomsRepository(
      * Runs a ROM directory scan. Scans are serialised (no overlapping scans fighting over the same list)
      * and the scanning status is always reset in `finally`, so the UI can never stay in the scanning state.
      */
-    private suspend fun runSerialisedScan(targetDirectories: Set<String>? = null) {
+    private suspend fun runSerialisedScan(targetDirectories: Set<String>? = null, forceRescan: Boolean = false) {
         initJob.join()
         scanMutex.withLock {
-            executeScanLocked(targetDirectories)
+            executeScanLocked(targetDirectories, forceRescan)
         }
     }
 
-    private suspend fun executeScanLocked(targetDirectories: Set<String>? = null) {
+    private suspend fun executeScanLocked(targetDirectories: Set<String>? = null, forceRescan: Boolean = false) {
         scanningStatusSubject.emit(RomScanningStatus.SCANNING)
+        val effectiveForce = forceRescan || forceNextRescan.getAndSet(false)
+        val currentSgwRev = com.storm3ds.emulator.sgw.SgwInstalledIndexStore.revisionFlow.value
         try {
             val buffer = mutableListOf<Rom>()
-            scanForNewRoms(targetDirectories = targetDirectories).collect {
+            scanForNewRoms(targetDirectories = targetDirectories, forceRescan = effectiveForce).collect {
                 buffer.add(it)
                 if (buffer.size >= 4) {
                     addRoms(buffer)
@@ -229,12 +318,14 @@ class FileSystemRomsRepository(
                 buffer.clear()
             }
             purgeNonExistentRoms()
+            lastScannedSgwRevision = currentSgwRev
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Error during ROM scan", e)
         } finally {
             scanningStatusSubject.value = RomScanningStatus.NOT_SCANNING
+            scanCompletionSequence.value = scanCompletionSequence.value + 1L
         }
     }
 
@@ -253,6 +344,10 @@ class FileSystemRomsRepository(
 
     override fun observeRomDirectoryScanStatuses(): Flow<List<RomDirectoryScanStatus>> {
         return directoryScanStatusFlow.asStateFlow()
+    }
+
+    override fun observeScanCompletionSequence(): StateFlow<Long> {
+        return scanCompletionSequence.asStateFlow()
     }
 
     override suspend fun getRomAtPath(path: String): Rom? {
@@ -404,6 +499,7 @@ class FileSystemRomsRepository(
     }
 
     override fun rescanRoms() {
+        forceNextRescan.set(true)
         synchronized(directoryStatesLock) {
             directoryStates.clear()
             directoryScanStatuses.clear()
@@ -412,11 +508,12 @@ class FileSystemRomsRepository(
 
         coroutineScope.launch {
             initJob.join()
+            ensureRomSearchDirectoriesInitialized()
             val directoryCacheFile = getStorageSettingsFile(ROM_DIRECTORY_STATE_FILE)
             if (directoryCacheFile.isFile) {
                 directoryCacheFile.delete()
             }
-            runSerialisedScan()
+            runSerialisedScan(forceRescan = true)
         }
     }
 
@@ -788,6 +885,7 @@ class FileSystemRomsRepository(
 
             ensureRomSearchDirectoriesInitialized()
             val searchDirectories = settingsRepository.getRomSearchDirectories()
+            currentDirectoryUris = searchDirectories.associateBy { it.toString() }
             val unavailableDirectories = updateUnavailableSearchDirectories(searchDirectories)
             val cacheReadResult = getCachedRoms()
             val cachedRoms = if (unavailableDirectories.isEmpty()) {
@@ -842,9 +940,11 @@ class FileSystemRomsRepository(
             onRomsChanged(persist = searchDirectories.isNotEmpty() && unavailableDirectories.isEmpty())
 
             var scannedRom = false
+            val currentSgwRev = com.storm3ds.emulator.sgw.SgwInstalledIndexStore.revisionFlow.value
+            val effectiveForce = forceNextRescan.getAndSet(false)
             try {
                 val buffer = mutableListOf<Rom>()
-                scanForNewRoms().collect {
+                scanForNewRoms(forceRescan = effectiveForce).collect {
                     scannedRom = true
                     buffer.add(it)
                     if (buffer.size >= 4) {
@@ -860,6 +960,7 @@ class FileSystemRomsRepository(
                 Log.e(TAG, "Error during scanForNewRoms", e)
             }
             purgeNonExistentRoms()
+            lastScannedSgwRevision = currentSgwRev
             if (!cacheReadResult.isValid && !scannedRom) {
                 onRomsChanged(persist = false)
             }
@@ -867,11 +968,12 @@ class FileSystemRomsRepository(
             Log.e(TAG, "Error in loadCachedRoms", e)
         } finally {
             scanningStatusSubject.emit(RomScanningStatus.NOT_SCANNING)
+            scanCompletionSequence.value = scanCompletionSequence.value + 1L
         }
         }
     }
 
-    private fun scanForNewRoms(targetDirectories: Set<String>? = null): Flow<Rom> = flow {
+    private fun scanForNewRoms(targetDirectories: Set<String>? = null, forceRescan: Boolean = false): Flow<Rom> = flow {
         val directories = settingsRepository.getRomSearchDirectories()
         updateUnavailableSearchDirectories(directories)
         for (directory in directories) {
@@ -886,14 +988,19 @@ class FileSystemRomsRepository(
             }
             val documentFile = getDocumentFileForUri(directory)
             if (documentFile != null) {
-                processDirectory(directory, documentFile, this)
+                processDirectory(directory, documentFile, this, forceRescan)
             } else {
                 markDirectoryNotScanned(directory, null)
             }
         }
     }
 
-    private suspend fun processDirectory(directoryUri: Uri, directoryDocument: DocumentFile, collector: FlowCollector<Rom>) {
+    private suspend fun processDirectory(
+        directoryUri: Uri,
+        directoryDocument: DocumentFile,
+        collector: FlowCollector<Rom>,
+        forceRescan: Boolean = false,
+    ) {
         val cachedState = getDirectoryState(directoryUri)
         val fileStates = collectDirectoryFileStates(directoryUri, directoryDocument)
         if (fileStates == null) {
@@ -936,7 +1043,22 @@ class FileSystemRomsRepository(
         }
 
         val hasRomsForDirectory = roms.any { isRomInDirectory(it, directoryUri) }
-        if (cachedState != null && cachedState.hash == directoryHash && hasRomsForDirectory && staleRomUris.isEmpty()) {
+        val currentSgwRev = com.storm3ds.emulator.sgw.SgwInstalledIndexStore.revisionFlow.value
+        val sgwRevisionChanged = lastScannedSgwRevision != -1L && lastScannedSgwRevision != currentSgwRev
+        val fileSizeOrTimestampChanged = cachedFiles.keys != currentFiles.keys ||
+            currentFiles.any { (uri, fileState) ->
+                cachedFiles[uri]?.let { cachedFile ->
+                    cachedFile.lastModified != fileState.lastModified || cachedFile.size != fileState.size
+                } != true
+            }
+        if (!forceRescan &&
+            !sgwRevisionChanged &&
+            !fileSizeOrTimestampChanged &&
+            cachedState != null &&
+            cachedState.hash == directoryHash &&
+            hasRomsForDirectory &&
+            staleRomUris.isEmpty()
+        ) {
             val refreshedState = cachedState.copy(lastScanned = now)
             updateDirectoryState(refreshedState, RomDirectoryScanStatus.ScanResult.UNCHANGED)
             return
@@ -950,7 +1072,7 @@ class FileSystemRomsRepository(
                     cachedFile.lastModified == fileState.lastModified && cachedFile.size == fileState.size
                 } == true
             }
-        val updatedFiles = if (directoryMetadataChanged) {
+        val updatedFiles = if (forceRescan || sgwRevisionChanged || directoryMetadataChanged) {
             fileStates
         } else {
             fileStates.filter { fileState ->
@@ -967,7 +1089,8 @@ class FileSystemRomsRepository(
         removeRomsByUriStrings(removedFiles)
 
         val updatedExistingUris = updatedFiles.mapNotNull { fileState ->
-            fileState.uri.toString().takeIf { cachedFiles.containsKey(it) }
+            val uriStr = fileState.uri.toString()
+            uriStr.takeIf { cachedFiles.containsKey(it) || uriStr in currentRomUris }
         }.toSet()
         removeRomsByUriStrings(updatedExistingUris)
 

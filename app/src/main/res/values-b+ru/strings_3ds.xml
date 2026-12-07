@@ -393,7 +393,7 @@ SDMC: %7$s</string>
     <string name="update_dialog_title">Доступно обновление</string>
     <string name="update_dialog_current_label">Текущая</string>
     <string name="update_dialog_new_label">Новая</string>
-    <string name="update_dialog_update_now">Обновить сейчас</string>
+    <string name="update_dialog_update_now">Обновить</string>
     <string name="update_dialog_remind_later">Напомнить позже</string>
     <string name="update_dialog_skip_version">Пропустить версию</string>
     <string name="update_dialog_open_page">Открыть страницу релиза</string>
@@ -562,7 +562,7 @@ SDMC: %7$s</string>
     <string name="mp_join">Войти</string>
     <string name="multiplayer_title">Мультиплеер</string>
     <string name="video_gpu_api_info_title">Графический API и требования</string>
-    <string name="video_gpu_api_info_summary">Vulkan: %1$s (мин. %2$s) • OpenGL ES: %3$s (мин. %4$s)</string>
+    <string name="video_gpu_api_info_summary">Vulkan: %1$s (минимум %2$s) • OpenGL ES: %3$s (минимум %4$s)</string>
     <string name="video_gpu_api_not_supported">Не поддерживается</string>
     <string-array name="jit_perf_mode_descriptions">
         <item>Максимальная точность с полными проверками памяти и таймингов; ниже скорость.</item>
@@ -574,10 +574,10 @@ SDMC: %7$s</string>
         <item>Автоматически выбирает Old 3DS или New 3DS по заголовку игры.</item>
         <item>Базовый профиль Nintendo 3DS (стерео 3D, стандартная частота).</item>
         <item>Профиль Nintendo 3DS XL / LL (большие экраны, стандартная частота).</item>
-        <item>Профиль New Nintendo 3DS (804 МГц ЦП, доп. ОЗУ, C-Stick и ZL/ZR).</item>
+        <item>Профиль New Nintendo 3DS (804 МГц ЦП, дополнительное ОЗУ, C-Stick и ZL/ZR).</item>
         <item>Профиль Nintendo 2DS без стереоскопического 3D.</item>
-        <item>Профиль New Nintendo 3DS XL / LL (804 МГц ЦП, доп. ОЗУ, C-Stick и ZL/ZR).</item>
-        <item>Профиль New Nintendo 2DS XL (804 МГц ЦП, доп. ОЗУ, без 3D).</item>
+        <item>Профиль New Nintendo 3DS XL / LL (804 МГц ЦП, дополнительное ОЗУ, C-Stick и ZL/ZR).</item>
+        <item>Профиль New Nintendo 2DS XL (804 МГц ЦП, дополнительное ОЗУ, без 3D).</item>
     </string-array>
     <string-array name="cpu_clock_percentage_descriptions">
         <item>Сильное снижение частоты (25%); экономит заряд, возможны тормоза.</item>

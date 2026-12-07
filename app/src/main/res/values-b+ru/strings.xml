@@ -1479,8 +1479,8 @@
     <string name="rewind_status_disabled">Функция перемотки отключена</string>
     <string name="rewind_save_interval">Интервал сохранения</string>
     <string name="rewind_history_depth">Глубина истории</string>
-    <string name="rewind_memory_estimate">Оценочный расход ОЗУ: ~%1$d МБ (макс. снимков: %2$d)</string>
-    <string name="seconds_short">%d сек.</string>
+    <string name="rewind_memory_estimate">Оценочный расход ОЗУ: ~%1$d МБ (максимум снимков: %2$d)</string>
+    <string name="seconds_short">%d секунд</string>
     <string name="firmware_birthday_format">Формат: день / месяц</string>
     <string name="day_label">День</string>
     <string name="month_label">Месяц</string>
@@ -1649,10 +1649,10 @@
     <string name="cheats_import_finished">База чит-кодов успешно импортирована</string>
     <string name="cheats_import_failed">Ошибка импорта базы читов (неподдерживаемый или повреждённый файл)</string>
     <string name="rom_search_dir_saf_fallback_hint">Не удалось получить доступ к каталогу, выберите снова</string>
-    <string name="about_app_description">Высокопроизводительный эмулятор с открытым исходным кодом на базе Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS и Mednafen VB для Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL и Nintendo Virtual Boy с поддержкой Vulkan / OpenGL, стерео-3D и RetroAchievements.</string>
-    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS, Mednafen VB</string>
+    <string name="about_app_description">Высокопроизводительный эмулятор с открытым исходным кодом на базе Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS и Mednafen VB для Nintendo 3DS, New Nintendo 3DS, Nintendo 2DS, New Nintendo 2DS XL и Nintendo Virtual Boy с поддержкой Vulkan / OpenGL, стерео-3D и RetroAchievements.</string>
+    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS, Mednafen VB</string>
     <string name="about_fork_info_title">Открытые ядра и интерфейс</string>
-    <string name="about_fork_info_summary">Построен на базе Azahar, Citra, Citra MMJ, Borked3DS, WatermelonDS и Mednafen VB с рендерерами Vulkan и OpenGL, стерео-3D и поддержкой всех платформ.</string>
+    <string name="about_fork_info_summary">Построен на базе Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS и Mednafen VB с рендерерами Vulkan и OpenGL, стерео-3D и поддержкой всех платформ.</string>
     <string name="about_credits_azahar_title">Azahar и Citra (ядро Nintendo 3DS)</string>
     <string name="about_credits_azahar_summary">Команда Azahar (PabloMK7, Lime3DS) и разработчики Citra - ядро эмуляции Nintendo 3DS, форматы Z3DS, Artic Base, Bundle и бэкенды Vulkan/GLES</string>
     <string name="about_credits_citra_mmj_title">Citra MMJ (ядро weihuoya)</string>
@@ -1661,8 +1661,8 @@
     <string name="about_credits_borked3ds_summary">Команда Borked3DS - интеграция оптимизатора, валидации и легализации шейдеров SPIRV-Tools для Vulkan</string>
     <string name="about_credits_azaharplus_title">AzaharPlus, Lime3DS и Mandarine</string>
     <string name="about_credits_azaharplus_summary">Улучшения расшифровки зашифрованных ROM/NCCH/CIA, совместимость старых форматов и сетевые доработки</string>
-    <string name="about_credits_watermelonds_title">WatermelonDS (пользовательский интерфейс)</string>
-    <string name="about_credits_watermelonds_summary">SapphireRhodonite и авторы - основа современного интерфейса Android (Jetpack Compose, темы, редактор экранов, OCR-переводчик, наэкранные кнопки)</string>
+    <string name="about_credits_watermelonds_title">STORM 3DS (пользовательский интерфейс)</string>
+    <string name="about_credits_watermelonds_summary">STORM 3DS - современный интерфейс Android (Jetpack Compose, темы, редактор экранов, OCR-переводчик, наэкранные кнопки)</string>
     <string name="about_credits_libraries_title">Библиотеки с открытым исходным кодом</string>
     <string name="about_credits_libraries_summary">librashader (шейдеры RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Настройки Freedreno</string>

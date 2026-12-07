@@ -2204,4 +2204,64 @@ class Storm3dsCoreTest {
         assertTrue(LayoutComponent.BUTTON_QUICK_SAVE.isHotkeyButton())
         assertFalse(LayoutComponent.BUTTON_A.isHotkeyButton())
     }
+
+    @Test
+    fun `v1_21_3 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
+        assertEquals("1.21.3", BuildConfig.VERSION_NAME)
+        assertEquals(12103, BuildConfig.VERSION_CODE)
+
+        val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
+        try {
+            val expectedRelPaths = listOf(
+                "GAMES/HANDHELDS/Nintendo 3DS",
+                "GAMES/HANDHELDS/New Nintendo 3DS",
+                "GAMES/HANDHELDS/Nintendo 2DS",
+                "GAMES/HANDHELDS/New Nintendo 2DS XL",
+                "GAMES/HANDHELDS/Nintendo 2DS XL",
+                "GAMES/VR AR HEADSETS/Nintendo Virtual Boy",
+            )
+            for (rel in expectedRelPaths) {
+                assertTrue(File(tempRoot, rel).mkdirs())
+            }
+            val existing = listOf(
+                "content://com.android.externalstorage.documents/tree/primary%3AGAMES%2FHANDHELDS%2FNintendo%203DS",
+                "content://com.android.externalstorage.documents/tree/primary%3ACustomRoms",
+            )
+            val missing = com.storm3ds.emulator.impl.FileSystemRomsRepository.findMissingReadablePlatformUriStrings(
+                existingDirectoryUris = existing,
+                storageRoots = listOf(tempRoot),
+            )
+            assertEquals(5, missing.size)
+            assertTrue(missing.none { it.endsWith("%2FNintendo%203DS") })
+            assertTrue(missing.any { it.endsWith("New%20Nintendo%203DS") })
+            assertTrue(missing.any { it.endsWith("Nintendo%202DS") })
+            assertTrue(missing.any { it.endsWith("New%20Nintendo%202DS%20XL") })
+            assertTrue(missing.any { it.endsWith("Nintendo%202DS%20XL") })
+            assertTrue(missing.any { it.endsWith("Nintendo%20Virtual%20Boy") })
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+
+        assertEquals(0L, com.storm3ds.emulator.sgw.SgwInstalledIndexStore.revisionFlow.value)
+
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val resRoot = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
+
+        val aboutFrag = File(srcJava, "com/storm3ds/emulator/ui/settings/fragments/AboutPreferencesFragment.kt").readText()
+        assertFalse("WatermelonDS must not remain in AboutPreferencesFragment", "WatermelonDS" in aboutFrag)
+
+        val ruStrings = File(resRoot, "values-b+ru/strings.xml").readText()
+        val ruStrings3ds = File(resRoot, "values-b+ru/strings_3ds.xml").readText()
+        val ruStringsV930 = File(resRoot, "values-b+ru/strings_v930.xml").readText()
+        val enStrings3ds = File(resRoot, "values/strings_3ds.xml").readText()
+
+        assertFalse("WatermelonDS must not remain in values-b+ru/strings.xml", "WatermelonDS" in ruStrings)
+        for (abbr in listOf("мин.", "доп.", "макс.", "сек.")) {
+            assertFalse("Abbreviation $abbr found in values-b+ru/strings.xml", abbr in ruStrings)
+            assertFalse("Abbreviation $abbr found in values-b+ru/strings_3ds.xml", abbr in ruStrings3ds)
+            assertFalse("Abbreviation $abbr found in values-b+ru/strings_v930.xml", abbr in ruStringsV930)
+        }
+        assertTrue("""<string name="update_dialog_update_now">Обновить</string>""" in ruStrings3ds)
+        assertTrue("""<string name="update_dialog_update_now">Update</string>""" in enStrings3ds)
+    }
 }

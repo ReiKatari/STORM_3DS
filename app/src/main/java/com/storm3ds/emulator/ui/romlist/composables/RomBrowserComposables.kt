@@ -230,7 +230,10 @@ fun WatermelonLibraryHeader(
                     )
                 }
 
-                if (showTopBarMultiplayerButton && onOpenMultiplayer != null) {
+                // Always display TopBar Multiplayer button consistently whenever callback is available.
+                @Suppress("UNUSED_VARIABLE")
+                val topBarMultiplayerReserved = showTopBarMultiplayerButton
+                if (onOpenMultiplayer != null) {
                     Box(modifier = Modifier.size(actionBtnSize), contentAlignment = Alignment.Center) {
                         IconButton(onClick = onOpenMultiplayer, modifier = Modifier.size(actionBtnSize)) {
                             Icon(

@@ -12,6 +12,7 @@ import com.storm3ds.emulator.domain.model.RomMetadata
 import com.storm3ds.emulator.domain.model.rom.Rom
 import com.storm3ds.emulator.domain.model.rom.config.RomConfig
 import com.storm3ds.emulator.nativebridge.NativeLibrary
+import com.storm3ds.emulator.utils.FileUtils
 import java.io.File
 import java.security.MessageDigest
 import java.util.zip.CRC32
@@ -179,9 +180,14 @@ class VirtualBoyRomFileProcessor(
     private fun readRomBytes(uri: Uri): ByteArray? {
         return runCatching {
             val resolved = runCatching { NativeLibrary.resolveNativeOrContentPath(uri) }.getOrDefault("")
-            val f = if (resolved.isNotBlank() && !resolved.startsWith("content://")) File(resolved) else null
-            if (f != null && f.isFile && f.length() in 1L..MAX_VB_ROM_BYTES) {
-                f.readBytes()
+                .removePrefix("!")
+            val directFile = if (resolved.isNotBlank() && !resolved.startsWith("content://")) {
+                File(resolved)
+            } else {
+                FileUtils.resolveDirectFileFromExternalStorageUri(uri)
+            }
+            if (directFile != null && directFile.isFile && directFile.length() in 1L..MAX_VB_ROM_BYTES) {
+                directFile.readBytes()
             } else {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     val bytes = input.readBytes()

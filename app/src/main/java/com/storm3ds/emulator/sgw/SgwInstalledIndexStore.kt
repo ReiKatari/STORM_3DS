@@ -21,6 +21,9 @@ object SgwInstalledIndexStore {
     private val _metaFlow = MutableStateFlow<Map<String, SgwInstalledEntry>>(emptyMap())
     val metaFlow: StateFlow<Map<String, SgwInstalledEntry>> = _metaFlow.asStateFlow()
 
+    private val _revisionFlow = MutableStateFlow(0L)
+    val revisionFlow: StateFlow<Long> = _revisionFlow.asStateFlow()
+
     fun getAll(context: Context): Map<String, SgwInstalledEntry> {
         synchronized(lock) {
             ensureLoadedLocked(context)
@@ -74,6 +77,7 @@ object SgwInstalledIndexStore {
             rebuildFileNameIndexLocked()
             persistLocked(context)
             _metaFlow.value = byUri.toMap()
+            _revisionFlow.value = _revisionFlow.value + 1L
         }
     }
 
@@ -101,6 +105,7 @@ object SgwInstalledIndexStore {
             rebuildFileNameIndexLocked()
             persistLocked(context)
             _metaFlow.value = byUri.toMap()
+            _revisionFlow.value = _revisionFlow.value + 1L
         }
     }
 
@@ -120,6 +125,7 @@ object SgwInstalledIndexStore {
                 rebuildFileNameIndexLocked()
                 persistLocked(context)
                 _metaFlow.value = byUri.toMap()
+                _revisionFlow.value = _revisionFlow.value + 1L
             }
         }
     }
