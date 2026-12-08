@@ -801,6 +801,14 @@ class EmulatorActivity : AppCompatActivity() {
     private val bezelSystemState = mutableStateOf(com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.THREEDS)
     private val bezelOpacityState = mutableStateOf(100)
     private val bezelCustomImageState = mutableStateOf<String?>(null)
+    private var isSoftInputLayoutInstantiated: Boolean = false
+    private var hasResolvedScreenAreasAfterSoftInput: Boolean = false
+
+    private fun hasInstantiatedScreenViews(): Boolean {
+        return binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.TOP_SCREEN) != null ||
+            binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.BOTTOM_SCREEN) != null ||
+            binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.HYBRID_SCREEN) != null
+    }
 
     private sealed interface ConsoleOverlayNode {
         val title: String
@@ -3389,8 +3397,13 @@ class EmulatorActivity : AppCompatActivity() {
             val isSkin = isConsoleSkinActive()
             val shiftPx = (14f * resources.displayMetrics.density).toInt()
             binding.viewLayoutControls.applyConsoleSkinButtonShift(isSkin, shiftPx)
+            isSoftInputLayoutInstantiated = hasInstantiatedScreenViews()
+            hasResolvedScreenAreasAfterSoftInput = false
 
             handler.post {
+                if (isDestroyed || isClosingEmulator) {
+                    return@post
+                }
                 applyDualScreenPresetSwapState()
                 updateRendererScreenAreas()
                 presentation?.updateRendererScreenAreas()
@@ -3399,8 +3412,13 @@ class EmulatorActivity : AppCompatActivity() {
             }
         } else {
             instantiatedLayoutIsLandscape = null
+            isSoftInputLayoutInstantiated = false
+            hasResolvedScreenAreasAfterSoftInput = false
             binding.viewLayoutControls.destroyLayout()
             presentation?.layoutView?.destroyLayout()
+            if (consoleSkinEnabledState.value || bezelEnabledState.value) {
+                binding.layoutConsoleSkin.visibility = View.INVISIBLE
+            }
         }
     }
 
@@ -3722,6 +3740,16 @@ class EmulatorActivity : AppCompatActivity() {
         val surfSize = resolveActiveMainSurfaceSize()
         consoleSkinSurfaceSizeState.value = surfSize
         consoleSkinAreasState.value = areas
+        val hasRealScreens = isSoftInputLayoutInstantiated && hasInstantiatedScreenViews()
+        if (hasRealScreens && (areas.topScreenRect != null || areas.bottomScreenRect != null || areas.hybridTopScreenRect != null)) {
+            hasResolvedScreenAreasAfterSoftInput = true
+            val frameOverlayActive = consoleSkinEnabledState.value || bezelEnabledState.value
+            if (frameOverlayActive && binding.layoutConsoleSkin.visibility != View.VISIBLE) {
+                binding.layoutConsoleSkin.visibility = View.VISIBLE
+                binding.layoutConsoleSkin.requestLayout()
+                binding.layoutConsoleSkin.invalidate()
+            }
+        }
         translatorManager.updateScreenRects(
             areas.topScreenRect,
             areas.bottomScreenRect,
@@ -4065,27 +4093,12 @@ class EmulatorActivity : AppCompatActivity() {
                         val vMargin = ((surfaceH - sHeight) / 2).coerceAtLeast(0)
                         Rect(0, vMargin, sWidth, sHeight) to Rect(sWidth, vMargin, sWidth, sHeight)
                     } else {
-                        val isSkin = isConsoleSkinActive()
-                        val density = resources.displayMetrics.density
-                        if (isSkin) {
-                            val topInsetPx = (28f * density).roundToInt()
-                            val sideInsetPx = (6f * density).roundToInt()
-                            val hingeGapPx = (24f * density).roundToInt()
-                            val availableWidth = (surfaceW - 2 * sideInsetPx).coerceAtLeast(100)
-                            var sWidth = availableWidth
-                            var sHeight = (sWidth / com.storm3ds.emulator.domain.model.consoleAspectRatio).toInt()
-                            val maxCombinedHeight = surfaceH - topInsetPx - hingeGapPx
-                            if (sHeight * 2 > maxCombinedHeight && maxCombinedHeight > 100) {
-                                sHeight = maxCombinedHeight / 2
-                                sWidth = (sHeight * com.storm3ds.emulator.domain.model.consoleAspectRatio).toInt().coerceAtMost(availableWidth)
-                            }
-                            val leftOffset = sideInsetPx + (availableWidth - sWidth) / 2
-                            Rect(leftOffset, topInsetPx, sWidth, sHeight) to Rect(leftOffset, topInsetPx + sHeight + hingeGapPx, sWidth, sHeight)
-                        } else {
-                            val sWidth = surfaceW
-                            val sHeight = (sWidth / com.storm3ds.emulator.domain.model.consoleAspectRatio).toInt().coerceAtMost(surfaceH / 2)
-                            Rect(0, 0, sWidth, sHeight) to Rect(0, sHeight, sWidth, sHeight)
-                        }
+                        com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.computeDefaultPortraitScreenRects(
+                            surfaceW = surfaceW,
+                            surfaceH = surfaceH,
+                            density = resources.displayMetrics.density,
+                            skinEnabled = isConsoleSkinActive(),
+                        )
                     }
 
                     val validLastTop = lastKnownGoodTopRect?.takeIf { isRectValidForSurface(it, surfaceW, surfaceH) }
@@ -4107,20 +4120,13 @@ class EmulatorActivity : AppCompatActivity() {
                             kotlin.math.abs(currentGap) <= (8f * density).roundToInt()
                         )
                         if (isDefaultFlushPortrait && (upper.y < 24f * density || currentGap < 22f * density)) {
-                            val topInsetPx = (28f * density).roundToInt()
-                            val sideInsetPx = (6f * density).roundToInt()
-                            val hingeGapPx = (24f * density).roundToInt()
-                            val availableWidth = (surfaceW - 2 * sideInsetPx).coerceAtLeast(100)
-                            var sWidth = availableWidth
-                            var sHeight = (sWidth / com.storm3ds.emulator.domain.model.consoleAspectRatio).toInt()
-                            val maxCombinedHeight = surfaceH - topInsetPx - hingeGapPx
-                            if (sHeight * 2 > maxCombinedHeight && maxCombinedHeight > 100) {
-                                sHeight = maxCombinedHeight / 2
-                                sWidth = (sHeight * com.storm3ds.emulator.domain.model.consoleAspectRatio).toInt().coerceAtMost(availableWidth)
-                            }
-                            val leftOffset = sideInsetPx + (availableWidth - sWidth) / 2
-                            val adjustedUpper = Rect(leftOffset, topInsetPx, sWidth, sHeight)
-                            val adjustedLower = Rect(leftOffset, topInsetPx + sHeight + hingeGapPx, sWidth, sHeight)
+                            val (adjustedUpper, adjustedLower) =
+                                com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.computeDefaultPortraitScreenRects(
+                                    surfaceW = surfaceW,
+                                    surfaceH = surfaceH,
+                                    density = density,
+                                    skinEnabled = true,
+                                )
                             if (upperIsTop) {
                                 rTop = adjustedUpper
                                 rBottom = adjustedLower
@@ -5132,8 +5138,10 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         bezelEnabledState.value = bezelEnabled
 
         val frameOverlayActive = skinEnabled || bezelEnabled
-        binding.layoutConsoleSkin.visibility = if (frameOverlayActive) View.VISIBLE else View.GONE
-        if (frameOverlayActive) {
+        if (!frameOverlayActive) {
+            binding.layoutConsoleSkin.visibility = View.GONE
+        } else if (isSoftInputLayoutInstantiated && hasResolvedScreenAreasAfterSoftInput && hasInstantiatedScreenViews()) {
+            binding.layoutConsoleSkin.visibility = View.VISIBLE
             binding.layoutConsoleSkin.requestLayout()
             binding.layoutConsoleSkin.invalidate()
             if (consoleSkinAreasState.value == null) {
@@ -5143,6 +5151,8 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                     }
                 }
             }
+        } else {
+            binding.layoutConsoleSkin.visibility = View.INVISIBLE
         }
         val shiftPx = (14f * resources.displayMetrics.density).toInt()
         binding.viewLayoutControls.applyConsoleSkinButtonShift(skinEnabled, shiftPx)

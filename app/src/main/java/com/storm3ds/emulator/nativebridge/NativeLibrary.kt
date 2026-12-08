@@ -169,6 +169,7 @@ object NativeLibrary {
     external fun clearRewindBuffer()
     external fun captureRewindSnapshot(): Boolean
     external fun rewindStepsBack(stepsBack: Int): Boolean
+    external fun setRewindAudioMuted(muted: Boolean)
     external fun getRewindTimelineTimestamps(): LongArray
     external fun getRewindMemoryBytes(): Long
 
@@ -218,6 +219,7 @@ object NativeLibrary {
     external fun setMicrophoneEnabled(enabled: Boolean)
     external fun setMicrophoneInputType(inputType: Int)
     external fun setAudioMuted(muted: Boolean)
+    external fun setFastForwardAudioState(muted: Boolean, stretching: Boolean)
     external fun installCiaSimple(path: String): Int
     external fun getCiaTitleId(path: String): Long
     external fun areAllBciaTitlesInstalled(path: String): Boolean

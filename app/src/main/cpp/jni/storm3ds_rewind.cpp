@@ -6,7 +6,9 @@
 #include <mutex>
 #include <vector>
 #include <jni.h>
+#include "audio_core/dsp_interface.h"
 #include "common/common_types.h"
+#include "common/settings.h"
 #include "core/core.h"
 #include "jni/storm3ds_vb_session.h"
 
@@ -112,18 +114,45 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
         }
     }
     if (StormVBAndroid::IsVirtualBoyActive()) {
-        return StormVBAndroid::LoadRewindSnapshot(target_buf) ? JNI_TRUE : JNI_FALSE;
+        const bool loaded = StormVBAndroid::LoadRewindSnapshot(target_buf);
+        if (loaded) {
+            StormVBAndroid::RequestAudioFlush();
+        }
+        return loaded ? JNI_TRUE : JNI_FALSE;
     }
     return StormBridge::ExecuteOnEmuThread([buf = std::move(target_buf)](Core::System& sys) mutable {
         if (!sys.IsPoweredOn()) {
             return false;
         }
         try {
-            return sys.LoadStateBuffer(std::move(buf));
+            const bool loaded = sys.LoadStateBuffer(std::move(buf));
+            if (loaded) {
+                sys.DSP().FlushForRewind();
+            }
+            return loaded;
         } catch (...) {
             return false;
         }
     }) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setRewindAudioMuted(
+    JNIEnv*, jobject, jboolean muted) {
+    const bool mute_active = (muted == JNI_TRUE);
+    Settings::audio_rewind_muted.store(mute_active, std::memory_order_release);
+    if (mute_active) {
+        if (StormVBAndroid::IsVirtualBoyActive()) {
+            StormVBAndroid::RequestAudioFlush();
+        } else {
+            StormBridge::ExecuteOnEmuThread([](Core::System& sys) {
+                if (!sys.IsPoweredOn()) {
+                    return false;
+                }
+                sys.DSP().FlushForRewind();
+                return true;
+            });
+        }
+    }
 }
 
 JNIEXPORT jlongArray JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getRewindTimelineTimestamps(

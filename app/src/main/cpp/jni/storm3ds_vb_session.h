@@ -35,5 +35,6 @@ bool SaveStateSlot(u32 slot);
 bool LoadStateSlot(u32 slot);
 std::vector<u8> CaptureRewindSnapshot();
 bool LoadRewindSnapshot(const std::vector<u8>& data);
+void RequestAudioFlush();
 
 } // namespace StormVBAndroid

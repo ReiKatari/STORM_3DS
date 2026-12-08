@@ -375,6 +375,12 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
     Settings::values.audio_muted = (muted == JNI_TRUE);
 }
 
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setFastForwardAudioState(
+    JNIEnv*, jobject, jboolean muted, jboolean stretching) {
+    Settings::audio_fast_forward_muted.store(muted == JNI_TRUE, std::memory_order_release);
+    Settings::audio_fast_forward_stretching.store(stretching == JNI_TRUE, std::memory_order_release);
+}
+
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setMicrophoneInputType(
     JNIEnv*, jobject, jint input_type) {
     AudioCore::InputType mapped = AudioCore::InputType::Null;

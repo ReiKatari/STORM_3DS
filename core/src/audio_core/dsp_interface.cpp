@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstring>
 #include <vector>
 #include "audio_core/dsp_interface.h"
 #include "audio_core/sink.h"
@@ -46,6 +47,16 @@ Sink& DspInterface::GetSink() {
 
 void DspInterface::EnableStretching(bool enable) {
     enable_time_stretching = enable;
+}
+
+void DspInterface::FlushForRewind() {
+    {
+        std::scoped_lock lock{csnd_mutex};
+        csnd_pending.clear();
+        dsp_samples_since_csnd_frame = 0;
+        csnd_frames_without_dsp = 0;
+    }
+    rewind_flush_requested.store(true, std::memory_order_release);
 }
 
 void DspInterface::OutputFrame(StereoFrame16 frame) {
@@ -143,14 +154,56 @@ void DspInterface::DrainFifoBacklog(std::size_t num_frames) {
 }
 
 void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
+    if (num_frames == 0) {
+        return;
+    }
+
+    if (rewind_flush_requested.exchange(false, std::memory_order_acq_rel)) {
+        if (fifo_pop_buffer.size() < fifo.Capacity() * 2) {
+            fifo_pop_buffer.resize(fifo.Capacity() * 2);
+        }
+        while (fifo.Size() > 0) {
+            if (fifo.Pop(fifo_pop_buffer.data(), fifo.Capacity()) == 0) {
+                break;
+            }
+        }
+        time_stretcher.Clear();
+        flushing_time_stretcher = false;
+        performing_time_stretching = false;
+        fifo_low_fill = std::numeric_limits<std::size_t>::max();
+        backlog_window_frames = 0;
+
+        // Smooth anti-pop fade-out of any non-zero tail sample into clean silence, then fade-in on resume.
+        const std::size_t fade_frames =
+            (smoothed_volume_scale > 0.0005f && (last_frame[0] != 0 || last_frame[1] != 0))
+                ? std::min<std::size_t>(64, num_frames)
+                : 0;
+        for (std::size_t i = 0; i < fade_frames; i++) {
+            const float env =
+                smoothed_volume_scale * (1.0f - static_cast<float>(i + 1) / static_cast<float>(fade_frames));
+            buffer[i * 2 + 0] = static_cast<s16>(std::clamp(last_frame[0] * env, -32768.0f, 32767.0f));
+            buffer[i * 2 + 1] = static_cast<s16>(std::clamp(last_frame[1] * env, -32768.0f, 32767.0f));
+        }
+        if (fade_frames < num_frames) {
+            std::memset(buffer + 2 * fade_frames, 0, (num_frames - fade_frames) * 2 * sizeof(s16));
+        }
+        last_frame = {0, 0};
+        smoothed_volume_scale = 0.0f;
+        return;
+    }
+
+    const float linear_volume = std::clamp(Settings::Volume(), 0.0f, 1.0f);
+    const float target_volume_scale = linear_volume * linear_volume * linear_volume;
+
+    const bool ff_stretching = Settings::audio_fast_forward_stretching.load(std::memory_order_acquire);
+    const bool stretch_enabled = enable_time_stretching.load(std::memory_order_relaxed) || ff_stretching;
+
     // Determine if we should stretch based on the current emulation speed.
-    // TODO: Only activate audio stretching when emulation speed goes below 95% threshold
-    //       (see #2487) -OS
-    if (performing_time_stretching && !enable_time_stretching) {
+    if (performing_time_stretching && !stretch_enabled) {
         // If we just stopped stretching, flush the stretcher before returning to normal output.
         flushing_time_stretcher = true;
     }
-    performing_time_stretching = enable_time_stretching.load();
+    performing_time_stretching = stretch_enabled;
 
     std::size_t frames_written = 0;
     if (performing_time_stretching) {
@@ -170,7 +223,18 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
             // so that they do not bleed into the next time the stretcher is enabled.
             time_stretcher.Clear();
         }
-        frames_written += fifo.Pop(buffer, num_frames - frames_written);
+        if (target_volume_scale == 0.0f && smoothed_volume_scale <= 0.0005f) {
+            // While muted (e.g. >4.0x fast-forward or mute-on-FF), drop excess backlog so FIFO never overflows or lags on unmute.
+            const std::size_t sz = fifo.Size();
+            if (sz > num_frames) {
+                fifo.Pop(sz - num_frames);
+            }
+            fifo_low_fill = std::numeric_limits<std::size_t>::max();
+            backlog_window_frames = 0;
+        }
+        if (frames_written < num_frames) {
+            frames_written += fifo.Pop(buffer + 2 * frames_written, num_frames - frames_written);
+        }
         DrainFifoBacklog(num_frames);
     }
 
@@ -178,20 +242,42 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
         std::memcpy(&last_frame[0], buffer + 2 * (frames_written - 1), 2 * sizeof(s16));
     }
 
-    // Hold last emitted frame; this prevents popping.
-    for (std::size_t i = frames_written; i < num_frames; i++) {
-        std::memcpy(buffer + 2 * i, &last_frame[0], 2 * sizeof(s16));
+    // Smooth anti-pop fade-out to silence on underrun/pause instead of holding a DC sample across frames.
+    if (frames_written < num_frames) {
+        const std::size_t remaining = num_frames - frames_written;
+        const std::size_t fade_frames =
+            (last_frame[0] != 0 || last_frame[1] != 0) ? std::min<std::size_t>(64, remaining) : 0;
+        for (std::size_t k = 0; k < fade_frames; k++) {
+            const float env = 1.0f - static_cast<float>(k + 1) / static_cast<float>(fade_frames);
+            const std::size_t idx = frames_written + k;
+            buffer[idx * 2 + 0] = static_cast<s16>(last_frame[0] * env);
+            buffer[idx * 2 + 1] = static_cast<s16>(last_frame[1] * env);
+        }
+        if (fade_frames < remaining) {
+            std::memset(buffer + 2 * (frames_written + fade_frames), 0,
+                        (remaining - fade_frames) * 2 * sizeof(s16));
+        }
+        last_frame = {0, 0};
     }
 
-    // Implementation of the hardware volume slider
-    // A cubic curve is used to approximate a linear change in human-perceived loudness
-    const float linear_volume = std::clamp(Settings::Volume(), 0.0f, 1.0f);
-    if (linear_volume != 1.0) {
-        const float volume_scale_factor = linear_volume * linear_volume * linear_volume;
+    // Smooth volume envelope ramp (cubic curve) to avoid clicks on mute/unmute, pause/resume, or >4x FF transitions.
+    constexpr float kVolumeRampStep = 1.0f / 256.0f;
+    if (smoothed_volume_scale != target_volume_scale || target_volume_scale != 1.0f) {
         for (std::size_t i = 0; i < num_frames; i++) {
-            buffer[i * 2 + 0] = static_cast<s16>(buffer[i * 2 + 0] * volume_scale_factor);
-            buffer[i * 2 + 1] = static_cast<s16>(buffer[i * 2 + 1] * volume_scale_factor);
+            if (smoothed_volume_scale < target_volume_scale) {
+                smoothed_volume_scale = std::min(target_volume_scale, smoothed_volume_scale + kVolumeRampStep);
+            } else if (smoothed_volume_scale > target_volume_scale) {
+                smoothed_volume_scale = std::max(target_volume_scale, smoothed_volume_scale - kVolumeRampStep);
+            }
+            buffer[i * 2 + 0] = static_cast<s16>(
+                std::clamp(buffer[i * 2 + 0] * smoothed_volume_scale, -32768.0f, 32767.0f));
+            buffer[i * 2 + 1] = static_cast<s16>(
+                std::clamp(buffer[i * 2 + 1] * smoothed_volume_scale, -32768.0f, 32767.0f));
         }
+    }
+
+    if (frames_written == 0) {
+        smoothed_volume_scale = 0.0f;
     }
 }
 

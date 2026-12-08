@@ -814,9 +814,15 @@ void RenameCurrentProfile(std::string new_name);
 
 extern bool is_temporary_frame_limit;
 extern double temporary_frame_limit;
+extern std::atomic<bool> audio_rewind_muted;
+extern std::atomic<bool> audio_fast_forward_muted;
+extern std::atomic<bool> audio_fast_forward_stretching;
 static inline void ResetTemporaryFrameLimit() {
     is_temporary_frame_limit = false;
     temporary_frame_limit = 0;
+    audio_rewind_muted.store(false, std::memory_order_relaxed);
+    audio_fast_forward_muted.store(false, std::memory_order_relaxed);
+    audio_fast_forward_stretching.store(false, std::memory_order_relaxed);
 }
 static inline double GetFrameLimit() {
     return is_temporary_frame_limit ? temporary_frame_limit : values.frame_limit.GetValue();

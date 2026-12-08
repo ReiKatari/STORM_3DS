@@ -79,6 +79,9 @@ Values values = {};
 static bool configuring_global = true;
 bool is_temporary_frame_limit;
 double temporary_frame_limit;
+std::atomic<bool> audio_rewind_muted{false};
+std::atomic<bool> audio_fast_forward_muted{false};
+std::atomic<bool> audio_fast_forward_stretching{false};
 
 void LogSettings() {
     const auto log_setting = [](std::string_view name, const auto& value) {
@@ -197,7 +200,8 @@ void SetConfiguringGlobal(bool is_global) {
 }
 
 float Volume() {
-    if (values.audio_muted) {
+    if (values.audio_muted || audio_rewind_muted.load(std::memory_order_acquire) ||
+        audio_fast_forward_muted.load(std::memory_order_acquire)) {
         return 0.0f;
     }
     return values.volume.GetValue();

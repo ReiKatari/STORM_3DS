@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <limits>
 #include <memory>
 #include <mutex>
@@ -104,6 +105,8 @@ public:
     Sink& GetSink();
     /// Enable/Disable audio stretching.
     void EnableStretching(bool enable);
+    /// Request thread-safe FIFO and stretcher flush with smooth anti-pop envelope for rewind.
+    void FlushForRewind();
 
     /**
      * Adds one frame of CSND output. On hardware CSND and the DSP reach the codec chip on separate
@@ -128,6 +131,8 @@ private:
     std::atomic<bool> enable_time_stretching = false;
     std::atomic<bool> performing_time_stretching = false;
     std::atomic<bool> flushing_time_stretcher = false;
+    std::atomic<bool> rewind_flush_requested = false;
+    float smoothed_volume_scale = 0.0f;
     Common::RingBuffer<s16, 0x2000, 2> fifo;
     std::vector<s16> fifo_pop_buffer;
     std::array<s16, 2> last_frame{};

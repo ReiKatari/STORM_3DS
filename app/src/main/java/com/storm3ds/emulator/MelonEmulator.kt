@@ -321,6 +321,9 @@ object MelonEmulator {
         depth3dMode = render3dMode
 
         configuredFastForwardMultiplier = cfg.fastForwardSpeedMultiplier
+        if (fastForwardActive) {
+            applyFastForwardAudioAndLimitState()
+        }
         slowMotionMultiplier = cfg.frameLimitSpeedMultiplier.coerceIn(0.1f, 2.0f)
         val initialLimitPct = (slowMotionMultiplier * 100.0).toInt().coerceIn(10, 200)
         val inputType = when (cfg.micSource) {
@@ -919,6 +922,9 @@ object MelonEmulator {
     }
 
     fun stopEmulation() {
+        fastForwardActive = false
+        runCatching { NativeLibrary.setFastForwardAudioState(muted = false, stretching = false) }
+        runCatching { NativeLibrary.setRewindAudioMuted(false) }
         runCatching { NativeLibrary.setAdrenoTurbo(false) }
         rewindTask?.cancel(false)
         rewindTask = null
@@ -1022,9 +1028,11 @@ object MelonEmulator {
 
     fun setRewindActive(active: Boolean) {
         if (active) {
+            runCatching { NativeLibrary.setRewindAudioMuted(true) }
             pauseEmulation()
         } else {
             resumeEmulation()
+            runCatching { NativeLibrary.setRewindAudioMuted(false) }
         }
     }
 
@@ -1188,26 +1196,36 @@ object MelonEmulator {
         return true
     }
 
-    fun setFastForwardEnabled(enabled: Boolean) {
-        fastForwardActive = enabled
-        if (enabled) {
+    private fun applyFastForwardAudioAndLimitState() {
+        if (fastForwardActive) {
             val limit = if (configuredFastForwardMultiplier < 0f) {
                 0.0
             } else {
                 (configuredFastForwardMultiplier * 100.0).coerceIn(100.0, 1600.0)
             }
             NativeLibrary.setTemporaryFrameLimit(limit)
-        } else if (slowMotionMultiplier < 0.99f) {
-            NativeLibrary.setTemporaryFrameLimit((slowMotionMultiplier * 100.0).coerceIn(10.0, 200.0))
+            val withinSmoothStretchRange = configuredFastForwardMultiplier in 1.0f..4.0f
+            val ffMuted = muteOnFastForward || !withinSmoothStretchRange
+            val ffStretching = !ffMuted && withinSmoothStretchRange
+            runCatching { NativeLibrary.setFastForwardAudioState(ffMuted, ffStretching) }
         } else {
-            NativeLibrary.disableTemporaryFrameLimit()
+            if (slowMotionMultiplier < 0.99f) {
+                NativeLibrary.setTemporaryFrameLimit((slowMotionMultiplier * 100.0).coerceIn(10.0, 200.0))
+            } else {
+                NativeLibrary.disableTemporaryFrameLimit()
+            }
+            runCatching { NativeLibrary.setFastForwardAudioState(muted = false, stretching = false) }
         }
-        runCatching { NativeLibrary.setAudioMuted(fastForwardActive && muteOnFastForward) }
+    }
+
+    fun setFastForwardEnabled(enabled: Boolean) {
+        fastForwardActive = enabled
+        applyFastForwardAudioAndLimitState()
     }
 
     fun setMuteOnFastForwardEnabled(enabled: Boolean) {
         muteOnFastForward = enabled
-        runCatching { NativeLibrary.setAudioMuted(fastForwardActive && muteOnFastForward) }
+        applyFastForwardAudioAndLimitState()
     }
 
     fun setFrameLimitSpeedMultiplier(multiplier: Float) {

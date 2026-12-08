@@ -55,6 +55,8 @@ StormVB::VirtualBoyCore* g_active_core = nullptr;
 
 Common::RingBuffer<s16, 8192, 2> g_audio_ring;
 std::atomic<bool>* g_pause_ptr = nullptr;
+std::atomic<bool> g_vb_flush_audio{false};
+float g_vb_smoothed_vol = 0.0f;
 
 std::mutex g_perf_mutex;
 double g_last_fps = 0.0;
@@ -77,20 +79,48 @@ void PushAudioSamples(const std::vector<s16>& pcm) {
 }
 
 void PullAudioSamples(s16* out, size_t num_stereo_frames) {
+    if (num_stereo_frames == 0) {
+        return;
+    }
+    if (g_vb_flush_audio.exchange(false, std::memory_order_acq_rel)) {
+        ResetAudioRing(0);
+        g_vb_smoothed_vol = 0.0f;
+        std::memset(out, 0, num_stereo_frames * 2 * sizeof(s16));
+        return;
+    }
     const bool paused = g_pause_ptr && g_pause_ptr->load(std::memory_order_acquire);
     const float vol = paused ? 0.0f : Settings::Volume();
+    if (vol == 0.0f && g_vb_smoothed_vol <= 0.0005f) {
+        while (g_audio_ring.Size() > num_stereo_frames) {
+            std::array<s16, 512> drain{};
+            const size_t drop = std::min<size_t>(256, g_audio_ring.Size() - num_stereo_frames);
+            if (g_audio_ring.Pop(drain.data(), drop) == 0) {
+                break;
+            }
+        }
+    }
     const size_t popped_frames = g_audio_ring.Pop(out, num_stereo_frames);
     const size_t popped_samples = popped_frames * 2;
     const size_t total_samples = num_stereo_frames * 2;
-    if (vol != 1.0f) {
-        for (size_t i = 0; i < popped_samples; ++i) {
-            const float scaled =
-                std::clamp(static_cast<float>(out[i]) * vol, -32768.0f, 32767.0f);
-            out[i] = static_cast<s16>(scaled);
-        }
-    }
     if (popped_samples < total_samples) {
         std::memset(out + popped_samples, 0, (total_samples - popped_samples) * sizeof(s16));
+    }
+    constexpr float kRampStep = 1.0f / 256.0f;
+    if (g_vb_smoothed_vol != vol || vol != 1.0f) {
+        for (size_t i = 0; i < num_stereo_frames; ++i) {
+            if (g_vb_smoothed_vol < vol) {
+                g_vb_smoothed_vol = std::min(vol, g_vb_smoothed_vol + kRampStep);
+            } else if (g_vb_smoothed_vol > vol) {
+                g_vb_smoothed_vol = std::max(vol, g_vb_smoothed_vol - kRampStep);
+            }
+            out[i * 2 + 0] = static_cast<s16>(
+                std::clamp(static_cast<float>(out[i * 2 + 0]) * g_vb_smoothed_vol, -32768.0f, 32767.0f));
+            out[i * 2 + 1] = static_cast<s16>(
+                std::clamp(static_cast<float>(out[i * 2 + 1]) * g_vb_smoothed_vol, -32768.0f, 32767.0f));
+        }
+    }
+    if (popped_frames == 0) {
+        g_vb_smoothed_vol = 0.0f;
     }
 }
 
@@ -589,6 +619,10 @@ Core::System::ResultStatus RunVirtualBoy(
     }
 
     return Core::System::ResultStatus::Success;
+}
+
+void RequestAudioFlush() {
+    g_vb_flush_audio.store(true, std::memory_order_release);
 }
 
 } // namespace StormVBAndroid

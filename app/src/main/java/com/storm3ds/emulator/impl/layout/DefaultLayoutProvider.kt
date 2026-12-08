@@ -386,19 +386,15 @@ class DefaultLayoutProvider(
         var bottomHeight = (bottomWidth / ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt()
 
         val screenComponents = if (singleScreenComponent == null) {
-            val totalRawHeight = topHeight + bottomHeight
-            if (totalRawHeight > maxScreenBudget && totalRawHeight > 0) {
-                val scale = maxScreenBudget.toFloat() / totalRawHeight.toFloat()
-                topHeight = (topHeight * scale).toInt().coerceAtLeast(60)
-                topWidth = (topHeight * ThreeDS.TOP_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(safeWidth)
-                bottomHeight = (maxScreenBudget - topHeight).coerceAtLeast(60)
-                bottomWidth = (bottomHeight * ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(safeWidth)
-                bottomHeight = (bottomWidth / ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(bottomHeight)
-            }
-            val topX = safeLeft + ((safeWidth - topWidth) / 2).coerceAtLeast(0)
-            val topScreenView = Rect(topX, safeTop, topWidth, topHeight)
-            val bottomX = safeLeft + ((safeWidth - bottomWidth) / 2).coerceAtLeast(0)
-            val bottomScreenView = Rect(bottomX, safeTop + topHeight + skinHingeGap, bottomWidth, bottomHeight)
+            val (topScreenView, bottomScreenView, _) = computePortraitDualScreenGeometry(
+                width = width,
+                height = height,
+                insets = insets,
+                skinEnabled = skinEnabled,
+                dpFn = ::dp,
+            )
+            topHeight = topScreenView.height
+            bottomHeight = bottomScreenView.height
 
             arrayOf(
                 PositionedLayoutComponent(topScreenView, LayoutComponent.TOP_SCREEN),
@@ -988,5 +984,74 @@ class DefaultLayoutProvider(
                 components = layout.secondaryScreenLayout.components?.filter { it.component !in hiddenForRevision },
             ),
         )
+    }
+
+    companion object {
+        fun computePortraitDualScreenGeometry(
+            width: Int,
+            height: Int,
+            insets: Insets,
+            skinEnabled: Boolean,
+            dpFn: (Float) -> Int,
+        ): Triple<Rect, Rect, Int> {
+            val minBottom = dpFn(4f)
+            val minTop = dpFn(8f)
+            val minSide = dpFn(10f)
+            val safe = Insets(
+                left = max(insets.left, minSide),
+                top = max(insets.top, minTop),
+                right = max(insets.right, minSide),
+                bottom = max(insets.bottom, minBottom),
+            )
+            val skinSideInset = if (skinEnabled) dpFn(6f) else 0
+            val safeLeft = safe.left + skinSideInset
+            val safeRight = safe.right + skinSideInset
+            val safeTop = if (skinEnabled) max(safe.top, dpFn(28f)) else safe.top
+            val safeBottom = safe.bottom
+            val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(120)
+            val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(240)
+            val skinHingeGap = if (skinEnabled) dpFn(20f) else 0
+
+            val minDeckHeight = dpFn(if (skinEnabled) 392f else 376f)
+            val minScreensTotalHeight = (safeHeight * 0.44f).toInt()
+            val maxScreenBudget = (safeHeight - minDeckHeight - skinHingeGap).coerceAtLeast(minScreensTotalHeight)
+
+            var topHeight = (safeWidth / ThreeDS.TOP_SCREEN_ASPECT_RATIO).toInt()
+            var topWidth = safeWidth
+            var bottomWidth = (topHeight * ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(safeWidth)
+            var bottomHeight = (bottomWidth / ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt()
+
+            val totalRawHeight = topHeight + bottomHeight
+            if (totalRawHeight > maxScreenBudget && totalRawHeight > 0) {
+                val scale = maxScreenBudget.toFloat() / totalRawHeight.toFloat()
+                topHeight = (topHeight * scale).toInt().coerceAtLeast(60)
+                topWidth = (topHeight * ThreeDS.TOP_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(safeWidth)
+                bottomHeight = (maxScreenBudget - topHeight).coerceAtLeast(60)
+                bottomWidth = (bottomHeight * ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(safeWidth)
+                bottomHeight = (bottomWidth / ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO).toInt().coerceAtMost(bottomHeight)
+            }
+            val topX = safeLeft + ((safeWidth - topWidth) / 2).coerceAtLeast(0)
+            val topScreenView = Rect(topX, safeTop, topWidth, topHeight)
+            val bottomX = safeLeft + ((safeWidth - bottomWidth) / 2).coerceAtLeast(0)
+            val bottomScreenView = Rect(bottomX, safeTop + topHeight + skinHingeGap, bottomWidth, bottomHeight)
+            val screensBottom = safeTop + topHeight + skinHingeGap + bottomHeight
+            return Triple(topScreenView, bottomScreenView, screensBottom)
+        }
+
+        fun computeDefaultPortraitScreenRects(
+            surfaceW: Int,
+            surfaceH: Int,
+            density: Float,
+            skinEnabled: Boolean,
+        ): Pair<Rect, Rect> {
+            val (topRect, bottomRect, _) = computePortraitDualScreenGeometry(
+                width = surfaceW,
+                height = surfaceH,
+                insets = Insets.Zero,
+                skinEnabled = skinEnabled,
+                dpFn = { (it * density).toInt() },
+            )
+            return topRect to bottomRect
+        }
     }
 }

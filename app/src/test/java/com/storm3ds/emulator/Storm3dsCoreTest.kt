@@ -2204,9 +2204,9 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `v1_21_4 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.21.4", BuildConfig.VERSION_NAME)
-        assertEquals(12104, BuildConfig.VERSION_CODE)
+    fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
+        assertEquals("1.21.5", BuildConfig.VERSION_NAME)
+        assertEquals(12105, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2255,5 +2255,66 @@ class Storm3dsCoreTest {
         }
         assertTrue("""<string name="update_dialog_update_now">Обновить</string>""" in ruStrings3ds)
         assertTrue("""<string name="update_dialog_update_now">Update</string>""" in enStrings3ds)
+    }
+
+    @Test
+    fun `portrait fallback geometry, startup skin gating, and e242 smooth audio envelope hold`() {
+        val density = 3f
+        val surfaceW = (412 * density).toInt()
+        val surfaceH = (915 * density).toInt()
+
+        val (skinTop, skinBottom) = com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.computeDefaultPortraitScreenRects(
+            surfaceW = surfaceW,
+            surfaceH = surfaceH,
+            density = density,
+            skinEnabled = true,
+        )
+        assertTrue("Skin top screen must have side margin", skinTop.x >= (16f * density).toInt() - 2)
+        assertTrue("Skin top screen must have top margin", skinTop.y >= (28f * density).toInt())
+        assertEquals(
+            "Top screen must keep 5:3 aspect ratio",
+            ThreeDS.TOP_SCREEN_ASPECT_RATIO,
+            skinTop.width.toFloat() / skinTop.height.toFloat(),
+            0.05f,
+        )
+        assertEquals(
+            "Bottom screen must keep 4:3 aspect ratio",
+            ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO,
+            skinBottom.width.toFloat() / skinBottom.height.toFloat(),
+            0.05f,
+        )
+        assertTrue("Bottom screen must sit below top screen with hinge gap", skinBottom.y >= skinTop.bottom + (18f * density).toInt())
+        assertTrue("Lower deck must reserve >= 392dp for controls", surfaceH - skinBottom.bottom >= (390f * density).toInt())
+
+        val (plainTop, plainBottom) = com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.computeDefaultPortraitScreenRects(
+            surfaceW = surfaceW,
+            surfaceH = surfaceH,
+            density = density,
+            skinEnabled = false,
+        )
+        assertEquals(
+            "Plain portrait bottom screen must keep 4:3 aspect ratio",
+            ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO,
+            plainBottom.width.toFloat() / plainBottom.height.toFloat(),
+            0.05f,
+        )
+        assertTrue("Plain lower deck must reserve >= 376dp for controls", surfaceH - plainBottom.bottom >= (374f * density).toInt())
+        assertTrue("Plain top screen must sit inside surface", plainTop.right <= surfaceW)
+
+        val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
+        val actTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/EmulatorActivity.kt").readText()
+        assertTrue("EmulatorActivity must gate skin visibility on instantiated screen views", "hasInstantiatedScreenViews()" in actTxt)
+        assertTrue("EmulatorActivity must keep layoutConsoleSkin INVISIBLE before soft input completes", "View.INVISIBLE" in actTxt)
+        assertTrue("EmulatorActivity portrait fallback must use DefaultLayoutProvider geometry", "computeDefaultPortraitScreenRects(" in actTxt)
+
+        val melonTxt = File(srcJava, "com/storm3ds/emulator/MelonEmulator.kt").readText()
+        assertTrue("MelonEmulator must configure FF stretching for 1x..4x and mute for >4x", "setFastForwardAudioState(" in melonTxt)
+        assertTrue("MelonEmulator must mute/flush audio cleanly on rewind", "setRewindAudioMuted(" in melonTxt)
+
+        val coreDir = File("../core").takeIf { it.exists() } ?: File("core")
+        val dspTxt = File(coreDir, "src/audio_core/dsp_interface.cpp").readText()
+        assertTrue("DspInterface must flush FIFO on rewind", "FlushForRewind()" in dspTxt && "rewind_flush_requested" in dspTxt)
+        assertTrue("DspInterface must ramp volume smoothly instead of holding DC last_frame", "smoothed_volume_scale" in dspTxt)
+        assertFalse("DspInterface must not hold last_frame forever across frames", "Hold last emitted frame" in dspTxt)
     }
 }

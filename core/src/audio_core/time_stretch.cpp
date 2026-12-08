@@ -42,6 +42,9 @@ void TimeStretcher::SetOutputSampleRate(unsigned int sample_rate) {
 
 std::size_t TimeStretcher::Process(const s16* in, std::size_t num_in, s16* out,
                                    std::size_t num_out) {
+    if (num_out == 0) {
+        return 0;
+    }
     const double time_delta = static_cast<double>(num_out) / native_sample_rate; // seconds
     double current_ratio = static_cast<double>(num_in) / static_cast<double>(num_out);
 
@@ -58,17 +61,18 @@ std::size_t TimeStretcher::Process(const s16* in, std::size_t num_in, s16* out,
     // We tweak current_ratio to encourage this.
     constexpr double tweak_time_scale = 0.050; // seconds
     const double tweak_correction = (backlog_fullness - 0.5) * (time_delta / tweak_time_scale);
-    current_ratio *= std::pow(1.0 + 2.0 * tweak_correction, tweak_correction < 0 ? 3.0 : 1.0);
+    const double correction_base = std::max(0.1, 1.0 + 2.0 * tweak_correction);
+    current_ratio *= std::pow(correction_base, tweak_correction < 0 ? 3.0 : 1.0);
+    current_ratio = std::clamp(current_ratio, 0.05, 4.5);
 
     // This low-pass filter smoothes out variance in the calculated stretch ratio.
-    // The time-scale determines how responsive this filter is.
-    constexpr double lpf_time_scale = 0.712; // seconds
+    // Respond faster when speeding up (1.0x..4.0x fast-forward) so SoundTouch catches up cleanly.
+    const double lpf_time_scale = (current_ratio > stretch_ratio) ? 0.12 : 0.45; // seconds
     const double lpf_gain = 1.0 - std::exp(-time_delta / lpf_time_scale);
     stretch_ratio += lpf_gain * (current_ratio - stretch_ratio);
 
-    // Place a lower limit of 5% speed. When a game boots up, there will be
-    // many silence samples. These do not need to be timestretched.
-    stretch_ratio = std::max(stretch_ratio, 0.05);
+    // Clamp stretch ratio cleanly to [0.05, 4.5] across slow-motion and 1.0x..4.0x fast-forward.
+    stretch_ratio = std::clamp(stretch_ratio, 0.05, 4.5);
     sound_touch->setTempo(stretch_ratio);
 
     LOG_TRACE(Audio, "{:5}/{:5} ratio:{:0.6f} backlog:{:0.6f}", num_in, num_out, stretch_ratio,
@@ -119,6 +123,7 @@ std::size_t TimeStretcher::Process(const s16* in, std::size_t num_in, s16* out,
 
 void TimeStretcher::Clear() {
     sound_touch->clear();
+    stretch_ratio = 1.0;
 }
 
 void TimeStretcher::Flush() {
