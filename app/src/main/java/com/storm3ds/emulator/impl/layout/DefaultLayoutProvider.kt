@@ -90,8 +90,8 @@ class DefaultLayoutProvider(
         val narrow = availableWidth < dp(380f)
         val compact = availableHeight < dp(330f)
 
-        val rawDpadSize = dp(if (narrow || compact) 120f else 132f)
-        val maxDpadForCenterRow = ((actualWidth - dp(100f)) / 2).coerceAtLeast(dp(72f))
+        val rawDpadSize = dp(if (narrow || compact) 128f else 136f)
+        val maxDpadForCenterRow = ((actualWidth - dp(92f)) / 2).coerceAtLeast(dp(78f))
         val dpadSize = min(rawDpadSize, maxDpadForCenterRow)
         val faceButtonsSize = dpadSize
         val circlePadSize = dp(if (compact) 96f else 108f)
@@ -206,10 +206,10 @@ class DefaultLayoutProvider(
         val centerX = safeLeft + (width - safeLeft - safeRight) / 2
         val bottomAnchor = height - safeBottom
 
-        val compactHeight = (bottomAnchor - safeTop) < dp(350f)
-        val dpadSize = dp(if (compactHeight) 114f else 126f)
+        val compactHeight = (bottomAnchor - safeTop) < dp(320f)
+        val dpadSize = dp(if (compactHeight) 120f else 132f)
         val faceButtonsSize = dpadSize
-        val circlePadSize = dp(if (compactHeight) 94f else 104f)
+        val circlePadSize = dp(if (compactHeight) 92f else 96f)
         val cStickSize = dp(if (compactHeight) 52f else 58f)
 
         val lrWidth = dp(60f)
@@ -460,9 +460,9 @@ class DefaultLayoutProvider(
         val safeWidth = (width - safeLeft - safeRight).coerceAtLeast(240)
         val safeHeight = (height - safeTop - safeBottom).coerceAtLeast(180)
 
-        // Symmetric side grip rails (130dp left / 130dp right) so screens stay centered & unobstructed
-        val leftRail = if (safeWidth >= dp(480f)) dp(130f) else 0
-        val rightRail = if (safeWidth >= dp(480f)) dp(130f) else 0
+        // Symmetric side grip rails (136dp left / 136dp right) so screens stay centered & unobstructed by 132dp controls
+        val leftRail = if (safeWidth >= dp(480f)) dp(136f) else 0
+        val rightRail = if (safeWidth >= dp(480f)) dp(136f) else 0
         val railWidth = leftRail
         val centerAreaWidth = (safeWidth - leftRail - rightRail).coerceAtLeast(dp(240f))
         val topSpan = safeWidth - 2 * (dp(60f) + dp(6f) + dp(48f) + dp(8f))
@@ -782,12 +782,12 @@ class DefaultLayoutProvider(
             val deckTopY = safeTop + topHeight
             val bottomAnchor = height - safeBottom
             val compact = (bottomAnchor - deckTopY) < dp(330f)
-            val rawVbDpadSize = dp(if (narrow || compact) 116f else 128f)
+            val rawVbDpadSize = dp(if (narrow || compact) 124f else 132f)
             val maxVbDpadForCenter = ((safeWidth - dp(96f)) / 2).coerceAtLeast(dp(72f))
             val dpadSize = min(rawVbDpadSize, maxVbDpadForCenter)
             val dpadY = bottomAnchor - dpadSize
 
-            val abSize = dp(if (narrow || compact) 50f else 56f)
+            val abSize = dp(if (narrow || compact) 54f else 58f)
             val abGap = dp(8f)
             val abY = (dpadY - abSize - dp(8f)).coerceAtLeast(deckTopY + dp(4f))
 
@@ -880,10 +880,10 @@ class DefaultLayoutProvider(
             val screenY = centerAreaTop + ((centerAreaHeight - screenH) / 2).coerceAtLeast(0)
             val topScreenRect = Rect(screenX, screenY, screenW, screenH)
 
-            val compactHeight = (bottomAnchor - safeTop) < dp(350f)
-            val dpadSize = dp(if (compactHeight) 114f else 124f)
+            val compactHeight = (bottomAnchor - safeTop) < dp(320f)
+            val dpadSize = dp(if (compactHeight) 118f else 128f)
             val dpadY = bottomAnchor - dpadSize
-            val abSize = dp(if (compactHeight) 48f else 54f)
+            val abSize = dp(if (compactHeight) 52f else 56f)
             val abGap = dp(8f)
             val lrWidth = dp(60f)
             val lrHeight = dp(38f)

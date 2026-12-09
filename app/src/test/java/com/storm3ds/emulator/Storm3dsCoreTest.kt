@@ -2207,8 +2207,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.21.7", BuildConfig.VERSION_NAME)
-        assertEquals(12107, BuildConfig.VERSION_CODE)
+        assertEquals("1.21.9", BuildConfig.VERSION_NAME)
+        assertEquals(12109, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {

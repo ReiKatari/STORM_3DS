@@ -1535,6 +1535,8 @@ Importarli in STORM 3DS?</string>
     <string name="about_app_summary">STORM 3DS, STORM CORE, STORM COMPILER, autori e licenze</string>
     <string name="about_fork_info_title">Core e interfaccia open-source</string>
     <string name="about_fork_info_summary">Basato su STORM CORE e STORM COMPILER con Vulkan e OpenGL, 3D stereoscopico e supporto multipiattaforma.</string>
+    <string name="about_credits_master1274_title">master1274 (4PDA)</string>
+    <string name="about_credits_master1274_summary">Prezioso contributo ai test, segnalazioni dettagliate di bug e miglioramenti di interfaccia e prestazioni</string>
     <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
     <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>

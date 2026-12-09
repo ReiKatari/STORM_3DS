@@ -1636,6 +1636,8 @@
     <string name="about_app_summary">STORM 3DS、STORM CORE、STORM COMPILER、著者とライセンス</string>
     <string name="about_fork_info_title">オープンソースコアと UI</string>
     <string name="about_fork_info_summary">STORM CORE と STORM COMPILER を基盤に、Vulkan / OpenGL レンダラ、立体視 3D、マルチプラットフォームに対応。</string>
+    <string name="about_credits_master1274_title">master1274 (4PDA)</string>
+    <string name="about_credits_master1274_summary">テストへの貴重な貢献、詳細なバグ報告、UIおよびパフォーマンス改善への協力</string>
     <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
     <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>

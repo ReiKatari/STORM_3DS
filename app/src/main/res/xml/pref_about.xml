@@ -90,6 +90,12 @@
     <PreferenceCategory
             android:title="@string/about_credits_title">
         <Preference
+                android:key="credits_master1274"
+                android:title="@string/about_credits_master1274_title"
+                android:summary="@string/about_credits_master1274_summary"
+                app:iconSpaceReserved="false" />
+
+        <Preference
                 android:key="credits_azahar"
                 android:title="@string/about_credits_azahar_title"
                 android:summary="@string/about_credits_azahar_summary"

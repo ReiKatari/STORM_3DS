@@ -347,7 +347,7 @@ object NativeLibrary {
     @Keep
     @JvmStatic
     fun isPortraitMode(): Boolean {
-        val ctx = NativeBridgeHost.appContext
+        val ctx = sEmulationActivity.get() ?: NativeBridgeHost.appContext
         return ctx.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
     }
 

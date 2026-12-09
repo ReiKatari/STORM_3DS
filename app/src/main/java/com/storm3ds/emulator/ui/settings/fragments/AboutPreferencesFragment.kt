@@ -131,6 +131,11 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
 
+        findPreference<Preference>("credits_master1274")?.setOnPreferenceClickListener {
+            openExternalUrl("https://4pda.to/forum/index.php?showuser=5042804")
+            true
+        }
+
         findPreference<Preference>("credits_azahar")?.setOnPreferenceClickListener {
             openExternalUrl("https://github.com/azahar-emu/azahar")
             true

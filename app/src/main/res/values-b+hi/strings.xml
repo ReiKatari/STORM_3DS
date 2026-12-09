@@ -1369,6 +1369,8 @@
     <string name="about_app_summary">STORM 3DS, STORM CORE, STORM COMPILER, लेखक और लाइसेंस</string>
     <string name="about_fork_info_title">ओपन-सोर्स कोर और इंटरफ़ेस</string>
     <string name="about_fork_info_summary">Vulkan और OpenGL रेंडरिंग, स्टीरियोस्कोपिक 3D और मल्टी-प्लेटफ़ॉर्म समर्थन के साथ STORM CORE और STORM COMPILER पर आधारित।</string>
+    <string name="about_credits_master1274_title">master1274 (4PDA)</string>
+    <string name="about_credits_master1274_summary">मूल्यवान परीक्षण योगदान, विस्तृत बग रिपोर्ट और इंटरफ़ेस व प्रदर्शन सुधार</string>
     <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
     <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
     <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>

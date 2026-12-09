@@ -16,6 +16,7 @@
 
 #include <vk_mem_alloc.h>
 #ifdef ANDROID
+#include <android/native_window.h>
 #include <sys/resource.h>
 #endif
 
@@ -464,7 +465,20 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
         graphics_queue.waitIdle();
         fg_fence_pending = false;
         if (surface) {
-            swapchain.Create(frame->width, frame->height, surface, low_refresh_rate);
+            u32 target_w = frame->width;
+            u32 target_h = frame->height;
+#ifdef ANDROID
+            if (last_render_surface != nullptr) {
+                auto* nw = static_cast<ANativeWindow*>(last_render_surface);
+                const int nw_w = ANativeWindow_getWidth(nw);
+                const int nw_h = ANativeWindow_getHeight(nw);
+                if (nw_w > 0 && nw_h > 0) {
+                    target_w = static_cast<u32>(nw_w);
+                    target_h = static_cast<u32>(nw_h);
+                }
+            }
+#endif
+            swapchain.Create(target_w, target_h, surface, low_refresh_rate);
         }
         if (fsr_upscaler) {
             fsr_upscaler->ResetHistory();
@@ -483,7 +497,22 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
     const bool size_changed =
         swapchain.GetWidth() != frame->width || swapchain.GetHeight() != frame->height;
 #else
-    const bool size_changed = false;
+    bool size_changed = false;
+    {
+        std::scoped_lock lock{recreate_surface_mutex};
+        if (surface_needs_recreate) {
+            size_changed = true;
+        } else if (last_render_surface != nullptr) {
+            auto* nw = static_cast<ANativeWindow*>(last_render_surface);
+            const int nw_w = ANativeWindow_getWidth(nw);
+            const int nw_h = ANativeWindow_getHeight(nw);
+            if (nw_w > 0 && nw_h > 0 &&
+                (static_cast<u32>(nw_w) != swapchain.GetWidth() ||
+                 static_cast<u32>(nw_h) != swapchain.GetHeight())) {
+                size_changed = true;
+            }
+        }
+    }
 #endif
     if (vsync_changed || size_changed) [[unlikely]] {
         vsync_enabled = use_vsync;

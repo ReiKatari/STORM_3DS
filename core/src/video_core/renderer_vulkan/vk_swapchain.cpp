@@ -311,9 +311,17 @@ void Swapchain::SetSurfaceProperties() {
         return;
     }
 
+    // Prefer identity transform so blitImage matches SurfaceFlinger cleanly without CPU/GPU pre-rotation
+    // stalls; Android ignores eSuboptimalKHR in AcquireNextImage/Present when currentTransform differs.
+    transform = vk::SurfaceTransformFlagBitsKHR::eIdentity;
+    if (!(capabilities.supportedTransforms & transform)) {
+        transform = capabilities.currentTransform;
+    }
+
     extent = capabilities.currentExtent;
     if (capabilities.currentExtent.width == std::numeric_limits<u32>::max() ||
-        capabilities.currentExtent.height == std::numeric_limits<u32>::max()) {
+        capabilities.currentExtent.height == std::numeric_limits<u32>::max() ||
+        transform != capabilities.currentTransform) {
         extent.width = std::max(capabilities.minImageExtent.width,
                                 std::min(capabilities.maxImageExtent.width, width));
         extent.height = std::max(capabilities.minImageExtent.height,
@@ -334,13 +342,6 @@ void Swapchain::SetSurfaceProperties() {
     image_count = std::max(capabilities.minImageCount, 3u);
     if (capabilities.maxImageCount > 0) {
         image_count = std::min(image_count, capabilities.maxImageCount);
-    }
-
-    // Prefer identity transform so blitImage matches SurfaceFlinger cleanly without CPU/GPU pre-rotation
-    // stalls; Android ignores eSuboptimalKHR in AcquireNextImage/Present when currentTransform differs.
-    transform = vk::SurfaceTransformFlagBitsKHR::eIdentity;
-    if (!(capabilities.supportedTransforms & transform)) {
-        transform = capabilities.currentTransform;
     }
 
     constexpr std::array alpha_candidates = {

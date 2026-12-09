@@ -99,6 +99,7 @@ cd STORM_3DS
 
 ## Благодарности и открытые проекты (Credits)
 
+- **master1274 (4PDA)** ([профиль 4PDA](https://4pda.to/forum/index.php?showuser=5042804)) - ценный вклад в тестирование, подробные отчёты об ошибках и предложения по улучшению STORM 3DS.
 Проект **STORM 3DS** создан благодаря труду разработчиков и сообществ следующих проектов, связанных с **Nintendo 3DS** и графическим интерфейсом **WatermelonDS**:
 
 - **[Azahar Emulator](https://github.com/azahar-emu/azahar)** (команда Azahar и авторы объединения PabloMK7 + Lime3DS) - основное C++20 ядро эмуляции Nintendo 3DS, поддержка Z3DS, Artic Base, Bundle и современный Android Vulkan/GLES бэкенд.

@@ -342,20 +342,41 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
         val visibleComponents = LayoutComponent.entries.filter { !hiddenComponents.contains(it) }
 
+        fun animateComponentVisibility(view: View?, show: Boolean, targetAlpha: Float) {
+            if (view == null) return
+            view.animate().cancel()
+            if (show) {
+                if (!view.isVisible) {
+                    view.alpha = 0f
+                    view.isVisible = true
+                }
+                view.animate().alpha(targetAlpha).setDuration(180L).start()
+            } else if (view.isVisible) {
+                view.animate().alpha(0f).setDuration(180L).withEndAction {
+                    view.isVisible = false
+                }.start()
+            }
+        }
         hiddenComponents.forEach { component ->
             if (!component.isScreen()) {
                 val componentView = getLayoutComponentView(component)
-                componentView?.view?.isVisible = false
+                animateComponentVisibility(componentView?.view, false, 0f)
                 (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
                 (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
             }
         }
+        val baseAlpha = ((currentRuntimeLayout?.softInputOpacity ?: 85).toFloat() / 100f).coerceIn(0.15f, 1.0f)
         visibleComponents.forEach { component ->
             if (!component.isScreen()) {
                 val keepVisibleHotkey = hideGamepadOnly && keepHotkeysOnGamepad && component.isHotkeyButton()
                 val show = keepVisibleHotkey || areExtraButtonsVisible || !isExtraOverlayComponent(component)
                 val componentView = getLayoutComponentView(component)
-                componentView?.view?.isVisible = show
+                val targetAlpha = if (component == LayoutComponent.BUTTON_PAUSE || component == LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS) {
+                    baseAlpha.coerceAtLeast(0.75f)
+                } else {
+                    baseAlpha
+                }
+                animateComponentVisibility(componentView?.view, show, targetAlpha)
                 if (!show) {
                     (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
                     (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
