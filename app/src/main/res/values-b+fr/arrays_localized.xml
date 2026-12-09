@@ -103,10 +103,11 @@
         <item>Calcul</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>Précis (sûr)</item>
-        <item>Rapide (équilibré)</item>
-        <item>Turbo (appareils modestes et anciens)</item>
-        <item>STORM COMPILER (Maximum - recommandé)</item>
+        <item>Automatique (Adaptatif)</item>
+        <item>Compatibilité (Sûr)</item>
+        <item>Équilibré</item>
+        <item>Performance (Turbo)</item>
+        <item>Ultra (STORM COMPILER Max)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Rapide / Recommandé)</item>

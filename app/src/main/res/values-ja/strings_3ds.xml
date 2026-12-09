@@ -556,10 +556,11 @@ SDMC: %7$s</string>
     <string name="video_gpu_api_info_summary">Vulkan: %1$s (最小 %2$s) • OpenGL ES: %3$s (最小 %4$s)</string>
     <string name="video_gpu_api_not_supported">非対応</string>
     <string-array name="jit_perf_mode_descriptions">
-        <item>完全な検証を行う最高精度モード。速度は控えめです。</item>
-        <item>ミドルレンジ端末向けにフレームレートを安定させるバランス型最適化。</item>
-        <item>低スペック・旧型端末向けの積極的なブロック結合と fastmem。</item>
-        <item>ハードウェア FastDispatch テーブルと直接ジャンプによる最高速モード。</item>
+        <item>端末に合わせて最適な STORM COMPILER プロファイル・FastMem・シェーダーキャッシュを自動選択します。</item>
+        <item>安全なチェックとブロック結合無効による最高精度モード。タイミングに厳しいタイトル向け。</item>
+        <item>安定したフレームレートのためのバランス型 FastMem・ブロック結合・ディスクキャッシュ。</item>
+        <item>低スペック端末向けに積極的なブロック結合・高速タイミング・非同期シェーダーを有効化。</item>
+        <item>ハードウェア FastDispatch・最大コードキャッシュ・FastMem・非同期シェーダーによる最高速モード。</item>
     </string-array>
     <string-array name="console_model_descriptions">
         <item>ゲームのヘッダーに応じて Old 3DS / New 3DS を自動選択します。</item>

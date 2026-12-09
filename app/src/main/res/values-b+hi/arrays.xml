@@ -54,4 +54,11 @@
         <item>hi</item>
         <item>ko</item>
     </string-array>
+    <string-array name="jit_perf_mode_options">
+        <item>ऑटो (अनुकूली)</item>
+        <item>संगतता (सुरक्षित)</item>
+        <item>संतुलित</item>
+        <item>प्रदर्शन (टर्बो)</item>
+        <item>अल्ट्रा (STORM COMPILER मैक्स)</item>
+    </string-array>
 </resources>

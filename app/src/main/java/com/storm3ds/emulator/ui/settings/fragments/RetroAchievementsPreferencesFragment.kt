@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -89,7 +91,7 @@ class RetroAchievementsPreferencesFragment : BasePreferenceFragment(), Preferenc
         val profilePreference = findPreference<RetroAchievementsProfilePreference>("ra_profile")!!
         val retroAchievementsEnabledPreference = findPreference<SwitchPreference>("ra_enabled")!!
         val hardcoreModePreference = findPreference<SwitchPreference>("ra_hardcore_enabled")!!
-        hardcoreModePreference.summary = getString(R.string.v780_ra_hardcore_mode_detailed_summary)
+        hardcoreModePreference.setSummarySafe(getString(R.string.v780_ra_hardcore_mode_detailed_summary))
         val richPresencePreference = findPreference<SwitchPreference>("ra_rich_presence")!!
         val unofficialPreference = findPreference<SwitchPreference>("ra_unofficial_enabled")!!
         val spectatorModePreference = findPreference<SwitchPreference>("ra_spectator_mode")!!
@@ -191,22 +193,22 @@ class RetroAchievementsPreferencesFragment : BasePreferenceFragment(), Preferenc
                     when (it) {
                         is RetroAchievementsAccountState.LoggedIn -> {
                             accountPreference.title = getString(R.string.retroachievements_logout)
-                            accountPreference.summary = getString(R.string.retroachievements_login_status, it.accountName)
+                            accountPreference.setSummarySafe(getString(R.string.retroachievements_login_status, it.accountName))
                             accountPreference.notifyDependencyChange(false)
                         }
                         is RetroAchievementsAccountState.LoginExpired -> {
                             accountPreference.title = getString(R.string.login)
-                            accountPreference.summary = getString(R.string.retroachievements_login_expired_status)
+                            accountPreference.setSummarySafe(getString(R.string.retroachievements_login_expired_status))
                             accountPreference.notifyDependencyChange(true)
                         }
                         RetroAchievementsAccountState.LoggedOut -> {
                             accountPreference.title = getString(R.string.login_with_retro_achievements)
-                            accountPreference.summary = getString(R.string.retroachievements_login_summary)
+                            accountPreference.setSummarySafe(getString(R.string.retroachievements_login_summary))
                             accountPreference.notifyDependencyChange(true)
                         }
                         RetroAchievementsAccountState.Unknown -> {
                             accountPreference.title = getString(R.string.ellipsis)
-                            accountPreference.summary = getString(R.string.ellipsis)
+                            accountPreference.setSummarySafe(getString(R.string.ellipsis))
                             accountPreference.notifyDependencyChange(true)
                         }
                     }
@@ -368,13 +370,13 @@ class RetroAchievementsPreferencesFragment : BasePreferenceFragment(), Preferenc
                     Triple(accountState, pendingCount, syncing)
                 }.collect { (accountState, pendingCount, syncing) ->
                     syncPendingPreference.isEnabled = !syncing
-                    syncPendingPreference.summary = when {
+                    syncPendingPreference.setSummarySafe(when {
                         syncing -> getString(R.string.ra_sync_pending_in_progress)
                         pendingCount > 0 -> getString(R.string.ra_sync_pending_summary_count, pendingCount)
                         accountState !is RetroAchievementsAccountState.LoggedIn ->
                             getString(R.string.ra_sync_pending_summary_login_required)
                         else -> getString(R.string.ra_sync_pending_summary_all_synced)
-                    }
+                    })
                 }
             }
         }

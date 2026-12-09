@@ -29,6 +29,13 @@
         <item>Nintendo Virtual Boy (Классический красный)</item>
         <item>Nintendo Virtual Boy (Багровое издание)</item>
         <item>STORM NINTENDO VIRTUAL BOY (КАРБОН VR)</item>
+        <item>Nintendo Virtual Boy (Токио Ночь)</item>
+        <item>Nintendo Virtual Boy (Кровавая луна)</item>
+        <item>Nintendo Virtual Boy (Солнечная вспышка)</item>
+        <item>Nintendo Virtual Boy (Янтарный ЭЛТ)</item>
+        <item>Nintendo Virtual Boy (Неоновый рубин)</item>
+        <item>Nintendo Virtual Boy (Оружейный металл Про)</item>
+        <item>STORM VIRTUAL BOY (КИБЕР СЕТКА)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>
@@ -58,6 +65,13 @@
         <item>storm_3ds_obsidian_pro</item>
         <item>virtual_boy_classic</item>
         <item>virtual_boy_crimson_edition</item>
-        <item>virtual_boy_carbon_vr</item>
+                <item>virtual_boy_carbon_vr</item>
+        <item>virtual_boy_tokyo_night</item>
+        <item>virtual_boy_blood_moon</item>
+        <item>virtual_boy_solar_flare</item>
+        <item>virtual_boy_amber_phosphor</item>
+        <item>virtual_boy_neon_ruby</item>
+        <item>virtual_boy_gunmetal_pro</item>
+        <item>virtual_boy_storm_cyber</item>
     </string-array>
 </resources>

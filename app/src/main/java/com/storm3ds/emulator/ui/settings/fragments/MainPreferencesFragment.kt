@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -84,7 +86,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 else R.string.v793_summary_submenu_default
             )
 
-            pref.summary = "$formattedTheme • $formattedAccent • $pauseStatus"
+            pref.setSummarySafe("$formattedTheme • $formattedAccent • $pauseStatus")
         }
 
         // 2. ROMs
@@ -94,13 +96,13 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             val modeStr = getString(if (viewMode == "grid") R.string.v793_view_mode_grid else R.string.v793_view_mode_list)
             val cardStyle = prefs.getString("rom_card_style", "glassmorphism") ?: "glassmorphism"
             val styleStr = getLocalizedEntry(cardStyle, R.array.rom_card_style_values, R.array.rom_card_style_options)
-            pref.summary = if (dirs.isNotEmpty()) {
+            pref.setSummarySafe(if (dirs.isNotEmpty()) {
                 val count = dirs.size
                 val foldersStr = resources.getQuantityString(R.plurals.v780_rom_folders_count, count, count)
                 "$foldersStr • $modeStr • $styleStr"
             } else {
                 "$modeStr • $styleStr"
-            }
+            })
         }
 
         // 3. Save files
@@ -114,7 +116,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 if (periodic) add(getString(R.string.v793_summary_interval_save))
                 if (isEmpty()) add(getString(R.string.v793_summary_standard_mode))
             }.joinToString(" • ")
-            pref.summary = saveSummary
+            pref.setSummarySafe(saveSummary)
         }
 
         // 4. System (STORM CORE / STORM COMPILER, Console model, CPU clock)
@@ -122,7 +124,9 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             val consoleModel = (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull()?.coerceIn(-1, 5) ?: -1
             val isNew3ds = prefs.getBoolean("3ds_is_new_3ds", true)
             val compilerEnabled = prefs.getBoolean("enable_storm_compiler", true)
-            val jitModeVal = prefs.getString("3ds_jit_mode", "3") ?: "3"
+            val jitModeVal = com.storm3ds.emulator.common.device.StormCompilerProfile.normalize(
+                prefs.getString("3ds_jit_mode", com.storm3ds.emulator.common.device.StormCompilerProfile.AUTO),
+            )
             val cpuPct = prefs.getString("3ds_cpu_clock_percentage", "100") ?: "100"
             val modelStr = when (consoleModel) {
                 0 -> getString(R.string.pref_3ds_console_model_o3ds)
@@ -141,7 +145,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             }
             val compilerStr = "STORM COMPILER: $compilerStatus"
             val cpuStr = getString(R.string.pref_summary_cpu_clock, cpuPct)
-            pref.summary = "STORM CORE (3DS/VB) • $modelStr • $compilerStr • $cpuStr"
+            pref.setSummarySafe("STORM CORE (3DS/VB) • $modelStr • $compilerStr • $cpuStr")
         }
 
         // 5. Video (renderer, resolution scale, filtering, console skin)
@@ -158,14 +162,14 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             }
             val skinEnabled = prefs.getBoolean("video_console_skin_enabled", false)
             val skinStr = "${getString(R.string.v793_summary_skin)}: ${getString(if (skinEnabled) R.string.on else R.string.off)}"
-            pref.summary = "$rendererName • ${resolution}x • $filterName • $skinStr"
+            pref.setSummarySafe("$rendererName • ${resolution}x • $filterName • $skinStr")
         }
 
         // 6. Audio (volume, 3DS DSP mode, mic mode)
         findPreference<Preference>("settings_home_audio")?.let { pref ->
             val enabled = prefs.getBoolean("sound_enabled", true)
             if (!enabled) {
-                pref.summary = getString(R.string.retro_achievements_disabled)
+                pref.setSummarySafe(getString(R.string.retro_achievements_disabled))
             } else {
                 val volume = prefs.getInt("volume", 256).coerceIn(0, 512)
                 val volumePercentage = kotlin.math.round(volume / 256f * 100f).toInt()
@@ -179,7 +183,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 } else {
                     micLocalized
                 }
-                pref.summary = "${getString(R.string.volume)}: $volumePercentage% • $dspStr • $micStr"
+                pref.setSummarySafe("${getString(R.string.volume)}: $volumePercentage% • $dspStr • $micStr")
             }
         }
 
@@ -195,7 +199,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 hapticStr,
                 gyroStr
             )
-            pref.summary = inputParts.joinToString(" • ")
+            pref.setSummarySafe(inputParts.joinToString(" • "))
         }
 
         // 8. RetroAchievements (account and Hardcore/Softcore status)
@@ -203,14 +207,14 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             val enabled = prefs.getBoolean("ra_enabled", true)
             val username = prefs.getString("ra_username", "") ?: ""
             val hardcore = prefs.getBoolean("ra_hardcore_enabled", false)
-            pref.summary = if (enabled && username.isNotEmpty()) {
+            pref.setSummarySafe(if (enabled && username.isNotEmpty()) {
                 val mode = getString(if (hardcore) R.string.ra_mode_hardcore else R.string.ra_mode_softcore)
                 "$username • $mode • RA Online"
             } else if (enabled) {
                 getString(R.string.v793_ra_login_required)
             } else {
                 getString(R.string.v793_ra_not_connected)
-            }
+            })
         }
 
         // 9. Cheats (cheat engine status + Jusrcheat: 4 079 игр)
@@ -218,7 +222,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             val enabled = prefs.getBoolean("cheats_enabled", true)
             val statusStr = "${getString(R.string.v793_summary_cheat_engine)}: ${getString(if (enabled) R.string.on else R.string.off)}"
             val dbStr = getString(R.string.v793_summary_cheat_db)
-            pref.summary = "$statusStr • $dbStr"
+            pref.setSummarySafe("$statusStr • $dbStr")
         }
 
         // 10. Translator (active OCR, LLM/Offline translator and TTS voice engine)
@@ -234,11 +238,11 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             }
             val tts = prefs.getBoolean("translator_tts_enabled", false)
             val ttsStr = "${getString(R.string.v793_summary_tts)}: ${getString(if (tts) R.string.on else R.string.off)}"
-            pref.summary = if (enabled) {
+            pref.setSummarySafe(if (enabled) {
                 "${getString(R.string.v793_status_enabled)} (→ $targetLang) • $engineName • $ttsStr"
             } else {
                 getString(R.string.retro_achievements_disabled)
-            }
+            })
         }
 
         // 11. About (STORM 3DS - Android version - CPU ABI - Device model - RAM)
@@ -254,7 +258,7 @@ class MainPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             val totalRamGb = memInfo.totalMem / (1024 * 1024 * 1024.0)
             val ramStr = String.format(java.util.Locale.getDefault(), getString(R.string.pref_ram_gb_format), totalRamGb)
 
-            pref.summary = "STORM 3DS $vName • Android ${android.os.Build.VERSION.RELEASE} • $abi • $model • $ramStr"
+            pref.setSummarySafe("STORM 3DS $vName • Android ${android.os.Build.VERSION.RELEASE} • $abi • $model • $ramStr")
         }
     }
 

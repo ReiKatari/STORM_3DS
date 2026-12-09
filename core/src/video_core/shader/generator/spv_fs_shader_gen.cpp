@@ -320,8 +320,15 @@ void FragmentModule::WriteLighting() {
     }
 
     // Rotate the surface-local normal by the interpolated normal quaternion to convert it to
-    // eyespace.
-    const Id normalized_normquat{OpNormalize(vec_ids.Get(4), normquat)};
+    // eyespace. Guard against zero-length or NaN normquat to prevent black lit meshes on Adreno 830.
+    const Id normquat_len_sq{OpDot(f32_id, normquat, normquat)};
+    const Id normquat_is_invalid{OpFUnordLessThan(bool_id, normquat_len_sq, ConstF32(1e-12f))};
+    const Id normquat_mask{OpCompositeConstruct(bvec_ids.Get(4), normquat_is_invalid,
+                                                normquat_is_invalid, normquat_is_invalid,
+                                                normquat_is_invalid)};
+    const Id safe_normquat{
+        OpSelect(vec_ids.Get(4), normquat_mask, ConstF32(0.f, 0.f, 0.f, 1.f), normquat)};
+    const Id normalized_normquat{OpNormalize(vec_ids.Get(4), safe_normquat)};
     const Id normal{quaternion_rotate(normalized_normquat, surface_normal)};
     const Id tangent{quaternion_rotate(normalized_normquat, surface_tangent)};
 
@@ -984,8 +991,10 @@ void FragmentModule::DefineTexSampler(u32 texture_unit) {
         const Id abs_dfdx_coord{OpFAbs(vec_ids.Get(2), OpDPdx(vec_ids.Get(2), coord))};
         const Id abs_dfdy_coord{OpFAbs(vec_ids.Get(2), OpDPdy(vec_ids.Get(2), coord))};
         const Id d{OpFMax(vec_ids.Get(2), abs_dfdx_coord, abs_dfdy_coord)};
-        const Id dx_dy_max{
-            OpFMax(f32_id, OpCompositeExtract(f32_id, d, 0), OpCompositeExtract(f32_id, d, 1))};
+        const Id dx_dy_max{OpFMax(
+            f32_id,
+            OpFMax(f32_id, OpCompositeExtract(f32_id, d, 0), OpCompositeExtract(f32_id, d, 1)),
+            ConstF32(1e-12f))};
         const Id lod{OpLog2(f32_id, dx_dy_max)};
         const Id lod_bias{GetShaderDataMember(f32_id, ConstS32(27), ConstU32(texture_unit))};
         const Id biased_lod{OpFAdd(f32_id, lod, lod_bias)};

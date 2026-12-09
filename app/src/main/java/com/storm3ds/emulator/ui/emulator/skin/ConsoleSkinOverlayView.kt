@@ -30,6 +30,12 @@ import com.storm3ds.emulator.domain.model.Rect
 import com.storm3ds.emulator.ui.theme.AppThemeManager
 import com.storm3ds.emulator.ui.theme.WatermelonColors
 
+enum class ConsoleSkinPlatform {
+    NINTENDO_3DS,
+    NEW_NINTENDO_3DS,
+    VIRTUAL_BOY,
+}
+
 enum class ConsoleSkinTheme {
     // Flagship STORM AURORA FLUID Series
     AURORA_AUTO_THEME,
@@ -66,10 +72,25 @@ enum class ConsoleSkinTheme {
     // STORM PRO SERIES
     STORM_3DS_OBSIDIAN_PRO,
 
-    // Nintendo Virtual Boy Visor Series
+    // Nintendo Virtual Boy Visor Series (10 unique 3D skins)
     VIRTUAL_BOY_CLASSIC,
     VIRTUAL_BOY_CRIMSON_EDITION,
-    VIRTUAL_BOY_CARBON_VR;
+    VIRTUAL_BOY_CARBON_VR,
+    VIRTUAL_BOY_TOKYO_NIGHT,
+    VIRTUAL_BOY_BLOOD_MOON,
+    VIRTUAL_BOY_SOLAR_FLARE,
+    VIRTUAL_BOY_AMBER_PHOSPHOR,
+    VIRTUAL_BOY_NEON_RUBY,
+    VIRTUAL_BOY_GUNMETAL_PRO,
+    VIRTUAL_BOY_STORM_CYBER;
+
+    fun platformCategory(): ConsoleSkinPlatform {
+        return when {
+            name.startsWith("VIRTUAL_BOY") -> ConsoleSkinPlatform.VIRTUAL_BOY
+            name.startsWith("NEW_3DS") || this == STORM_3DS_OBSIDIAN_PRO -> ConsoleSkinPlatform.NEW_NINTENDO_3DS
+            else -> ConsoleSkinPlatform.NINTENDO_3DS
+        }
+    }
 
     companion object {
         fun fromKey(key: String?): ConsoleSkinTheme {
@@ -115,6 +136,13 @@ enum class ConsoleSkinTheme {
                 "virtual_boy_classic", "vb_classic" -> VIRTUAL_BOY_CLASSIC
                 "virtual_boy_crimson_edition", "vb_crimson" -> VIRTUAL_BOY_CRIMSON_EDITION
                 "virtual_boy_carbon_vr", "vb_carbon" -> VIRTUAL_BOY_CARBON_VR
+                "virtual_boy_tokyo_night", "vb_tokyo_night" -> VIRTUAL_BOY_TOKYO_NIGHT
+                "virtual_boy_blood_moon", "vb_blood_moon" -> VIRTUAL_BOY_BLOOD_MOON
+                "virtual_boy_solar_flare", "vb_solar_flare" -> VIRTUAL_BOY_SOLAR_FLARE
+                "virtual_boy_amber_phosphor", "vb_amber_phosphor" -> VIRTUAL_BOY_AMBER_PHOSPHOR
+                "virtual_boy_neon_ruby", "vb_neon_ruby" -> VIRTUAL_BOY_NEON_RUBY
+                "virtual_boy_gunmetal_pro", "vb_gunmetal_pro" -> VIRTUAL_BOY_GUNMETAL_PRO
+                "virtual_boy_storm_cyber", "vb_storm_cyber" -> VIRTUAL_BOY_STORM_CYBER
 
                 else -> AURORA_AUTO_THEME
             }
@@ -685,6 +713,153 @@ private fun resolveSkinPalette(
             has3DSlider = true,
             hasClamshellHinge = false,
             powerLedColor = Color(0xFFFF003C),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_TOKYO_NIGHT -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0B0A18),
+            secondaryBody = Color(0xFF161332),
+            upperLidBody = Color(0xFF1F163D),
+            upperLidShade = Color(0xFF110C26),
+            upperInnerGlass = Color(0xFF05040C),
+            bezelAccent = Color(0xFFFF1E56),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FF1E56),
+            brandTitle = "Virtual Boy Tokyo Night",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.MATTE,
+            accentGlow = Color(0xFFFF1E56),
+            trimAccent = Color(0xFF7C3AED),
+            brandTextColor = Color(0xFFFDE8EF),
+            screenRimColor = Color(0xFFBE123C),
+            controlsColor = Color(0xFF28193D),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFF1E56),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_BLOOD_MOON -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF26050D),
+            secondaryBody = Color(0xFF3E0A16),
+            upperLidBody = Color(0xFF881337),
+            upperLidShade = Color(0xFF4C0519),
+            upperInnerGlass = Color(0xFF0A0204),
+            bezelAccent = Color(0xFFF43F5E),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FDA4AF),
+            brandTitle = "Virtual Boy Blood Moon",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.GLOSS,
+            accentGlow = Color(0xFFF43F5E),
+            trimAccent = Color(0xFFF59E0B),
+            brandTextColor = Color(0xFFFFE4E6),
+            screenRimColor = Color(0xFF9F1239),
+            controlsColor = Color(0xFF4C0D1B),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFF59E0B),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_SOLAR_FLARE -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF1C1613),
+            secondaryBody = Color(0xFF2E221B),
+            upperLidBody = Color(0xFF9A3412),
+            upperLidShade = Color(0xFF5C1D0B),
+            upperInnerGlass = Color(0xFF0B0705),
+            bezelAccent = Color(0xFFF97316),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FDBA74),
+            brandTitle = "Virtual Boy Solar Flare",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.BRUSHED,
+            accentGlow = Color(0xFFF97316),
+            trimAccent = Color(0xFFEF4444),
+            brandTextColor = Color(0xFFFFEDD5),
+            screenRimColor = Color(0xFFC2410C),
+            controlsColor = Color(0xFF431E14),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFB923C),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_AMBER_PHOSPHOR -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF18181B),
+            secondaryBody = Color(0xFF27272A),
+            upperLidBody = Color(0xFF451A03),
+            upperLidShade = Color(0xFF270F02),
+            upperInnerGlass = Color(0xFF090603),
+            bezelAccent = Color(0xFFFB923C),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x88FBBF24),
+            brandTitle = "Virtual Boy Amber CRT",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.MATTE,
+            accentGlow = Color(0xFFF59E0B),
+            trimAccent = Color(0xFFDC2626),
+            brandTextColor = Color(0xFFFEF3C7),
+            screenRimColor = Color(0xFFB45309),
+            controlsColor = Color(0xFF3F2312),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFBBF24),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_NEON_RUBY -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF0A090F),
+            secondaryBody = Color(0xFF171320),
+            upperLidBody = Color(0xFFBE123C),
+            upperLidShade = Color(0xFF700A24),
+            upperInnerGlass = Color(0xFF050205),
+            bezelAccent = Color(0xFFFB7185),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x99FDA4AF),
+            brandTitle = "Virtual Boy Neon Ruby",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.GLOSS,
+            accentGlow = Color(0xFFFB7185),
+            trimAccent = Color(0xFFE11D48),
+            brandTextColor = Color(0xFFFFF1F2),
+            screenRimColor = Color(0xFFE11D48),
+            controlsColor = Color(0xFF3B0D1C),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFFB7185),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_GUNMETAL_PRO -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF1F2229),
+            secondaryBody = Color(0xFF31353F),
+            upperLidBody = Color(0xFF3F4452),
+            upperLidShade = Color(0xFF252932),
+            upperInnerGlass = Color(0xFF08090C),
+            bezelAccent = Color(0xFFDC2626),
+            innerBevelDark = Color(0xCC000000),
+            innerBevelLight = Color(0x77E2E8F0),
+            brandTitle = "Virtual Boy Gunmetal Pro",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.BRUSHED,
+            accentGlow = Color(0xFFEF4444),
+            trimAccent = Color(0xFF94A3B8),
+            brandTextColor = Color(0xFFF1F5F9),
+            screenRimColor = Color(0xFF991B1B),
+            controlsColor = Color(0xFF383C47),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFFEF4444),
+        )
+        ConsoleSkinTheme.VIRTUAL_BOY_STORM_CYBER -> ConsoleSkinPalette(
+            primaryBody = Color(0xFF090B12),
+            secondaryBody = Color(0xFF131826),
+            upperLidBody = Color(0xFF1E1024),
+            upperLidShade = Color(0xFF0F0814),
+            upperInnerGlass = Color(0xFF04050A),
+            bezelAccent = Color(0xFFFF1744),
+            innerBevelDark = Color(0xDD000000),
+            innerBevelLight = Color(0x8838BDF8),
+            brandTitle = "STORM VIRTUAL BOY CYBER",
+            formFactor = HardwareFormFactor.VIRTUAL_BOY,
+            finish = ShellFinish.CARBON,
+            accentGlow = Color(0xFFFF1744),
+            trimAccent = Color(0xFF38BDF8),
+            brandTextColor = Color(0xFFE0F2FE),
+            screenRimColor = Color(0xFFBE123C),
+            controlsColor = Color(0xFF1A1426),
+            has3DSlider = true,
+            hasClamshellHinge = false,
+            powerLedColor = Color(0xFF38BDF8),
         )
     }
 }

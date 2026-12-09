@@ -132,7 +132,7 @@ class Storm3dsSurfaceRenderCoordinator(
     }
 
     override fun renderFrame(frameDeadlineNanos: Long?) {
-        // Libstorm3ds renders asynchronously on Azahar GPU thread directly to ANativeWindow
+        // Libstorm3ds renders asynchronously on STORM CORE GPU thread directly to ANativeWindow
     }
 
     override fun stop() {

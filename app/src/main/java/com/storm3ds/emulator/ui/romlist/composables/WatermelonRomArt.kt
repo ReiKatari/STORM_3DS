@@ -173,11 +173,11 @@ fun resolveRomRegionBadge(rom: Rom): Pair<String, String>? {
         if (s.containsAny("(AUSTRALIA", "[AUSTRALIA", "(AUS", "[AUS", " (AU)", " [AU]")) {
             return "🇦🇺" to "AUS"
         }
-        if (s.containsAny("(WORLD", "[WORLD", "(GLOBAL", "[GLOBAL", "(WLD", "[WLD", " (W)", " [W]")) {
+        if (s.containsAny("(WORLD", "[WORLD", "(GLOBAL", "[GLOBAL", "(WLD", "[WLD", " (W)", " [W]", "(WW", "[WW", " WW.", " WW ")) {
             return "🌐" to "WW"
         }
     }
-    return "🌐" to if (rom.isVirtualBoy) "Nintendo Virtual Boy" else "Nintendo 3DS"
+    return "🌐" to "WW"
 }
 
 private fun String.containsAny(vararg terms: String): Boolean {

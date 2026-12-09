@@ -120,10 +120,11 @@
         <item>Compute</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>Preciso (seguro)</item>
-        <item>Rápido (equilibrado)</item>
-        <item>Turbo (aparelhos fracos e antigos)</item>
-        <item>STORM COMPILER (Máximo - recomendado)</item>
+        <item>Automático (Adaptável)</item>
+        <item>Compatibilidade (Seguro)</item>
+        <item>Equilibrado</item>
+        <item>Desempenho (Turbo)</item>
+        <item>Ultra (STORM COMPILER Máx)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Rápido / Recomendado)</item>

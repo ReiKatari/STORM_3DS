@@ -169,7 +169,7 @@ fun RomListRow(
                 StormCoverPlatformPill(
                     text = platformText,
                     isAccentSecondary = isSecondaryPlatform,
-                    isVirtualBoy = rom.isVirtualBoy,
+                    isVirtualBoy = isVirtualBoyRom(rom),
                     compact = true,
                 )
             }

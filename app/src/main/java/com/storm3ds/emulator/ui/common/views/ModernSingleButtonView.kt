@@ -763,14 +763,38 @@ class ModernSingleButtonView @JvmOverloads constructor(
     }
 
     private fun drawTranslateIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {
-        val trPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val glyphSize = size * 0.86f
+        val glyphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
             color = iconPaint.color
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            textSize = size * 0.48f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            strokeWidth = 1.95f
         }
-        val y = cy - (trPaint.descent() + trPaint.ascent()) / 2f
-        canvas.drawText("TR", cx, y, trPaint)
+        val arrowPaint = Paint(glyphPaint).apply {
+            strokeWidth = 1.75f
+        }
+        val glyphPath = Path().apply {
+            moveTo(7.25f, 3.2f); lineTo(7.25f, 5.0f)
+            moveTo(3.2f, 5.4f); lineTo(11.3f, 5.4f)
+            moveTo(9.6f, 5.4f); cubicTo(9.1f, 8.3f, 6.8f, 10.7f, 3.4f, 12.2f)
+            moveTo(4.9f, 6.8f); cubicTo(6.2f, 8.8f, 8.3f, 10.7f, 11.1f, 12.1f)
+            moveTo(13.4f, 20.6f); lineTo(17.0f, 11.8f); lineTo(20.6f, 20.6f)
+            moveTo(14.5f, 17.8f); lineTo(19.5f, 17.8f)
+        }
+        val arrowPath = Path().apply {
+            moveTo(13.8f, 4.8f); quadTo(18.8f, 4.8f, 19.0f, 9.4f)
+            moveTo(17.3f, 7.7f); lineTo(19.0f, 9.6f); lineTo(20.7f, 7.7f)
+            moveTo(10.2f, 19.2f); quadTo(5.2f, 19.2f, 5.0f, 14.6f)
+            moveTo(3.3f, 16.3f); lineTo(5.0f, 14.4f); lineTo(6.7f, 16.3f)
+        }
+        val s = glyphSize / 24f
+        canvas.save()
+        canvas.translate(cx - glyphSize / 2f, cy - glyphSize / 2f)
+        canvas.scale(s, s)
+        canvas.drawPath(glyphPath, glyphPaint)
+        canvas.drawPath(arrowPath, arrowPaint)
+        canvas.restore()
     }
 
     private fun drawToggleExtraIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {

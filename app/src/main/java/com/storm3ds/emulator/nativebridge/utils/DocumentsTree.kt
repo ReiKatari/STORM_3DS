@@ -18,10 +18,10 @@ import com.storm3ds.emulator.nativebridge.model.CheapDocument
 import com.storm3ds.emulator.nativebridge.utils.BuildUtil
 
 /**
- * A cached document tree for Citra user directory.
+ * A cached document tree for STORM 3DS user directory.
  * For every filepath which is not startsWith "content://" will need to use this class to traverse.
  * For example:
- * C++ Citra log file directory will be /log/azahar_log.txt.
+ * C++ STORM CORE log file directory will be /log/storm3ds_log.txt.
  * After DocumentsTree.resolvePath() it will become content URI.
  */
 class DocumentsTree {

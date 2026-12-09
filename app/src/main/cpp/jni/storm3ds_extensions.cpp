@@ -86,7 +86,9 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setFactor3d(
     JNIEnv*, jobject, jint factor) {
-    Settings::values.factor_3d.SetValue(std::clamp(static_cast<u32>(factor), 0u, 100u));
+    const u32 clamped = std::clamp(static_cast<u32>(factor), 0u, 100u);
+    Settings::values.factor_3d.SetValue(clamped);
+    Config::AddDefaultSettingValue("factor_3d", std::to_string(clamped));
 }
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setRender3dMode(
@@ -111,7 +113,9 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setDisableRightEyeRender(
     JNIEnv*, jobject, jboolean enabled) {
-    Settings::values.disable_right_eye_render.SetValue(enabled == JNI_TRUE);
+    const bool disabled = (enabled == JNI_TRUE);
+    Settings::values.disable_right_eye_render.SetValue(disabled);
+    Config::AddDefaultSettingValue("disable_right_eye_render", disabled ? "1" : "0");
 }
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setLibrashaderPreset(
@@ -218,24 +222,44 @@ Java_com_storm3ds_emulator_nativebridge_NativeLibrary_isLibrashaderAvailable(JNI
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setSpeedhacks(
     JNIEnv*, jobject, jboolean fmv_hack, jboolean skip_slow_draw, jboolean skip_texture_copy,
     jboolean accurate_mul, jboolean audio_stretching, jboolean separable_shader) {
-    Settings::SetFMVHack(fmv_hack == JNI_TRUE);
-    Settings::values.skip_slow_draw.SetValue(skip_slow_draw == JNI_TRUE);
-    Settings::values.skip_texture_copy.SetValue(skip_texture_copy == JNI_TRUE);
-    Settings::values.shaders_accurate_mul.SetValue(accurate_mul == JNI_TRUE);
-    Settings::values.enable_audio_stretching.SetValue(audio_stretching == JNI_TRUE);
-    Settings::values.use_separable_shader.SetValue(separable_shader == JNI_TRUE);
+    const bool fmv = (fmv_hack == JNI_TRUE);
+    const bool slow_draw = (skip_slow_draw == JNI_TRUE);
+    const bool tex_copy = (skip_texture_copy == JNI_TRUE);
+    const bool acc_mul = (accurate_mul == JNI_TRUE);
+    const bool audio_str = (audio_stretching == JNI_TRUE);
+    const bool sep_shader = (separable_shader == JNI_TRUE);
+
+    Settings::SetFMVHack(fmv);
+    Settings::values.skip_slow_draw.SetValue(slow_draw);
+    Settings::values.skip_texture_copy.SetValue(tex_copy);
+    Settings::values.shaders_accurate_mul.SetValue(acc_mul);
+    Settings::values.enable_audio_stretching.SetValue(audio_str);
+    Settings::values.use_separable_shader.SetValue(sep_shader);
+
+    Config::AddDefaultSettingValue("fmv_hack", fmv ? "1" : "0");
+    Config::AddDefaultSettingValue("skip_slow_draw", slow_draw ? "1" : "0");
+    Config::AddDefaultSettingValue("skip_texture_copy", tex_copy ? "1" : "0");
+    Config::AddDefaultSettingValue("shaders_accurate_mul", acc_mul ? "1" : "0");
+    Config::AddDefaultSettingValue("enable_audio_stretching", audio_str ? "1" : "0");
+    Config::AddDefaultSettingValue("use_separable_shader", sep_shader ? "1" : "0");
 }
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setSpirvOptimization(
     JNIEnv*, jobject, jint mode, jboolean validation, jboolean legalization) {
-    Settings::values.optimize_spirv_output.SetValue(static_cast<Settings::OptimizeSpirv>(mode));
-    Settings::values.spirv_output_validation.SetValue(validation == JNI_TRUE);
-    Settings::values.spirv_output_legalization.SetValue(legalization == JNI_TRUE);
+    const int clamped_mode = std::clamp<int>(static_cast<int>(mode), 0, 2);
+    const bool val = (validation == JNI_TRUE);
+    const bool leg = (legalization == JNI_TRUE);
+    Settings::values.optimize_spirv_output.SetValue(static_cast<Settings::OptimizeSpirv>(clamped_mode));
+    Settings::values.spirv_output_validation.SetValue(val);
+    Settings::values.spirv_output_legalization.SetValue(leg);
+    Config::AddDefaultSettingValue("optimize_spirv_output", std::to_string(clamped_mode));
+    Config::AddDefaultSettingValue("spirv_output_validation", val ? "1" : "0");
+    Config::AddDefaultSettingValue("spirv_output_legalization", leg ? "1" : "0");
 }
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setStormJitOptions(
     JNIEnv*, jobject, jint jit_mode, jint code_cache_mb) {
-    Settings::values.storm_jit_mode = static_cast<u32>(std::clamp<int>(jit_mode, 0, 3));
+    Settings::values.storm_jit_mode = static_cast<u32>(std::clamp<int>(jit_mode, 0, 4));
     Settings::values.storm_jit_cache_mb =
         code_cache_mb <= 0 ? 0u : static_cast<u32>(std::clamp<int>(code_cache_mb, 32, 256));
 }

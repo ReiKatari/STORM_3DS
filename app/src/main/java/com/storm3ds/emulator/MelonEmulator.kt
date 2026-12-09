@@ -157,52 +157,59 @@ object MelonEmulator {
         rewindEnabledFlag = emulatorConfiguration.rewindEnabled
         rewindPeriodSec = emulatorConfiguration.rewindPeriodSeconds.coerceIn(1, 30)
         NativeLibrary.setRewindBudgetMb(128)
-        applyConfigurationToAzahar(emulatorConfiguration)
+        applyConfigurationToStormCore(emulatorConfiguration)
         NativeLibrary.reloadSettings()
     }
 
     private fun applyPerformanceCompatibilityMigration(prefs: android.content.SharedPreferences) {
-        if (prefs.getBoolean("3ds_perf_fix_migration_11200", false)) return
-        prefs.edit().apply {
-            if (prefs.getBoolean("3ds_fmv_hack", false)) {
-                putBoolean("3ds_fmv_hack", false)
+        if (!prefs.getBoolean("3ds_perf_fix_migration_11200", false)) {
+            prefs.edit().apply {
+                if (prefs.getBoolean("3ds_fmv_hack", false)) {
+                    putBoolean("3ds_fmv_hack", false)
+                }
+                if (prefs.getBoolean("3ds_spirv_opt", false)) {
+                    putBoolean("3ds_spirv_opt", false)
+                }
+                if ((prefs.getString("video_filtering", "linear") ?: "linear") == "none") {
+                    putString("video_filtering", "linear")
+                }
+                if ((prefs.getString("3ds_cpu_clock_percentage", "100") ?: "100") == "75") {
+                    putString("3ds_cpu_clock_percentage", "100")
+                }
+                val rawJitMode = prefs.getString("3ds_jit_mode", null)
+                val normalizedJit = com.storm3ds.emulator.common.device.StormCompilerProfile.normalize(rawJitMode)
+                if (rawJitMode == "2") {
+                    putString("3ds_jit_mode", com.storm3ds.emulator.common.device.StormCompilerProfile.AUTO)
+                } else if (rawJitMode != normalizedJit) {
+                    putString("3ds_jit_mode", normalizedJit)
+                }
+                putBoolean("3ds_perf_fix_migration_11200", true)
+                apply()
             }
-            if (prefs.getBoolean("3ds_spirv_opt", false)) {
-                putBoolean("3ds_spirv_opt", false)
+        }
+        if (!prefs.getBoolean("3ds_missing_textures_fix_v1", false)) {
+            prefs.edit().apply {
+                putBoolean("video_async_shader_compilation", false)
+                putBoolean("3ds_skip_slow_draw", false)
+                putBoolean("3ds_missing_textures_fix_v1", true)
+                apply()
             }
-            if ((prefs.getString("video_filtering", "linear") ?: "linear") == "none") {
-                putString("video_filtering", "linear")
-            }
-            if ((prefs.getString("3ds_cpu_clock_percentage", "100") ?: "100") == "75") {
-                putString("3ds_cpu_clock_percentage", "100")
-            }
-            if ((prefs.getString("3ds_jit_mode", "3") ?: "3") == "2") {
-                putString("3ds_jit_mode", "3")
-            }
-            putBoolean("3ds_perf_fix_migration_11200", true)
-            apply()
         }
     }
 
-    private fun applyConfigurationToAzahar(cfg: EmulatorConfiguration) {
+    private fun applyConfigurationToStormCore(cfg: EmulatorConfiguration) {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(NativeBridgeHost.appContext)
         applyPerformanceCompatibilityMigration(prefs)
         NativeLibrary.addDefaultSetting(SettingKeys.use_virtual_sd(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_cpu_jit(), if (cfg.useJit) "1" else "0")
 
-        val jitMode = (prefs.getString("3ds_jit_mode", "3") ?: "3").toIntOrNull()?.coerceIn(0, 3) ?: 3
+        val compilerProfileKey = com.storm3ds.emulator.common.device.StormCompilerProfile.migratePreferenceIfNeeded(prefs)
         val profile = com.storm3ds.emulator.common.device.DevicePerformanceProfiler.profile(
             NativeBridgeHost.appContext,
             com.storm3ds.emulator.MelonDSAndroidInterface.isVulkanRendererSupported(),
         )
-        val adaptiveCacheMb = when {
-            jitMode == 3 -> profile.recommendedDynarmicCacheMb
-            jitMode == 2 -> (profile.recommendedDynarmicCacheMb / 2).coerceAtLeast(32)
-            profile.totalRamMb <= 3200 -> 48
-            profile.totalRamMb <= 6400 -> 64
-            else -> 96
-        }
-        runCatching { NativeLibrary.setStormJitOptions(jitMode, adaptiveCacheMb) }
+        val resolvedCompiler = com.storm3ds.emulator.common.device.StormCompilerProfile.resolve(compilerProfileKey, profile)
+        runCatching { NativeLibrary.setStormJitOptions(resolvedCompiler.nativeJitMode, resolvedCompiler.adaptiveCacheMb) }
 
         val hardcoreActive = isRetroAchievementsHardcoreActive
         val consoleModel = (cfg.consoleModelOverride ?: (prefs.getString("3ds_console_model", "-1") ?: "-1").toIntOrNull() ?: -1).coerceIn(-1, 5)
@@ -235,7 +242,8 @@ object MelonEmulator {
 
         val useVulkan = cfg.rendererConfiguration.renderer == com.storm3ds.emulator.domain.model.VideoRenderer.VULKAN
         val resScale = cfg.rendererConfiguration.internalResolutionScaling.coerceIn(1, 10)
-        val asyncShaders = prefs.getBoolean("video_async_shader_compilation", true)
+        val userAsyncShaders = prefs.getBoolean("video_async_shader_compilation", false)
+        val asyncShaders = resolvedCompiler.forceAsyncShaders ?: userAsyncShaders
         val skipDupFrames = cfg.skipDuplicateFramesOverride ?: prefs.getBoolean("3ds_skip_duplicate_frames", false)
         val limitFramesAhead = cfg.useLimitFramesAheadOfGpuOverride ?: prefs.getBoolean("3ds_limit_frames_ahead_of_gpu", false)
         val rawTexFilter = (cfg.textureFilterOverride ?: (prefs.getString("video_texture_filter", "0") ?: "0").toIntOrNull() ?: 0).coerceIn(0, 5)
@@ -254,7 +262,8 @@ object MelonEmulator {
         NativeLibrary.addDefaultSetting(SettingKeys.use_gles(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_hw_shader(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_shader_jit(), "1")
-        NativeLibrary.addDefaultSetting(SettingKeys.use_disk_shader_cache(), "1")
+        NativeLibrary.addDefaultSetting(SettingKeys.spirv_shader_gen(), "1")
+        NativeLibrary.addDefaultSetting(SettingKeys.use_disk_shader_cache(), if (resolvedCompiler.forceDiskShaderCache) "1" else "0")
         NativeLibrary.addDefaultSetting(SettingKeys.async_presentation(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_skip_duplicate_frames(), if (skipDupFrames) "1" else "0")
         NativeLibrary.addDefaultSetting(SettingKeys.use_limit_frames_ahead_of_gpu(), if (limitFramesAhead) "1" else "0")
@@ -457,7 +466,7 @@ object MelonEmulator {
             if (effectiveName != currentNandName) {
                 com.storm3ds.emulator.nativebridge.utils.SystemSaveGame.setUsername(effectiveName)
             }
-            if (prefNickname.isNullOrBlank() || prefNickname.equals("AZAHAR", ignoreCase = true)) {
+            if (com.storm3ds.emulator.nativebridge.utils.SystemSaveGame.isLegacyDefaultUsername(prefNickname)) {
                 prefs.edit().putString("firmware_settings_nickname", effectiveName).apply()
             }
             com.storm3ds.emulator.nativebridge.utils.SystemSaveGame.setSystemLanguage(sysLang)
@@ -1249,7 +1258,7 @@ object MelonEmulator {
 
     fun updateEmulatorConfiguration(emulatorConfiguration: EmulatorConfiguration) {
         currentConfig = emulatorConfiguration
-        applyConfigurationToAzahar(emulatorConfiguration)
+        applyConfigurationToStormCore(emulatorConfiguration)
         NativeLibrary.reloadSettings()
     }
 

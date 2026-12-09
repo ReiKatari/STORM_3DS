@@ -134,7 +134,7 @@ void ConfigureDebug::SetConfiguration() {
         QString::fromStdString(Settings::values.log_regex_filter.GetValue()));
     ui->toggle_cpu_jit->setChecked(Settings::values.use_cpu_jit.GetValue());
     ui->storm_jit_mode_combo->setCurrentIndex(
-        static_cast<int>(std::min<u32>(Settings::values.storm_jit_mode, 3u)));
+        static_cast<int>(std::min<u32>(Settings::values.storm_jit_mode, 4u)));
     ui->storm_jit_mode_combo->setEnabled(!is_powered_on && ui->toggle_cpu_jit->isChecked());
     ui->toggle_fastinterp->setChecked(Settings::values.use_fastinterp.GetValue());
     ui->delay_start_for_lle_modules->setChecked(
@@ -189,7 +189,7 @@ void ConfigureDebug::ApplyConfiguration() {
     Common::Log::SetRegexFilter(Settings::values.log_regex_filter.GetValue());
     Settings::values.use_cpu_jit = ui->toggle_cpu_jit->isChecked();
     Settings::values.storm_jit_mode =
-        static_cast<u32>(std::clamp(ui->storm_jit_mode_combo->currentIndex(), 0, 3));
+        static_cast<u32>(std::clamp(ui->storm_jit_mode_combo->currentIndex(), 0, 4));
     Settings::values.use_fastinterp = ui->toggle_fastinterp->isChecked();
     Settings::values.delay_start_for_lle_modules = ui->delay_start_for_lle_modules->isChecked();
     Settings::values.deterministic_async_operations =

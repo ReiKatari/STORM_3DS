@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.app.ActivityManager
 import android.os.Bundle
 import androidx.core.content.getSystemService
@@ -43,12 +45,12 @@ class RewindPreferencesFragment : MasterSwitchPreferenceFragment(), PreferenceFr
     }
 
     private fun updateRewindPeriodPreferenceSummary(rewindPeriodPreference: SeekBarPreference, newValue: Int) {
-        rewindPeriodPreference.summary = getString(R.string.rewind_time_seconds, newValue.toString())
+        rewindPeriodPreference.setSummarySafe(getString(R.string.rewind_time_seconds, newValue.toString()))
     }
 
     private fun updateRewindWindowPreferenceSummary(rewindWindowPreference: SeekBarPreference, newValue: Int) {
         val newWindow = newValue * 10
-        rewindWindowPreference.summary = getString(R.string.rewind_time_seconds, newWindow.toString())
+        rewindWindowPreference.setSummarySafe(getString(R.string.rewind_time_seconds, newWindow.toString()))
     }
 
     private fun updateRewindInfo(rewindInfoPreference: Preference, rewindPeriodValue: Int, rewindWindowValue: Int, deviceMemory: SizeUnit?) {
@@ -73,7 +75,7 @@ class RewindPreferencesFragment : MasterSwitchPreferenceFragment(), PreferenceFr
             summaryStringBuilder.append(getString(R.string.rewind_memory_usage_above_recommended_limit))
         }
 
-        rewindInfoPreference.summary = summaryStringBuilder.toString()
+        rewindInfoPreference.setSummarySafe(summaryStringBuilder.toString())
     }
 
     override fun getTitle() =  getString(R.string.rewind)

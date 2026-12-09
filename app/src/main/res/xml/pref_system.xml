@@ -132,7 +132,7 @@
                 android:dependency="enable_storm_compiler"
                 android:entries="@array/jit_perf_mode_options"
                 android:entryValues="@array/jit_perf_mode_values"
-                android:defaultValue="3" />
+                android:defaultValue="auto" />
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -255,11 +257,11 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             val folderName = decoded.substringAfterLast(':').substringAfterLast('/').ifBlank { decoded }
             folderName.takeIf { it.isNotBlank() }
         }
-        pref.summary = if (names.isEmpty()) {
+        pref.setSummarySafe(if (names.isEmpty()) {
             getString(R.string.v820_rom_search_dirs_empty)
         } else {
             names.joinToString(", ")
-        }
+        })
     }
 
     private fun updateRaCoversSummary() {
@@ -276,11 +278,11 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
         } else {
             getString(R.string.v820_ra_covers_fallback_icon_only)
         }
-        pref.summary = if (isRaSignedIn) {
+        pref.setSummarySafe(if (isRaSignedIn) {
             getString(R.string.v820_ra_covers_summary_signed_in, fallbackTarget)
         } else {
             getString(R.string.v820_ra_covers_summary_not_signed_in, fallbackTarget)
-        }
+        })
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -290,7 +292,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 viewModel.romCacheSize.collect {
                     val cacheSizeRepresentation = SizeUtils.getBestSizeStringRepresentation(requireContext(), it)
                     val summaryStr = getString(R.string.cache_size, cacheSizeRepresentation)
-                    clearRomCachePreference.summary = summaryStr
+                    clearRomCachePreference.setSummarySafe(summaryStr)
                 }
             }
         }
@@ -298,7 +300,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
 
     private fun updateMaxCacheSizePreferenceSummary(maxCacheSizePreference: SeekBarPreference, cacheSizeStep: Int) {
         val cacheSize = SizeUnit.MB(128) * 2.toDouble().pow(cacheSizeStep).toLong()
-        maxCacheSizePreference.summary = SizeUtils.getBestSizeStringRepresentation(requireContext(), cacheSize)
+        maxCacheSizePreference.setSummarySafe(SizeUtils.getBestSizeStringRepresentation(requireContext(), cacheSize))
     }
 
     private fun handleSettingsMirror(uri: Uri, persistDirectory: () -> Unit) {

@@ -562,10 +562,11 @@ SDMC: %7$s</string>
     <string name="video_gpu_api_info_summary">Vulkan: %1$s (min %2$s) • OpenGL ES: %3$s (min %4$s)</string>
     <string name="video_gpu_api_not_supported">Not supported</string>
     <string-array name="jit_perf_mode_descriptions">
-        <item>Maximum accuracy with full bounds and timing checks; lowest speed.</item>
-        <item>Balanced Dynarmic optimization for stable frame rates on mid-range devices.</item>
-        <item>Aggressive block linking and fastmem for older or low-end hardware.</item>
-        <item>Hardware FastDispatch table with direct absolute-offset jumps; fastest mode.</item>
+        <item>Automatically selects the optimal STORM COMPILER profile, FastMem, and shader cache for your device.</item>
+        <item>Maximum accuracy with safe memory checks and no block linking; best for sensitive titles.</item>
+        <item>Balanced FastMem, block linking, and shader disk cache for steady frame rates.</item>
+        <item>Aggressive block linking, fast cycle timing, and async shaders for maximum frame rate on low-end devices.</item>
+        <item>Hardware FastDispatch table, max code cache, FastMem, and async shader compilation for peak speed.</item>
     </string-array>
     <string-array name="console_model_descriptions">
         <item>Selects Old 3DS or New 3DS automatically based on the game header.</item>

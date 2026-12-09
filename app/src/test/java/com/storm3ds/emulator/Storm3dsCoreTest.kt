@@ -107,8 +107,8 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `console skin theme has 28 3ds vb skins and preserves legacy fallback aliases`() {
-        assertEquals(28, ConsoleSkinTheme.entries.size)
+    fun `console skin theme has 35 3ds vb skins and preserves legacy fallback aliases`() {
+        assertEquals(35, ConsoleSkinTheme.entries.size)
         assertEquals(ConsoleSkinTheme.NEW_3DS_XL_GALAXY, ConsoleSkinTheme.fromKey("n3ds_galaxy"))
         assertEquals(ConsoleSkinTheme.CLASSIC_3DS_AQUA_BLUE, ConsoleSkinTheme.fromKey("n3ds_aqua"))
         assertEquals(ConsoleSkinTheme.STORM_3DS_OBSIDIAN_PRO, ConsoleSkinTheme.fromKey("storm_3ds_obsidian_pro"))
@@ -1062,14 +1062,16 @@ class Storm3dsCoreTest {
 
         val prefSystem = File(resRoot, "xml/pref_system.xml").readText()
         assertTrue(
-            "pref_system.xml 3ds_jit_mode must default to mode 3",
-            Regex("""android:key="3ds_jit_mode"[\s\S]*?android:defaultValue="3"""").containsMatchIn(prefSystem),
+            "pref_system.xml 3ds_jit_mode must default to auto",
+            Regex("""android:key="3ds_jit_mode"[\s\S]*?android:defaultValue="auto"""").containsMatchIn(prefSystem),
         )
         val arraysXml = File(resRoot, "values/arrays.xml").readText()
-        assertTrue("arrays.xml must include STORM Compiler mode 3", "<item>3</item>" in arraysXml)
+        for (profile in listOf("auto", "compatibility", "balanced", "performance", "ultra")) {
+            assertTrue("arrays.xml must include STORM Compiler profile $profile", "<item>$profile</item>" in arraysXml)
+        }
 
         val melonTxt = File(srcJava, "com/storm3ds/emulator/MelonEmulator.kt").readText()
-        assertTrue("MelonEmulator must default to STORM Compiler mode 3", "coerceIn(0, 3)" in melonTxt)
+        assertTrue("MelonEmulator must resolve 5-profile StormCompilerProfile", "StormCompilerProfile.resolve(" in melonTxt)
 
         val dbgUi = File(coreDir, "citra_qt/configuration/configure_debug.ui").readText()
         assertTrue("configure_debug.ui must expose storm_jit_mode_combo", "storm_jit_mode_combo" in dbgUi)
@@ -2205,8 +2207,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.21.5", BuildConfig.VERSION_NAME)
-        assertEquals(12105, BuildConfig.VERSION_CODE)
+        assertEquals("1.21.7", BuildConfig.VERSION_NAME)
+        assertEquals(12107, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {

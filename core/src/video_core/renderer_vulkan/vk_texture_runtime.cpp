@@ -399,7 +399,7 @@ bool TextureRuntime::ClearTexture(Surface& surface, const VideoCore::TextureClea
             };
 
             cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                                   vk::DependencyFlagBits::eByRegion, {}, {}, pre_barrier);
+                                   {}, {}, {}, pre_barrier);
 
             const bool is_color =
                 static_cast<bool>(params.aspect & vk::ImageAspectFlagBits::eColor);
@@ -413,7 +413,7 @@ bool TextureRuntime::ClearTexture(Surface& surface, const VideoCore::TextureClea
             }
 
             cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                                   vk::DependencyFlagBits::eByRegion, {}, {}, post_barrier);
+                                   {}, {}, {}, post_barrier);
         });
         return true;
     }
@@ -500,13 +500,13 @@ void TextureRuntime::ClearTextureWithRenderpass(Surface& surface,
         };
 
         cmdbuf.pipelineBarrier(params.pipeline_flags, pipeline_flags,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, pre_barrier);
+                               {}, {}, {}, pre_barrier);
 
         cmdbuf.beginRenderPass(renderpass_begin_info, vk::SubpassContents::eInline);
         cmdbuf.endRenderPass();
 
         cmdbuf.pipelineBarrier(pipeline_flags, params.pipeline_flags,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, post_barrier);
+                               {}, {}, {}, post_barrier);
     });
 }
 
@@ -600,13 +600,13 @@ bool TextureRuntime::CopyTextures(Surface& source, Surface& dest,
         };
 
         cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, pre_barriers);
+                               {}, {}, {}, pre_barriers);
 
         cmdbuf.copyImage(params.src_image, new_src_layout, params.dst_image, new_dst_layout,
                          copies);
 
         cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, post_barriers);
+                               {}, {}, {}, post_barriers);
     });
 
     return true;
@@ -719,13 +719,13 @@ bool TextureRuntime::BlitTextures(Surface& source, Surface& dest,
         };
 
         cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, read_barriers);
+                               {}, {}, {}, read_barriers);
 
         cmdbuf.blitImage(params.src_image, vk::ImageLayout::eTransferSrcOptimal, params.dst_image,
                          vk::ImageLayout::eTransferDstOptimal, blit_area, params.filter);
 
         cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, write_barriers);
+                               {}, {}, {}, write_barriers);
     });
 
     return true;
@@ -844,7 +844,7 @@ Surface::Surface(TextureRuntime& runtime_, const VideoCore::SurfaceParams& param
         MakeInitBarriers(aspect, raw_images, barriers);
         cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe,
                                vk::PipelineStageFlagBits::eTopOfPipe,
-                               vk::DependencyFlagBits::eByRegion, 0, nullptr, 0, nullptr,
+                               {}, 0, nullptr, 0, nullptr,
                                raw_images.size(), barriers.data());
     });
 }
@@ -903,7 +903,7 @@ Surface::Surface(TextureRuntime& runtime_, const VideoCore::SurfaceBase& surface
         MakeInitBarriers(aspect, raw_images, barriers);
         cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe,
                                vk::PipelineStageFlagBits::eTopOfPipe,
-                               vk::DependencyFlagBits::eByRegion, 0, nullptr, 0, nullptr,
+                               {}, 0, nullptr, 0, nullptr,
                                raw_images.size(), barriers.data());
     });
 
@@ -973,13 +973,13 @@ void Surface::Upload(const VideoCore::BufferTextureCopy& upload,
         };
 
         cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, read_barrier);
+                               {}, {}, {}, read_barrier);
 
         cmdbuf.copyBufferToImage(buffer, params.src_image, vk::ImageLayout::eTransferDstOptimal,
                                  buffer_image_copies);
 
         cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, write_barrier);
+                               {}, {}, {}, write_barrier);
     });
 
     runtime.upload_buffer.Commit(staging.size);
@@ -1057,13 +1057,13 @@ void Surface::UploadCustom(const VideoCore::Material* material, u32 level) {
             };
 
             cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                                   vk::DependencyFlagBits::eByRegion, {}, {}, read_barrier);
+                                   {}, {}, {}, read_barrier);
 
             cmdbuf.copyBufferToImage(buffer, params.src_image, vk::ImageLayout::eTransferDstOptimal,
                                      buffer_image_copy);
 
             cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                                   vk::DependencyFlagBits::eByRegion, {}, {}, write_barrier);
+                                   {}, {}, {}, write_barrier);
         });
     };
 
@@ -1148,13 +1148,13 @@ void Surface::Download(const VideoCore::BufferTextureCopy& download,
             };
 
             cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                                   vk::DependencyFlagBits::eByRegion, {}, {}, read_barrier);
+                                   {}, {}, {}, read_barrier);
 
             cmdbuf.copyImageToBuffer(params.src_image, vk::ImageLayout::eTransferSrcOptimal, buffer,
                                      buffer_image_copy);
 
             cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                                   vk::DependencyFlagBits::eByRegion, memory_write_barrier, {},
+                                   {}, memory_write_barrier, {},
                                    image_write_barrier);
         });
 }
@@ -1188,7 +1188,7 @@ void Surface::ScaleUp(u32 new_scale, u8 new_sample_count) {
                 MakeInitBarriers(aspect, 1, raw_images, barriers);
                 cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe,
                                        vk::PipelineStageFlagBits::eTopOfPipe,
-                                       vk::DependencyFlagBits::eByRegion, {}, {}, barriers);
+                                       {}, {}, {}, barriers);
             });
 
         for (u32 level = 0; level < levels; level++) {
@@ -1221,7 +1221,7 @@ void Surface::ScaleUp(u32 new_scale, u8 new_sample_count) {
             MakeInitBarriers(aspect, 1, raw_images, barriers);
             cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe,
                                    vk::PipelineStageFlagBits::eTopOfPipe,
-                                   vk::DependencyFlagBits::eByRegion, {}, {}, barriers);
+                                   {}, {}, {}, barriers);
         });
     }
 }
@@ -1355,13 +1355,13 @@ vk::ImageView Surface::CopyImageView() noexcept {
         }
 
         cmdbuf.pipelineBarrier(params.pipeline_flags, vk::PipelineStageFlagBits::eTransfer,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, pre_barriers);
+                               {}, {}, {}, pre_barriers);
 
         cmdbuf.copyImage(params.src_image, vk::ImageLayout::eTransferSrcOptimal, params.dst_image,
                          vk::ImageLayout::eTransferDstOptimal, image_copies);
 
         cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer, params.pipeline_flags,
-                               vk::DependencyFlagBits::eByRegion, {}, {}, post_barriers);
+                               {}, {}, {}, post_barriers);
     });
 
     return copy_handle.image_views[ViewType::Sample];
@@ -1532,14 +1532,14 @@ void Surface::BlitScale(const VideoCore::TextureBlit& blit, bool up_scale) {
 
         render_cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eAllCommands,
                                       vk::PipelineStageFlagBits::eTransfer,
-                                      vk::DependencyFlagBits::eByRegion, {}, {}, read_barriers);
+                                      {}, {}, {}, read_barriers);
 
         render_cmdbuf.blitImage(src_image, vk::ImageLayout::eTransferSrcOptimal, dst_image,
                                 vk::ImageLayout::eTransferDstOptimal, blit_area, filter);
 
         render_cmdbuf.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer,
                                       vk::PipelineStageFlagBits::eAllCommands,
-                                      vk::DependencyFlagBits::eByRegion, {}, {}, write_barriers);
+                                      {}, {}, {}, write_barriers);
     });
 }
 

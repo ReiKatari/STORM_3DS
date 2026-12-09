@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
@@ -48,6 +50,9 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        preferenceManager.sharedPreferences?.let {
+            com.storm3ds.emulator.common.device.StormCompilerProfile.migratePreferenceIfNeeded(it)
+        }
         setPreferencesFromResource(R.xml.pref_system, rootKey)
         val jitPreference = findPreference<SwitchPreference>("enable_jit")
         val stormCompilerPreference = findPreference<SwitchPreference>("enable_storm_compiler")
@@ -249,6 +254,6 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             val miss = getString(R.string.setup_3ds_key_missing)
             "boot9: ${if (boot9) ok else miss} • aes_keys: ${if (keys) ok else miss}"
         }.getOrNull() ?: return
-        findPreference<Preference>("3ds_system_files_check")?.summary = statusText
+        findPreference<Preference>("3ds_system_files_check")?.setSummarySafe(statusText)
     }
 }

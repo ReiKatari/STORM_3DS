@@ -1365,17 +1365,17 @@
     <string name="cheats_download_fallback_embedded">ऑनलाइन रिपॉजिटरी अनुपलब्ध - %1$d अंतर्निर्मित गेम लोड हुए</string>
     <string name="cheats_import_finished">चीट डेटाबेस सफलतापूर्वक आयात किया गया</string>
     <string name="cheats_import_failed">चीट डेटाबेस आयात करने में विफल (अमान्य या अपठनीय फ़ाइल)</string>
-    <string name="about_app_description">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS और Mednafen VB पर आधारित उच्च-प्रदर्शन ओपन-सोर्स एमुलेटर, Nintendo 3DS, New Nintendo 3DS और Nintendo Virtual Boy के लिए Vulkan / OpenGL और 3D सपोर्ट के साथ।</string>
-    <string name="about_app_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS, Mednafen VB</string>
+    <string name="about_app_description">Nintendo 3DS, New Nintendo 3DS और Nintendo Virtual Boy के लिए Vulkan / OpenGL, स्टीरियोस्कोपिक 3D और RetroAchievements के साथ STORM CORE और STORM COMPILER द्वारा संचालित उच्च-प्रदर्शन ओपन-सोर्स एमुलेटर।</string>
+    <string name="about_app_summary">STORM 3DS, STORM CORE, STORM COMPILER, लेखक और लाइसेंस</string>
     <string name="about_fork_info_title">ओपन-सोर्स कोर और इंटरफ़ेस</string>
-    <string name="about_fork_info_summary">Azahar, Citra, Citra MMJ, Borked3DS, STORM 3DS और Mednafen VB पर आधारित, Vulkan और OpenGL रेंडरिंग, स्टीरियो 3D और मल्टी-प्लेटफ़ॉर्म सपोर्ट के साथ।</string>
-    <string name="about_credits_azahar_title">Azahar &amp; Citra (Nintendo 3DS Core)</string>
-    <string name="about_credits_azahar_summary">Azahar team (PabloMK7, Lime3DS) &amp; Citra contributors - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
-    <string name="about_credits_citra_mmj_title">Citra MMJ (weihuoya)</string>
+    <string name="about_fork_info_summary">Vulkan और OpenGL रेंडरिंग, स्टीरियोस्कोपिक 3D और मल्टी-प्लेटफ़ॉर्म समर्थन के साथ STORM CORE और STORM COMPILER पर आधारित।</string>
+    <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
+    <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
+    <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>
     <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
-    <string name="about_credits_borked3ds_title">Borked3DS (SPIRV-Tools-opt)</string>
-    <string name="about_credits_borked3ds_summary">Borked3DS team - SPIRV-Tools validation, legalization and shader optimization pipeline for Vulkan</string>
-    <string name="about_credits_azaharplus_title">AzaharPlus, Lime3DS &amp; Mandarine</string>
+    <string name="about_credits_borked3ds_title">SPIRV-Tools-opt Shader Pipeline</string>
+    <string name="about_credits_borked3ds_summary">Upstream SPIRV-Tools validation, legalization and shader optimization pipeline for Vulkan</string>
+    <string name="about_credits_azaharplus_title">Mandarine &amp; 3DS Extensions</string>
     <string name="about_credits_azaharplus_summary">Encrypted ROM/NCCH/CIA decryption helpers, legacy format compatibility, speed improvements and online extensions</string>
     <string name="about_credits_watermelonds_title">STORM 3DS (Android UI Interface)</string>
     <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI architecture, themes, layout editor, Live OCR translator and touch controls</string>
@@ -1429,7 +1429,7 @@
     <string name="about_privacy_policy_summary">डेटा संग्रहण, तृतीय-पक्ष सेवाएँ और GDPR सूचना</string>
     <string name="about_foss_licenses_title">ओपन-सोर्स कोर और लाइसेंस</string>
     <string name="about_foss_licenses_summary">GPL-3.0 सूचना, FOSS घटक और अपस्ट्रीम लिंक</string>
-    <string name="about_credits_mednafen_vb_title">Mednafen / Beetle Virtual Boy (Nintendo Virtual Boy core)</string>
+    <string name="about_credits_mednafen_vb_title">Beetle VB (Nintendo Virtual Boy core)</string>
     <string name="about_credits_mednafen_vb_summary">Precision V810 CPU, VIP stereoscopic PPU and VSU audio core (GPLv2)</string>
     <string name="hint_search_cheats">चीट्स खोजें...</string>
     <string name="input_combo">कॉम्बो</string>
@@ -3217,4 +3217,11 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
     <string name="screen_editor_view_locked_hint">स्क्रीन दृश्य लॉक है। स्क्रीन को खिसकाने या आकार बदलने के लिए इसे अनलॉक करें।</string>
     <string name="input_keep_hotkeys_on_gamepad_title">गेमपैड जुड़ने पर हॉटकी बटन रखें</string>
     <string name="input_keep_hotkeys_on_gamepad_summary">भौतिक गेमपैड जुड़ने पर गेम के टच बटन छिपाएँ, लेकिन पॉज, सेव, लोड और फास्ट-फॉरवर्ड हॉटकी स्क्रीन पर रखें</string>
+    <string-array name="jit_perf_mode_descriptions">
+        <item>आपके डिवाइस के लिए स्वचालित रूप से सर्वश्रेष्ठ STORM COMPILER प्रोफ़ाइल, FastMem और शेडर कैश चुनता है।</item>
+        <item>सुरक्षित मेमोरी जांच और बिना ब्लॉक लिंकिंग के अधिकतम सटीकता; संवेदनशील गेम्स के लिए सर्वश्रेष्ठ।</item>
+        <item>स्थिर फ्रेम दर के लिए संतुलित FastMem, ब्लॉक लिंकिंग और डिस्क शेडर कैश।</item>
+        <item>कमजोर डिवाइस पर अधिकतम FPS के लिए आक्रामक ब्लॉक लिंकिंग, तेज टाइमिंग और एसिंक शेडर्स।</item>
+        <item>हार्डवेयर FastDispatch टेबल, अधिकतम कोड कैश, FastMem और एसिंक शेडर संकलन; सर्वोच्च गति।</item>
+    </string-array>
 </resources>

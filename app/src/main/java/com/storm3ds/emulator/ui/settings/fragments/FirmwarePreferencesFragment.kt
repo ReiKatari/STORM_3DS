@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.os.Bundle
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
@@ -62,14 +64,14 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
             sharedPrefs?.getString("firmware_settings_nickname", null),
         )
         nicknamePref?.text = fallbackName
-        nicknamePref?.summary = fallbackName
-        birthdayPref?.summary = sharedPrefs?.getString("firmware_settings_birthday", "01/01") ?: "01/01"
+        nicknamePref?.setSummarySafe(fallbackName)
+        birthdayPref?.setSummarySafe(sharedPrefs?.getString("firmware_settings_birthday", "01/01") ?: "01/01")
         val fallbackCoins = runCatching { sharedPrefs?.getInt("3ds_play_coins", 300) ?: 300 }
             .getOrDefault(300)
             .coerceIn(0, 300)
         coinsPref?.value = fallbackCoins
-        coinsPref?.summary = "$fallbackCoins / 300"
-        macPref?.summary = sharedPrefs?.getString("internal_mac_address", null)?.ifBlank { null }
+        coinsPref?.setSummarySafe("$fallbackCoins / 300")
+        macPref?.setSummarySafe(sharedPrefs?.getString("internal_mac_address", null)?.ifBlank { null })
             ?: getString(R.string.not_set)
 
         // Asynchronous NAND profile synchronization off the main thread
@@ -85,7 +87,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
                         SystemSaveGame.setUsername(effectiveName)
                         SystemSaveGame.save()
                     }
-                    if (prefName.isNullOrBlank() || prefName.equals("AZAHAR", ignoreCase = true) || prefName != effectiveName) {
+                    if (SystemSaveGame.isLegacyDefaultUsername(prefName) || prefName != effectiveName) {
                         sharedPrefs?.edit()?.putString("firmware_settings_nickname", effectiveName)?.apply()
                     }
 
@@ -130,13 +132,13 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
 
             if (!isAdded) return@launch
             nicknamePref?.text = snapshot.username
-            nicknamePref?.summary = snapshot.username
-            birthdayPref?.summary = snapshot.birthday
+            nicknamePref?.setSummarySafe(snapshot.username)
+            birthdayPref?.setSummarySafe(snapshot.birthday)
             coinsPref?.value = snapshot.playCoins
-            coinsPref?.summary = "${snapshot.playCoins} / 300"
-            macPref?.summary = snapshot.macAddress.ifBlank { getString(R.string.not_set) }
+            coinsPref?.setSummarySafe("${snapshot.playCoins} / 300")
+            macPref?.setSummarySafe(snapshot.macAddress.ifBlank { getString(R.string.not_set) })
             if (snapshot.consoleIdHex.isNotBlank()) {
-                regenIdPref?.summary = "${getString(R.string.pref_3ds_regenerate_console_id_summary)} (${snapshot.consoleIdHex})"
+                regenIdPref?.setSummarySafe("${getString(R.string.pref_3ds_regenerate_console_id_summary)} (${snapshot.consoleIdHex})")
             }
         }
 
@@ -149,7 +151,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
             if (raw.isEmpty()) return@setOnPreferenceChangeListener false
             val sanitized = SystemSaveGame.sanitizeUsername(raw)
             nicknamePref.text = sanitized
-            nicknamePref.summary = sanitized
+            nicknamePref.setSummarySafe(sanitized)
             sharedPrefs?.edit()?.putString("firmware_settings_nickname", sanitized)?.apply()
             lifecycleScope.launch {
                 if (ensureNativeProfileLoaded()) {
@@ -185,13 +187,13 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
                     }
                 }
             }
-            birthdayPref.summary = str
+            birthdayPref.setSummarySafe(str)
             true
         }
 
         coinsPref?.setOnPreferenceChangeListener { _, newValue ->
             val coins = (newValue as? Int ?: 0).coerceIn(0, 300)
-            coinsPref.summary = "$coins / 300"
+            coinsPref.setSummarySafe("$coins / 300")
             sharedPrefs?.edit()?.putInt("3ds_play_coins", coins)?.apply()
             lifecycleScope.launch {
                 if (ensureNativeProfileLoaded()) {
@@ -217,7 +219,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
                     }.getOrDefault("")
                 }
                 if (!isAdded) return@launch
-                macPref?.summary = newMac.ifBlank { getString(R.string.not_set) }
+                macPref?.setSummarySafe(newMac.ifBlank { getString(R.string.not_set) })
                 if (newMac.isNotBlank()) {
                     sharedPrefs?.edit()?.putString("internal_mac_address", newMac)?.apply()
                 }
@@ -243,7 +245,7 @@ class FirmwarePreferencesFragment : BasePreferenceFragment(), PreferenceFragment
                 }
                 if (!isAdded) return@launch
                 if (newIdHex.isNotBlank()) {
-                    regenIdPref.summary = "${getString(R.string.pref_3ds_regenerate_console_id_summary)} ($newIdHex)"
+                    regenIdPref.setSummarySafe("${getString(R.string.pref_3ds_regenerate_console_id_summary)} ($newIdHex)")
                 }
                 Toast.makeText(requireContext(), R.string.pref_3ds_console_id_regenerated, Toast.LENGTH_SHORT).show()
             }

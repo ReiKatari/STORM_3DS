@@ -649,10 +649,11 @@
         <item>hold_r</item>
     </string-array>
     <string-array name="jit_perf_mode_values" translatable="false">
-        <item>0</item>
-        <item>1</item>
-        <item>2</item>
-        <item>3</item>
+        <item>auto</item>
+        <item>compatibility</item>
+        <item>balanced</item>
+        <item>performance</item>
+        <item>ultra</item>
     </string-array>
     <string-array name="audio_emulation_3ds_values" translatable="false">
         <item>0</item>
@@ -660,10 +661,11 @@
         <item>2</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>Accurate (Safe)</item>
-        <item>Fast (Balanced)</item>
-        <item>Turbo (Weak &amp; Old Devices)</item>
-        <item>STORM COMPILER (Maximum - Recommended)</item>
+        <item>Auto (Adaptive)</item>
+        <item>Compatibility (Safe)</item>
+        <item>Balanced</item>
+        <item>Performance (Turbo)</item>
+        <item>Ultra (STORM COMPILER Max)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Fast / Recommended)</item>

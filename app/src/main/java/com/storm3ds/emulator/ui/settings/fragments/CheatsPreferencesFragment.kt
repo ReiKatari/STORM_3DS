@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
@@ -71,14 +73,14 @@ class CheatsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             }
             isDownloadingOnline = true
             downloadCheatsPreference.isEnabled = false
-            downloadCheatsPreference.summary = getString(R.string.cheats_downloading_progress)
+            downloadCheatsPreference.setSummarySafe(getString(R.string.cheats_downloading_progress))
             val selectedMirror = downloadMirrorPreference?.value
             lifecycleScope.launch {
                 val result = viewModel.downloadAndImportOnlineCheats(selectedMirror)
                 isDownloadingOnline = false
                 if (!isAdded) return@launch
                 downloadCheatsPreference.isEnabled = true
-                downloadCheatsPreference.summary = getString(R.string.cheats_download_online_summary)
+                downloadCheatsPreference.setSummarySafe(getString(R.string.cheats_download_online_summary))
                 when (result) {
                     is OnlineCheatsDownloadResult.OnlineUsrCheatImportStarted -> {
                         CheatsImportProgressDialog().show(childFragmentManager, null)
@@ -175,7 +177,7 @@ class CheatsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
             val (games, cheats) = viewModel.getDatabaseStats()
             val lastUpdatedMs = viewModel.getDatabaseLastUpdatedMs()
             if (!isAdded) return@launch
-            cheatsEnabledPref.summary = if (games > 0 && cheats > 0) {
+            cheatsEnabledPref.setSummarySafe(if (games > 0 && cheats > 0) {
                 if (lastUpdatedMs > 0L) {
                     val formattedDate = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
                         .format(Date(lastUpdatedMs))
@@ -185,7 +187,7 @@ class CheatsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
                 }
             } else {
                 getString(R.string.cheats_db_status_empty)
-            }
+            })
         }
     }
 

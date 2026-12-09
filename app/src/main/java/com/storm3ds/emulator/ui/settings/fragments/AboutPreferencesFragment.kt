@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.setSummarySafe
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -24,7 +26,7 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val vName = (runCatching { requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName }.getOrNull() ?: com.storm3ds.emulator.BuildConfig.VERSION_NAME)
             .removePrefix("v")
             .removePrefix("V")
-        findPreference<Preference>("about_version")?.summary = vName
+        findPreference<Preference>("about_version")?.setSummarySafe(vName)
 
         findPreference<Preference>("manual_check_updates")?.setOnPreferenceClickListener {
             com.storm3ds.emulator.ui.settings.ManualUpdateChecker.checkNow(activity ?: requireContext())
@@ -162,12 +164,11 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         findPreference<Preference>("credits_libraries")?.setOnPreferenceClickListener {
             val ctx = activity ?: requireContext()
             val libsText =
-                "- Azahar & Citra Core (C++20 Nintendo 3DS / New Nintendo 3DS Engine)\n" +
-                "- Mednafen / Beetle VB Core (GPLv2 Nintendo Virtual Boy V810 + VIP/VSU)\n" +
-                "- Citra MMJ (weihuoya - Speedhacks, Cheat DB & Memory Tools)\n" +
-                "- Borked3DS (SPIRV-Tools-opt Shader Optimization)\n" +
-                "- AzaharPlus, Lime3DS & Mandarine (Decryption & Formats)\n" +
-                "- STORM 3DS (Jetpack Compose Android UI Interface)\n" +
+                "- Nintendo 3DS Open-Source Core (C++20 Nintendo 3DS / New Nintendo 3DS Engine)\n" +
+                "- Beetle VB Core (GPLv2 Nintendo Virtual Boy V810 + VIP/VSU)\n" +
+                "- weihuoya (Mobile Performance Speedhacks, Cheat DB & Memory Tools)\n" +
+                "- SPIRV-Tools-opt (Vulkan Shader Optimization)\n" +
+                "- Mandarine (Decryption & Formats)\n" +
                 "- Librashader (SnowflakePowered - RetroArch .slangp Shaders)\n" +
                 "- libadrenotools (Bylaws - Custom Turnip Vulkan Drivers)\n" +
                 "- Dynarmic, Teakra, SoundTouch, Cubeb, Zstandard, Crypto++\n" +

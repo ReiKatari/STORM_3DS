@@ -470,7 +470,14 @@ void ARM_Dynarmic::ServeBreak([[maybe_unused]] int signal) {
 std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
     Dynarmic::A32::UserConfig config;
     config.callbacks = cb.get();
-    const u32 jit_mode = std::min<u32>(Settings::values.storm_jit_mode, 3u);
+    u32 jit_mode = std::min<u32>(Settings::values.storm_jit_mode, 4u);
+    if (jit_mode == 4u) {
+#if CITRA_ARCH(arm64) || CITRA_ARCH(x86_64)
+        jit_mode = 3u;
+#else
+        jit_mode = 1u;
+#endif
+    }
     if (current_page_table) {
 #if CITRA_ARCH(arm64) || CITRA_ARCH(x86_64)
         if (jit_mode >= 1) {
@@ -495,10 +502,10 @@ std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
 
 #if CITRA_ARCH(x86_64)
     constexpr u32 kMaxCacheMb = 256u;
-    const u32 default_mb = (jit_mode == 3) ? 256u : ((jit_mode == 2) ? 64u : 96u);
+    const u32 default_mb = (jit_mode == 3) ? 256u : ((jit_mode == 2) ? 128u : ((jit_mode == 1) ? 96u : 64u));
 #else
     constexpr u32 kMaxCacheMb = 128u;
-    const u32 default_mb = (jit_mode == 3) ? 128u : ((jit_mode == 2) ? 96u : 64u);
+    const u32 default_mb = (jit_mode == 3) ? 128u : ((jit_mode == 2) ? 96u : ((jit_mode == 1) ? 64u : 48u));
 #endif
     const u32 configured_mb = Settings::values.storm_jit_cache_mb;
     const u32 cache_mb = std::clamp(configured_mb > 0 ? configured_mb : default_mb, 32u, kMaxCacheMb);
@@ -506,7 +513,8 @@ std::unique_ptr<Dynarmic::A32::Jit> ARM_Dynarmic::MakeJit() {
 
     if (jit_mode == 0) {
         config.unsafe_optimizations = false;
-        config.optimizations = Dynarmic::all_safe_optimizations;
+        config.optimizations =
+            Dynarmic::all_safe_optimizations & ~Dynarmic::OptimizationFlag::BlockLinking;
     } else {
         auto opts = Dynarmic::all_safe_optimizations |
                     Dynarmic::OptimizationFlag::Unsafe_UnfuseFMA |

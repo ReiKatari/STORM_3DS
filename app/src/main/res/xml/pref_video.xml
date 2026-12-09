@@ -43,7 +43,7 @@
                 android:title="@string/pref_3ds_async_shader_title"
                 android:summary="@string/pref_3ds_async_shader_summary"
                 app:iconSpaceReserved="false"
-                android:defaultValue="true" />
+                android:defaultValue="false" />
 
         <ListPreference
                 android:key="video_texture_filter"

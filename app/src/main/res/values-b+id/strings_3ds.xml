@@ -81,7 +81,7 @@
     <string name="loader_error_generic">%1$s (Kode %2$d)</string>
     <string name="loader_error_generic_title">Gagal Meluncurkan</string>
     <string name="loader_error_invalid_format">Format ROM 3DS Tidak Valid</string>
-    <string name="loader_error_invalid_format_description">Berkas citra ROM 3DS rusak atau tidak didukung.</string>
+    <string name="loader_error_invalid_format_description">Berkas STORM CORE ROM 3DS rusak atau tidak didukung.</string>
     <string name="loader_error_invalid_system_mode">Judul Eksklusif New 3DS</string>
     <string name="loader_error_invalid_system_mode_description">Aktifkan model New 3DS di Pengaturan Sistem untuk menjalankan game ini.</string>
     <string name="loader_error_patch_wrong_application">Patch milik Title ID lain.</string>
@@ -556,10 +556,11 @@ SDMC: %7$s</string>
     <string name="video_gpu_api_info_summary">Vulkan: %1$s (min %2$s) • OpenGL ES: %3$s (min %4$s)</string>
     <string name="video_gpu_api_not_supported">Tidak didukung</string>
     <string-array name="jit_perf_mode_descriptions">
-        <item>Akurasi maksimal dengan pemeriksaan penuh; kecepatan lebih rendah.</item>
-        <item>Optimasi Dynarmic seimbang untuk FPS stabil di perangkat menengah.</item>
-        <item>Pengaitan blok agresif dan fastmem untuk perangkat lama atau lemah.</item>
-        <item>Tabel FastDispatch perangkat keras dengan lompatan langsung; tercepat.</item>
+        <item>Otomatis memilih profil STORM COMPILER, FastMem, dan cache shader optimal untuk perangkat Anda.</item>
+        <item>Akurasi maksimal dengan pemeriksaan memori aman tanpa block linking; terbaik untuk game sensitif.</item>
+        <item>FastMem seimbang, block linking, dan cache shader disk untuk FPS stabil.</item>
+        <item>Block linking agresif, timing cepat, dan shader asinkron untuk FPS maksimal di perangkat lama.</item>
+        <item>Tabel FastDispatch perangkat keras, cache kode maksimal, FastMem, dan shader asinkron; kecepatan puncak.</item>
     </string-array>
     <string-array name="console_model_descriptions">
         <item>Memilih Old 3DS atau New 3DS secara otomatis berdasarkan header game.</item>

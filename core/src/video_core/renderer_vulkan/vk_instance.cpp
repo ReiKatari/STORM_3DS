@@ -599,7 +599,9 @@ bool Instance::CreateDevice(vk::SurfaceKHR probe_surface) {
     const bool is_nvidia = driver_id == vk::DriverIdKHR::eNvidiaProprietary;
     const bool is_moltenvk = driver_id == vk::DriverIdKHR::eMoltenvk;
     const bool is_arm = driver_id == vk::DriverIdKHR::eArmProprietary;
-    const bool is_qualcomm = driver_id == vk::DriverIdKHR::eQualcommProprietary;
+    const bool is_qualcomm =
+        driver_id == vk::DriverIdKHR::eQualcommProprietary ||
+        (driver_id == vk::DriverIdKHR{} && properties.vendorID == 0x5143);
     const bool is_turnip = driver_id == vk::DriverIdKHR::eMesaTurnip;
 
     add_extension(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
@@ -625,14 +627,16 @@ bool Instance::CreateDevice(vk::SurfaceKHR probe_surface) {
                       "uint8 index conversion causes memory leaks in MoltenVK");
     const bool has_robustness2 = add_extension(VK_EXT_ROBUSTNESS_2_EXTENSION_NAME);
     const bool has_fragment_shader_interlock =
-        add_extension(VK_EXT_FRAGMENT_SHADER_INTERLOCK_EXTENSION_NAME, is_nvidia,
-                      "it is broken on Nvidia drivers");
+        add_extension(VK_EXT_FRAGMENT_SHADER_INTERLOCK_EXTENSION_NAME, is_nvidia || is_qualcomm,
+                      "it is broken on Nvidia and Qualcomm Adreno drivers");
     const bool has_pipeline_creation_cache_control =
         add_extension(VK_EXT_PIPELINE_CREATION_CACHE_CONTROL_EXTENSION_NAME, is_nvidia,
                       "it is broken on Nvidia drivers");
     const bool has_fragment_shader_barycentric =
-        add_extension(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME, is_moltenvk,
-                      "the PerVertexKHR attribute is not supported by MoltenVK");
+        add_extension(VK_KHR_FRAGMENT_SHADER_BARYCENTRIC_EXTENSION_NAME,
+                      is_moltenvk || is_qualcomm,
+                      "PerVertexKHR/BaryCoordKHR is broken on MoltenVK and Qualcomm Adreno "
+                      "drivers, producing NaN normquat and black lit meshes");
 
     const auto family_properties = physical_device.getQueueFamilyProperties();
     if (family_properties.empty()) {

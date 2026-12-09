@@ -102,10 +102,11 @@
         <item>🕊️ Dea / Angelo Palutena (Cristallino sacro)</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>Accurato (sicuro)</item>
-        <item>Veloce (bilanciato)</item>
-        <item>Turbo (dispositivi deboli e vecchi)</item>
-        <item>STORM COMPILER (Massimo - consigliato)</item>
+        <item>Automatico (Adattivo)</item>
+        <item>Compatibilità (Sicuro)</item>
+        <item>Bilanciato</item>
+        <item>Prestazioni (Turbo)</item>
+        <item>Ultra (STORM COMPILER Max)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (Veloce / Consigliato)</item>

@@ -301,6 +301,7 @@ class SharedPreferencesSettingsRepository(
             val oldJit = preferences.getBoolean("enable_jit", true)
             preferences.edit().putBoolean("enable_storm_compiler", oldJit).apply()
         }
+        com.storm3ds.emulator.common.device.StormCompilerProfile.migratePreferenceIfNeeded(preferences)
 
         val coreRenderInputsFlow = combine(
             combine(

@@ -785,7 +785,7 @@ struct Values {
     u64 audio_bitrate;
 
     // STORM 3DS Dynarmic ARM11 JIT & STORM Compiler tuning
-    u32 storm_jit_mode{3};      // 0 = Accurate, 1 = Fast, 2 = Turbo, 3 = STORM Compiler (Maximum)
+    u32 storm_jit_mode{4};      // 0 = Compatibility (Safe), 1 = Balanced, 2 = Performance (Turbo), 3 = Ultra (STORM COMPILER Max), 4 = Auto (Adaptive)
     u32 storm_jit_cache_mb{0};  // 0 = Adaptive auto, or explicit MB clamped [32..128/256]
 };
 

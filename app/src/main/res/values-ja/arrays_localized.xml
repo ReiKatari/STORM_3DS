@@ -28,10 +28,11 @@
         <item>🕊️ 女神 / 天使パルテナ（神聖で澄んだ声）</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
-        <item>正確 (安全)</item>
-        <item>高速 (バランス)</item>
-        <item>ターボ (低スペック・旧型端末向け)</item>
-        <item>STORM COMPILER (最大 - 推奨)</item>
+        <item>自動 (適応型)</item>
+        <item>互換性 (安全)</item>
+        <item>バランス</item>
+        <item>パフォーマンス (ターボ)</item>
+        <item>ウルトラ (STORM COMPILER 最大)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">
         <item>HLE (高速 / 推奨)</item>

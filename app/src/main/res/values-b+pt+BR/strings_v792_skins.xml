@@ -29,6 +29,13 @@
         <item>Nintendo Virtual Boy (Vermelho clássico)</item>
         <item>Nintendo Virtual Boy (Edição Carmesim)</item>
         <item>STORM NINTENDO VIRTUAL BOY (CARBONO VR)</item>
+        <item>Nintendo Virtual Boy (Noite de Toquio)</item>
+        <item>Nintendo Virtual Boy (Lua de Sangue)</item>
+        <item>Nintendo Virtual Boy (Labareda Solar)</item>
+        <item>Nintendo Virtual Boy (CRT Ambar)</item>
+        <item>Nintendo Virtual Boy (Rubi Neon)</item>
+        <item>Nintendo Virtual Boy (Chumbo Pro)</item>
+        <item>STORM VIRTUAL BOY (CYBER GRID)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>
@@ -58,6 +65,13 @@
         <item>storm_3ds_obsidian_pro</item>
         <item>virtual_boy_classic</item>
         <item>virtual_boy_crimson_edition</item>
-        <item>virtual_boy_carbon_vr</item>
+                <item>virtual_boy_carbon_vr</item>
+        <item>virtual_boy_tokyo_night</item>
+        <item>virtual_boy_blood_moon</item>
+        <item>virtual_boy_solar_flare</item>
+        <item>virtual_boy_amber_phosphor</item>
+        <item>virtual_boy_neon_ruby</item>
+        <item>virtual_boy_gunmetal_pro</item>
+        <item>virtual_boy_storm_cyber</item>
     </string-array>
 </resources>

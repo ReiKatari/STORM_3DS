@@ -20,13 +20,18 @@ object SystemSaveGame {
         return clipped.ifEmpty { DEFAULT_3DS_USERNAME }
     }
 
+    fun isLegacyDefaultUsername(raw: String?): Boolean {
+        val trimmed = raw?.trim().orEmpty()
+        return trimmed.isEmpty() || trimmed.equals("AZAHAR", ignoreCase = true) || trimmed.equals("CITRA", ignoreCase = true)
+    }
+
     fun resolveEffectiveUsername(prefName: String?, nandName: String?): String {
         val prefTrimmed = prefName?.trim().orEmpty()
-        if (prefTrimmed.isNotEmpty() && !prefTrimmed.equals("AZAHAR", ignoreCase = true)) {
+        if (!isLegacyDefaultUsername(prefTrimmed)) {
             return sanitizeUsername(prefTrimmed)
         }
         val nandTrimmed = nandName?.trim().orEmpty()
-        if (nandTrimmed.isEmpty() || nandTrimmed.equals("AZAHAR", ignoreCase = true)) {
+        if (isLegacyDefaultUsername(nandTrimmed)) {
             return DEFAULT_3DS_USERNAME
         }
         return sanitizeUsername(nandTrimmed)

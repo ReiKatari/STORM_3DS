@@ -325,7 +325,7 @@ class BoxArtRepository @Inject constructor(
             return@withContext BoxArtResult.Found(customUrl)
         }
 
-        if (rom.isVirtualBoy) {
+        if (com.storm3ds.emulator.ui.romlist.composables.isVirtualBoyRom(rom)) {
             val vbStem = rom.fileName.substringBeforeLast('.').trim()
             val vbCandidate = when {
                 vbStem.isNotBlank() && vbStem.contains('(') -> vbStem
@@ -369,8 +369,7 @@ class BoxArtRepository @Inject constructor(
             name = rom.name,
         ).toList()
         val preferredRegions = mapSgwRegionsToLibretro(romRegions)
-        val wantNew3ds = rom.fileName.contains("New Nintendo 3DS", ignoreCase = true) ||
-            rom.fileName.contains("KTR-", ignoreCase = true)
+        val wantNew3ds = com.storm3ds.emulator.ui.romlist.composables.isNew3dsRom(rom)
 
         val match = findBestMatch(candidates, entries, preferredRegions, wantNew3ds)
         if (entries.size < 500) {
@@ -618,7 +617,7 @@ class BoxArtRepository @Inject constructor(
         return runCatching {
             val request = Request.Builder()
                 .url(GITHUB_TREE_API_3DS)
-                .header("User-Agent", "Mozilla/5.0 STORM_3DS/1.21.5")
+                .header("User-Agent", "Mozilla/5.0 STORM_3DS/1.21.7")
                 .header("Accept", "application/vnd.github+json")
                 .build()
             httpClient.newCall(request).execute().use { response ->
@@ -737,7 +736,7 @@ class BoxArtRepository @Inject constructor(
             }
 
             val baseNorm = normalizeSgwCoverTitle(title)
-            if (title.isNotBlank() && baseNorm.isNotBlank()) {
+            if (platformId != SgwPlatform.VIRTUAL_BOY.platformId && title.isNotBlank() && baseNorm.isNotBlank()) {
                 val cacheKey = "$platformId|${preferredRegions.joinToString(",")}|$baseNorm"
                 val cachedLibretro = sgwCoverCache[cacheKey]
                 val libretroUrls = if (cachedLibretro != null) {

@@ -269,22 +269,27 @@
           <widget class="QComboBox" name="storm_jit_mode_combo">
            <item>
             <property name="text">
-             <string>Accurate (Safe)</string>
+             <string>Compatibility (Safe)</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>Fast (Balanced)</string>
+             <string>Balanced</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>Turbo (Weak &amp; Old Devices)</string>
+             <string>Performance (Turbo)</string>
             </property>
            </item>
            <item>
             <property name="text">
-             <string>STORM COMPILER (Maximum - Recommended)</string>
+             <string>Ultra (STORM COMPILER Max)</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>Auto (Adaptive)</string>
             </property>
            </item>
           </widget>

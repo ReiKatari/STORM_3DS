@@ -7,9 +7,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -19,7 +21,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +46,13 @@ import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
 import com.storm3ds.emulator.ui.theme.SpaceGrotesk
 
 const val CONSOLE_SKIN_OFF_KEY = "__off__"
+
+private enum class ConsoleSkinPickerFilter(val labelRes: Int?, val rawLabel: String?) {
+    ALL(R.string.bezel_filter_all, null),
+    THREEDS(null, "Nintendo 3DS"),
+    NEW_THREEDS(null, "New Nintendo 3DS"),
+    VIRTUAL_BOY(null, "Nintendo Virtual Boy"),
+}
 
 fun showConsoleSkinPickerDialog(
     context: Context,
@@ -87,6 +99,20 @@ private fun ConsoleSkinPickerDialogContent(
     onDismiss: () -> Unit,
 ) {
     val colors = LocalWatermelonColors.current
+    var activeFilter by remember { mutableStateOf(ConsoleSkinPickerFilter.ALL) }
+
+    val filteredSkins = remember(skins, activeFilter) {
+        skins.filter { (key, _) ->
+            if (key == CONSOLE_SKIN_OFF_KEY) return@filter true
+            val platform = ConsoleSkinTheme.fromKey(key).platformCategory()
+            when (activeFilter) {
+                ConsoleSkinPickerFilter.ALL -> true
+                ConsoleSkinPickerFilter.THREEDS -> platform == ConsoleSkinPlatform.NINTENDO_3DS
+                ConsoleSkinPickerFilter.NEW_THREEDS -> platform == ConsoleSkinPlatform.NEW_NINTENDO_3DS
+                ConsoleSkinPickerFilter.VIRTUAL_BOY -> platform == ConsoleSkinPlatform.VIRTUAL_BOY
+            }
+        }
+    }
 
     SettingsDialogScaffold(
         title = title,
@@ -94,7 +120,41 @@ private fun ConsoleSkinPickerDialogContent(
         icon = Icons.Filled.Devices,
         onDismiss = onDismiss,
     ) {
-        LazyVerticalGrid(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 4.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(ConsoleSkinPickerFilter.entries, key = { it.name }) { filter ->
+                    val isSel = activeFilter == filter
+                    val label = filter.labelRes?.let { stringResource(it) } ?: filter.rawLabel.orEmpty()
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isSel) colors.green.copy(alpha = 0.16f) else colors.surface2)
+                            .border(
+                                width = 1.dp,
+                                color = if (isSel) colors.green else colors.line,
+                                shape = RoundedCornerShape(10.dp),
+                            )
+                            .clickable { activeFilter = filter }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (isSel) colors.green else colors.text2,
+                            fontFamily = SpaceGrotesk,
+                            fontSize = 11.5.sp,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+            LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxWidth()
@@ -103,7 +163,7 @@ private fun ConsoleSkinPickerDialogContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            itemsIndexed(skins, key = { _, pair -> pair.first }) { _, (skinKey, skinTitle) ->
+            itemsIndexed(filteredSkins, key = { _, pair -> pair.first }) { _, (skinKey, skinTitle) ->
                 val isOffCard = skinKey == CONSOLE_SKIN_OFF_KEY
                 val isSelected = if (isOffCard) {
                     !isSkinEnabled
@@ -193,6 +253,7 @@ private fun ConsoleSkinPickerDialogContent(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+            }
             }
         }
     }
