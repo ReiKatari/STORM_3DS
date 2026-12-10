@@ -31,7 +31,7 @@ const VkApplicationInfo* GetVulkanApplicationInfo() {
     app_info.engineVersion = VK_MAKE_VERSION(1, 0, 0);
     // Request Vulkan 1.1 for better compatibility (especially on Android)
     // Extensions can be used for features beyond 1.1
-    app_info.apiVersion = VK_API_VERSION_1_1;
+    app_info.apiVersion = VK_API_VERSION_1_0;
     return &app_info;
 }
 

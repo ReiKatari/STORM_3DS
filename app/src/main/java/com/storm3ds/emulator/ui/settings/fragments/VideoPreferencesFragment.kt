@@ -1888,7 +1888,7 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val manifest = shaderLibraryManager.readManifest()
         if (manifest == null || !shaderLibraryManager.isInstalled()) {
             shaderManagePreference.setTitle(R.string.video_retroarch_shader_install_title)
-            shaderManagePreference.setSummary(R.string.video_retroarch_shader_install_summary)
+            shaderManagePreference.setSummarySafe(getString(R.string.video_retroarch_shader_install_summary))
             return
         }
 

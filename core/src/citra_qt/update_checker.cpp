@@ -24,7 +24,7 @@ namespace {
 
 #ifdef _WIN32
 std::optional<std::string> WinHttpGet(const std::wstring& host, const std::wstring& path) {
-    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Updater/1.22.1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Updater/1.23.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return {};

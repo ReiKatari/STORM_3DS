@@ -10,7 +10,7 @@ import com.storm3ds.emulator.nativebridge.utils.GpuDriverHelper
 data class GpuApiVersionInfo(
     val vulkanSupported: Boolean,
     val vulkanCurrentVersion: String?,
-    val vulkanMinRequiredVersion: String = "1.1",
+    val vulkanMinRequiredVersion: String = "1.0",
     val openGlCurrentVersion: String,
     val openGlMinRequiredVersion: String = "3.2",
 )
@@ -105,7 +105,7 @@ object MelonDSAndroidInterface {
                     deviceName = obj.optString("deviceName", "").ifBlank { android.os.Build.HARDWARE },
                     vendorId = obj.optInt("vendorId", 0),
                     deviceId = obj.optInt("deviceId", 0),
-                    apiVersion = obj.optString("apiVersion", "").ifBlank { "1.1" },
+                    apiVersion = obj.optString("apiVersion", "").ifBlank { "1.0" },
                     driverVersionRaw = obj.optLong("driverVersion", 0L),
                     driverName = effectiveDriverName,
                     driverInfo = obj.optString("driverInfo", ""),
@@ -118,7 +118,7 @@ object MelonDSAndroidInterface {
         }
         return VulkanGpuHardwareInfo(
             deviceName = android.os.Build.HARDWARE,
-            apiVersion = "1.1",
+            apiVersion = "1.0",
             driverName = lastDriverName,
             isCustomDriver = lastCustomDriver,
         )
@@ -149,7 +149,7 @@ object MelonDSAndroidInterface {
         }
         return GpuApiVersionInfo(
             vulkanSupported = vulkanSupported,
-            vulkanCurrentVersion = if (vulkanSupported) (nativeVer ?: featureVer ?: "1.1") else null,
+            vulkanCurrentVersion = if (vulkanSupported) (nativeVer ?: featureVer ?: "1.0") else null,
             openGlCurrentVersion = glesRaw,
         )
     }

@@ -396,7 +396,7 @@ bool DownloadFileWinHttp(const std::wstring& url, const std::wstring& dest_path,
     }
 
     HINTERNET hSession =
-        WinHttpOpen(L"STORM-3DS-Updater/1.22.1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+        WinHttpOpen(L"STORM-3DS-Updater/1.23.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         return false;
