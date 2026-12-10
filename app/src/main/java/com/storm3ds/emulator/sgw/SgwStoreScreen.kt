@@ -122,7 +122,8 @@ private enum class SgwRegionFilter(val tag: String?, val labelRes: Int?) {
 
 private fun sgwPlatformPillColors(platform: SgwPlatform, pills: StormPillPalette): Pair<Color, Color> {
     return when (platform) {
-        SgwPlatform.THREEDS -> pills.cyanBg to pills.cyanText
+        SgwPlatform.THREEDS,
+        SgwPlatform.TWO_DS -> pills.cyanBg to pills.cyanText
         SgwPlatform.NEW_THREEDS -> pills.purpleBg to pills.purpleText
         SgwPlatform.VIRTUAL_BOY -> Color(0xFF7F1D1D) to Color(0xFFFECACA)
     }
@@ -257,13 +258,12 @@ fun SgwStoreScreen(
         }
     }
 
-    val totalCatalogCount = state.threeDsCount +
-        state.newThreeDsCount +
-        state.virtualBoyCount
+    val totalCatalogCount = if (state.totalCatalogCount > 0) state.totalCatalogCount else state.threeDsCount + state.virtualBoyCount
 
     val rawTotalForTab = when (state.filter) {
         SgwCatalogFilter.ALL -> totalCatalogCount
-        SgwCatalogFilter.THREEDS -> state.threeDsCount
+        SgwCatalogFilter.THREEDS,
+        SgwCatalogFilter.TWO_DS -> state.threeDsCount
         SgwCatalogFilter.NEW_THREEDS -> state.newThreeDsCount
         SgwCatalogFilter.VIRTUAL_BOY -> state.virtualBoyCount
         SgwCatalogFilter.TRANSLATIONS -> state.translationsCount
@@ -505,6 +505,7 @@ fun SgwStoreScreen(
             val tabs = listOf(
                 SgwCatalogFilter.ALL to "${stringResource(R.string.sgw_filter_all)} ($totalCatalogCount)",
                 SgwCatalogFilter.THREEDS to "Nintendo 3DS (${state.threeDsCount})",
+                SgwCatalogFilter.TWO_DS to "Nintendo 2DS (${state.threeDsCount})",
                 SgwCatalogFilter.NEW_THREEDS to "New Nintendo 3DS (${state.newThreeDsCount})",
                 SgwCatalogFilter.VIRTUAL_BOY to "Nintendo Virtual Boy (${state.virtualBoyCount})",
                 SgwCatalogFilter.TRANSLATIONS to stringResource(R.string.sgw_tab_translations_count, state.translationsCount),

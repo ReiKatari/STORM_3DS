@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Vertikal</string>
     <string name="bezel_filter_all">Semua</string>
     <string name="bezel_filter_auto">Otomatis</string>
+    <string name="video_bezel_locked_by_oled_summary">Dinonaktifkan saat penghemat OLED pintar aktif (aktifkan untuk beralih)</string>
+    <string name="video_bezel_locked_by_skin_summary">Dinonaktifkan saat skin konsol 3D aktif (aktifkan untuk beralih)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Dinonaktifkan saat bezel konsol aktif (aktifkan untuk beralih)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Dinonaktifkan saat penghemat OLED pintar aktif (aktifkan untuk beralih)</string>
 </resources>

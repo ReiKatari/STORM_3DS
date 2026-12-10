@@ -568,7 +568,7 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setFsrSettingsNative(
     JNIEnv*, jobject, jint fsr_mode, jint fsr_quality, jint fsr_sharpness, jboolean frame_gen) {
     const u32 clamped_mode = static_cast<u32>(std::clamp<int>(fsr_mode, 0, 2));
-    const u32 clamped_quality = static_cast<u32>(std::clamp<int>(fsr_quality, 0, 4));
+    const u32 clamped_quality = static_cast<u32>(std::clamp<int>(fsr_quality, 0, 5));
     const u32 clamped_sharpness = static_cast<u32>(std::clamp<int>(fsr_sharpness, 0, 100));
     const bool fg = (frame_gen == JNI_TRUE);
 

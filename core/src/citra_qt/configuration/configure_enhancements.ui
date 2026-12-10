@@ -621,27 +621,32 @@
          <widget class="QComboBox" name="fsr_quality_combobox">
           <item>
            <property name="text">
-            <string>Ultra Quality (25% sharpness)</string>
+            <string>Native AA (100%)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Quality (50% sharpness)</string>
+            <string>Super Quality (80%)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Balanced (65% sharpness)</string>
+            <string>Quality (67%)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Performance (80% sharpness)</string>
+            <string>Balanced (59%)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Custom</string>
+            <string>Performance (50%)</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Ultra Performance (33%)</string>
            </property>
           </item>
          </widget>

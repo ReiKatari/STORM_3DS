@@ -408,6 +408,8 @@
         <item>Linee di scansione</item>
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
+        <item>AMD FSR 1</item>
+        <item>AMD FSR 3.1</item>
         <item>RetroArch (.slangp)</item>
     </string-array>
     <string-array name="dsi_camera_source_options">
@@ -632,7 +634,7 @@
     <string name="rom_view_mode_list">Elenco</string>
     <string name="rom_filter_all">All</string>
     <string name="rom_filter_favorites">Preferiti</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsiware">Nintendo 3DS (Digital)</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Nessun gioco DS trovato</string>

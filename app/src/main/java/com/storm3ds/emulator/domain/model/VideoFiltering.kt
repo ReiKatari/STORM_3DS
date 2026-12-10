@@ -14,6 +14,8 @@ enum class VideoFiltering {
     SCANLINES,
     SCALE2X,
     AI_UPSCALE,
+    FSR1,
+    FSR3,
     RETROARCH;
 
     fun isSupportedByVulkan(): Boolean {

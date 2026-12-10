@@ -935,7 +935,8 @@ bool RendererOpenGL::TryPresent(int timeout_ms, bool is_secondary) {
         if (fsr_mode != Settings::FsrMode::Off) {
             post_rendered = fsr_upscaler.Apply(
                 frame->color.handle, frame->width, frame->height, 0, layout.width, layout.height,
-                fsr_mode, Settings::GetEffectiveFsrSharpness(), Settings::GetFsrTemporalWeight());
+                fsr_mode, Settings::GetEffectiveFsrSharpness(), Settings::GetFsrTemporalWeight(),
+                Settings::GetFsrRenderScale());
         } else {
             fsr_upscaler.Reset();
         }

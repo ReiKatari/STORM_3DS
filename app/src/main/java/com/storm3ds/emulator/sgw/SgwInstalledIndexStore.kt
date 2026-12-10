@@ -1,6 +1,8 @@
 package com.storm3ds.emulator.sgw
 
 import android.content.Context
+import android.net.Uri
+import com.storm3ds.emulator.utils.FileUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -128,6 +130,50 @@ object SgwInstalledIndexStore {
                 _revisionFlow.value = _revisionFlow.value + 1L
             }
         }
+    }
+
+    fun pruneMissingEntries(context: Context) {
+        val uris = synchronized(lock) {
+            ensureLoadedLocked(context)
+            byUri.keys.toList()
+        }
+        if (uris.isEmpty()) return
+        val missing = uris.filterNot { doesUriExist(context, it) }
+        if (missing.isEmpty()) return
+        synchronized(lock) {
+            ensureLoadedLocked(context)
+            var changed = false
+            for (uri in missing) {
+                if (!doesUriExist(context, uri) && byUri.remove(uri) != null) {
+                    changed = true
+                }
+            }
+            if (changed) {
+                rebuildFileNameIndexLocked()
+                persistLocked(context)
+                _metaFlow.value = byUri.toMap()
+                _revisionFlow.value = _revisionFlow.value + 1L
+            }
+        }
+    }
+
+    private fun doesUriExist(context: Context, uriStr: String): Boolean {
+        if (uriStr.isBlank()) return false
+        val uri = runCatching { Uri.parse(uriStr) }.getOrNull() ?: return false
+        val scheme = uri.scheme
+        if (scheme == "file" || scheme == null) {
+            val path = uri.path ?: return false
+            val f = File(path)
+            return f.exists() && f.isFile && f.length() > 0L
+        }
+        val existsViaSaf = try {
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize > 0L } ?: false
+        } catch (_: Throwable) {
+            false
+        }
+        if (existsViaSaf) return true
+        val direct = runCatching { FileUtils.resolveDirectFileFromExternalStorageUri(uri) }.getOrNull()
+        return direct != null && direct.exists() && direct.isFile && direct.length() > 0L
     }
 
     private fun ensureLoadedLocked(context: Context) {

@@ -4748,13 +4748,13 @@ class EmulatorActivity : AppCompatActivity() {
                     showFsrModeChoiceOverlay()
                 })
                 if (fsrModeVal != 0) {
-                    val fsrQualityVal = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
+                    val fsrQualityVal = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 5) ?: 1
                     val fsrQualityEntries = resources.getStringArray(R.array.video_fsr_quality_options)
                     val fsrQualityLabel = fsrQualityEntries.getOrNull(fsrQualityVal) ?: ""
                     add(romSettingsMenuLabel(getString(R.string.pref_3ds_fsr_quality_title), fsrQualityLabel) to {
                         showFsrQualityChoiceOverlay()
                     })
-                    val fsrSharpnessVal = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+                    val fsrSharpnessVal = prefs.getInt("video_fsr_sharpness", 30).coerceIn(0, 100)
                     add(romSettingsMenuLabel(getString(R.string.pref_3ds_fsr_sharpness_title), "$fsrSharpnessVal%") to {
                         showFsrSharpnessChoiceOverlay()
                     })
@@ -4973,8 +4973,8 @@ class EmulatorActivity : AppCompatActivity() {
 
     private fun pushFsrSettingsToNativeFromMenu(prefs: android.content.SharedPreferences) {
         val fsrMode = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
-        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
-        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 5) ?: 1
+        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 30).coerceIn(0, 100)
         val frameGen = prefs.getBoolean("video_frame_generation", false)
         runCatching {
             com.storm3ds.emulator.NativeCoreLoader.load()
@@ -5031,10 +5031,12 @@ class EmulatorActivity : AppCompatActivity() {
                     val chosen = values.getOrElse(which) { "1" }
                     val editor = prefs.edit().putString("video_fsr_quality_preset", chosen)
                     val presetSharp = when (chosen) {
-                        "0" -> 25
-                        "1" -> 50
-                        "2" -> 65
-                        "3" -> 80
+                        "0" -> 15
+                        "1" -> 30
+                        "2" -> 50
+                        "3" -> 65
+                        "4" -> 80
+                        "5" -> 90
                         else -> null
                     }
                     if (presetSharp != null) {
@@ -5052,18 +5054,17 @@ class EmulatorActivity : AppCompatActivity() {
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
         val levels = listOf(0, 15, 25, 35, 50, 65, 80, 90, 100)
         val labels = levels.map { "$it%" }
-        val current = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
-        val currentIdx = levels.indices.minByOrNull { kotlin.math.abs(levels[it] - current) } ?: 4
+        val current = prefs.getInt("video_fsr_sharpness", 30).coerceIn(0, 100)
+        val currentIdx = levels.indices.minByOrNull { kotlin.math.abs(levels[it] - current) } ?: 3
         pushConsoleOverlay(
             ConsoleOverlayNode.Choice(
                 title = getString(R.string.pref_3ds_fsr_sharpness_title),
                 labels = labels,
                 selectedIndex = currentIdx,
                 onSelect = { which ->
-                    val chosen = levels.getOrElse(which) { 50 }
+                    val chosen = levels.getOrElse(which) { 30 }
                     prefs.edit()
                         .putInt("video_fsr_sharpness", chosen)
-                        .putString("video_fsr_quality_preset", "4")
                         .apply()
                     pushFsrSettingsToNativeFromMenu(prefs)
                     handler.post { refreshRomSettingsMenuIfOpen() }

@@ -503,9 +503,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">Ajuste de calidad FSR</string>
     <string name="pref_3ds_fsr_quality_ultra">Ultra Calidad (25% nitidez)</string>
-    <string name="pref_3ds_fsr_quality_quality">Calidad (50% nitidez)</string>
-    <string name="pref_3ds_fsr_quality_balanced">Equilibrado (65% nitidez)</string>
-    <string name="pref_3ds_fsr_quality_performance">Rendimiento (80% nitidez)</string>
+    <string name="pref_3ds_fsr_quality_quality">Calidad (67%)</string>
+    <string name="pref_3ds_fsr_quality_balanced">Equilibrado (59%)</string>
+    <string name="pref_3ds_fsr_quality_performance">Rendimiento (50%)</string>
     <string name="pref_3ds_fsr_quality_custom">Personalizado</string>
     <string name="pref_3ds_fsr_sharpness_title">Nitidez FSR RCAS (%)</string>
     <string name="pref_3ds_fsr_sharpness_summary">Nitidez adaptativa por contraste tras escalado EASU/Temporal (0 a 100%)</string>
@@ -593,4 +593,7 @@ SDMC: %7$s</string>
         <item>Suavizado de alta calidad para sprites y elementos 2D.</item>
         <item>Escalado limpio optimizado para sprites retro.</item>
     </string-array>
+    <string name="pref_3ds_fsr_quality_native_aa">AA Nativo (100%)</string>
+    <string name="pref_3ds_fsr_quality_super">Super Calidad (80%)</string>
+    <string name="pref_3ds_fsr_quality_ultra_perf">Ultra Rendimiento (33%)</string>
 </resources>

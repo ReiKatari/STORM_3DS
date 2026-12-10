@@ -235,7 +235,7 @@ bool GLFsrUpscaler::EnsureTargets(u32 dst_w, u32 dst_h) {
 
 bool GLFsrUpscaler::Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output_fbo, u32 dst_w,
                           u32 dst_h, Settings::FsrMode mode, u32 sharpness_pct,
-                          float temporal_weight) {
+                          float temporal_weight, float render_scale) {
     if (mode == Settings::FsrMode::Off || source_tex == 0 || src_w == 0 || src_h == 0 ||
         dst_w == 0 || dst_h == 0) {
         return false;
@@ -244,10 +244,20 @@ bool GLFsrUpscaler::Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output
         return false;
     }
 
+    const float clamped_scale = std::clamp(render_scale, 0.33f, 1.0f);
+    const u32 easu_w = (clamped_scale < 0.999f && dst_w > src_w)
+                           ? std::clamp<u32>(static_cast<u32>(std::lround(dst_w * clamped_scale)),
+                                             src_w, dst_w)
+                           : dst_w;
+    const u32 easu_h = (clamped_scale < 0.999f && dst_h > src_h)
+                           ? std::clamp<u32>(static_cast<u32>(std::lround(dst_h * clamped_scale)),
+                                             src_h, dst_h)
+                           : dst_h;
+
     SavedGlPresentState saved;
     saved.Save();
 
-    if (!EnsureTargets(dst_w, dst_h)) {
+    if (!EnsureTargets(easu_w, easu_h)) {
         saved.Restore();
         return false;
     }
@@ -262,7 +272,7 @@ bool GLFsrUpscaler::Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output
     glDisable(GL_CULL_FACE);
     glDisable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glViewport(0, 0, static_cast<GLsizei>(dst_w), static_cast<GLsizei>(dst_h));
+    glViewport(0, 0, static_cast<GLsizei>(easu_w), static_cast<GLsizei>(easu_h));
 
     // Pass 1: EASU (source_tex -> easu_fbo)
     u32 con0[4]{};
@@ -270,8 +280,8 @@ bool GLFsrUpscaler::Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output
     u32 con2[4]{};
     u32 con3[4]{};
     ComputeEasuConstants(con0, con1, con2, con3, static_cast<float>(src_w),
-                         static_cast<float>(src_h), static_cast<float>(dst_w),
-                         static_cast<float>(dst_h));
+                         static_cast<float>(src_h), static_cast<float>(easu_w),
+                         static_cast<float>(easu_h));
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, source_tex);
     glBindSampler(0, linear_sampler);
@@ -296,7 +306,7 @@ bool GLFsrUpscaler::Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output
         glBindFramebuffer(GL_DRAW_FRAMEBUFFER, history_fbo[write_idx]);
         glUseProgram(temporal_program);
         glUniform4f(2, temporal_weight, has_history ? 1.0f : 0.0f,
-                    1.0f / static_cast<float>(dst_w), 1.0f / static_cast<float>(dst_h));
+                    1.0f / static_cast<float>(easu_w), 1.0f / static_cast<float>(easu_h));
         glDrawArrays(GL_TRIANGLES, 0, 3);
         rcas_input_tex = history_tex[write_idx];
         has_history = true;
@@ -308,6 +318,7 @@ bool GLFsrUpscaler::Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output
     const float stops = (1.0f - clamped) * 2.0f;
     const u32 rcas_con0[4]{std::bit_cast<u32>(std::exp2f(-stops)), 0u, 0u, 0u};
 
+    glViewport(0, 0, static_cast<GLsizei>(dst_w), static_cast<GLsizei>(dst_h));
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, rcas_input_tex);
     glBindSampler(0, linear_sampler);

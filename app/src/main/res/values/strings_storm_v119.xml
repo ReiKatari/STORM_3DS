@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Vertical</string>
     <string name="bezel_filter_all">All</string>
     <string name="bezel_filter_auto">Auto</string>
+    <string name="video_bezel_locked_by_skin_summary">Disabled while 3D animated console skin is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Disabled while Console Bezel is active (enable to switch)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
+    <string name="video_bezel_locked_by_oled_summary">Disabled while Smart OLED battery saver is active (enable to switch)</string>
 </resources>

@@ -65,7 +65,11 @@ void main() {
 
     float luma_diff = abs(curr_ycc.x - hist_ycc.x);
     float stability = 1.0 - clamp(luma_diff * 4.5, 0.0, 0.85);
-    float w = clamp(Params.x * stability, 0.0, 0.35);
+    // FSR 3.1 Reactive Mask: protect high-contrast HUD/UI/effects and chroma flashes
+    float local_contrast = length(c_max - c_min);
+    float chroma_delta = length(curr_ycc.yz - hist_ycc.yz);
+    float reactive_mask = clamp(local_contrast * 1.15 + chroma_delta * 2.25, 0.0, 0.92);
+    float w = clamp(Params.x * stability * (1.0 - reactive_mask), 0.0, 0.35);
 
     frag_color = vec4(clamp(mix(curr.rgb, YCoCgToRgb(clipped_ycc), w), 0.0, 1.0), curr.a);
 }

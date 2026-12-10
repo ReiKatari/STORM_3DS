@@ -154,6 +154,8 @@
         <item>scanlines</item>
         <item>scale2x</item>
         <item>ai_upscale</item>
+        <item>fsr1</item>
+        <item>fsr3</item>
         <item>retroarch</item>
     </string-array>
     <string-array name="video_vulkan_driver_mode_values">
@@ -776,13 +778,15 @@
         <item>2</item>
         <item>3</item>
         <item>4</item>
+        <item>5</item>
     </string-array>
     <string-array name="video_fsr_quality_options">
-        <item>@string/pref_3ds_fsr_quality_ultra</item>
+        <item>@string/pref_3ds_fsr_quality_native_aa</item>
+        <item>@string/pref_3ds_fsr_quality_super</item>
         <item>@string/pref_3ds_fsr_quality_quality</item>
         <item>@string/pref_3ds_fsr_quality_balanced</item>
         <item>@string/pref_3ds_fsr_quality_performance</item>
-        <item>@string/pref_3ds_fsr_quality_custom</item>
+        <item>@string/pref_3ds_fsr_quality_ultra_perf</item>
     </string-array>
     <string-array name="update_download_source_values" translatable="false">
         <item>ask</item>

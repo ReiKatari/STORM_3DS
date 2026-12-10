@@ -113,6 +113,36 @@ object SgwGameUpdateChecker {
         return result
     }
 
+    private data class RemoteTargetKey(
+        val platform: SgwPlatform,
+        val targetIdKey: String,
+        val isTranslated: Boolean,
+        val translationReleaseId: Int,
+    )
+
+    private data class UpdateObservation(
+        val descriptor: LocalRomDescriptor,
+        val remoteEntry: SgwStoreItem,
+        val localVersion: String?,
+        val isAlreadyUpToDate: Boolean,
+        val candidate: DescriptorUpdateMatch?,
+    )
+
+    private fun remoteTargetKey(item: SgwStoreItem): RemoteTargetKey {
+        val translated = item.hasTranslation
+        val targetIdKey = if (item.gameId > 0) {
+            "id:${item.gameId}"
+        } else {
+            "title:${item.normalizedTitle.ifBlank { SgwVersionComparator.normalizeGameTitle(item.title) }}"
+        }
+        return RemoteTargetKey(
+            platform = item.platform,
+            targetIdKey = targetIdKey,
+            isTranslated = translated,
+            translationReleaseId = if (translated) (item.translationReleaseId ?: 0) else 0,
+        )
+    }
+
     fun findUpdatesForDescriptors(
         descriptors: List<LocalRomDescriptor>,
         storeItems: List<SgwStoreItem>,
@@ -153,7 +183,7 @@ object SgwGameUpdateChecker {
             }
         }
 
-        val updates = ArrayList<DescriptorUpdateMatch>()
+        val observationsByTarget = LinkedHashMap<RemoteTargetKey, MutableList<UpdateObservation>>()
         for (desc in descriptors) {
             if (desc.isShortcut) continue
             val meta = desc.installedMeta
@@ -220,12 +250,84 @@ object SgwGameUpdateChecker {
             val transMatch = pickBestMatchingEntry(transCandidates, desc, localRegions)
             val mainMatch = pickBestMatchingEntry(mainCandidates, desc, localRegions)
 
-            val match = selectBestCandidate(desc, localVer, track, mainMatch, transMatch)
-            if (match != null) {
-                updates.add(match)
+            val observation = evaluateDescriptorObservation(desc, localVer, track, mainMatch, transMatch)
+            if (observation != null) {
+                val targetKey = remoteTargetKey(observation.remoteEntry)
+                observationsByTarget.getOrPut(targetKey) { ArrayList(2) }.add(observation)
             }
         }
+
+        val updates = ArrayList<DescriptorUpdateMatch>(observationsByTarget.size)
+        for (group in observationsByTarget.values) {
+            if (group.any { it.isAlreadyUpToDate }) continue
+            pickBestUpdateObservation(group)?.let(updates::add)
+        }
         return updates
+    }
+
+    private fun evaluateDescriptorObservation(
+        desc: LocalRomDescriptor,
+        localVer: String?,
+        track: LocalTrack,
+        mainMatch: SgwStoreItem?,
+        transMatch: SgwStoreItem?,
+    ): UpdateObservation? {
+        val localBuild = desc.installedMeta?.installedTranslationBuild
+            ?: SgwVersionComparator.extractBuildNumber(desc.fileName)
+
+        if (track.translated) {
+            if (transMatch != null && matchesTranslationTrack(track, transMatch)) {
+                val upToDateByHashOrMeta = matchesLocalHashOrMeta(desc, transMatch)
+                val remoteTransVer = SgwVersionComparator.effectiveVersion(transMatch)
+                val latestTr = transMatch.latestTranslation
+                val newerByBuild = latestTr != null && latestTr.internalBuild > 0 && localBuild > 0 &&
+                    latestTr.internalBuild > localBuild && !SgwVersionComparator.isRemoteNewer(remoteTransVer, localVer)
+                val isNewer = !upToDateByHashOrMeta &&
+                    (SgwVersionComparator.isRemoteNewer(localVer, remoteTransVer) || newerByBuild)
+                val cand = if (isNewer) {
+                    DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
+                } else {
+                    null
+                }
+                return UpdateObservation(desc, transMatch, localVer, isAlreadyUpToDate = !isNewer, candidate = cand)
+            }
+            return null
+        }
+
+        if (mainMatch != null && !mainMatch.hasTranslation) {
+            val remoteMainVer = SgwApiClient.stripVersionPrefix(mainMatch.version)
+            val upToDate = matchesLocalHashOrMeta(desc, mainMatch) ||
+                !SgwVersionComparator.isRemoteNewer(localVer, remoteMainVer)
+            val cand = if (!upToDate) {
+                DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
+            } else {
+                null
+            }
+            return UpdateObservation(desc, mainMatch, localVer, upToDate, cand)
+        }
+        return null
+    }
+
+    private fun pickBestUpdateObservation(observations: List<UpdateObservation>): DescriptorUpdateMatch? {
+        val candidates = observations.mapNotNull { obs -> obs.candidate?.let { obs to it } }
+        if (candidates.isEmpty()) return null
+        if (candidates.size == 1) return candidates[0].second
+        return candidates.maxWithOrNull { (obsA, candA), (obsB, candB) ->
+            val metaIdA = if (obsA.descriptor.installedMeta?.gameId == candA.remoteEntry.gameId && candA.remoteEntry.gameId > 0) 1 else 0
+            val metaIdB = if (obsB.descriptor.installedMeta?.gameId == candB.remoteEntry.gameId && candB.remoteEntry.gameId > 0) 1 else 0
+            if (metaIdA != metaIdB) return@maxWithOrNull metaIdA.compareTo(metaIdB)
+
+            val platA = if (obsA.descriptor.platform == candA.remoteEntry.platform) 1 else 0
+            val platB = if (obsB.descriptor.platform == candB.remoteEntry.platform) 1 else 0
+            if (platA != platB) return@maxWithOrNull platA.compareTo(platB)
+
+            val verCmp = SgwVersionComparator.compareVersions(obsA.localVersion ?: "1.0", obsB.localVersion ?: "1.0")
+            if (verCmp != 0) return@maxWithOrNull verCmp
+
+            val hasMetaA = if (obsA.descriptor.installedMeta != null) 1 else 0
+            val hasMetaB = if (obsB.descriptor.installedMeta != null) 1 else 0
+            hasMetaA.compareTo(hasMetaB)
+        }?.second
     }
 
     private fun filterRegionCompatibleIfAvailable(
@@ -357,43 +459,6 @@ object SgwGameUpdateChecker {
             return remoteTranslator.isBlank() || remoteTranslator.equals(track.knownTranslator, ignoreCase = true)
         }
         return true
-    }
-
-    private fun selectBestCandidate(
-        desc: LocalRomDescriptor,
-        localVer: String?,
-        track: LocalTrack,
-        mainMatch: SgwStoreItem?,
-        transMatch: SgwStoreItem?,
-    ): DescriptorUpdateMatch? {
-        val localBuild = desc.installedMeta?.installedTranslationBuild
-            ?: SgwVersionComparator.extractBuildNumber(desc.fileName)
-
-        // Strict track isolation: translated ROMs update ONLY within matching translation track;
-        // original ROMs update ONLY within non-translated original catalog entries.
-        if (track.translated) {
-            if (transMatch != null &&
-                matchesTranslationTrack(track, transMatch) &&
-                !matchesLocalHashOrMeta(desc, transMatch)
-            ) {
-                val remoteTransVer = SgwVersionComparator.effectiveVersion(transMatch)
-                val latestTr = transMatch.latestTranslation
-                val newerByBuild = latestTr != null && latestTr.internalBuild > 0 && localBuild > 0 &&
-                    latestTr.internalBuild > localBuild && !SgwVersionComparator.isRemoteNewer(remoteTransVer, localVer)
-                if (SgwVersionComparator.isRemoteNewer(localVer, remoteTransVer) || newerByBuild) {
-                    return DescriptorUpdateMatch(desc, transMatch, SgwUpdateReason.TRANSLATION_UPDATE, localVer)
-                }
-            }
-            return null
-        }
-
-        if (mainMatch != null && !mainMatch.hasTranslation && !matchesLocalHashOrMeta(desc, mainMatch)) {
-            val remoteMainVer = SgwApiClient.stripVersionPrefix(mainMatch.version)
-            if (SgwVersionComparator.isRemoteNewer(localVer, remoteMainVer)) {
-                return DescriptorUpdateMatch(desc, mainMatch, SgwUpdateReason.NEWER_VERSION, localVer)
-            }
-        }
-        return null
     }
 
     /**

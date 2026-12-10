@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Vertical</string>
     <string name="bezel_filter_all">Tous</string>
     <string name="bezel_filter_auto">Auto</string>
+    <string name="video_bezel_locked_by_oled_summary">Désactivé lorsque l\'économiseur OLED est actif (activer pour basculer)</string>
+    <string name="video_bezel_locked_by_skin_summary">Désactivé lorsque l\'habillage 3D animé est actif (activer pour basculer)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Désactivé lorsque le cadre de console est actif (activer pour basculer)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Désactivé lorsque l\'économiseur OLED est actif (activer pour basculer)</string>
 </resources>

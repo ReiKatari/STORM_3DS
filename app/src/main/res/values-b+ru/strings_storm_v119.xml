@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Вертикальный</string>
     <string name="bezel_filter_all">Все</string>
     <string name="bezel_filter_auto">Авто</string>
+    <string name="video_bezel_locked_by_oled_summary">Отключено при активном умном OLED-режиме (включите для переключения)</string>
+    <string name="video_bezel_locked_by_skin_summary">Отключено при активном 3D-скине консоли (включите для переключения)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Отключено при активной рамке консоли (включите для переключения)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Отключено при активном умном OLED-режиме (включите для переключения)</string>
 </resources>

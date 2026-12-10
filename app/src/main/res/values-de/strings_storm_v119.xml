@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Vertikal</string>
     <string name="bezel_filter_all">Alle</string>
     <string name="bezel_filter_auto">Auto</string>
+    <string name="video_bezel_locked_by_oled_summary">Deaktiviert bei aktivem Smart-OLED-Sparmodus (zum Wechseln aktivieren)</string>
+    <string name="video_bezel_locked_by_skin_summary">Deaktiviert bei aktivem 3D-Konsolen-Skin (zum Wechseln aktivieren)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Deaktiviert bei aktivem Konsolenrahmen (zum Wechseln aktivieren)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Deaktiviert bei aktivem Smart-OLED-Sparmodus (zum Wechseln aktivieren)</string>
 </resources>

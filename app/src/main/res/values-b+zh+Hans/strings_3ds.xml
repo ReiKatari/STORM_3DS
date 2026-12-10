@@ -503,9 +503,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">FSR 画质预设</string>
     <string name="pref_3ds_fsr_quality_ultra">超高画质 (锐度 25%)</string>
-    <string name="pref_3ds_fsr_quality_quality">画质 (锐度 50%)</string>
-    <string name="pref_3ds_fsr_quality_balanced">平衡 (锐度 65%)</string>
-    <string name="pref_3ds_fsr_quality_performance">性能 (锐度 80%)</string>
+    <string name="pref_3ds_fsr_quality_quality">质量 (67%)</string>
+    <string name="pref_3ds_fsr_quality_balanced">平衡 (59%)</string>
+    <string name="pref_3ds_fsr_quality_performance">性能 (50%)</string>
     <string name="pref_3ds_fsr_quality_custom">自定义</string>
     <string name="pref_3ds_fsr_sharpness_title">FSR RCAS 锐度 (%)</string>
     <string name="pref_3ds_fsr_sharpness_summary">EASU/Temporal 放大后的对比度自适应锐化 (0 到 100%)</string>
@@ -593,4 +593,7 @@ SDMC: %7$s</string>
         <item>适合 2D 精灵与像素画面的高质量平滑放大。</item>
         <item>专为清晰复古像素纹理优化的放大滤镜。</item>
     </string-array>
+    <string name="pref_3ds_fsr_quality_native_aa">原生 AA (100%)</string>
+    <string name="pref_3ds_fsr_quality_super">超级质量 (80%)</string>
+    <string name="pref_3ds_fsr_quality_ultra_perf">超高性能 (33%)</string>
 </resources>

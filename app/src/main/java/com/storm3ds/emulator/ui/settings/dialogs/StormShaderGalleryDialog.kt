@@ -134,7 +134,7 @@ object StormShaderGalleryLoader {
                 val group = when (filtering) {
                     VideoFiltering.LCD -> "handheld"
                     VideoFiltering.SCANLINES -> "crt"
-                    VideoFiltering.AI_UPSCALE -> "upscale_aa"
+                    VideoFiltering.AI_UPSCALE, VideoFiltering.FSR1, VideoFiltering.FSR3 -> "upscale_aa"
                     else -> "pixel"
                 }
                 items += ShaderGalleryItem(
@@ -145,7 +145,7 @@ object StormShaderGalleryLoader {
                     presetPath = if (filtering == VideoFiltering.NONE) "none" else null,
                     dsBuiltin = filtering.name,
                     passes = 1,
-                    featured = filtering == VideoFiltering.QUILEZ || filtering == VideoFiltering.XBR2,
+                    featured = filtering == VideoFiltering.QUILEZ || filtering == VideoFiltering.XBR2 || filtering == VideoFiltering.FSR3,
                     isBuiltin = true,
                     isCustom = false,
                 )

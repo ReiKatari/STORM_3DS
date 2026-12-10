@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_bezel_locked_by_oled_summary">스마트 OLED 절전 모드가 켜져 있어 비활성화됨 (전환하려면 활성화)</string>
+    <string name="video_bezel_locked_by_skin_summary">3D 콘솔 스킨이 켜져 있어 비활성화됨 (전환하려면 활성화)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">콘솔 베젤이 켜져 있어 비활성화됨 (전환하려면 활성화)</string>
+    <string name="video_console_skin_locked_by_oled_summary">스마트 OLED 절전 모드가 켜져 있어 비활성화됨 (전환하려면 활성화)</string>
+</resources>

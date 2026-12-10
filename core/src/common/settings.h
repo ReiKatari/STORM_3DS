@@ -169,11 +169,12 @@ enum class FsrMode : u32 {
 };
 
 enum class FsrQualityPreset : u32 {
-    UltraQuality = 0,
-    Quality = 1,
-    Balanced = 2,
-    Performance = 3,
-    Custom = 4,
+    NativeAA = 0,
+    SuperQuality = 1,
+    Quality = 2,
+    Balanced = 3,
+    Performance = 4,
+    UltraPerformance = 5,
 };
 
 enum class OptimizeSpirv : u32 {
@@ -624,9 +625,9 @@ struct Values {
     Setting<int> bezel_opacity{100, Keys::bezel_opacity};
     Setting<std::string> bezel_custom_path{"", Keys::bezel_custom_path};
     SwitchableSetting<FsrMode> fsr_mode{FsrMode::Off, Keys::fsr_mode};
-    SwitchableSetting<FsrQualityPreset> fsr_quality_preset{FsrQualityPreset::Quality,
+    SwitchableSetting<FsrQualityPreset> fsr_quality_preset{FsrQualityPreset::SuperQuality,
                                                            Keys::fsr_quality_preset};
-    SwitchableSetting<u32, true> fsr_sharpness{50, 0, 100, Keys::fsr_sharpness};
+    SwitchableSetting<u32, true> fsr_sharpness{30, 0, 100, Keys::fsr_sharpness};
     SwitchableSetting<bool> frame_generation_enabled{false, Keys::frame_generation_enabled};
     Setting<bool> storm_custom_layout_enabled{false, Keys::storm_custom_layout_enabled};
     SwitchableSetting<bool> async_shader_compilation{false, Keys::async_shader_compilation};
@@ -829,24 +830,52 @@ static inline double GetFrameLimit() {
 }
 
 [[nodiscard]] static inline u32 GetEffectiveFsrSharpness() {
+    if (values.fsr_sharpness.GetValue() != 30u ||
+        values.fsr_quality_preset.GetValue() != FsrQualityPreset::SuperQuality) {
+        return std::clamp(values.fsr_sharpness.GetValue(), 0u, 100u);
+    }
     switch (values.fsr_quality_preset.GetValue()) {
-    case FsrQualityPreset::UltraQuality:
-        return 25u;
+    case FsrQualityPreset::NativeAA:
+        return 15u;
+    case FsrQualityPreset::SuperQuality:
+        return 30u;
     case FsrQualityPreset::Quality:
         return 50u;
     case FsrQualityPreset::Balanced:
         return 65u;
     case FsrQualityPreset::Performance:
         return 80u;
-    case FsrQualityPreset::Custom:
+    case FsrQualityPreset::UltraPerformance:
+        return 90u;
     default:
         return std::clamp(values.fsr_sharpness.GetValue(), 0u, 100u);
     }
 }
 
+[[nodiscard]] static inline float GetFsrRenderScale() {
+    switch (values.fsr_quality_preset.GetValue()) {
+    case FsrQualityPreset::NativeAA:
+        return 1.00f;
+    case FsrQualityPreset::SuperQuality:
+        return 0.80f;
+    case FsrQualityPreset::Quality:
+        return 0.67f;
+    case FsrQualityPreset::Balanced:
+        return 0.59f;
+    case FsrQualityPreset::Performance:
+        return 0.50f;
+    case FsrQualityPreset::UltraPerformance:
+        return 0.33f;
+    default:
+        return 0.80f;
+    }
+}
+
 [[nodiscard]] static inline float GetFsrTemporalWeight() {
     switch (values.fsr_quality_preset.GetValue()) {
-    case FsrQualityPreset::UltraQuality:
+    case FsrQualityPreset::NativeAA:
+        return 0.14f;
+    case FsrQualityPreset::SuperQuality:
         return 0.16f;
     case FsrQualityPreset::Quality:
         return 0.20f;
@@ -854,9 +883,10 @@ static inline double GetFrameLimit() {
         return 0.24f;
     case FsrQualityPreset::Performance:
         return 0.28f;
-    case FsrQualityPreset::Custom:
+    case FsrQualityPreset::UltraPerformance:
+        return 0.32f;
     default:
-        return 0.20f;
+        return 0.16f;
     }
 }
 

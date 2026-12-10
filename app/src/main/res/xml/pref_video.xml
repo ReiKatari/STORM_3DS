@@ -203,7 +203,7 @@
                 app:iconSpaceReserved="false"
                 app:min="0"
                 android:max="100"
-                android:defaultValue="50"
+                android:defaultValue="30"
                 app:showSeekBarValue="true" />
 
         <SwitchPreference

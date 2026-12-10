@@ -616,6 +616,8 @@
         <item>Scanlines</item>
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
+        <item>AMD FSR 1</item>
+        <item>AMD FSR 3.1</item>
         <item>RetroArch (.slangp)</item>
     </string-array>
     <string-array name="video_vulkan_driver_mode_options">

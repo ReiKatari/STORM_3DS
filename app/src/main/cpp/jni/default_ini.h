@@ -174,12 +174,12 @@ static const char* android_config_default_file_content = (BOOST_HANA_STRING(R"(
 )") DECLARE_KEY(bezel_opacity) BOOST_HANA_STRING(R"(
 )") DECLARE_KEY(bezel_custom_path) BOOST_HANA_STRING(R"(
 
-# AMD FSR 1 / FSR 3 upscaling and frame generation
-# fsr_mode: 0 (default): Off, 1: FSR 1 (EASU+RCAS), 2: FSR 3 (Temporal+RCAS)
+# AMD FSR 1 / FSR 3.1 upscaling and frame generation
+# fsr_mode: 0 (default): Off, 1: FSR 1 (EASU+RCAS), 2: FSR 3.1 (Temporal+Reactive+RCAS)
 )") DECLARE_KEY(fsr_mode) BOOST_HANA_STRING(R"(
-# fsr_quality_preset: 0: Ultra Quality, 1 (default): Quality, 2: Balanced, 3: Performance, 4: Custom
+# fsr_quality_preset: 0: Native AA (100%), 1 (default): Super Quality (80%), 2: Quality (67%), 3: Balanced (59%), 4: Performance (50%), 5: Ultra Performance (33%)
 )") DECLARE_KEY(fsr_quality_preset) BOOST_HANA_STRING(R"(
-# fsr_sharpness: 0..100 (default 50)
+# fsr_sharpness: 0..100 (default 30)
 )") DECLARE_KEY(fsr_sharpness) BOOST_HANA_STRING(R"(
 # frame_generation_enabled: 0 (default): Off, 1: On
 )") DECLARE_KEY(frame_generation_enabled) BOOST_HANA_STRING(R"(

@@ -3,10 +3,19 @@ package com.storm3ds.emulator.sgw
 import android.net.Uri
 import kotlinx.serialization.Serializable
 
-enum class SgwPlatform(val platformId: Int, val label: String) {
-    THREEDS(180, "Nintendo 3DS"),
-    NEW_THREEDS(519, "New Nintendo 3DS"),
-    VIRTUAL_BOY(320, "Nintendo Virtual Boy");
+enum class SgwPlatform(
+    val platformId: Int,
+    val label: String,
+    val linkedGroup: String = "",
+    val queryApi: Boolean = true,
+) {
+    THREEDS(180, "Nintendo 3DS", "n3ds_family", true),
+    TWO_DS(179, "Nintendo 2DS", "n3ds_family", false),
+    NEW_THREEDS(519, "New Nintendo 3DS", "n3ds_family", true),
+    VIRTUAL_BOY(320, "Nintendo Virtual Boy", "virtual_boy", true);
+
+    fun matchesFilter(filterPlatform: SgwPlatform): Boolean =
+        this == filterPlatform || (linkedGroup.isNotEmpty() && linkedGroup == filterPlatform.linkedGroup)
 
     companion object {
         fun fromPlatformId(id: Int): SgwPlatform = when (id) {
@@ -67,6 +76,7 @@ enum class SgwUpdateKind {
 enum class SgwCatalogFilter {
     ALL,
     THREEDS,
+    TWO_DS,
     NEW_THREEDS,
     VIRTUAL_BOY,
     TRANSLATIONS,

@@ -195,7 +195,7 @@
     <string name="rom_view_mode_list">列表</string>
     <string name="rom_filter_all">全部</string>
     <string name="rom_filter_favorites">收藏</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsiware">DSiWare</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_continue_playing">继续游玩</string>
@@ -740,6 +740,8 @@
         <item>扫描线</item>
         <item>Scale2x</item>
         <item>AI-Upscale (Anime4K)</item>
+        <item>AMD FSR 1</item>
+        <item>AMD FSR 3.1</item>
         <item>RetroArch (.slangp)</item>
     </string-array>
     <string name="video_retroarch_shader_root_title">RetroArch 着色器根目录</string>

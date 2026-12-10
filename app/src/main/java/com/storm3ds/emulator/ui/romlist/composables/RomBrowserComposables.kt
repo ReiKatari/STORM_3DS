@@ -401,6 +401,7 @@ fun FilterChipsRow(
         RomFilter.UNPLAYED to R.string.rom_filter_unplayed,
         RomFilter.HAS_SAVES to R.string.rom_filter_has_saves,
         RomFilter.THREEDS_ONLY to R.string.rom_filter_3ds,
+        RomFilter.TWO_DS_ONLY to null,
         RomFilter.NEW_THREEDS_ONLY to R.string.rom_filter_new_3ds,
         RomFilter.VIRTUAL_BOY_ONLY to R.string.rom_filter_vb,
         RomFilter.CIA_ONLY to R.string.rom_filter_cia,
@@ -414,7 +415,7 @@ fun FilterChipsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(items, key = { (filter, _) -> filter.name }) { (filter, label) ->
-            val titleText = stringResource(label)
+            val titleText = if (label != null) stringResource(label) else "Nintendo 2DS"
             val displayText = when (filter) {
                 RomFilter.ALL -> "🎮 $titleText"
                 RomFilter.FAVORITES -> "★ $titleText"
@@ -422,6 +423,7 @@ fun FilterChipsRow(
                 RomFilter.UNPLAYED -> "✨ $titleText"
                 RomFilter.HAS_SAVES -> "💾 $titleText"
                 RomFilter.THREEDS_ONLY -> "🎮 $titleText"
+                RomFilter.TWO_DS_ONLY -> "🎮 Nintendo 2DS"
                 RomFilter.NEW_THREEDS_ONLY -> "⚡ $titleText"
                 RomFilter.VIRTUAL_BOY_ONLY -> "🕶️ $titleText"
                 RomFilter.CIA_ONLY -> "📦 $titleText"

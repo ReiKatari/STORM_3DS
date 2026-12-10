@@ -14,6 +14,8 @@ object VideoFilterShaderProvider {
         VideoFiltering.SCANLINES to ShaderProgramSource.ScanlinesShader,
         VideoFiltering.SCALE2X to ShaderProgramSource.Scale2xShader,
         VideoFiltering.AI_UPSCALE to ShaderProgramSource.AiAnime4kShader,
+        VideoFiltering.FSR1 to ShaderProgramSource.Fsr1EasuRcasShader,
+        VideoFiltering.FSR3 to ShaderProgramSource.Fsr3QualityShader,
         VideoFiltering.RETROARCH to ShaderProgramSource.RetroArchPassthroughShader,
     )
 

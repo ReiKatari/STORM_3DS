@@ -504,9 +504,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Временное масштабирование + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">Пресет качества FSR</string>
     <string name="pref_3ds_fsr_quality_ultra">Ультра-качество (резкость 25%)</string>
-    <string name="pref_3ds_fsr_quality_quality">Качество (резкость 50%)</string>
-    <string name="pref_3ds_fsr_quality_balanced">Баланс (резкость 65%)</string>
-    <string name="pref_3ds_fsr_quality_performance">Производительность (резкость 80%)</string>
+    <string name="pref_3ds_fsr_quality_quality">Качество (67%)</string>
+    <string name="pref_3ds_fsr_quality_balanced">Баланс (59%)</string>
+    <string name="pref_3ds_fsr_quality_performance">Производительность (50%)</string>
     <string name="pref_3ds_fsr_quality_custom">Пользовательский</string>
     <string name="pref_3ds_fsr_sharpness_title">Резкость FSR RCAS (%)</string>
     <string name="pref_3ds_fsr_sharpness_summary">Контрастно-адаптивная резкость после EASU/Temporal (от 0 до 100%)</string>
@@ -602,4 +602,7 @@ SDMC: %7$s</string>
         <item>Качественное сглаживание пиксель-арта и спрайтов.</item>
         <item>Четкое масштабирование ретро-спрайтов без замыливания.</item>
     </string-array>
+    <string name="pref_3ds_fsr_quality_native_aa">Нативное AA (100%)</string>
+    <string name="pref_3ds_fsr_quality_super">Супер качество (80%)</string>
+    <string name="pref_3ds_fsr_quality_ultra_perf">Ультра производительность (33%)</string>
 </resources>

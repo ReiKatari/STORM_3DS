@@ -18,7 +18,8 @@ public:
 
     /// Upscale `source_tex` (`src_w x src_h`) into `output_fbo` (`dst_w x dst_h`).
     bool Apply(GLuint source_tex, u32 src_w, u32 src_h, GLuint output_fbo, u32 dst_w, u32 dst_h,
-               Settings::FsrMode mode, u32 sharpness_pct, float temporal_weight);
+               Settings::FsrMode mode, u32 sharpness_pct, float temporal_weight,
+               float render_scale = 1.0f);
 
     void Reset();
 

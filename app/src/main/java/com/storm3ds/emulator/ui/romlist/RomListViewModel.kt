@@ -688,8 +688,9 @@ class RomListViewModel @Inject constructor(
         return when (filter) {
             RomFilter.ALL -> true
             RomFilter.FAVORITES -> rom.isFavorite
-            RomFilter.THREEDS_ONLY -> !isVb && !isCia && !isHomebrew && !isNew3ds
-            RomFilter.NEW_THREEDS_ONLY -> isNew3ds
+            RomFilter.THREEDS_ONLY,
+            RomFilter.TWO_DS_ONLY,
+            RomFilter.NEW_THREEDS_ONLY -> !isVb
             RomFilter.VIRTUAL_BOY_ONLY -> isVb
             RomFilter.CIA_ONLY -> isCia
             RomFilter.HOMEBREW_ONLY -> isHomebrew

@@ -33,7 +33,7 @@ public:
     OutputFrame Apply(vk::CommandBuffer cmdbuf, vk::Image source_image,
                       vk::ImageView source_image_view, vk::Extent2D src_extent,
                       vk::Extent2D dst_extent, Settings::FsrMode mode, u32 sharpness_pct,
-                      float temporal_weight);
+                      float temporal_weight, float render_scale = 1.0f);
 
     void ResetHistory();
 
@@ -46,7 +46,7 @@ private:
     };
 
     bool EnsurePipelines();
-    void EnsureImages(vk::Extent2D extent, vk::Format format);
+    void EnsureImages(vk::Extent2D easu_extent, vk::Extent2D out_extent, vk::Format format);
     void DestroyImages();
     void DestroyStaticResources();
     void UpdateDescriptors(vk::ImageView source_image_view);
@@ -54,6 +54,7 @@ private:
 
     const Instance& instance;
     vk::Format format{vk::Format::eUndefined};
+    vk::Extent2D easu_target_extent{};
     vk::Extent2D target_extent{};
     bool resources_ready{false};
     bool resources_failed{false};

@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Vertical</string>
     <string name="bezel_filter_all">Todos</string>
     <string name="bezel_filter_auto">Auto</string>
+    <string name="video_bezel_locked_by_oled_summary">Desativado com economia OLED inteligente ativa (ative para alternar)</string>
+    <string name="video_bezel_locked_by_skin_summary">Desativado com skin 3D animada ativa (ative para alternar)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Desativado com moldura de console ativa (ative para alternar)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Desativado com economia OLED inteligente ativa (ative para alternar)</string>
 </resources>

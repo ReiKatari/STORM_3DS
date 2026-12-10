@@ -108,6 +108,9 @@ data class NetplayRoom(
     val pingMs: Int,
     val hostIp: String = "",
     val hasPassword: Boolean = false,
+    val sgwRoomCode: String = "",
+    val sgwMode: NetPlayManager.SgwRelayMode? = null,
+    val sgwHostPeerId: String = "",
 )
 
 private data class WfcServerOption(
@@ -226,6 +229,9 @@ fun NetplayLobbyDialog(
     var hostPassword by remember { mutableStateOf("") }
     var joinPassword by remember { mutableStateOf("") }
     var manualHostIp by remember { mutableStateOf(prefs.getString("lan_last_host_ip", "") ?: "") }
+    var sgwJoinCode by remember { mutableStateOf("") }
+    var hostTransportMode by remember { mutableIntStateOf(0) } // 0=LAN, 1=SGW Internet, 2=Local over Internet
+    var sgwHostRoomCode by remember { mutableStateOf(NetPlayManager.generateSgwRoomCode()) }
     var localIpAddress by remember { mutableStateOf("...") }
 
     var isJoined by remember { mutableStateOf(false) }
@@ -313,11 +319,38 @@ fun NetplayLobbyDialog(
                 }
             }
             if (selectedTab == 0) {
-                val raw = withContext(Dispatchers.IO) {
+                val (raw, sgwRooms) = withContext(Dispatchers.IO) {
                     runCatching { MelonEmulator.startLanDiscovery() }
-                    runCatching { MelonEmulator.getLanDiscoveredSessions() }.getOrDefault(emptyArray())
+                    val lanRaw = runCatching { MelonEmulator.getLanDiscoveredSessions() }.getOrDefault(emptyArray())
+                    val sgw = runCatching { NetPlayManager.sgwListRooms() }.getOrDefault(emptyList())
+                    lanRaw to sgw
                 }
-                discoveredRooms = parseDiscoveredLanRooms(raw, romTitle, context)
+                val sgwMapped = sgwRooms.map { sr ->
+                    val modeEnum = if (sr.mode == NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET.apiMode) {
+                        NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET
+                    } else {
+                        NetPlayManager.SgwRelayMode.INTERNET
+                    }
+                    val label = if (modeEnum == NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET) {
+                        "SGW LOCAL TUNNEL"
+                    } else {
+                        "SGW INTERNET"
+                    }
+                    NetplayRoom(
+                        id = "sgw:${sr.roomCode}",
+                        hostName = sr.roomCode,
+                        gameTitle = sr.gameTitle.ifBlank { romTitle },
+                        serverType = label,
+                        currentPlayers = sr.playerCount,
+                        maxPlayers = sr.maxPlayers,
+                        pingMs = 25,
+                        hostIp = sr.roomCode,
+                        sgwRoomCode = sr.roomCode,
+                        sgwMode = modeEnum,
+                        sgwHostPeerId = sr.hostPeerId,
+                    )
+                }
+                discoveredRooms = sgwMapped + parseDiscoveredLanRooms(raw, romTitle, context)
             }
             delay(1200L)
         }
@@ -489,7 +522,7 @@ fun NetplayLobbyDialog(
                                 )
                             }
 
-                            // Direct IP:Port + Optional Password Row
+                            // Direct IP:Port + Optional Password Row + SGW Room Code Row
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -498,6 +531,82 @@ fun NetplayLobbyDialog(
                                     .padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    NetplayInputBox(
+                                        value = sgwJoinCode,
+                                        onValueChange = { sgwJoinCode = it.uppercase().take(16) },
+                                        hint = stringResource(R.string.netplay_3ds_sgw_code_hint),
+                                        accent = Color(0xFF10B981),
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(Color(0xFF10B981))
+                                            .clickable(enabled = !isLanConnecting) {
+                                                val code = sgwJoinCode.trim().uppercase()
+                                                if (code.length < 3) {
+                                                    Toast.makeText(context, context.getString(R.string.netplay_3ds_sgw_enter_valid_code), Toast.LENGTH_SHORT).show()
+                                                    return@clickable
+                                                }
+                                                isLanConnecting = true
+                                                coroutineScope.launch {
+                                                    val ok = withContext(Dispatchers.IO) {
+                                                        val bridgePort = NetPlayManager.startSgwGuestBridge(code)
+                                                        if (bridgePort == null) {
+                                                            false
+                                                        } else {
+                                                            val joined = runCatching {
+                                                                MelonEmulator.startLanClient(
+                                                                    playerName = nicknameInput.ifBlank { defaultNickname },
+                                                                    hostIp = "127.0.0.1:$bridgePort",
+                                                                    password = joinPassword,
+                                                                )
+                                                            }.getOrDefault(false)
+                                                            if (!joined) NetPlayManager.stopSgwBridge()
+                                                            joined
+                                                        }
+                                                    }
+                                                    isLanConnecting = false
+                                                    if (ok) {
+                                                        joinedSessionRef.set(true)
+                                                        isJoined = true
+                                                        selectedTab = 2
+                                                        Toast.makeText(context, context.getString(R.string.netplay_3ds_sgw_joined_fmt, code), Toast.LENGTH_SHORT).show()
+                                                        onJoinRoom(
+                                                            NetplayRoom(
+                                                                id = "sgw:$code",
+                                                                hostName = code,
+                                                                gameTitle = romTitle,
+                                                                serverType = "SGW Relay",
+                                                                currentPlayers = 2,
+                                                                maxPlayers = 4,
+                                                                pingMs = 25,
+                                                                hostIp = code,
+                                                                sgwRoomCode = code,
+                                                            )
+                                                        )
+                                                    } else {
+                                                        Toast.makeText(context, context.getString(R.string.netplay_3ds_connect_failed_fmt, code), Toast.LENGTH_LONG).show()
+                                                    }
+                                                }
+                                            }
+                                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.netplay_3ds_sgw_join_code_btn),
+                                            color = Color.Black,
+                                            fontFamily = WatermelonMono,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
+                                }
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -594,10 +703,37 @@ fun NetplayLobbyDialog(
                                         .background(colors.surface2)
                                         .clickable {
                                             coroutineScope.launch {
-                                                val raw = withContext(Dispatchers.IO) {
-                                                    runCatching { MelonEmulator.getLanDiscoveredSessions() }.getOrDefault(emptyArray())
+                                                val (raw, sgwRooms) = withContext(Dispatchers.IO) {
+                                                    val lanRaw = runCatching { MelonEmulator.getLanDiscoveredSessions() }.getOrDefault(emptyArray())
+                                                    val sgw = runCatching { NetPlayManager.sgwListRooms() }.getOrDefault(emptyList())
+                                                    lanRaw to sgw
                                                 }
-                                                discoveredRooms = parseDiscoveredLanRooms(raw, romTitle, context)
+                                                val sgwMapped = sgwRooms.map { sr ->
+                                                    val modeEnum = if (sr.mode == NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET.apiMode) {
+                                                        NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET
+                                                    } else {
+                                                        NetPlayManager.SgwRelayMode.INTERNET
+                                                    }
+                                                    val label = if (modeEnum == NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET) {
+                                                        "SGW LOCAL TUNNEL"
+                                                    } else {
+                                                        "SGW INTERNET"
+                                                    }
+                                                    NetplayRoom(
+                                                        id = "sgw:${sr.roomCode}",
+                                                        hostName = sr.roomCode,
+                                                        gameTitle = sr.gameTitle.ifBlank { romTitle },
+                                                        serverType = label,
+                                                        currentPlayers = sr.playerCount,
+                                                        maxPlayers = sr.maxPlayers,
+                                                        pingMs = 25,
+                                                        hostIp = sr.roomCode,
+                                                        sgwRoomCode = sr.roomCode,
+                                                        sgwMode = modeEnum,
+                                                        sgwHostPeerId = sr.hostPeerId,
+                                                    )
+                                                }
+                                                discoveredRooms = sgwMapped + parseDiscoveredLanRooms(raw, romTitle, context)
                                                 Toast.makeText(context, context.getString(R.string.netplay_3ds_rooms_refreshed), Toast.LENGTH_SHORT).show()
                                             }
                                         }
@@ -641,13 +777,34 @@ fun NetplayLobbyDialog(
                                                 isLanConnecting = true
                                                 coroutineScope.launch {
                                                     val ok = withContext(Dispatchers.IO) {
-                                                        runCatching {
-                                                            MelonEmulator.startLanClient(
-                                                                playerName = nicknameInput.ifBlank { defaultNickname },
-                                                                hostIp = room.hostIp,
-                                                                password = joinPassword,
+                                                        if (room.sgwRoomCode.isNotEmpty()) {
+                                                            val bridgePort = NetPlayManager.startSgwGuestBridge(
+                                                                roomCode = room.sgwRoomCode,
+                                                                knownHostPeerId = room.sgwHostPeerId,
+                                                                mode = room.sgwMode ?: NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET,
                                                             )
-                                                        }.getOrDefault(false)
+                                                            if (bridgePort == null) {
+                                                                false
+                                                            } else {
+                                                                val joined = runCatching {
+                                                                    MelonEmulator.startLanClient(
+                                                                        playerName = nicknameInput.ifBlank { defaultNickname },
+                                                                        hostIp = "127.0.0.1:$bridgePort",
+                                                                        password = joinPassword,
+                                                                    )
+                                                                }.getOrDefault(false)
+                                                                if (!joined) NetPlayManager.stopSgwBridge()
+                                                                joined
+                                                            }
+                                                        } else {
+                                                            runCatching {
+                                                                MelonEmulator.startLanClient(
+                                                                    playerName = nicknameInput.ifBlank { defaultNickname },
+                                                                    hostIp = room.hostIp,
+                                                                    password = joinPassword,
+                                                                )
+                                                            }.getOrDefault(false)
+                                                        }
                                                     }
                                                     isLanConnecting = false
                                                     if (ok) {
@@ -697,6 +854,70 @@ fun NetplayLobbyDialog(
                                     fontFamily = WatermelonMono,
                                     fontSize = 10.5.sp,
                                 )
+
+                                Text(
+                                    text = stringResource(R.string.netplay_3ds_host_mode_label),
+                                    color = colors.text2,
+                                    fontFamily = WatermelonMono,
+                                    fontSize = 9.5.sp,
+                                )
+                                Row(
+                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    listOf(
+                                        0 to R.string.netplay_3ds_host_mode_lan,
+                                        1 to R.string.netplay_3ds_host_mode_internet,
+                                        2 to R.string.netplay_3ds_host_mode_local_tunnel,
+                                    ).forEach { (idx, strRes) ->
+                                        val selected = hostTransportMode == idx
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (selected) Color(0xFFA855F7) else colors.surface)
+                                                .clickable { hostTransportMode = idx }
+                                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        ) {
+                                            Text(
+                                                text = stringResource(strRes),
+                                                color = if (selected) Color.White else colors.text2,
+                                                fontFamily = WatermelonMono,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
+                                    }
+                                }
+                                if (hostTransportMode != 0) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        NetplayInputBox(
+                                            value = sgwHostRoomCode,
+                                            onValueChange = { sgwHostRoomCode = it.uppercase().take(16) },
+                                            hint = stringResource(R.string.netplay_3ds_sgw_code_hint),
+                                            accent = Color(0xFFA855F7),
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(Color(0xFFA855F7))
+                                                .clickable { sgwHostRoomCode = NetPlayManager.generateSgwRoomCode() }
+                                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                                        ) {
+                                            Text(
+                                                text = stringResource(R.string.netplay_3ds_sgw_new_code_btn),
+                                                color = Color.White,
+                                                fontFamily = WatermelonMono,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
+                                    }
+                                }
 
                                 NetplayLabeledField(
                                     label = stringResource(R.string.netplay_3ds_room_name_label),
@@ -769,9 +990,11 @@ fun NetplayLobbyDialog(
                                         val portNum = hostPortInput.toIntOrNull()?.coerceIn(1024, 65535) ?: 24872
                                         val safeNick = nicknameInput.ifBlank { defaultNickname }
                                         val safeRoom = MelonEmulator.normalizeLanRoomName(hostRoomName, safeNick)
+                                        val chosenMode = hostTransportMode
+                                        val chosenSgwCode = sgwHostRoomCode.trim().uppercase().ifBlank { NetPlayManager.generateSgwRoomCode() }
                                         coroutineScope.launch {
                                             val ok = withContext(Dispatchers.IO) {
-                                                runCatching {
+                                                val lanOk = runCatching {
                                                     MelonEmulator.startLanHost(
                                                         playerName = safeNick,
                                                         maxPlayers = hostMaxPlayers,
@@ -780,28 +1003,53 @@ fun NetplayLobbyDialog(
                                                         port = portNum,
                                                     )
                                                 }.getOrDefault(false)
+                                                if (!lanOk) {
+                                                    false
+                                                } else if (chosenMode == 0) {
+                                                    true
+                                                } else {
+                                                    val sgwMode = if (chosenMode == 2) {
+                                                        NetPlayManager.SgwRelayMode.LOCAL_OVER_INTERNET
+                                                    } else {
+                                                        NetPlayManager.SgwRelayMode.INTERNET
+                                                    }
+                                                    val bridgeOk = NetPlayManager.startSgwHostBridge(
+                                                        mode = sgwMode,
+                                                        roomCode = chosenSgwCode,
+                                                        gameTitle = romTitle,
+                                                        maxPlayers = hostMaxPlayers,
+                                                        localCitraPort = portNum,
+                                                    )
+                                                    if (!bridgeOk) {
+                                                        MelonEmulator.stopLanSession()
+                                                    }
+                                                    bridgeOk
+                                                }
                                             }
                                             isLanConnecting = false
                                             if (ok) {
+                                                sgwHostRoomCode = chosenSgwCode
                                                 joinedSessionRef.set(true)
                                                 isJoined = true
                                                 selectedTab = 2
-                                                Toast.makeText(
-                                                    context,
-                                                    context.getString(R.string.netplay_3ds_host_created_fmt, "$localIpAddress:$portNum"),
-                                                    Toast.LENGTH_LONG,
-                                                ).show()
+                                                val toastText = if (chosenMode == 0) {
+                                                    context.getString(R.string.netplay_3ds_host_created_fmt, "$localIpAddress:$portNum")
+                                                } else {
+                                                    context.getString(R.string.netplay_3ds_sgw_host_created_fmt, chosenSgwCode)
+                                                }
+                                                Toast.makeText(context, toastText, Toast.LENGTH_LONG).show()
                                                 onJoinRoom(
                                                     NetplayRoom(
-                                                        id = "local_host",
+                                                        id = if (chosenMode == 0) "local_host" else "sgw:$chosenSgwCode",
                                                         hostName = safeRoom,
                                                         gameTitle = romTitle,
-                                                        serverType = "LAN Host ($localIpAddress:$portNum)",
+                                                        serverType = if (chosenMode == 0) "LAN Host ($localIpAddress:$portNum)" else "SGW ($chosenSgwCode)",
                                                         currentPlayers = 1,
                                                         maxPlayers = hostMaxPlayers,
-                                                        pingMs = 1,
-                                                        hostIp = localIpAddress,
+                                                        pingMs = if (chosenMode == 0) 1 else 20,
+                                                        hostIp = if (chosenMode == 0) localIpAddress else chosenSgwCode,
                                                         hasPassword = hostPassword.isNotEmpty(),
+                                                        sgwRoomCode = if (chosenMode == 0) "" else chosenSgwCode,
                                                     )
                                                 )
                                             } else {
@@ -879,6 +1127,15 @@ fun NetplayLobbyDialog(
                                             fontFamily = WatermelonMono,
                                             fontSize = 9.5.sp,
                                         )
+                                        if (NetPlayManager.sgwActiveRoomCode.isNotEmpty()) {
+                                            Text(
+                                                text = stringResource(R.string.netplay_3ds_sgw_active_code_fmt, NetPlayManager.sgwActiveRoomCode),
+                                                color = Color(0xFF10B981),
+                                                fontFamily = WatermelonMono,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                        }
                                     }
                                     Box(
                                         modifier = Modifier

@@ -203,6 +203,8 @@
         <item>scanlines</item>
         <item>scale2x</item>
         <item>ai_upscale</item>
+        <item>fsr1</item>
+        <item>fsr3</item>
         <item>retroarch</item>
     </string-array>
     <string-array name="video_vulkan_driver_mode_values">

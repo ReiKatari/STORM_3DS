@@ -564,8 +564,8 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
             });
     connect(ui->fsr_quality_combobox, qOverload<int>(&QComboBox::currentIndexChanged), this,
             [this, syncFsrUi](int index) {
-                static constexpr int kPresetSharpness[] = {25, 50, 65, 80};
-                if (index >= 0 && index < 4) {
+                static constexpr int kPresetSharpness[] = {15, 30, 50, 65, 80, 90};
+                if (index >= 0 && index < 6) {
                     ui->fsr_sharpness_slider->blockSignals(true);
                     ui->fsr_sharpness_slider->setValue(kPresetSharpness[index]);
                     ui->fsr_sharpness_slider->blockSignals(false);
@@ -573,12 +573,7 @@ ConfigureEnhancements::ConfigureEnhancements(QWidget* parent)
                 syncFsrUi();
             });
     connect(ui->fsr_sharpness_slider, &QSlider::valueChanged, this,
-            [this, syncFsrUi](int) {
-                if (ui->fsr_quality_combobox->currentIndex() != 4) {
-                    ui->fsr_quality_combobox->blockSignals(true);
-                    ui->fsr_quality_combobox->setCurrentIndex(4);
-                    ui->fsr_quality_combobox->blockSignals(false);
-                }
+            [syncFsrUi](int) {
                 syncFsrUi();
             });
     syncFsrUi();
@@ -638,7 +633,7 @@ void ConfigureEnhancements::SetConfiguration() {
     ui->fsr_mode_combobox->setCurrentIndex(
         std::clamp(static_cast<int>(Settings::values.fsr_mode.GetValue()), 0, 2));
     ui->fsr_quality_combobox->setCurrentIndex(
-        std::clamp(static_cast<int>(Settings::values.fsr_quality_preset.GetValue()), 0, 4));
+        std::clamp(static_cast<int>(Settings::values.fsr_quality_preset.GetValue()), 0, 5));
     ui->fsr_sharpness_slider->setValue(
         std::clamp<int>(static_cast<int>(Settings::GetEffectiveFsrSharpness()), 0, 100));
     ui->fsr_sharpness_value_label->setText(
@@ -976,7 +971,7 @@ void ConfigureEnhancements::ApplyConfiguration() {
         Settings::values.fsr_mode.SetValue(
             static_cast<Settings::FsrMode>(std::clamp(ui->fsr_mode_combobox->currentIndex(), 0, 2)));
         Settings::values.fsr_quality_preset.SetValue(static_cast<Settings::FsrQualityPreset>(
-            std::clamp(ui->fsr_quality_combobox->currentIndex(), 0, 4)));
+            std::clamp(ui->fsr_quality_combobox->currentIndex(), 0, 5)));
         Settings::values.fsr_sharpness.SetValue(
             static_cast<u32>(std::clamp(ui->fsr_sharpness_slider->value(), 0, 100)));
         Settings::values.frame_generation_enabled.SetValue(

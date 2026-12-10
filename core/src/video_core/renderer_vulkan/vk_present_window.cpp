@@ -684,7 +684,8 @@ void PresentWindow::CopyToSwapchain(Frame* frame) {
 
             const auto fsr_out = fsr_upscaler->Apply(
                 cmdbuf, frame->image, frame->image_view, {frame->width, frame->height}, extent,
-                fsr_mode, Settings::GetEffectiveFsrSharpness(), Settings::GetFsrTemporalWeight());
+                fsr_mode, Settings::GetEffectiveFsrSharpness(), Settings::GetFsrTemporalWeight(),
+                Settings::GetFsrRenderScale());
             if (fsr_out.image) {
                 present_src_image = fsr_out.image;
                 present_src_w = fsr_out.extent.width;

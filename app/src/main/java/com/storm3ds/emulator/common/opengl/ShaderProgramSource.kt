@@ -29,7 +29,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                 "void main()\n" +
                 "{\n" +
                 "    vec4 color = texture2D(tex, uv);\n" +
-                "    gl_FragColor = vec4(color.bgr, alpha);\n" +
+                "    gl_FragColor = vec4(color.rgb, alpha);\n" +
                 "}"
 
         val BackgroundShader = ShaderProgramSource(
@@ -109,7 +109,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    float yfactor = (brighten_scanlines + sin(angle.y)) / (brighten_scanlines + 1.0);\n" +
                     "    vec3 xfactors = (brighten_lcd + sin(angle.x + offsets)) / (brighten_lcd + 1.0);\n" +
                     "" +
-                    "    gl_FragColor.rgb = yfactor * xfactors * texture2D(tex, uv).bgr;\n" +
+                    "    gl_FragColor.rgb = yfactor * xfactors * texture2D(tex, uv).rgb;\n" +
                     "    gl_FragColor.a = alpha;\n" +
                     "}"
         )
@@ -152,7 +152,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "" +
                     "void main ()\n" +
                     "{\n" +
-                    "    vec4 color = vec4(texture2D(tex, uv).bgr, alpha);\n" +
+                    "    vec4 color = vec4(texture2D(tex, uv).rgb, alpha);\n" +
                     "" +
                     "    vec4 scanline = color * (base_brightness + dot(sine_comp * sin(uv * omega), vec2(1.0)));\n" +
                     "    gl_FragColor = clamp(scanline, 0.0, 1.0);\n" +
@@ -177,11 +177,11 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                 "    vec2 centerUv = (floor(pixelCoord) + 0.5) / texSize;\n" +
                 "    vec2 dx = vec2(1.0 / texSize.x, 0.0);\n" +
                 "    vec2 dy = vec2(0.0, 1.0 / texSize.y);\n" +
-                "    vec3 E = texture2D(tex, centerUv).bgr;\n" +
-                "    vec3 B = texture2D(tex, centerUv - dy).bgr;\n" +
-                "    vec3 D = texture2D(tex, centerUv - dx).bgr;\n" +
-                "    vec3 F = texture2D(tex, centerUv + dx).bgr;\n" +
-                "    vec3 H = texture2D(tex, centerUv + dy).bgr;\n" +
+                "    vec3 E = texture2D(tex, centerUv).rgb;\n" +
+                "    vec3 B = texture2D(tex, centerUv - dy).rgb;\n" +
+                "    vec3 D = texture2D(tex, centerUv - dx).rgb;\n" +
+                "    vec3 F = texture2D(tex, centerUv + dx).rgb;\n" +
+                "    vec3 H = texture2D(tex, centerUv + dy).rgb;\n" +
                 "    bool db = dot(abs(D - B), vec3(1.0)) < 0.05;\n" +
                 "    bool bh = dot(abs(B - H), vec3(1.0)) >= 0.05;\n" +
                 "    bool df = dot(abs(D - F), vec3(1.0)) >= 0.05;\n" +
@@ -254,14 +254,14 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    vec2 g2 = uv[1] * (step(0.5, fp.y) - step(0.5, fp.x)) +\n" +
                     "            uv[2] * (step(0.5, fp.x) + step(0.5, fp.y) - 1.0);\n" +
                     "" +
-                    "    vec3 B = texture2D(tex, uv[0] + g1     ).bgr;\n" +
-                    "    vec3 C = texture2D(tex, uv[0] + g1 - g2).bgr;\n" +
-                    "    vec3 D = texture2D(tex, uv[0]      + g2).bgr;\n" +
-                    "    vec3 E = texture2D(tex, uv[0]          ).bgr;\n" +
-                    "    vec3 F = texture2D(tex, uv[0]      - g2).bgr;\n" +
-                    "    vec3 G = texture2D(tex, uv[0] - g1 + g2).bgr;\n" +
-                    "    vec3 H = texture2D(tex, uv[0] - g1     ).bgr;\n" +
-                    "    vec3 I = texture2D(tex, uv[0] - g1 - g2).bgr;\n" +
+                    "    vec3 B = texture2D(tex, uv[0] + g1     ).rgb;\n" +
+                    "    vec3 C = texture2D(tex, uv[0] + g1 - g2).rgb;\n" +
+                    "    vec3 D = texture2D(tex, uv[0]      + g2).rgb;\n" +
+                    "    vec3 E = texture2D(tex, uv[0]          ).rgb;\n" +
+                    "    vec3 F = texture2D(tex, uv[0]      - g2).rgb;\n" +
+                    "    vec3 G = texture2D(tex, uv[0] - g1 + g2).rgb;\n" +
+                    "    vec3 H = texture2D(tex, uv[0] - g1     ).rgb;\n" +
+                    "    vec3 I = texture2D(tex, uv[0] - g1 - g2).rgb;\n" +
                     "" +
                     "    float b = reduce(B);\n" +
                     "    float c = reduce(C);\n" +
@@ -325,15 +325,15 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    const float lum_add = 0.25;  // effects smoothing\n" +
                     "" +
                     "void main() {\n" +
-                    "    vec3 c00 = texture2D(tex, uv[1].xy).xyz; \n" +
-                    "    vec3 c10 = texture2D(tex, uv[1].zw).xyz; \n" +
-                    "    vec3 c20 = texture2D(tex, uv[2].xy).xyz; \n" +
-                    "    vec3 c01 = texture2D(tex, uv[4].zw).xyz; \n" +
-                    "    vec3 c11 = texture2D(tex, uv[0].xy).xyz; \n" +
-                    "    vec3 c21 = texture2D(tex, uv[2].zw).xyz; \n" +
-                    "    vec3 c02 = texture2D(tex, uv[4].xy).xyz; \n" +
-                    "    vec3 c12 = texture2D(tex, uv[3].zw).xyz; \n" +
-                    "    vec3 c22 = texture2D(tex, uv[3].xy).xyz; \n" +
+                    "    vec3 c00 = texture2D(tex, uv[1].xy).rgb; \n" +
+                    "    vec3 c10 = texture2D(tex, uv[1].zw).rgb; \n" +
+                    "    vec3 c20 = texture2D(tex, uv[2].xy).rgb; \n" +
+                    "    vec3 c01 = texture2D(tex, uv[4].zw).rgb; \n" +
+                    "    vec3 c11 = texture2D(tex, uv[0].xy).rgb; \n" +
+                    "    vec3 c21 = texture2D(tex, uv[2].zw).rgb; \n" +
+                    "    vec3 c02 = texture2D(tex, uv[4].xy).rgb; \n" +
+                    "    vec3 c12 = texture2D(tex, uv[3].zw).rgb; \n" +
+                    "    vec3 c22 = texture2D(tex, uv[3].xy).rgb; \n" +
                     "    vec3 dt = vec3(1.0, 1.0, 1.0);\n" +
                     "" +
                     "    float md1 = dot(abs(c00 - c22), dt);\n" +
@@ -358,7 +358,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "    w3 = clamp(lc1 * dot(abs(c11 - c12), dt) + mx, min_w, max_w);\n" +
                     "    w4 = clamp(lc2 * dot(abs(c11 - c01), dt) + mx, min_w, max_w);\n" +
                     "" +
-                    "    gl_FragColor.bgr = w1 * c10 + w2 * c21 + w3 * c12 + w4 * c01 + (1.0 - w1 - w2 - w3 - w4) * c11;\n" +
+                    "    gl_FragColor.rgb = w1 * c10 + w2 * c21 + w3 * c12 + w4 * c01 + (1.0 - w1 - w2 - w3 - w4) * c11;\n" +
                     "    gl_FragColor.a = alpha;\n" +
                     "}"
         )
@@ -430,19 +430,19 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "" +
                     "void main()\n" +
                     "{\n" +
-                    "    vec3 c  = texture2D(tex, uv[0].xy).bgr;\n" +
-                    "    vec3 i1 = texture2D(tex, uv[1].xy).bgr;\n" +
-                    "    vec3 i2 = texture2D(tex, uv[2].xy).bgr;\n" +
-                    "    vec3 i3 = texture2D(tex, uv[3].xy).bgr;\n" +
-                    "    vec3 i4 = texture2D(tex, uv[4].xy).bgr;\n" +
-                    "    vec3 o1 = texture2D(tex, uv[5].xy).bgr;\n" +
-                    "    vec3 o3 = texture2D(tex, uv[6].xy).bgr;\n" +
-                    "    vec3 o2 = texture2D(tex, uv[5].zw).bgr;\n" +
-                    "    vec3 o4 = texture2D(tex, uv[6].zw).bgr;\n" +
-                    "    vec3 s1 = texture2D(tex, uv[1].zw).bgr;\n" +
-                    "    vec3 s2 = texture2D(tex, uv[2].zw).bgr;\n" +
-                    "    vec3 s3 = texture2D(tex, uv[3].zw).bgr;\n" +
-                    "    vec3 s4 = texture2D(tex, uv[4].zw).bgr;\n" +
+                    "    vec3 c  = texture2D(tex, uv[0].xy).rgb;\n" +
+                    "    vec3 i1 = texture2D(tex, uv[1].xy).rgb;\n" +
+                    "    vec3 i2 = texture2D(tex, uv[2].xy).rgb;\n" +
+                    "    vec3 i3 = texture2D(tex, uv[3].xy).rgb;\n" +
+                    "    vec3 i4 = texture2D(tex, uv[4].xy).rgb;\n" +
+                    "    vec3 o1 = texture2D(tex, uv[5].xy).rgb;\n" +
+                    "    vec3 o3 = texture2D(tex, uv[6].xy).rgb;\n" +
+                    "    vec3 o2 = texture2D(tex, uv[5].zw).rgb;\n" +
+                    "    vec3 o4 = texture2D(tex, uv[6].zw).rgb;\n" +
+                    "    vec3 s1 = texture2D(tex, uv[1].zw).rgb;\n" +
+                    "    vec3 s2 = texture2D(tex, uv[2].zw).rgb;\n" +
+                    "    vec3 s3 = texture2D(tex, uv[3].zw).rgb;\n" +
+                    "    vec3 s4 = texture2D(tex, uv[4].zw).rgb;\n" +
                     "    vec3 dt = vec3(1.0,1.0,1.0);\n" +
                     "" +
                     "    float ko1=dot(abs(o1-c),dt);\n" +
@@ -503,7 +503,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "}\n" +
                     "" +
                     "void main() {\n" +
-                    "    gl_FragColor = vec4(getTexel(uv).bgr, alpha);\n" +
+                    "    gl_FragColor = vec4(getTexel(uv).rgb, alpha);\n" +
                     "}"
         )
 
@@ -521,7 +521,7 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "varying vec2 uv;\n" +
                     "" +
                     "float getLuma(vec4 c) {\n" +
-                    "    return dot(c.bgr, vec3(0.299, 0.587, 0.114));\n" +
+                    "    return dot(c.rgb, vec3(0.299, 0.587, 0.114));\n" +
                     "}\n" +
                     "" +
                     "void main() {\n" +
@@ -566,13 +566,114 @@ class ShaderProgramSource private constructor(val textureFiltering: TextureFilte
                     "        result = (C * 4.0 + L + R + T + B) / 8.0;\n" +
                     "    }\n" +
                     "" +
-                    "    // High-fidelity vibrant color output (inverting BGR to RGB)\n" +
-                    "    vec3 finalRgb = result.bgr;\n" +
-                    "    float finalLuma = dot(finalRgb, vec3(0.299, 0.587, 0.114));\n" +
-                    "    finalRgb = mix(vec3(finalLuma), finalRgb, 1.10);\n" +
+                    "    // Neutral color output matching RGBA source framebuffer\n" +
+                    "    vec3 finalRgb = result.rgb;\n" +
                     "" +
                     "    gl_FragColor = vec4(clamp(finalRgb, 0.0, 1.0), alpha);\n" +
                     "}"
+        )
+
+        // AMD FidelityFX Super Resolution 1.0 (Edge-Adaptive Spatial Upscaling + RCAS)
+        val Fsr1EasuRcasShader = ShaderProgramSource(
+            TextureFiltering.LINEAR,
+            DEFAULT_VERT_SHADER,
+            "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
+                "precision highp float;\n" +
+                "#else\n" +
+                "precision mediump float;\n" +
+                "#endif\n" +
+                "uniform sampler2D tex;\n" +
+                "varying float alpha;\n" +
+                "varying vec2 uv;\n" +
+                "const vec2 texSize = vec2($TEXTURE_WIDTH.0, $TEXTURE_HEIGHT.0);\n" +
+                "float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }\n" +
+                "void main() {\n" +
+                "    vec2 invSz = 1.0 / texSize;\n" +
+                "    vec2 p = uv * texSize - 0.5;\n" +
+                "    vec2 fp = fract(p);\n" +
+                "    vec2 center = (floor(p) + 0.5) * invSz;\n" +
+                "    vec3 c00 = texture2D(tex, center).rgb;\n" +
+                "    vec3 c10 = texture2D(tex, center + vec2(invSz.x, 0.0)).rgb;\n" +
+                "    vec3 c01 = texture2D(tex, center + vec2(0.0, invSz.y)).rgb;\n" +
+                "    vec3 c11 = texture2D(tex, center + invSz).rgb;\n" +
+                "    vec3 cL = texture2D(tex, center - vec2(invSz.x, 0.0)).rgb;\n" +
+                "    vec3 cR = texture2D(tex, center + vec2(2.0 * invSz.x, 0.0)).rgb;\n" +
+                "    vec3 cT = texture2D(tex, center - vec2(0.0, invSz.y)).rgb;\n" +
+                "    vec3 cB = texture2D(tex, center + vec2(0.0, 2.0 * invSz.y)).rgb;\n" +
+                "    float gx = abs(luma(c10) - luma(c00)) + abs(luma(c11) - luma(c01));\n" +
+                "    float gy = abs(luma(c01) - luma(c00)) + abs(luma(c11) - luma(c10));\n" +
+                "    float edge = clamp((gx + gy) * 2.0, 0.0, 1.0);\n" +
+                "    vec2 w = smoothstep(0.0, 1.0, mix(fp, step(0.5, fp), edge * 0.45));\n" +
+                "    vec3 easu = mix(mix(c00, c10, w.x), mix(c01, c11, w.x), w.y);\n" +
+                "    vec3 nbMin = min(min(c00, c10), min(c01, c11));\n" +
+                "    vec3 nbMax = max(max(c00, c10), max(c01, c11));\n" +
+                "    vec3 avgCross = 0.25 * (cL + cR + cT + cB);\n" +
+                "    vec3 rcas = clamp(easu + (easu - avgCross) * 0.42, nbMin, nbMax);\n" +
+                "    gl_FragColor = vec4(clamp(rcas, 0.0, 1.0), alpha);\n" +
+                "}\n"
+        )
+
+        // AMD FidelityFX Super Resolution 3.1 (Reactive Mask + Catmull-Rom + Neutral RCAS)
+        val Fsr3QualityShader = ShaderProgramSource(
+            TextureFiltering.LINEAR,
+            DEFAULT_VERT_SHADER,
+            "#ifdef GL_FRAGMENT_PRECISION_HIGH\n" +
+                "precision highp float;\n" +
+                "#else\n" +
+                "precision mediump float;\n" +
+                "#endif\n" +
+                "uniform sampler2D tex;\n" +
+                "varying float alpha;\n" +
+                "varying vec2 uv;\n" +
+                "const vec2 texSize = vec2($TEXTURE_WIDTH.0, $TEXTURE_HEIGHT.0);\n" +
+                "vec3 RgbToYCoCg(vec3 c) {\n" +
+                "    float co = c.r - c.b;\n" +
+                "    float t = c.b + co * 0.5;\n" +
+                "    float cg = c.g - t;\n" +
+                "    return vec3(t + cg * 0.5, co, cg);\n" +
+                "}\n" +
+                "float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }\n" +
+                "vec3 sampleCatmullRom(vec2 coord) {\n" +
+                "    vec2 invSz = 1.0 / texSize;\n" +
+                "    vec2 p = coord * texSize - 0.5;\n" +
+                "    vec2 f = fract(p);\n" +
+                "    vec2 c = (floor(p) + 0.5) * invSz;\n" +
+                "    vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));\n" +
+                "    vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);\n" +
+                "    vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));\n" +
+                "    vec2 w3 = f * f * (-0.5 + 0.5 * f);\n" +
+                "    vec2 w12 = w1 + w2;\n" +
+                "    vec2 tc12 = c + (w2 / max(w12, vec2(1e-5))) * invSz;\n" +
+                "    vec2 tc0 = c - invSz;\n" +
+                "    vec2 tc3 = c + 2.0 * invSz;\n" +
+                "    vec3 row0 = texture2D(tex, vec2(tc0.x, tc0.y)).rgb * w0.x + texture2D(tex, vec2(tc12.x, tc0.y)).rgb * w12.x + texture2D(tex, vec2(tc3.x, tc0.y)).rgb * w3.x;\n" +
+                "    vec3 row12 = texture2D(tex, vec2(tc0.x, tc12.y)).rgb * w0.x + texture2D(tex, vec2(tc12.x, tc12.y)).rgb * w12.x + texture2D(tex, vec2(tc3.x, tc12.y)).rgb * w3.x;\n" +
+                "    vec3 row3 = texture2D(tex, vec2(tc0.x, tc3.y)).rgb * w0.x + texture2D(tex, vec2(tc12.x, tc3.y)).rgb * w12.x + texture2D(tex, vec2(tc3.x, tc3.y)).rgb * w3.x;\n" +
+                "    return row0 * w0.y + row12 * w12.y + row3 * w3.y;\n" +
+                "}\n" +
+                "void main() {\n" +
+                "    vec2 invSz = 1.0 / texSize;\n" +
+                "    vec3 center = texture2D(tex, uv).rgb;\n" +
+                "    vec3 cL = texture2D(tex, uv - vec2(invSz.x, 0.0)).rgb;\n" +
+                "    vec3 cR = texture2D(tex, uv + vec2(invSz.x, 0.0)).rgb;\n" +
+                "    vec3 cT = texture2D(tex, uv - vec2(0.0, invSz.y)).rgb;\n" +
+                "    vec3 cB = texture2D(tex, uv + vec2(0.0, invSz.y)).rgb;\n" +
+                "    vec3 nbMin = min(center, min(min(cL, cR), min(cT, cB)));\n" +
+                "    vec3 nbMax = max(center, max(max(cL, cR), max(cT, cB)));\n" +
+                "    vec3 yccC = RgbToYCoCg(center);\n" +
+                "    vec3 yccMin = RgbToYCoCg(nbMin);\n" +
+                "    vec3 yccMax = RgbToYCoCg(nbMax);\n" +
+                "    float localContrast = length(yccMax - yccMin);\n" +
+                "    float chromaDelta = max(length(RgbToYCoCg(cL).yz - yccC.yz), length(RgbToYCoCg(cR).yz - yccC.yz));\n" +
+                "    float reactiveMask = clamp(localContrast * 1.15 + chromaDelta * 2.25, 0.0, 0.92);\n" +
+                "    vec3 cr = clamp(sampleCatmullRom(uv), nbMin, nbMax);\n" +
+                "    float blend = mix(0.32, 0.06, reactiveMask);\n" +
+                "    vec3 upscaled = mix(cr, center, blend);\n" +
+                "    vec3 avgN = 0.25 * (cL + cR + cT + cB);\n" +
+                "    float rcasGain = mix(0.45, 0.18, clamp(abs(luma(center) - luma(avgN)) * 3.0, 0.0, 1.0));\n" +
+                "    vec3 rcas = clamp(upscaled + (upscaled - avgN) * rcasGain, nbMin, nbMax);\n" +
+                "    gl_FragColor = vec4(clamp(rcas, 0.0, 1.0), alpha);\n" +
+                "}\n"
         )
 
         fun withResolutionScale(base: ShaderProgramSource, scale: Int, scalePixelGrid: Boolean = true): ShaderProgramSource {

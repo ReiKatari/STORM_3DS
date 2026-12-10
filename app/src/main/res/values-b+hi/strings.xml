@@ -310,9 +310,9 @@
     <string name="rom_view_mode_list">सूची</string>
     <string name="rom_filter_all">सभी</string>
     <string name="rom_filter_favorites">पसंदीदा</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsiware">Nintendo DSiWare</string>
-    <string name="rom_filter_retro_achievements">RA</string>
+    <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">कोई DS गेम नहीं मिला</string>
     <string name="rom_filter_dsiware_empty">कोई Nintendo DSiWare गेम नहीं मिला</string>
     <string name="rom_filter_retro_achievements_empty">RetroAchievements वाला कोई गेम नहीं मिला</string>
@@ -1950,9 +1950,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">FSR Quality Preset</string>
     <string name="pref_3ds_fsr_quality_ultra">Ultra Quality (25% sharpness)</string>
-    <string name="pref_3ds_fsr_quality_quality">Quality (50% sharpness)</string>
-    <string name="pref_3ds_fsr_quality_balanced">Balanced (65% sharpness)</string>
-    <string name="pref_3ds_fsr_quality_performance">Performance (80% sharpness)</string>
+    <string name="pref_3ds_fsr_quality_quality">गुणवत्ता (67%)</string>
+    <string name="pref_3ds_fsr_quality_balanced">संतुलित (59%)</string>
+    <string name="pref_3ds_fsr_quality_performance">प्रदर्शन (50%)</string>
     <string name="pref_3ds_fsr_quality_custom">Custom</string>
     <string name="pref_3ds_fsr_sharpness_title">FSR RCAS Sharpness (%)</string>
     <string name="pref_3ds_fsr_sharpness_summary">Contrast-adaptive sharpening after EASU/Temporal upscaling (0 to 100%)</string>
@@ -3226,4 +3226,9 @@ Import a Gateway (.txt) file or sync the built-in 3DS cheat database.</string>
         <item>कमजोर डिवाइस पर अधिकतम FPS के लिए आक्रामक ब्लॉक लिंकिंग, तेज टाइमिंग और एसिंक शेडर्स।</item>
         <item>हार्डवेयर FastDispatch टेबल, अधिकतम कोड कैश, FastMem और एसिंक शेडर संकलन; सर्वोच्च गति।</item>
     </string-array>
+    <string name="pref_3ds_fsr_quality_native_aa">नेटिव AA (100%)</string>
+    <string name="pref_3ds_fsr_quality_super">सुपर क्वालिटी (80%)</string>
+    <string name="pref_3ds_fsr_quality_ultra_perf">अल्ट्रा प्रदर्शन (33%)</string>
+    <string name="arm9_overclock_2x">133 MHz (2x ओवरक्लॉक)</string>
+    <string name="dsiware_boot_mode_system_menu">HOME मेनू लॉन्चर</string>
 </resources>

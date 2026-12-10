@@ -1317,7 +1317,8 @@ private fun EmptyState(
                 when (filter) {
                     RomFilter.ALL -> stringResource(R.string.no_roms_found)
                     RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
-                    RomFilter.THREEDS_ONLY -> stringResource(R.string.rom_filter_3ds_empty)
+                    RomFilter.THREEDS_ONLY,
+                    RomFilter.TWO_DS_ONLY -> stringResource(R.string.rom_filter_3ds_empty)
                     RomFilter.NEW_THREEDS_ONLY -> stringResource(R.string.rom_filter_new_3ds_empty)
                     RomFilter.VIRTUAL_BOY_ONLY -> stringResource(R.string.rom_filter_vb_empty)
                     RomFilter.CIA_ONLY -> stringResource(R.string.rom_filter_cia_empty)

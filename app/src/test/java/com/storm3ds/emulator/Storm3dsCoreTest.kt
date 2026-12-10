@@ -1837,10 +1837,11 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `sgw platforms and catalog filters expose all three platforms with full labels`() {
+    fun `sgw platforms and catalog filters expose all four linked platforms with full labels`() {
         val platforms = com.storm3ds.emulator.sgw.SgwPlatform.entries
-        assertEquals(3, platforms.size)
+        assertEquals(4, platforms.size)
         assertEquals("Nintendo 3DS", com.storm3ds.emulator.sgw.SgwPlatform.THREEDS.label)
+        assertEquals("Nintendo 2DS", com.storm3ds.emulator.sgw.SgwPlatform.TWO_DS.label)
         assertEquals("New Nintendo 3DS", com.storm3ds.emulator.sgw.SgwPlatform.NEW_THREEDS.label)
         assertEquals("Nintendo Virtual Boy", com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY.label)
 
@@ -1860,7 +1861,8 @@ class Storm3dsCoreTest {
             com.storm3ds.emulator.sgw.SgwPlatform.THREEDS,
             com.storm3ds.emulator.sgw.SgwPlatform.fromPlatformIdOrName(179, "Nintendo 2DS"),
         )
-        assertEquals(6, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
+        assertEquals(7, com.storm3ds.emulator.sgw.SgwCatalogFilter.entries.size)
+        assertTrue(com.storm3ds.emulator.sgw.SgwCatalogFilter.TWO_DS in com.storm3ds.emulator.sgw.SgwCatalogFilter.entries)
     }
 
     @Test
@@ -2022,11 +2024,12 @@ class Storm3dsCoreTest {
     }
 
     @Test
-    fun `sgw platforms and rom filters include all 3 full platform names`() {
+    fun `sgw platforms and rom filters include all 4 full platform names`() {
         val sgwLabels = com.storm3ds.emulator.sgw.SgwPlatform.entries.map { it.label }
         assertEquals(
             listOf(
                 "Nintendo 3DS",
+                "Nintendo 2DS",
                 "New Nintendo 3DS",
                 "Nintendo Virtual Boy",
             ),

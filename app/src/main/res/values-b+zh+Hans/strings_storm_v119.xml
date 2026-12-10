@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">竖屏</string>
     <string name="bezel_filter_all">全部</string>
     <string name="bezel_filter_auto">自动</string>
+    <string name="video_bezel_locked_by_oled_summary">智能 OLED 省电已启用，当前已禁用 (启用以切换)</string>
+    <string name="video_bezel_locked_by_skin_summary">3D 动态主机外观已启用，当前已禁用 (启用以切换)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">主机边框已启用，当前已禁用 (启用以切换)</string>
+    <string name="video_console_skin_locked_by_oled_summary">智能 OLED 省电已启用，当前已禁用 (启用以切换)</string>
 </resources>

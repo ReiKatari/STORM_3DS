@@ -38,6 +38,7 @@ data class SgwStoreUiState(
     val quickFilter: SgwQuickFilter = SgwQuickFilter.ALL,
     val items: List<SgwStoreItem> = emptyList(),
     val updates: List<SgwGameUpdateInfo> = emptyList(),
+    val totalCatalogCount: Int = 0,
     val threeDsCount: Int = 0,
     val newThreeDsCount: Int = 0,
     val virtualBoyCount: Int = 0,
@@ -126,9 +127,9 @@ class SgwStoreViewModel @Inject constructor(
         )
         val entryStatusByKey = catalogStatusPairs.mapValues { it.value.first }
 
-        val threeDsCount = catalog.count { it.platform == SgwPlatform.THREEDS }
-        val newThreeDsCount = catalog.count { it.platform == SgwPlatform.NEW_THREEDS }
-        val virtualBoyCount = catalog.count { it.platform == SgwPlatform.VIRTUAL_BOY }
+        val threeDsCount = catalog.count { it.platform.matchesFilter(SgwPlatform.THREEDS) }
+        val newThreeDsCount = catalog.count { it.platform.matchesFilter(SgwPlatform.NEW_THREEDS) }
+        val virtualBoyCount = catalog.count { it.platform.matchesFilter(SgwPlatform.VIRTUAL_BOY) }
         val translationsCount = catalog.count { it.hasTranslation || it.hasRussian }
         val updatesCount = allUpdates.size
 
@@ -155,13 +156,16 @@ class SgwStoreViewModel @Inject constructor(
                 quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
             SgwCatalogFilter.THREEDS -> catalog.filter {
-                it.platform == SgwPlatform.THREEDS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+                it.platform.matchesFilter(SgwPlatform.THREEDS) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+            }
+            SgwCatalogFilter.TWO_DS -> catalog.filter {
+                it.platform.matchesFilter(SgwPlatform.TWO_DS) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
             SgwCatalogFilter.NEW_THREEDS -> catalog.filter {
-                it.platform == SgwPlatform.NEW_THREEDS && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+                it.platform.matchesFilter(SgwPlatform.NEW_THREEDS) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
             SgwCatalogFilter.VIRTUAL_BOY -> catalog.filter {
-                it.platform == SgwPlatform.VIRTUAL_BOY && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
+                it.platform.matchesFilter(SgwPlatform.VIRTUAL_BOY) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
             }
             SgwCatalogFilter.TRANSLATIONS -> catalog.filter {
                 (it.hasTranslation || it.hasRussian) && quickMatches(it) && (normQuery.isEmpty() || it.matchesQuery(normQuery))
@@ -175,9 +179,9 @@ class SgwStoreViewModel @Inject constructor(
                         upd.romName.lowercase().contains(normQuery) ||
                         upd.storeItem.matchesQuery(normQuery)
                     )
-            }
+            }.distinctBy { it.storeItem.key }
         } else {
-            allUpdates
+            allUpdates.distinctBy { it.storeItem.key }
         }
 
         SgwStoreUiState(
@@ -188,6 +192,7 @@ class SgwStoreViewModel @Inject constructor(
             quickFilter = activeQuickFilter,
             items = filteredItems,
             updates = filteredUpdates,
+            totalCatalogCount = catalog.size,
             threeDsCount = threeDsCount,
             newThreeDsCount = newThreeDsCount,
             virtualBoyCount = virtualBoyCount,
@@ -226,8 +231,21 @@ class SgwStoreViewModel @Inject constructor(
         quickFilter.value = newQuickFilter
     }
 
+    fun onResume() {
+        romsRepository.scanForChanges()
+        viewModelScope.launch(Dispatchers.IO) {
+            SgwInstalledIndexStore.pruneMissingEntries(context)
+        }
+    }
+
     fun refreshCatalog(forceRefresh: Boolean = true) {
+        if (forceRefresh) {
+            romsRepository.scanForChanges()
+        }
         viewModelScope.launch {
+            kotlinx.coroutines.withContext(Dispatchers.IO) {
+                SgwInstalledIndexStore.pruneMissingEntries(context)
+            }
             isLoading.value = true
             errorMessage.value = null
             runCatching {

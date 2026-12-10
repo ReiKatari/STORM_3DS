@@ -456,8 +456,10 @@ bool FsrUpscaler::EnsurePipelines() {
     }
 }
 
-void FsrUpscaler::EnsureImages(vk::Extent2D extent, vk::Format new_format) {
-    if (target_extent == extent && format == new_format && easu_slot.image && output_slot.image) {
+void FsrUpscaler::EnsureImages(vk::Extent2D easu_extent, vk::Extent2D out_extent,
+                               vk::Format new_format) {
+    if (easu_target_extent == easu_extent && target_extent == out_extent && format == new_format &&
+        easu_slot.image && output_slot.image) {
         return;
     }
     try {
@@ -466,16 +468,17 @@ void FsrUpscaler::EnsureImages(vk::Extent2D extent, vk::Format new_format) {
     }
     DestroyImages();
     format = new_format;
-    target_extent = extent;
+    easu_target_extent = easu_extent;
+    target_extent = out_extent;
 
     const vk::Device device = instance.GetDevice();
     const VmaAllocator allocator = instance.GetAllocator();
 
-    auto create_slot = [&](ImageSlot& slot) {
+    auto create_slot = [&](ImageSlot& slot, vk::Extent2D slot_extent) {
         const vk::ImageCreateInfo image_info{
             .imageType = vk::ImageType::e2D,
             .format = format,
-            .extent = {extent.width, extent.height, 1},
+            .extent = {slot_extent.width, slot_extent.height, 1},
             .mipLevels = 1,
             .arrayLayers = 1,
             .samples = vk::SampleCountFlagBits::e1,
@@ -506,15 +509,15 @@ void FsrUpscaler::EnsureImages(vk::Extent2D extent, vk::Format new_format) {
             .renderPass = render_pass,
             .attachmentCount = 1,
             .pAttachments = &slot.view,
-            .width = extent.width,
-            .height = extent.height,
+            .width = slot_extent.width,
+            .height = slot_extent.height,
             .layers = 1,
         });
         return true;
     };
 
-    if (!create_slot(easu_slot) || !create_slot(history_slots[0]) ||
-        !create_slot(history_slots[1]) || !create_slot(output_slot)) {
+    if (!create_slot(easu_slot, easu_extent) || !create_slot(history_slots[0], easu_extent) ||
+        !create_slot(history_slots[1], easu_extent) || !create_slot(output_slot, out_extent)) {
         DestroyImages();
         resources_failed = true;
         return;
@@ -598,7 +601,7 @@ FsrUpscaler::OutputFrame FsrUpscaler::Apply(vk::CommandBuffer cmdbuf, vk::Image 
                                             vk::ImageView source_image_view,
                                             vk::Extent2D src_extent, vk::Extent2D dst_extent,
                                             Settings::FsrMode mode, u32 sharpness_pct,
-                                            float temporal_weight) {
+                                            float temporal_weight, float render_scale) {
     if (mode == Settings::FsrMode::Off || src_extent.width == 0 || src_extent.height == 0 ||
         dst_extent.width == 0 || dst_extent.height == 0) {
         return {};
@@ -606,7 +609,18 @@ FsrUpscaler::OutputFrame FsrUpscaler::Apply(vk::CommandBuffer cmdbuf, vk::Image 
     if (!EnsurePipelines()) {
         return {};
     }
-    EnsureImages(dst_extent, format);
+    const float clamped_scale = std::clamp(render_scale, 0.33f, 1.0f);
+    const vk::Extent2D easu_extent{
+        (clamped_scale < 0.999f && dst_extent.width > src_extent.width)
+            ? std::clamp<u32>(static_cast<u32>(std::lround(dst_extent.width * clamped_scale)),
+                              src_extent.width, dst_extent.width)
+            : dst_extent.width,
+        (clamped_scale < 0.999f && dst_extent.height > src_extent.height)
+            ? std::clamp<u32>(static_cast<u32>(std::lround(dst_extent.height * clamped_scale)),
+                              src_extent.height, dst_extent.height)
+            : dst_extent.height,
+    };
+    EnsureImages(easu_extent, dst_extent, format);
     if (!easu_slot.image || !output_slot.image) {
         return {};
     }
@@ -616,7 +630,16 @@ FsrUpscaler::OutputFrame FsrUpscaler::Apply(vk::CommandBuffer cmdbuf, vk::Image 
     }
     UpdateDescriptors(source_image_view);
 
-    const vk::Viewport viewport{
+    const vk::Viewport easu_viewport{
+        .x = 0.0f,
+        .y = 0.0f,
+        .width = static_cast<float>(easu_extent.width),
+        .height = static_cast<float>(easu_extent.height),
+        .minDepth = 0.0f,
+        .maxDepth = 1.0f,
+    };
+    const vk::Rect2D easu_scissor{{0, 0}, easu_extent};
+    const vk::Viewport out_viewport{
         .x = 0.0f,
         .y = 0.0f,
         .width = static_cast<float>(dst_extent.width),
@@ -624,20 +647,20 @@ FsrUpscaler::OutputFrame FsrUpscaler::Apply(vk::CommandBuffer cmdbuf, vk::Image 
         .minDepth = 0.0f,
         .maxDepth = 1.0f,
     };
-    const vk::Rect2D scissor{{0, 0}, dst_extent};
+    const vk::Rect2D out_scissor{{0, 0}, dst_extent};
 
     // Pass 1: EASU (source -> easu_slot)
     EasuPushConstants easu_pc{};
     FillFsrEasuCon(easu_pc, static_cast<float>(src_extent.width),
-                   static_cast<float>(src_extent.height), static_cast<float>(dst_extent.width),
-                   static_cast<float>(dst_extent.height));
+                   static_cast<float>(src_extent.height), static_cast<float>(easu_extent.width),
+                   static_cast<float>(easu_extent.height));
     cmdbuf.beginRenderPass(vk::RenderPassBeginInfo{
         .renderPass = render_pass,
         .framebuffer = easu_slot.framebuffer,
-        .renderArea = scissor,
+        .renderArea = easu_scissor,
     }, vk::SubpassContents::eInline);
-    cmdbuf.setViewport(0, 1, &viewport);
-    cmdbuf.setScissor(0, 1, &scissor);
+    cmdbuf.setViewport(0, 1, &easu_viewport);
+    cmdbuf.setScissor(0, 1, &easu_scissor);
     cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, easu_pipeline);
     cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, easu_pipe_layout, 0, 1,
                               &easu_desc_set, 0, nullptr);
@@ -664,16 +687,16 @@ FsrUpscaler::OutputFrame FsrUpscaler::Apply(vk::CommandBuffer cmdbuf, vk::Image 
         const TemporalPushConstants temp_pc{
             .blend_weight = temporal_weight,
             .has_history = has_history ? 1.0f : 0.0f,
-            .inv_width = 1.0f / static_cast<float>(dst_extent.width),
-            .inv_height = 1.0f / static_cast<float>(dst_extent.height),
+            .inv_width = 1.0f / static_cast<float>(easu_extent.width),
+            .inv_height = 1.0f / static_cast<float>(easu_extent.height),
         };
         cmdbuf.beginRenderPass(vk::RenderPassBeginInfo{
             .renderPass = render_pass,
             .framebuffer = history_slots[write_idx].framebuffer,
-            .renderArea = scissor,
+            .renderArea = easu_scissor,
         }, vk::SubpassContents::eInline);
-        cmdbuf.setViewport(0, 1, &viewport);
-        cmdbuf.setScissor(0, 1, &scissor);
+        cmdbuf.setViewport(0, 1, &easu_viewport);
+        cmdbuf.setScissor(0, 1, &easu_scissor);
         cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, temporal_pipeline);
         cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, temporal_pipe_layout, 0, 1,
                                   &temporal_desc_sets[write_idx], 0, nullptr);
@@ -694,10 +717,10 @@ FsrUpscaler::OutputFrame FsrUpscaler::Apply(vk::CommandBuffer cmdbuf, vk::Image 
     cmdbuf.beginRenderPass(vk::RenderPassBeginInfo{
         .renderPass = render_pass,
         .framebuffer = output_slot.framebuffer,
-        .renderArea = scissor,
+        .renderArea = out_scissor,
     }, vk::SubpassContents::eInline);
-    cmdbuf.setViewport(0, 1, &viewport);
-    cmdbuf.setScissor(0, 1, &scissor);
+    cmdbuf.setViewport(0, 1, &out_viewport);
+    cmdbuf.setScissor(0, 1, &out_scissor);
     cmdbuf.bindPipeline(vk::PipelineBindPoint::eGraphics, rcas_pipeline);
     cmdbuf.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, rcas_pipe_layout, 0, 1,
                               &rcas_input_set, 0, nullptr);

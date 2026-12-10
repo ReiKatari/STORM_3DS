@@ -314,7 +314,7 @@
     <string name="rom_view_mode_list">Liste</string>
     <string name="rom_filter_all">Alle</string>
     <string name="rom_filter_favorites">Favoriten</string>
-    <string name="rom_filter_ds">DS</string>
+    <string name="rom_filter_ds">Nintendo DS</string>
     <string name="rom_filter_dsiware">Nintendo 3DS (Digital)</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Keine DS-Spiele gefunden</string>

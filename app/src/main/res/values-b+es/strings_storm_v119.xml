@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">Vertical</string>
     <string name="bezel_filter_all">Todos</string>
     <string name="bezel_filter_auto">Auto</string>
+    <string name="video_bezel_locked_by_oled_summary">Desactivado con el ahorro OLED activo (active para cambiar)</string>
+    <string name="video_bezel_locked_by_skin_summary">Desactivado con el diseño 3D animado activo (active para cambiar)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">Desactivado con el bisel de consola activo (active para cambiar)</string>
+    <string name="video_console_skin_locked_by_oled_summary">Desactivado con el ahorro OLED activo (active para cambiar)</string>
 </resources>

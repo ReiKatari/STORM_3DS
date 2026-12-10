@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_bezel_locked_by_oled_summary">स्मार्ट OLED बैटरी सेवर सक्रिय होने पर अक्षम (बदलने के लिए सक्षम करें)</string>
+    <string name="video_bezel_locked_by_skin_summary">3D एनिमेटेड कंसोल स्किन सक्रिय होने पर अक्षम (बदलने के लिए सक्षम करें)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">कंसोल बेज़ेल सक्रिय होने पर अक्षम (बदलने के लिए सक्षम करें)</string>
+    <string name="video_console_skin_locked_by_oled_summary">स्मार्ट OLED बैटरी सेवर सक्रिय होने पर अक्षम (बदलने के लिए सक्षम करें)</string>
+</resources>

@@ -48,8 +48,8 @@ enum class BezelSystem(
     val shortCode: String,
     val defaultStyleKey: String,
 ) {
-    THREEDS("3ds", "Nintendo", "3DS", "3DS", "bezel_3ds_classic"),
-    NEW_THREEDS("new_3ds", "New Nintendo", "3DS", "NEW 3DS", "bezel_n3ds_classic"),
+    THREEDS("3ds", "Nintendo", "3DS", "Nintendo 3DS", "bezel_3ds_classic"),
+    NEW_THREEDS("new_3ds", "New Nintendo", "3DS", "New Nintendo 3DS", "bezel_n3ds_classic"),
     VIRTUAL_BOY("virtual_boy", "Nintendo", "VIRTUAL BOY", "VIRTUAL BOY", "bezel_vb_classic");
 
     companion object {
@@ -339,6 +339,27 @@ fun ConsoleBezelFullFrame(
     val alpha = (opacityPercent.coerceIn(30, 100) / 100f)
 
     val context = LocalContext.current
+    val isPortraitLayout = surfaceHeight > surfaceWidth
+    val studioAssetKey = remember(resolvedStyle.artMode) {
+        when (resolvedStyle.artMode) {
+            BezelArtMode.RETRO_ARCADE, BezelArtMode.CYBER_1995 -> "cyber_arcade"
+            BezelArtMode.COLLECTOR_CRIMSON, BezelArtMode.VINTAGE_POSTER -> "retro_magazine"
+            BezelArtMode.CARBON_PRO, BezelArtMode.CRYSTAL_SMOKED -> "museum_dark"
+            BezelArtMode.BLUEPRINT -> "super_border"
+            else -> "hardware_art"
+        }
+    }
+    var studioBezelBmp by remember(studioAssetKey, isPortraitLayout) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(studioAssetKey, isPortraitLayout) {
+        studioBezelBmp = withContext(Dispatchers.IO) {
+            val candidates = if (isPortraitLayout) listOf("bezels/${studioAssetKey}_portrait.webp", "bezels/${studioAssetKey}.webp") else listOf("bezels/${studioAssetKey}.webp")
+            candidates.firstNotNullOfOrNull { rel ->
+                runCatching {
+                    context.assets.open(rel).use { stream -> BitmapFactory.decodeStream(stream)?.asImageBitmap() }
+                }.getOrNull()
+            }
+        }
+    }
     var customBitmap by remember(resolvedStyle, customImageUri) { mutableStateOf<ImageBitmap?>(null) }
 
     LaunchedEffect(resolvedStyle, customImageUri) {
@@ -395,13 +416,13 @@ fun ConsoleBezelFullFrame(
             }
 
             clipPath(path = cutoutPath, clipOp = ClipOp.Difference) {
-                val bmp = customBitmap
-                if (resolvedStyle == ConsoleBezelStyle.CUSTOM_PNG && bmp != null) {
+                val bmp = customBitmap ?: studioBezelBmp
+                if (bmp != null) {
                     drawImage(
                         image = bmp,
                         dstOffset = IntOffset.Zero,
-                        dstSize = IntSize(w.roundToInt(), h.roundToInt()),
-                        alpha = alpha,
+                        dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
+                        alpha = alpha * 0.94f,
                     )
                 } else {
                     drawProceduralBezel(

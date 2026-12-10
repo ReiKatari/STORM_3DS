@@ -505,6 +505,14 @@ class FileSystemRomsRepository(
         }
     }
 
+    override fun scanForChanges() {
+        coroutineScope.launch {
+            initJob.join()
+            ensureRomSearchDirectoriesInitialized()
+            runSerialisedScan(forceRescan = false)
+        }
+    }
+
     override fun invalidateRoms() {
         val clearBlock: suspend () -> Unit = {
             initJob.join()

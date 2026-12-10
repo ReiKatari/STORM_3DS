@@ -1,0 +1,149 @@
+{
+  "version": 2,
+  "bezels": [
+    {
+      "id": "hardware_art",
+      "name": "Nintendo 3Ds & Virtual Boy - Duimon Console Studio",
+      "source": "Duimon",
+      "category": "Studio Hardware",
+      "systems": [
+        "3DS"
+      ],
+      "assetFile": "hardware_art.webp",
+      "portraitAssetFile": "hardware_art_portrait.webp",
+      "width": 1920,
+      "height": 1080,
+      "cutoutLeft": 0.0802,
+      "cutoutTop": 0.0519,
+      "cutoutRight": 0.9198,
+      "cutoutBottom": 0.9481,
+      "portraitWidth": 1080,
+      "portraitHeight": 2400,
+      "portraitCutoutLeft": 0.0602,
+      "portraitCutoutTop": 0.2213,
+      "portraitCutoutRight": 0.9398,
+      "portraitCutoutBottom": 0.4587,
+      "sizeBytes": 22868
+    },
+    {
+      "id": "classic_cartridge",
+      "name": "Nintendo 3Ds & Virtual Boy - Mega Bezel Classic Art",
+      "source": "Mega Bezel",
+      "category": "Classic Cabinet",
+      "systems": [
+        "3DS"
+      ],
+      "assetFile": "classic_cartridge.webp",
+      "portraitAssetFile": "classic_cartridge_portrait.webp",
+      "width": 1920,
+      "height": 1080,
+      "cutoutLeft": 0.0802,
+      "cutoutTop": 0.0519,
+      "cutoutRight": 0.9198,
+      "cutoutBottom": 0.9481,
+      "portraitWidth": 1080,
+      "portraitHeight": 2400,
+      "portraitCutoutLeft": 0.0602,
+      "portraitCutoutTop": 0.2213,
+      "portraitCutoutRight": 0.9398,
+      "portraitCutoutBottom": 0.4587,
+      "sizeBytes": 25086
+    },
+    {
+      "id": "super_border",
+      "name": "Nintendo 3Ds & Virtual Boy - Duimon PVM Monitor",
+      "source": "Duimon",
+      "category": "Studio CRT",
+      "systems": [
+        "3DS"
+      ],
+      "assetFile": "super_border.webp",
+      "portraitAssetFile": "super_border_portrait.webp",
+      "width": 1920,
+      "height": 1080,
+      "cutoutLeft": 0.0802,
+      "cutoutTop": 0.0519,
+      "cutoutRight": 0.9198,
+      "cutoutBottom": 0.9481,
+      "portraitWidth": 1080,
+      "portraitHeight": 2400,
+      "portraitCutoutLeft": 0.0602,
+      "portraitCutoutTop": 0.2213,
+      "portraitCutoutRight": 0.9398,
+      "portraitCutoutBottom": 0.4587,
+      "sizeBytes": 23128
+    },
+    {
+      "id": "cyber_arcade",
+      "name": "Nintendo 3Ds & Virtual Boy - Mega Bezel Arcade Glass",
+      "source": "Mega Bezel",
+      "category": "Arcade Neon",
+      "systems": [
+        "3DS"
+      ],
+      "assetFile": "cyber_arcade.webp",
+      "portraitAssetFile": "cyber_arcade_portrait.webp",
+      "width": 1920,
+      "height": 1080,
+      "cutoutLeft": 0.0802,
+      "cutoutTop": 0.0519,
+      "cutoutRight": 0.9198,
+      "cutoutBottom": 0.9481,
+      "portraitWidth": 1080,
+      "portraitHeight": 2400,
+      "portraitCutoutLeft": 0.0602,
+      "portraitCutoutTop": 0.2213,
+      "portraitCutoutRight": 0.9398,
+      "portraitCutoutBottom": 0.4587,
+      "sizeBytes": 25998
+    },
+    {
+      "id": "museum_dark",
+      "name": "Nintendo 3Ds & Virtual Boy - Duimon Obsidian Carbon",
+      "source": "Duimon",
+      "category": "Dark Studio",
+      "systems": [
+        "3DS"
+      ],
+      "assetFile": "museum_dark.webp",
+      "portraitAssetFile": "museum_dark_portrait.webp",
+      "width": 1920,
+      "height": 1080,
+      "cutoutLeft": 0.0802,
+      "cutoutTop": 0.0519,
+      "cutoutRight": 0.9198,
+      "cutoutBottom": 0.9481,
+      "portraitWidth": 1080,
+      "portraitHeight": 2400,
+      "portraitCutoutLeft": 0.0602,
+      "portraitCutoutTop": 0.2213,
+      "portraitCutoutRight": 0.9398,
+      "portraitCutoutBottom": 0.4587,
+      "sizeBytes": 23322
+    },
+    {
+      "id": "retro_magazine",
+      "name": "Nintendo 3Ds & Virtual Boy - Duimon Heritage Edition",
+      "source": "Duimon",
+      "category": "Heritage Art",
+      "systems": [
+        "3DS"
+      ],
+      "assetFile": "retro_magazine.webp",
+      "portraitAssetFile": "retro_magazine_portrait.webp",
+      "width": 1920,
+      "height": 1080,
+      "cutoutLeft": 0.0802,
+      "cutoutTop": 0.0519,
+      "cutoutRight": 0.9198,
+      "cutoutBottom": 0.9481,
+      "portraitWidth": 1080,
+      "portraitHeight": 2400,
+      "portraitCutoutLeft": 0.0602,
+      "portraitCutoutTop": 0.2213,
+      "portraitCutoutRight": 0.9398,
+      "portraitCutoutBottom": 0.4587,
+      "sizeBytes": 23092
+    }
+  ]
+}

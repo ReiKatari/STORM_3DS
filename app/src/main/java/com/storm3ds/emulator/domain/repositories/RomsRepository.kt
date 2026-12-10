@@ -24,5 +24,6 @@ interface RomsRepository {
     fun addRomPlayTime(rom: Rom, playTime: Duration)
     fun setRomFavorite(rom: Rom, favorite: Boolean)
     fun rescanRoms()
+    fun scanForChanges() = rescanRoms()
     fun invalidateRoms()
 }

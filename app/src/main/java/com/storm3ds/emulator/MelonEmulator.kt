@@ -270,7 +270,18 @@ object MelonEmulator {
         NativeLibrary.addDefaultSetting(SettingKeys.resolution_factor(), resScale.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.antialiasing(), msaaMode.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.async_shader_compilation(), if (asyncShaders) "1" else "0")
-        NativeLibrary.addDefaultSetting(SettingKeys.filter_mode(), if (cfg.rendererConfiguration.videoFiltering.ordinal > 0) "1" else "0")
+        NativeLibrary.addDefaultSetting(
+            SettingKeys.filter_mode(),
+            when (cfg.rendererConfiguration.videoFiltering) {
+                com.storm3ds.emulator.domain.model.VideoFiltering.LINEAR,
+                com.storm3ds.emulator.domain.model.VideoFiltering.QUILEZ,
+                com.storm3ds.emulator.domain.model.VideoFiltering.AI_UPSCALE,
+                com.storm3ds.emulator.domain.model.VideoFiltering.FSR1,
+                com.storm3ds.emulator.domain.model.VideoFiltering.FSR3,
+                com.storm3ds.emulator.domain.model.VideoFiltering.RETROARCH -> "1"
+                else -> "0"
+            },
+        )
         NativeLibrary.addDefaultSetting(SettingKeys.texture_filter(), texFilter.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.texture_sampling(), texSampling.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.simulate_3ds_gpu_timings(), if (simulateGpuTimings) "1" else "0")
@@ -280,9 +291,15 @@ object MelonEmulator {
         NativeLibrary.addDefaultSetting(SettingKeys.dump_textures(), if (dumpTex) "1" else "0")
         NativeLibrary.addDefaultSetting(SettingKeys.preload_textures(), if (preloadTex) "1" else "0")
 
-        val fsrMode = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
-        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 4) ?: 1
-        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 50).coerceIn(0, 100)
+        val prefFsrMode = (prefs.getString("video_fsr_mode", "0") ?: "0").toIntOrNull()?.coerceIn(0, 2) ?: 0
+        val fsrMode = when {
+            prefFsrMode != 0 -> prefFsrMode
+            cfg.rendererConfiguration.videoFiltering == com.storm3ds.emulator.domain.model.VideoFiltering.FSR3 -> 2
+            cfg.rendererConfiguration.videoFiltering == com.storm3ds.emulator.domain.model.VideoFiltering.FSR1 -> 1
+            else -> 0
+        }
+        val fsrQuality = (prefs.getString("video_fsr_quality_preset", "1") ?: "1").toIntOrNull()?.coerceIn(0, 5) ?: 1
+        val fsrSharpness = prefs.getInt("video_fsr_sharpness", 30).coerceIn(0, 100)
         val frameGenEnabled = prefs.getBoolean("video_frame_generation", false)
         NativeLibrary.addDefaultSetting(SettingKeys.fsr_mode(), fsrMode.toString())
         NativeLibrary.addDefaultSetting(SettingKeys.fsr_quality_preset(), fsrQuality.toString())
@@ -1441,6 +1458,7 @@ object MelonEmulator {
 
     fun stopLanSession() {
         stopLanBeaconOnly()
+        NetPlayManager.stopSgwBridge()
         NativeCoreLoader.load()
         NativeLibrary.initMultiplayer()
         runCatching { NetPlayManager.netPlayLeaveRoom() }

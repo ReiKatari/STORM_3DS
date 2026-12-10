@@ -15,4 +15,8 @@
     <string name="bezel_preview_portrait">縦画面</string>
     <string name="bezel_filter_all">すべて</string>
     <string name="bezel_filter_auto">自動</string>
+    <string name="video_bezel_locked_by_oled_summary">スマートOLED省電力が有効なため無効 (有効にして切り替え)</string>
+    <string name="video_bezel_locked_by_skin_summary">3Dコンソールスキンが有効なため無効 (有効にして切り替え)</string>
+    <string name="video_console_skin_locked_by_bezel_summary">コンソールベゼルが有効なため無効 (有効にして切り替え)</string>
+    <string name="video_console_skin_locked_by_oled_summary">スマートOLED省電力が有効なため無効 (有効にして切り替え)</string>
 </resources>

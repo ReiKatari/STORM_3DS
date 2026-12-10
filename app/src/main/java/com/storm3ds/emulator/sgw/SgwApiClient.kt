@@ -348,7 +348,7 @@ object SgwApiClient {
 
     private fun resolveDynamicPlatformIds(context: Context, forceRefresh: Boolean): Map<SgwPlatform, Int> {
         val resolved = linkedMapOf<SgwPlatform, Int>()
-        for (p in SgwPlatform.entries) {
+        for (p in SgwPlatform.entries.filter { it.queryApi && it.platformId > 0 }) {
             if (p.platformId > 0) {
                 resolved[p] = p.platformId
             }

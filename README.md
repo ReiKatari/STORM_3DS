@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/ReiKatari/STORM_3DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.20.0">Релиз STORM 3DS 1.20.0</a> -
+  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.22.0">Релиз STORM 3DS 1.20.0</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_3DS">Страница на STORM GAMES WORLD</a>
 </p>
 

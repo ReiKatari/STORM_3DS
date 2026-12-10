@@ -240,4 +240,67 @@ class SgwGameUpdateCheckerTrackTest {
         val updates = SgwGameUpdateChecker.findUpdatesForDescriptors(listOf(localOther), catalog)
         assertTrue("Non-STORM TEAM translation must not update to STORM TEAM release", updates.isEmpty())
     }
+
+    @Test
+    fun `two duplicate local copies of same game produce only one update card`() {
+        val remote = makeEntry(id = 60, title = "AlphaBounce", version = "1.3", hasTranslation = false)
+        val copy1 = SgwGameUpdateChecker.LocalRomDescriptor(
+            id = "file:///roms/folder1/AlphaBounce_v1.2.cci",
+            name = "AlphaBounce",
+            fileName = "AlphaBounce (USA) (v1.2).cci",
+            platform = SgwPlatform.THREEDS,
+        )
+        val copy2 = SgwGameUpdateChecker.LocalRomDescriptor(
+            id = "file:///roms/folder2/AlphaBounce_v1.2.cci",
+            name = "AlphaBounce",
+            fileName = "AlphaBounce (USA) (v1.2).cci",
+            platform = SgwPlatform.THREEDS,
+        )
+
+        val updates = SgwGameUpdateChecker.findUpdatesForDescriptors(listOf(copy1, copy2), listOf(remote))
+        assertEquals(1, updates.size)
+        assertEquals(60, updates.first().remoteEntry.gameId)
+    }
+
+    @Test
+    fun `one outdated local copy and one up to date copy produce zero update cards`() {
+        val remote = makeEntry(id = 60, title = "AlphaBounce", version = "1.3", hasTranslation = false)
+        val oldCopy = SgwGameUpdateChecker.LocalRomDescriptor(
+            id = "file:///roms/folder1/AlphaBounce_v1.2.cci",
+            name = "AlphaBounce",
+            fileName = "AlphaBounce (USA) (v1.2).cci",
+            platform = SgwPlatform.THREEDS,
+        )
+        val newCopy = SgwGameUpdateChecker.LocalRomDescriptor(
+            id = "file:///roms/folder2/AlphaBounce_v1.3.cci",
+            name = "AlphaBounce",
+            fileName = "AlphaBounce (USA) (v1.3).cci",
+            platform = SgwPlatform.THREEDS,
+        )
+
+        val updates = SgwGameUpdateChecker.findUpdatesForDescriptors(listOf(oldCopy, newCopy), listOf(remote))
+        assertTrue(updates.isEmpty())
+        val statuses = SgwGameUpdateChecker.evaluateCatalogStatuses(listOf(remote), listOf(oldCopy, newCopy), updates)
+        assertEquals(SgwEntryInstallStatus.INSTALLED, statuses[remote.key]?.first)
+    }
+
+    @Test
+    fun `removing local descriptor transitions status to not installed`() {
+        val remote = makeEntry(id = 60, title = "AlphaBounce", version = "1.3", hasTranslation = false)
+        val localCopy = SgwGameUpdateChecker.LocalRomDescriptor(
+            id = "file:///roms/AlphaBounce_v1.3.cci",
+            name = "AlphaBounce",
+            fileName = "AlphaBounce (USA) (v1.3).cci",
+            platform = SgwPlatform.THREEDS,
+        )
+
+        val beforeUpdates = SgwGameUpdateChecker.findUpdatesForDescriptors(listOf(localCopy), listOf(remote))
+        val beforeStatuses = SgwGameUpdateChecker.evaluateCatalogStatuses(listOf(remote), listOf(localCopy), beforeUpdates)
+        assertEquals(SgwEntryInstallStatus.INSTALLED, beforeStatuses[remote.key]?.first)
+
+        val afterUpdates = SgwGameUpdateChecker.findUpdatesForDescriptors(emptyList(), listOf(remote))
+        val afterStatuses = SgwGameUpdateChecker.evaluateCatalogStatuses(listOf(remote), emptyList(), afterUpdates)
+        assertTrue(afterUpdates.isEmpty())
+        assertEquals(SgwEntryInstallStatus.NOT_INSTALLED, afterStatuses[remote.key]?.first)
+    }
 }

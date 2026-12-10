@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="netplay_3ds_sgw_code_hint">Codigo de sala (ej. 3DS-ABCD)</string>
+    <string name="netplay_3ds_sgw_join_code_btn">Unirse</string>
+    <string name="netplay_3ds_sgw_new_code_btn">Nuevo codigo</string>
+    <string name="netplay_3ds_host_mode_label">Transporte de sala</string>
+    <string name="netplay_3ds_host_mode_lan">LAN local</string>
+    <string name="netplay_3ds_host_mode_internet">Internet SGW</string>
+    <string name="netplay_3ds_host_mode_local_tunnel">Local por Internet</string>
+    <string name="netplay_3ds_sgw_host_created_fmt">Sala SGW %1$s creada!</string>
+    <string name="netplay_3ds_sgw_joined_fmt">Conectado a sala %1$s!</string>
+    <string name="netplay_3ds_sgw_active_code_fmt">Codigo: %1$s</string>
+    <string name="netplay_3ds_sgw_enter_valid_code">Introduce un codigo de sala valido</string>
+</resources>

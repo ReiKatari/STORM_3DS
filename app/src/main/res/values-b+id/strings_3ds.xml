@@ -503,9 +503,9 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">Preset Kualitas FSR</string>
     <string name="pref_3ds_fsr_quality_ultra">Kualitas Ultra (ketajaman 25%)</string>
-    <string name="pref_3ds_fsr_quality_quality">Kualitas (ketajaman 50%)</string>
-    <string name="pref_3ds_fsr_quality_balanced">Seimbang (ketajaman 65%)</string>
-    <string name="pref_3ds_fsr_quality_performance">Performa (ketajaman 80%)</string>
+    <string name="pref_3ds_fsr_quality_quality">Kualitas (67%)</string>
+    <string name="pref_3ds_fsr_quality_balanced">Seimbang (59%)</string>
+    <string name="pref_3ds_fsr_quality_performance">Performa (50%)</string>
     <string name="pref_3ds_fsr_quality_custom">Kustom</string>
     <string name="pref_3ds_fsr_sharpness_title">Ketajaman FSR RCAS (%)</string>
     <string name="pref_3ds_fsr_sharpness_summary">Penajaman adaptif kontras setelah skala EASU/Temporal (0 hingga 100%)</string>
@@ -593,4 +593,7 @@ SDMC: %7$s</string>
         <item>Penghalusan pixel art berkualitas tinggi untuk sprite 2D.</item>
         <item>Upscaling rapi untuk sprite retro yang tajam.</item>
     </string-array>
+    <string name="pref_3ds_fsr_quality_native_aa">AA Asli (100%)</string>
+    <string name="pref_3ds_fsr_quality_super">Kualitas Super (80%)</string>
+    <string name="pref_3ds_fsr_quality_ultra_perf">Performa Ultra (33%)</string>
 </resources>
