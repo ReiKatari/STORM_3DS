@@ -259,6 +259,7 @@ object SgwInstalledIndexStore {
             if (!entry.crc.isNullOrBlank()) put("crc", entry.crc)
             if (!entry.serialId.isNullOrBlank()) put("serialId", entry.serialId)
             if (!entry.title.isNullOrBlank()) put("title", entry.title)
+            if (!entry.coverUrl.isNullOrBlank()) put("coverUrl", entry.coverUrl)
             if (entry.installedTranslationBuild > 0) put("installedTranslationBuild", entry.installedTranslationBuild)
             if (entry.fileSizeBytes > 0L) put("fileSizeBytes", entry.fileSizeBytes)
             if (entry.installedAtEpochMs > 0L) put("installedAtEpochMs", entry.installedAtEpochMs)
@@ -331,6 +332,7 @@ object SgwInstalledIndexStore {
             crc = obj.optString("crc", "").trim().takeIf { it.isNotBlank() },
             serialId = obj.optString("serialId", "").trim().takeIf { it.isNotBlank() },
             title = obj.optString("title", "").trim().takeIf { it.isNotBlank() },
+            coverUrl = obj.optString("coverUrl", "").trim().takeIf { it.isNotBlank() },
             installedTranslationBuild = obj.optInt("installedTranslationBuild", 0),
             fileSizeBytes = obj.optLong("fileSizeBytes", 0L),
             installedAtEpochMs = obj.optLong("installedAtEpochMs", 0L),

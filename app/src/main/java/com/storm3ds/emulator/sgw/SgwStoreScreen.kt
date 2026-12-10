@@ -1249,6 +1249,14 @@ private fun SgwGameCard(
                             fontSize = 9.5.sp,
                         )
                     }
+                    if (entry.hasRetroAchievements) {
+                        StormColorPill(
+                            text = "RA",
+                            bg = pills.amberBg,
+                            textColor = pills.amberText,
+                            fontSize = 9.5.sp,
+                        )
+                    }
                     val typePart = rawType.takeIf { it.isNotBlank() }?.let { formatTranslationType(it) }
                     val progPart = progressPct?.let { "$it%" }
                     val typeProgText = listOfNotNull(typePart, progPart).joinToString(" ")
@@ -1542,6 +1550,14 @@ private fun SgwSelectedDetailsCard(
                             text = "$trTeam$trSuffix",
                             bg = pills.emeraldBg,
                             textColor = if (entry.isStormTeam) pills.stormTeamText else pills.emeraldText,
+                            fontSize = 10.sp,
+                        )
+                    }
+                    if (entry.hasRetroAchievements) {
+                        StormColorPill(
+                            text = "RA",
+                            bg = pills.amberBg,
+                            textColor = pills.amberText,
                             fontSize = 10.sp,
                         )
                     }

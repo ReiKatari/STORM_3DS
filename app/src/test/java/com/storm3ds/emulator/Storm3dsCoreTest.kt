@@ -1217,14 +1217,18 @@ class Storm3dsCoreTest {
         val prefRoms = File(resRoot, "xml/pref_roms.xml").readText()
         for (key in listOf(
             "rom_ra_covers_enabled",
-            "rom_libretro_covers_enabled",
             "rom_ra_badges_enabled",
             "rom_gametdb_3d_covers_enabled",
-            "rom_gametdb_2d_covers_enabled",
         )) {
             assertTrue(
                 "$key must default to false",
                 Regex("""android:key="$key"[\s\S]*?android:defaultValue="false"""").containsMatchIn(prefRoms),
+            )
+        }
+        for (key in listOf("rom_libretro_covers_enabled", "rom_gametdb_2d_covers_enabled")) {
+            assertTrue(
+                "$key must default to true",
+                Regex("""android:key="$key"[\s\S]*?android:defaultValue="true"""").containsMatchIn(prefRoms),
             )
         }
 
@@ -2210,8 +2214,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.21.9", BuildConfig.VERSION_NAME)
-        assertEquals(12109, BuildConfig.VERSION_CODE)
+        assertEquals("1.22.1", BuildConfig.VERSION_NAME)
+        assertEquals(12201, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {

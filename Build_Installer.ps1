@@ -6,7 +6,7 @@ $baseDir = $PSScriptRoot
 if (-not $baseDir) { $baseDir = "F:\STORM 3DS" }
 
 $appConfigPath = Join-Path $baseDir "buildSrc\src\main\kotlin\AppConfig.kt"
-$appVersion = "1.22.0"
+$appVersion = "1.22.1"
 if (Test-Path $appConfigPath) {
     $cfgText = Get-Content $appConfigPath -Raw
     if ($cfgText -match 'versionName\s*=\s*"([^"]+)"') {
@@ -98,10 +98,19 @@ if (-not (Test-Path $winZipPath)) {
     }
 }
 
+$biosSourceDir = Join-Path $baseDir "dist\windows\bios"
+foreach ($reqBios in @("3ds\shared_font.bin", "3ds\aes_keys.txt", "3ds\boot9.bin", "3ds\seeddb.bin")) {
+    $reqPath = Join-Path $biosSourceDir $reqBios
+    if (-not (Test-Path $reqPath)) {
+        throw "ERROR: Embedded BIOS asset missing at $reqPath"
+    }
+}
+
 $env:STORM_WIN_ZIP = $winZipPath
 $env:STORM_EXE = $exePath
 $env:STORM_CER = $cerInstaller
 $env:STORM_REL_DIR = $winReleaseDir
+$env:STORM_BIOS_DIR = $biosSourceDir
 $env:PYTHONUTF8 = "1"
 @'
 import os, zipfile, tempfile, shutil
@@ -110,6 +119,7 @@ zip_path = os.environ["STORM_WIN_ZIP"]
 exe_path = os.environ["STORM_EXE"]
 cer_path = os.environ["STORM_CER"]
 rel_dir = os.environ["STORM_REL_DIR"]
+bios_dir = os.environ["STORM_BIOS_DIR"]
 
 # Sync SDL2.dll into core/build_win/bin/Release if missing (so Release/STORM_3DS.exe runs standalone)
 sdl_rel = os.path.join(rel_dir, "SDL2.dll")
@@ -120,6 +130,19 @@ if not os.path.exists(sdl_rel) and os.path.exists(zip_path):
                 with open(sdl_rel, "wb") as f:
                     f.write(zf.read(name))
                 break
+
+# Sync embedded BIOS assets into core/build_win/bin/Release/bios so standalone Release/STORM_3DS.exe finds them
+rel_bios_dir = os.path.join(rel_dir, "bios")
+bios_files = []
+if os.path.isdir(bios_dir):
+    for root, _, files in os.walk(bios_dir):
+        for fn in sorted(files):
+            fp = os.path.join(root, fn)
+            rel_sub = os.path.relpath(fp, bios_dir).replace("\\", "/")
+            bios_files.append((fp, f"bios/{rel_sub}"))
+            dst_fp = os.path.join(rel_bios_dir, rel_sub)
+            os.makedirs(os.path.dirname(dst_fp), exist_ok=True)
+            shutil.copy2(fp, dst_fp)
 
 dead_ffmpeg = {"avcodec-61.dll", "avformat-61.dll", "avutil-59.dll", "swresample-5.dll", "swscale-8.dll"}
 
@@ -138,7 +161,12 @@ try:
         for item in zin.infolist():
             fn = item.filename.lstrip("./\\")
             fn_norm = fn.replace("\\", "/").lower()
-            if fn_norm in ("storm_3ds.exe", "storm_certificate.cer") or fn_norm in bundled_shader_names or os.path.basename(fn).lower() in dead_ffmpeg:
+            if (
+                fn_norm in ("storm_3ds.exe", "storm_certificate.cer")
+                or fn_norm in bundled_shader_names
+                or fn_norm.startswith("bios/")
+                or os.path.basename(fn).lower() in dead_ffmpeg
+            ):
                 continue
             zout.writestr(item, zin.read(item.filename))
         zout.write(exe_path, arcname="STORM_3DS.exe")
@@ -148,6 +176,8 @@ try:
                 fp = os.path.join(shaders_dir, fn)
                 if os.path.isfile(fp):
                     zout.write(fp, arcname=f"shaders/{fn}")
+        for fp, arcname in bios_files:
+            zout.write(fp, arcname=arcname)
     shutil.move(tmp_zip, zip_path)
 finally:
     if os.path.exists(tmp_zip):

@@ -82,12 +82,20 @@ constexpr std::array<const char*, 8> PLAYABLE_EXTS = {
     ".cci", ".3ds", ".zcci", ".z3ds", ".cxi", ".cia", ".vb", ".vboy",
 };
 
-constexpr const char* CDN_LIBRETRO_3DS_URL =
-    "https://cdn.jsdelivr.net/gh/libretro-thumbnails/Nintendo_-_Nintendo_3DS@master/Named_Boxarts/";
-constexpr const char* RAW_LIBRETRO_3DS_URL =
-    "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/";
+constexpr const char* LIBRETRO_REPO_3DS = "Nintendo_-_Nintendo_3DS";
+constexpr const char* LIBRETRO_PATH_3DS = "Nintendo%20-%20Nintendo%203DS";
+constexpr const char* LIBRETRO_REPO_NEW_3DS = "Nintendo_-_New_Nintendo_3DS";
+constexpr const char* LIBRETRO_PATH_NEW_3DS = "Nintendo%20-%20New%20Nintendo%203DS";
+constexpr const char* LIBRETRO_REPO_NDS = "Nintendo_-_Nintendo_DS";
+constexpr const char* LIBRETRO_PATH_NDS = "Nintendo%20-%20Nintendo%20DS";
+constexpr const char* LIBRETRO_REPO_DSI = "Nintendo_-_Nintendo_DSi";
+constexpr const char* LIBRETRO_PATH_DSI = "Nintendo%20-%20Nintendo%20DSi";
+constexpr const char* LIBRETRO_REPO_VB = "Nintendo_-_Virtual_Boy";
+constexpr const char* LIBRETRO_PATH_VB = "Nintendo%20-%20Virtual%20Boy";
 constexpr const char* GITHUB_TREE_API_3DS =
     "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_Nintendo_3DS/git/trees/master?recursive=1";
+constexpr const char* GITHUB_TREE_API_NEW_3DS =
+    "https://api.github.com/repos/libretro-thumbnails/Nintendo_-_New_Nintendo_3DS/git/trees/master?recursive=1";
 
 std::string ToLowerAscii(std::string s) {
     for (char& c : s) {
@@ -252,8 +260,17 @@ int ExtractProgressPercent(const nlohmann::json& obj) {
     return -1;
 }
 
+std::string SanitizeLibretroFilename(const std::string& filename) {
+    QString q = QString::fromUtf8(filename.c_str());
+    q.replace(QLatin1Char('&'), QLatin1Char('_'));
+    static const QRegularExpression bad_lr(QStringLiteral("[*/:?<>|\"\\\\]"));
+    q.replace(bad_lr, QStringLiteral("_"));
+    return q.toStdString();
+}
+
 std::string EncodeLibretroFilename(const std::string& filename) {
-    QByteArray enc = QUrl::toPercentEncoding(QString::fromUtf8(filename.c_str()), "-_.!~*'(),");
+    const std::string sanitized = SanitizeLibretroFilename(filename);
+    QByteArray enc = QUrl::toPercentEncoding(QString::fromUtf8(sanitized.c_str()), "-_.!~*'(),");
     return enc.toStdString();
 }
 
@@ -1112,7 +1129,7 @@ bool WinHttpDownloadToFile(const std::string& full_url, const std::filesystem::p
         return false;
     }
 
-    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Client/1.14.1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Client/1.22.1", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         out_error_detail = "WinHttpOpen failed";
@@ -1137,7 +1154,7 @@ bool WinHttpDownloadToFile(const std::string& full_url, const std::filesystem::p
     DWORD redir = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
     WinHttpSetOption(hRequest, WINHTTP_OPTION_REDIRECT_POLICY, &redir, sizeof(redir));
 
-    const wchar_t* hdr = L"User-Agent: STORM-3DS-Client/1.14.1\r\nAccept: */*\r\n";
+    const wchar_t* hdr = L"User-Agent: STORM-3DS-Client/1.22.1\r\nAccept: */*\r\n";
     BOOL sent = WinHttpSendRequest(hRequest, hdr, static_cast<DWORD>(-1L), WINHTTP_NO_REQUEST_DATA, 0, 0, 0);
     if (!sent || !WinHttpReceiveResponse(hRequest, nullptr)) {
         WinHttpCloseHandle(hRequest);
@@ -1271,7 +1288,7 @@ std::optional<std::string> FetchFirstHost(const std::string& path) {
 #ifdef _WIN32
     for (const char* host : SGW_HOSTS) {
         const std::string full_url = std::string("https://") + host + path;
-        if (auto res = WinHttpFetchUrl(full_url, L"application/json", L"STORM-3DS-Client/1.14.1")) {
+        if (auto res = WinHttpFetchUrl(full_url, L"application/json", L"STORM-3DS-Client/1.22.1")) {
             return res;
         }
     }
@@ -1411,9 +1428,49 @@ std::vector<std::string> SplitWords(const std::string& norm) {
     return out;
 }
 
+struct LibretroRepoSpec {
+    std::string repo;
+    std::string libretro_path;
+};
+
+LibretroRepoSpec RepoSpecForPrefix(const std::string& raw_prefix) {
+    const std::string p = ToLowerAscii(TrimAscii(raw_prefix));
+    if (p == "new_3ds" || p == "new3ds" || p == "n3ds" || p == "new nintendo 3ds") {
+        return {LIBRETRO_REPO_NEW_3DS, LIBRETRO_PATH_NEW_3DS};
+    }
+    if (p == "nds" || p == "ds" || p == "nintendo ds") {
+        return {LIBRETRO_REPO_NDS, LIBRETRO_PATH_NDS};
+    }
+    if (p == "dsi" || p == "dsiware" || p == "nintendo dsi" || p == "nintendo dsiware") {
+        return {LIBRETRO_REPO_DSI, LIBRETRO_PATH_DSI};
+    }
+    if (p == "vb" || p == "virtual_boy" || p == "nintendo virtual boy") {
+        return {LIBRETRO_REPO_VB, LIBRETRO_PATH_VB};
+    }
+    return {LIBRETRO_REPO_3DS, LIBRETRO_PATH_3DS};
+}
+
+std::vector<std::string> ExpandLibretroCoverUrls(const std::string& encoded_filename,
+                                                 const std::string& repo,
+                                                 const std::string& libretro_path) {
+    static constexpr std::array<const char*, 3> FOLDERS = {
+        "Named_Boxarts", "Named_Titles", "Named_Snaps",
+    };
+    std::vector<std::string> out;
+    out.reserve(FOLDERS.size() * 4);
+    for (const char* folder : FOLDERS) {
+        out.push_back("https://cdn.jsdelivr.net/gh/libretro-thumbnails/" + repo + "@master/" + folder + "/" + encoded_filename);
+        out.push_back("https://fastly.jsdelivr.net/gh/libretro-thumbnails/" + repo + "@master/" + folder + "/" + encoded_filename);
+        out.push_back("https://thumbnails.libretro.com/" + libretro_path + "/" + folder + "/" + encoded_filename);
+        out.push_back("https://raw.githubusercontent.com/libretro-thumbnails/" + repo + "/master/" + folder + "/" + encoded_filename);
+    }
+    return out;
+}
+
 struct LibretroEntry {
-    std::string cdn_url;
-    std::string raw_url;
+    std::string repo;
+    std::string libretro_path;
+    std::string encoded_filename;
     std::string decoded_lower;
     std::string normalized;
     std::vector<std::string> tokens;
@@ -1452,7 +1509,10 @@ struct LibretroIndexStore {
                 prefix = line.substr(0, tab);
                 encoded = line.substr(tab + 1);
             }
-            const bool is_new = (prefix == "NEW_3DS");
+            const std::string norm_prefix = ToLowerAscii(TrimAscii(prefix));
+            const bool is_new = (norm_prefix == "new_3ds" || norm_prefix == "new3ds" ||
+                                 norm_prefix == "dsi" || norm_prefix == "dsiware");
+            const LibretroRepoSpec repo_spec = RepoSpecForPrefix(prefix);
 
             QString url_href = QString::fromUtf8(encoded.c_str());
             url_href.replace(QStringLiteral("&amp;"), QStringLiteral("%26"));
@@ -1510,8 +1570,9 @@ struct LibretroIndexStore {
             }
             LibretroEntry e;
             const std::string enc_std = url_href.toStdString();
-            e.cdn_url = std::string(CDN_LIBRETRO_3DS_URL) + enc_std;
-            e.raw_url = std::string(RAW_LIBRETRO_3DS_URL) + enc_std;
+            e.repo = repo_spec.repo;
+            e.libretro_path = repo_spec.libretro_path;
+            e.encoded_filename = enc_std;
             e.decoded_lower = dec_lower.toStdString();
             e.normalized = norm;
             e.tokens = SplitWords(norm);
@@ -1587,49 +1648,58 @@ struct LibretroIndexStore {
         }
 
 #ifdef _WIN32
-        const auto json_opt = WinHttpFetchUrl(
-            GITHUB_TREE_API_3DS,
-            L"application/vnd.github+json,*/*",
-            L"Mozilla/5.0 STORM_3DS/1.14.1",
-            30000);
-        if (json_opt) {
-            const auto parsed = nlohmann::json::parse(*json_opt, nullptr, false);
-            if (parsed.is_object() && parsed.contains("tree") && parsed["tree"].is_array()) {
-                std::vector<std::string> ctr_lines;
-                for (const auto& node : parsed["tree"]) {
-                    if (!node.is_object()) continue;
-                    const std::string path = SafeJsonString(node, "path");
-                    if (path.rfind("Named_Boxarts/", 0) != 0) continue;
-                    const std::string fname = path.substr(std::string("Named_Boxarts/").size());
-                    if (fname.empty() || fname.find('/') != std::string::npos) continue;
-                    const std::string lower_fn = ToLowerAscii(fname);
-                    if (lower_fn.size() < 5 || lower_fn.substr(lower_fn.size() - 4) != ".png") continue;
-                    ctr_lines.push_back("3DS\t" + EncodeLibretroFilename(fname));
-                }
-                if (ctr_lines.size() >= 500) {
-                    std::sort(ctr_lines.begin(), ctr_lines.end());
-                    std::string combined;
-                    for (const auto& l : ctr_lines) {
-                        combined += l;
-                        combined.push_back('\n');
-                    }
-                    const std::filesystem::path tmp = dir / "named_boxarts_3ds_index_v2.tmp";
-                    {
-                        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-                        out.write(combined.data(), static_cast<std::streamsize>(combined.size()));
-                    }
-                    std::filesystem::remove(index_file, ec);
-                    std::filesystem::rename(tmp, index_file, ec);
-                    if (ec) {
-                        std::filesystem::copy_file(tmp, index_file,
-                                                   std::filesystem::copy_options::overwrite_existing, ec);
-                        std::filesystem::remove(tmp, ec);
-                    }
-                    ParseContent(combined);
-                    has_failed = false;
-                    return !entries.empty();
-                }
+        auto fetch_tree = [](const char* api_url, const std::string& prefix) -> std::vector<std::string> {
+            std::vector<std::string> out;
+            const auto json_opt = WinHttpFetchUrl(
+                api_url,
+                L"application/vnd.github+json,*/*",
+                L"Mozilla/5.0 STORM_3DS/1.22.1",
+                30000);
+            if (!json_opt) {
+                return out;
             }
+            const auto parsed = nlohmann::json::parse(*json_opt, nullptr, false);
+            if (!parsed.is_object() || !parsed.contains("tree") || !parsed["tree"].is_array()) {
+                return out;
+            }
+            for (const auto& node : parsed["tree"]) {
+                if (!node.is_object()) continue;
+                const std::string path = SafeJsonString(node, "path");
+                if (path.rfind("Named_Boxarts/", 0) != 0) continue;
+                const std::string fname = path.substr(std::string("Named_Boxarts/").size());
+                if (fname.empty() || fname.find('/') != std::string::npos) continue;
+                const std::string lower_fn = ToLowerAscii(fname);
+                if (lower_fn.size() < 5 || lower_fn.substr(lower_fn.size() - 4) != ".png") continue;
+                out.push_back(prefix + "\t" + EncodeLibretroFilename(fname));
+            }
+            return out;
+        };
+
+        std::vector<std::string> ctr_lines = fetch_tree(GITHUB_TREE_API_3DS, "3DS");
+        if (ctr_lines.size() >= 500) {
+            const std::vector<std::string> new3ds_lines = fetch_tree(GITHUB_TREE_API_NEW_3DS, "NEW_3DS");
+            ctr_lines.insert(ctr_lines.end(), new3ds_lines.begin(), new3ds_lines.end());
+            std::sort(ctr_lines.begin(), ctr_lines.end());
+            std::string combined;
+            for (const auto& l : ctr_lines) {
+                combined += l;
+                combined.push_back('\n');
+            }
+            const std::filesystem::path tmp = dir / "named_boxarts_3ds_index_v2.tmp";
+            {
+                std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+                out.write(combined.data(), static_cast<std::streamsize>(combined.size()));
+            }
+            std::filesystem::remove(index_file, ec);
+            std::filesystem::rename(tmp, index_file, ec);
+            if (ec) {
+                std::filesystem::copy_file(tmp, index_file,
+                                           std::filesystem::copy_options::overwrite_existing, ec);
+                std::filesystem::remove(tmp, ec);
+            }
+            ParseContent(combined);
+            has_failed = false;
+            return !entries.empty();
         }
 #endif
         has_failed = true;
@@ -1683,13 +1753,36 @@ int RegionMatchRank(const LibretroEntry& entry, const std::vector<std::string>& 
 std::vector<std::string> ResolveLibretroCoverUrls(const std::string& title,
                                                  const std::string& raw_title,
                                                  bool is_new_3ds,
+                                                 bool is_virtual_boy,
                                                  const std::string& regions_str) {
+    const std::vector<std::string> preferred_regions = MapSgwRegionsToLibretro(regions_str);
+
+    if (is_virtual_boy) {
+        std::vector<std::string> vb_urls;
+        const std::string clean_title = TrimAscii(title);
+        if (!clean_title.empty()) {
+            std::vector<std::string> vb_regions = preferred_regions;
+            for (const char* fb : {"USA", "World", "Japan"}) {
+                if (std::find(vb_regions.begin(), vb_regions.end(), fb) == vb_regions.end()) {
+                    vb_regions.emplace_back(fb);
+                }
+            }
+            for (const auto& reg : vb_regions) {
+                const std::string encoded = EncodeLibretroFilename(clean_title + " (" + reg + ").png");
+                for (const auto& u : ExpandLibretroCoverUrls(encoded, LIBRETRO_REPO_VB, LIBRETRO_PATH_VB)) {
+                    if (std::find(vb_urls.begin(), vb_urls.end(), u) == vb_urls.end()) {
+                        vb_urls.push_back(u);
+                    }
+                }
+            }
+        }
+        return vb_urls;
+    }
+
     auto& store = GetLibretroIndex();
     if (!store.EnsureLoaded()) {
         return {};
     }
-
-    const std::vector<std::string> preferred_regions = MapSgwRegionsToLibretro(regions_str);
 
     std::vector<QString> variants;
     auto push_variant = [&](const QString& v) {
@@ -1761,7 +1854,8 @@ std::vector<std::string> ResolveLibretroCoverUrls(const std::string& title,
                 best_idx = cand_idx;
             }
         }
-        return {store.entries[best_idx].cdn_url, store.entries[best_idx].raw_url};
+        const auto& chosen = store.entries[best_idx];
+        return ExpandLibretroCoverUrls(chosen.encoded_filename, chosen.repo, chosen.libretro_path);
     }
 
     // Pass 2: fuzzy token similarity (Jaccard + containment + platform/region bonus)
@@ -1819,7 +1913,8 @@ std::vector<std::string> ResolveLibretroCoverUrls(const std::string& title,
         }
     }
     if (best_fuzzy && best_score >= 0.58) {
-        return {store.entries[*best_fuzzy].cdn_url, store.entries[*best_fuzzy].raw_url};
+        const auto& chosen = store.entries[*best_fuzzy];
+        return ExpandLibretroCoverUrls(chosen.encoded_filename, chosen.repo, chosen.libretro_path);
     }
     return {};
 }
@@ -1910,7 +2005,7 @@ QImage LoadCoverImageForItem(const SgwQtStoreItem& item) {
         const auto bytes_opt = WinHttpFetchUrl(
             url,
             L"image/*,*/*",
-            L"Mozilla/5.0 STORM_3DS/1.14.1",
+            L"Mozilla/5.0 STORM_3DS/1.22.1",
             20000);
         if (!bytes_opt || bytes_opt->size() < 32) {
             return std::nullopt;
@@ -1923,16 +2018,19 @@ QImage LoadCoverImageForItem(const SgwQtStoreItem& item) {
         return std::nullopt;
     };
 
+    const bool is_vb = ToLowerAscii(item.platform_name).find("virtual boy") != std::string::npos;
     std::vector<std::string> candidate_urls;
     if (!item.cover_url.empty()) {
         for (const auto& candidate : ExpandFallbackUrls({item.cover_url})) {
             candidate_urls.push_back(candidate);
         }
     }
-    for (const auto& tdb_url : BuildGameTdbCoverUrls(item.serial_id, item.regions)) {
-        candidate_urls.push_back(tdb_url);
+    if (!is_vb) {
+        for (const auto& tdb_url : BuildGameTdbCoverUrls(item.serial_id, item.regions)) {
+            candidate_urls.push_back(tdb_url);
+        }
     }
-    for (const auto& lr_url : ResolveLibretroCoverUrls(item.title, item.raw_title, item.is_new_3ds, item.regions)) {
+    for (const auto& lr_url : ResolveLibretroCoverUrls(item.title, item.raw_title, item.is_new_3ds, is_vb, item.regions)) {
         candidate_urls.push_back(lr_url);
     }
 
@@ -2189,6 +2287,7 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     filter_combo->addItem(tr("Update Available"), 2);
     filter_combo->addItem(tr("Russian"), 3);
     filter_combo->addItem(QStringLiteral("RetroAchievements"), 4);
+    filter_combo->setCurrentIndex(0);
     filter_combo->setMinimumWidth(165);
 
     refresh_btn = new QPushButton(tr("Refresh"), this);
@@ -2209,6 +2308,7 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     tab_bar->addTab(tr("Nintendo Virtual Boy (%1)").arg(0));
     tab_bar->addTab(tr("Translations (%1)").arg(0));
     tab_bar->addTab(tr("Updates (%1)").arg(0));
+    tab_bar->setCurrentIndex(0);
     root->addWidget(tab_bar);
 
     // Master-Detail Splitter
@@ -3302,7 +3402,7 @@ void SgwStoreDialog::UpdateDetailPane() {
         badges += badge_html(tr("Recommended"), gold_fg, gold_bg);
     }
     if (item.has_ra) {
-        badges += badge_html(QStringLiteral("RetroAchievements"), gold_fg, gold_bg);
+        badges += badge_html(QStringLiteral("RA"), gold_fg, gold_bg);
     }
     if (item.update_available) {
         badges += badge_html(

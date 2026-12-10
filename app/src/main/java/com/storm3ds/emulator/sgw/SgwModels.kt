@@ -294,6 +294,7 @@ data class SgwInstalledEntry(
     val crc: String? = null,
     val serialId: String? = null,
     val title: String? = null,
+    val coverUrl: String? = null,
     val installedTranslationBuild: Int = 0,
     val fileSizeBytes: Long = 0L,
     val installedAtEpochMs: Long = 0L,

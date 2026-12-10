@@ -1046,6 +1046,40 @@ void SetUserPath(const std::string& path) {
     g_paths.emplace(UserPath::StatesDir, user_path + STATES_DIR DIR_SEP);
     g_paths.emplace(UserPath::IconsDir, user_path + ICONS_DIR DIR_SEP);
     g_default_paths = g_paths;
+
+#ifdef _WIN32
+    // Seed bundled Windows BIOS/system files into SysDataDir if missing or empty
+    const std::string& sysdata_dir = g_paths[UserPath::SysDataDir];
+    const std::string bundled_bios_dir = GetExeDirectory() + DIR_SEP "bios" DIR_SEP "3ds" DIR_SEP;
+    if (IsDirectory(bundled_bios_dir)) {
+        for (const char* name : {SHARED_FONT, AES_KEYS, BOOTROM9, "seeddb.bin"}) {
+            const std::string src = bundled_bios_dir + name;
+            const std::string dst = sysdata_dir + name;
+            if (Exists(src) && GetSize(src) > 0 && (!Exists(dst) || GetSize(dst) == 0)) {
+                if (CreateFullPath(dst)) {
+                    Copy(src, dst);
+                }
+            }
+        }
+    }
+#endif
+}
+
+std::string ResolveSysDataFile(const std::string& filename) {
+    const std::string primary = GetUserPath(UserPath::SysDataDir) + filename;
+    if (Exists(primary) && GetSize(primary) > 0) {
+        return primary;
+    }
+#ifdef _WIN32
+    const std::string bundled = GetExeDirectory() + DIR_SEP "bios" DIR_SEP "3ds" DIR_SEP + filename;
+    if (Exists(bundled) && GetSize(bundled) > 0) {
+        if (CreateFullPath(primary) && Copy(bundled, primary) && Exists(primary) && GetSize(primary) > 0) {
+            return primary;
+        }
+        return bundled;
+    }
+#endif
+    return primary;
 }
 
 std::string g_currentRomPath{};

@@ -751,7 +751,7 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun isLibretroCoversEnabled(): Boolean {
-        return preferences.getBoolean("rom_libretro_covers_enabled", false)
+        return preferences.getBoolean("rom_libretro_covers_enabled", true)
     }
 
     override fun observeLibretroCoversEnabled(): Flow<Boolean> {
@@ -2683,13 +2683,13 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun isGameTdbCoversEnabled(): Boolean {
-        val masterEnabled = preferences.getBoolean("rom_gametdb_covers_enabled", false)
+        val masterEnabled = preferences.getBoolean("rom_gametdb_covers_enabled", true)
         // Scraper master switch is an independent boxart source in the UI; fetch when any GameTDB source is enabled
         return masterEnabled || isGameTdb2dCoversEnabled() || isGameTdb3dCoversEnabled()
     }
 
     override fun isGameTdb2dCoversEnabled(): Boolean {
-        return preferences.getBoolean("rom_gametdb_2d_covers_enabled", false)
+        return preferences.getBoolean("rom_gametdb_2d_covers_enabled", true)
     }
 
     override fun observeGameTdb2dCoversEnabled(): Flow<Boolean> {

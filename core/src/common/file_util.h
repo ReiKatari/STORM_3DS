@@ -228,6 +228,9 @@ void SetCurrentRomPath(const std::string& path);
 // Update the Global Path with the new value
 void UpdateUserPath(UserPath path, const std::string& filename);
 
+// Resolves a 3DS sysdata file (checking SysDataDir first, then bundled bios/3ds fallback on Windows)
+[[nodiscard]] std::string ResolveSysDataFile(const std::string& filename);
+
 #ifdef __APPLE__
 [[nodiscard]] std::optional<std::string> GetBundleDirectory();
 #endif

@@ -463,7 +463,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
             if (extRoot != null) add(File(extRoot, "STORM 3DS/sysdata"))
             add(File(filesDir, "sysdata"))
         }
-        val names = listOf("aes_keys.txt", "boot9.bin", "seeddb.bin")
+        val names = listOf("aes_keys.txt", "boot9.bin", "seeddb.bin", "shared_font.bin")
         for (dir in sysTargets) {
             runCatching {
                 if (!dir.exists()) dir.mkdirs()

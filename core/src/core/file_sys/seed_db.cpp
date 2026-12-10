@@ -11,9 +11,8 @@ namespace FileSys {
 
 bool SeedDB::Load() {
     seeds.clear();
-    const std::string path{
-        fmt::format("{}/seeddb.bin", FileUtil::GetUserPath(FileUtil::UserPath::SysDataDir))};
-    if (!FileUtil::Exists(path)) {
+    const std::string path{FileUtil::ResolveSysDataFile("seeddb.bin")};
+    if (!FileUtil::Exists(path) || FileUtil::GetSize(path) == 0) {
         if (!FileUtil::CreateFullPath(path)) {
             LOG_ERROR(Service_FS, "Failed to create seed database");
             return false;

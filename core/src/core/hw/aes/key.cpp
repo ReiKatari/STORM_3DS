@@ -173,7 +173,7 @@ void LoadBootromKeys() {
          {'N', 0x38, false}, {'N', 0x39, true},  {'N', 0x3A, true},  {'N', 0x3B, true},
          {'N', 0x3C, true},  {'N', 0x3D, false}, {'N', 0x3E, false}, {'N', 0x3F, false}}};
 
-    const std::string filepath = FileUtil::GetUserPath(FileUtil::UserPath::SysDataDir) + BOOTROM9;
+    const std::string filepath = FileUtil::ResolveSysDataFile(BOOTROM9);
     auto file = FileUtil::IOFile(filepath, "rb");
     if (!file) {
         return;
@@ -216,8 +216,7 @@ void LoadBootromKeys() {
 }
 
 void LoadPresetAesKeys() {
-    const std::string filepath = FileUtil::GetUserPath(FileUtil::UserPath::SysDataDir) + AES_KEYS;
-    FileUtil::CreateFullPath(filepath);
+    const std::string filepath = FileUtil::ResolveSysDataFile(AES_KEYS);
 
     boost::iostreams::stream<boost::iostreams::file_descriptor_source> file;
     FileUtil::OpenFStream<std::ios_base::in>(file, filepath);

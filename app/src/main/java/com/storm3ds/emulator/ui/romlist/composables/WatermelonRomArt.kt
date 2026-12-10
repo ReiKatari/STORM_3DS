@@ -337,8 +337,8 @@ private fun markFailedCoverUrl(url: String) {
 }
 
 internal data class CoverPrefsSnapshot(
-    val isLibretroEnabled: Boolean = false,
-    val isGameTdb2dEnabled: Boolean = false,
+    val isLibretroEnabled: Boolean = true,
+    val isGameTdb2dEnabled: Boolean = true,
     val isGameTdb3dEnabled: Boolean = false,
     val isRaCoversEnabled: Boolean = false,
 )
@@ -352,8 +352,8 @@ internal object CoverPrefsObserver {
         if (initialized.compareAndSet(false, true)) {
             val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             fun readSnapshot(sp: android.content.SharedPreferences) = CoverPrefsSnapshot(
-                isLibretroEnabled = sp.getBoolean("rom_libretro_covers_enabled", false),
-                isGameTdb2dEnabled = sp.getBoolean("rom_gametdb_2d_covers_enabled", false),
+                isLibretroEnabled = sp.getBoolean("rom_libretro_covers_enabled", true),
+                isGameTdb2dEnabled = sp.getBoolean("rom_gametdb_2d_covers_enabled", true),
                 isGameTdb3dEnabled = sp.getBoolean("rom_gametdb_3d_covers_enabled", false),
                 isRaCoversEnabled = sp.getBoolean("rom_ra_covers_enabled", false),
             )
@@ -464,6 +464,18 @@ fun WatermelonRomArt(
     val isGameTdb2dEnabled = coverPrefs.isGameTdb2dEnabled
     val isGameTdb3dEnabled = coverPrefs.isGameTdb3dEnabled
     val isRaCoversEnabled = coverPrefs.isRaCoversEnabled
+    val anyOnlineCoversEnabled = isRaCoversEnabled || isGameTdb3dEnabled || isGameTdb2dEnabled || isLibretroEnabled
+
+    val sgwCoverUrl by produceState<String?>(initialValue = null, rom.uri, rom.fileName, rom.gameCode, anyOnlineCoversEnabled) {
+        value = if (anyOnlineCoversEnabled && boxArtRepository != null) {
+            withContext(Dispatchers.IO) {
+                runCatching { boxArtRepository.resolveSgwCoverFallback(rom) }.getOrNull()
+            }
+        } else {
+            null
+        }
+    }
+    var sgwCoverFailed by remember(rom.uri, sgwCoverUrl) { mutableStateOf(sgwCoverUrl == null || isFailedCoverUrl(sgwCoverUrl)) }
 
     val isRaPlaceholder = raCoverUrl != null && (
         raCoverUrl.contains("/Images/000001") ||
@@ -472,6 +484,9 @@ fun WatermelonRomArt(
         raCoverUrl.endsWith("000000.png")
     )
     val isLocalFileBoxArt = boxArtUrl?.startsWith("file://", ignoreCase = true) == true
+    val isSgwBoxArt = boxArtUrl?.let {
+        it.contains("stormgamesworld.ru", ignoreCase = true) || it.contains("storm-games.world", ignoreCase = true)
+    } == true
     val activeModel: Any? = when {
         customCover != null -> customCover
         isLocalFileBoxArt && !boxArtFailed -> boxArtUrl
@@ -479,6 +494,8 @@ fun WatermelonRomArt(
         isGameTdb3dEnabled && gameTdbUrl != null && !gameTdbFailed && !isFailedCoverUrl(gameTdbUrl) -> gameTdbUrl
         isGameTdb2dEnabled && gameTdb2dUrl != null && !gameTdb2dFailed && !isFailedCoverUrl(gameTdb2dUrl) -> gameTdb2dUrl
         isLibretroEnabled && boxArtUrl != null && !boxArtFailed && !isFailedCoverUrl(boxArtUrl) -> boxArtUrl
+        anyOnlineCoversEnabled && isSgwBoxArt && boxArtUrl != null && !boxArtFailed && !isFailedCoverUrl(boxArtUrl) -> boxArtUrl
+        anyOnlineCoversEnabled && sgwCoverUrl != null && !sgwCoverFailed && !isFailedCoverUrl(sgwCoverUrl) -> sgwCoverUrl
         else -> null
     }
 
@@ -539,6 +556,8 @@ fun WatermelonRomArt(
                                 boxArtFailed = true
                             } else if (activeModel == raCoverUrl) {
                                 raFailed = true
+                            } else if (activeModel == sgwCoverUrl) {
+                                sgwCoverFailed = true
                             }
                             artLoaded = false
                             onArtLoadedChanged(false)

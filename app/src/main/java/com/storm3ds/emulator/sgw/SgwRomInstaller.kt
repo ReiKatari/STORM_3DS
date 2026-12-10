@@ -837,6 +837,7 @@ object SgwRomInstaller {
             crc = choice.translationRelease?.crc ?: item.crc,
             serialId = item.serialId.takeIf { it.isNotBlank() },
             title = item.title,
+            coverUrl = item.coverUrl?.takeIf { it.isNotBlank() },
             installedTranslationBuild = choice.translationRelease?.internalBuild
                 ?: SgwVersionComparator.extractBuildNumber(fileName),
             fileSizeBytes = fileSizeBytes,
