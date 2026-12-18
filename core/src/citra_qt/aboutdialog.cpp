@@ -27,7 +27,7 @@ AboutDialog::AboutDialog(QWidget* parent)
 #ifdef ENABLE_QT_UPDATE_CHECKER
     auto* diag_btn = ui->buttonBox->addButton(tr("Copy Diagnostics"), QDialogButtonBox::ActionRole);
     connect(diag_btn, &QPushButton::clicked, this, [] {
-        const QString info = QStringLiteral("STORM 3DS %1 | Citra/Azahar + Citra-MMJ + Borked3DS + Mednafen VB + libadrenotools + librashader")
+        const QString info = QStringLiteral("STORM 3DS %1 (Windows x64)")
             .arg(QString::fromUtf8(Common::g_build_fullname));
         if (auto* cb = QGuiApplication::clipboard()) cb->setText(info);
     });

@@ -33,6 +33,7 @@ abstract class FrontendInputHandler : IInputListener {
         when (key) {
             Input.FAST_FORWARD -> onFastForwardReleased()
             Input.HOLD_FAST_FORWARD -> onFastForwardHoldReleased()
+            Input.REWIND -> onRewindReleased()
             else -> {}
         }
     }
@@ -44,6 +45,9 @@ abstract class FrontendInputHandler : IInputListener {
     abstract fun onFastForwardPressed()
     abstract fun onFastForwardHoldPressed()
     open fun onFastForwardReleased() {}
+    open fun onFastForwardCanceled() {
+        onFastForwardReleased()
+    }
     abstract fun onFastForwardHoldReleased()
     abstract fun onMicrophonePressed()
     abstract fun onSoftInputTogglePressed()
@@ -53,6 +57,16 @@ abstract class FrontendInputHandler : IInputListener {
     abstract fun onQuickSave()
     abstract fun onQuickLoad()
     abstract fun onRewind()
+    open fun onRewindReleased() {}
+    open fun onRewindCanceled() {
+        onRewindReleased()
+    }
+    open fun onRewindHoldPressed() {
+        onRewind()
+    }
+    open fun onRewindHoldReleased() {
+        onRewindReleased()
+    }
     abstract fun onTranslate()
     abstract fun onToggleExtraButtons()
     abstract fun onLockRotation()

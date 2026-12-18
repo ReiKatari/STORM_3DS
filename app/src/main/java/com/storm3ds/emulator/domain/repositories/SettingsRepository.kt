@@ -260,4 +260,18 @@ interface SettingsRepository {
     fun setExtendedPauseMenuEnabled(enabled: Boolean)
     fun getSlowMotionSpeed(): Float
     fun setSlowMotionSpeed(speed: Float)
+    fun getRewindPeriodSeconds(): Int = 5
+    fun getRewindSpeedMultiplier(): Float = 1.0f
+    fun setRewindSpeedMultiplier(speed: Float) {}
+    fun observeRewindSpeedMultiplier(): Flow<Float> = kotlinx.coroutines.flow.flowOf(1.0f)
+    fun isSgwDirectPlayEnabled(): Boolean = false
+    fun observeSgwDirectPlayEnabled(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(false)
+    fun getControllerConfigurationForPlayer(playerIndex: Int): ControllerConfiguration = getControllerConfiguration()
+    fun observeControllerConfigurationForPlayer(playerIndex: Int): StateFlow<ControllerConfiguration> = observeControllerConfiguration()
+    fun setControllerConfigurationForPlayer(playerIndex: Int, controllerConfiguration: ControllerConfiguration) {
+        if (playerIndex == 0) setControllerConfiguration(controllerConfiguration)
+    }
+    fun swapPlayerControllerConfigurations() {}
+    fun getAssignedDeviceDescriptorForPlayer(playerIndex: Int): String? = null
+    fun setAssignedDeviceDescriptorForPlayer(playerIndex: Int, descriptor: String?) {}
 }

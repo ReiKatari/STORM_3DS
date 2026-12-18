@@ -7,11 +7,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.items
+import com.storm3ds.emulator.ui.common.StormDropdownOption
+import com.storm3ds.emulator.ui.common.StormPlatformDropdown
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -121,44 +122,32 @@ private fun ConsoleSkinPickerDialogContent(
         onDismiss = onDismiss,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 4.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(ConsoleSkinPickerFilter.entries, key = { it.name }) { filter ->
-                    val isSel = activeFilter == filter
-                    val label = filter.labelRes?.let { stringResource(it) } ?: filter.rawLabel.orEmpty()
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSel) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                            .border(
-                                width = 1.dp,
-                                color = if (isSel) colors.green else colors.line,
-                                shape = RoundedCornerShape(10.dp),
-                            )
-                            .clickable { activeFilter = filter }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            text = label,
-                            color = if (isSel) colors.green else colors.text2,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 11.5.sp,
-                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                        )
+            val allLabel = stringResource(R.string.bezel_filter_all)
+            val filterOptions = remember(allLabel) {
+                ConsoleSkinPickerFilter.entries.map { f ->
+                    val lbl = if (f == ConsoleSkinPickerFilter.ALL) allLabel else f.rawLabel.orEmpty()
+                    val icon = when (f) {
+                        ConsoleSkinPickerFilter.ALL -> R.drawable.ic_plat_all
+                        ConsoleSkinPickerFilter.THREEDS -> R.drawable.ic_plat_3ds
+                        ConsoleSkinPickerFilter.NEW_THREEDS -> R.drawable.ic_plat_new_3ds
+                        ConsoleSkinPickerFilter.VIRTUAL_BOY -> R.drawable.ic_plat_virtual_boy
                     }
+                    StormDropdownOption(f, lbl, icon)
                 }
             }
+            StormPlatformDropdown(
+                selected = activeFilter,
+                options = filterOptions,
+                onSelected = { activeFilter = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
             LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 560.dp),
+                .weight(1f, fill = false),
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -177,6 +166,8 @@ private fun ConsoleSkinPickerDialogContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(IntrinsicSize.Max)
+                        .fillMaxHeight()
                         .clip(RoundedCornerShape(14.dp))
                         .background(if (isSelected) colors.green.copy(alpha = 0.14f) else colors.surface2)
                         .border(
@@ -243,12 +234,11 @@ private fun ConsoleSkinPickerDialogContent(
                         text = skinTitle,
                         color = if (isSelected) colors.green else colors.text,
                         fontFamily = SpaceGrotesk,
-                        fontSize = 11.5.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         minLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                         lineHeight = 14.sp,
                         modifier = Modifier.fillMaxWidth(),
                     )

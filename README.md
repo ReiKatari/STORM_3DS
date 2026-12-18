@@ -6,12 +6,12 @@
 
 <p align="center">
   <strong>Продвинутый гибридный эмулятор Nintendo 3DS для Android и Windows x64 (Vulkan + OpenGL ES 3.2 + интерфейс STORM)</strong><br />
-  Версия <code>1.24.0</code> | Платформы: <code>Android (arm64-v8a, x86_64)</code> и <code>Windows x64</code> | Лицензия: <code>GPL-3.0-or-later</code>
+  Версия <code>1.25.2</code> | Платформы: <code>Android (arm64-v8a, x86_64)</code> и <code>Windows x64</code> | Лицензия: <code>GPL-3.0-or-later</code>
 </p>
 
 <p align="center">
   <a href="https://github.com/ReiKatari/STORM_3DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.24.0">Релиз STORM 3DS 1.24.0</a> -
+  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.25.2">Релиз STORM 3DS 1.25.2</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_3DS">Страница на STORM GAMES WORLD</a>
 </p>
 
@@ -19,7 +19,7 @@
 
 ## О проекте
 
-**STORM 3DS** - это высокопроизводительный эмулятор семейства консолей Nintendo 3DS для Android 10+ (API 29+), объединяющий современное C++20 ядро **Azahar**, оптимизации и спидхаки из **Citra MMJ** и **Borked3DS**, полную поддержку расшифровки образов **AzaharPlus**, сетевые доработки **Mandarine**, а также визуальный интерфейс Android, адаптированный на базе **WatermelonDS** (Jetpack Compose + Material, 9 тем, Live OCR-переводчик с TTS, сканер RAM, шейдеры RetroArch `.slangp`, менеджер Vulkan-драйверов, Quick Resume, статистика игрока и кастомные скины 3DS).
+**STORM 3DS** - это высокопроизводительный гибридный эмулятор семейства консолей Nintendo 3DS и Virtual Boy для Android 10+ (API 29+) и Windows x64, работающий на базе единого движка **STORM CORE** и компилятора **STORM COMPILER** (Jetpack Compose + Qt6, 9 тем STORM, Live OCR-переводчик с TTS, сканер RAM, шейдеры `.slangp` через `librashader`, менеджер Vulkan-драйверов с `malisx2` и `STORM DRIVER 13.0.0`, Quick Resume, RetroAchievements, статистика игрока, безелы Nano Banana 3 и кастомные скины 3DS).
 
 ---
 

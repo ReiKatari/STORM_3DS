@@ -91,6 +91,11 @@ struct Values {
     Settings::Setting<bool> save_state_warning{true, Settings::Keys::saveStateWarning};
     Settings::Setting<bool> first_start{true, Settings::Keys::firstStart};
     Settings::Setting<std::string> fast_forward_mode{"toggle", "fast_forward_mode"};
+    Settings::Setting<double> rewind_speed_multiplier{1.0, "rewind_speed_multiplier"};
+    Settings::Setting<bool> sgw_direct_play_enabled{false, "sgw_direct_play_enabled"};
+    Settings::Setting<int> p2_input_profile_index{-1, "p2_input_profile_index"};
+    Settings::Setting<std::string> p1_device_guid{"", "p1_device_guid"};
+    Settings::Setting<std::string> p2_device_guid{"", "p2_device_guid"};
     Settings::Setting<bool> screen_view_locked{false, "screen_view_locked"};
     Settings::Setting<bool> pause_when_in_background{false, Settings::Keys::pauseWhenInBackground};
     Settings::Setting<bool> mute_when_in_background{false, Settings::Keys::muteWhenInBackground};

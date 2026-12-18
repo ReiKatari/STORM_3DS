@@ -24,6 +24,9 @@ class InputProcessor(
     private val systemInputListener: IInputListener,
     private val frontendInputListener: IInputListener,
     private val context: Context? = null,
+    private val secondaryControllerConfiguration: ControllerConfiguration? = null,
+    private val p1DeviceDescriptor: String? = null,
+    private val p2DeviceDescriptor: String? = null,
 ) : INativeInputListener {
 
     companion object {
@@ -61,7 +64,9 @@ class InputProcessor(
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val axisEntries: Array<AxisEntry>
+    private val secondaryAxisEntries: Array<AxisEntry>
     private val lastFrontendInputPressMs = java.util.EnumMap<Input, Long>(Input::class.java)
+    private var autoPrimaryDeviceId: Int? = null
     private var lastSlot2AnalogLogAtMs = 0L
     private var lastSlot2RawAnalogEventAtMs = 0L
     private var lastSentSlot2AnalogX = 0f
@@ -88,7 +93,13 @@ class InputProcessor(
     private var selectUsedInChord = false
 
     init {
-        val configuredAxes = controllerConfiguration.inputMapper.flatMap { inputConfig ->
+        axisEntries = buildAxisEntries(controllerConfiguration)
+        secondaryAxisEntries = secondaryControllerConfiguration?.let { buildAxisEntries(it) } ?: emptyArray()
+        refreshPreferences()
+    }
+
+    private fun buildAxisEntries(config: ControllerConfiguration): Array<AxisEntry> {
+        val configuredAxes = config.inputMapper.flatMap { inputConfig ->
             listOf(inputConfig.assignment, inputConfig.altAssignment)
         }.mapNotNull { assignment ->
             (assignment as? InputConfig.Assignment.Axis)?.let {
@@ -96,8 +107,8 @@ class InputProcessor(
             }
         }.toMutableList()
 
-        val hasR2Mapped = controllerConfiguration.keyToInput(KeyEvent.KEYCODE_BUTTON_R2) != null ||
-            r2Axes.any { axisCode -> controllerConfiguration.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE) != null }
+        val hasR2Mapped = config.keyToInput(KeyEvent.KEYCODE_BUTTON_R2) != null ||
+            r2Axes.any { axisCode -> config.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE) != null }
         if (hasR2Mapped) {
             for (axisCode in r2Axes) {
                 if (configuredAxes.none { it.axisCode == axisCode }) {
@@ -106,8 +117,8 @@ class InputProcessor(
             }
         }
 
-        val hasL2Mapped = controllerConfiguration.keyToInput(KeyEvent.KEYCODE_BUTTON_L2) != null ||
-            l2Axes.any { axisCode -> controllerConfiguration.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE) != null }
+        val hasL2Mapped = config.keyToInput(KeyEvent.KEYCODE_BUTTON_L2) != null ||
+            l2Axes.any { axisCode -> config.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE) != null }
         if (hasL2Mapped) {
             for (axisCode in l2Axes) {
                 if (configuredAxes.none { it.axisCode == axisCode }) {
@@ -116,10 +127,30 @@ class InputProcessor(
             }
         }
 
-        axisEntries = configuredAxes.distinct().map {
+        return configuredAxes.distinct().map {
             AxisEntry(it, AxisState(0f, false))
         }.toTypedArray()
-        refreshPreferences()
+    }
+
+    private fun isSecondaryPlayerDevice(device: InputDevice?, deviceId: Int): Boolean {
+        if (secondaryControllerConfiguration == null || deviceId <= 0) return false
+        val descriptor = device?.descriptor
+        if (!p2DeviceDescriptor.isNullOrBlank() && descriptor == p2DeviceDescriptor) return true
+        if (!p1DeviceDescriptor.isNullOrBlank() && descriptor == p1DeviceDescriptor) return false
+        val currentPrimary = autoPrimaryDeviceId
+        if (currentPrimary == null) {
+            autoPrimaryDeviceId = deviceId
+            return false
+        }
+        return deviceId != currentPrimary
+    }
+
+    private fun resolveConfigForEvent(device: InputDevice?, deviceId: Int): ControllerConfiguration {
+        return if (isSecondaryPlayerDevice(device, deviceId)) {
+            secondaryControllerConfiguration ?: controllerConfiguration
+        } else {
+            controllerConfiguration
+        }
     }
 
     private fun getAppContext(): Context? {
@@ -150,10 +181,12 @@ class InputProcessor(
                 continue
             }
             val input = controllerConfiguration.keyToInput(keyCode) ?: resolveTriggerKeyFallback(keyCode)
-            if (input != null && (input.isSystemInput || input == Input.HOLD_FAST_FORWARD)) {
+            if (input != null && (input.isSystemInput || input == Input.HOLD_FAST_FORWARD || input == Input.FAST_FORWARD || input == Input.REWIND)) {
                 dispatchInputReleased(input, fromController = true)
             }
         }
+        (frontendInputListener as? FrontendInputHandler)?.onFastForwardCanceled()
+        (frontendInputListener as? FrontendInputHandler)?.onRewindCanceled()
         consumedChordModifiers.clear()
         selectModifierHeld = false
         selectUsedInChord = false
@@ -164,6 +197,18 @@ class InputProcessor(
                 entry.state.active = false
                 resolveAxisInput(MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_MOVE, 0f, 0f, 0), entry.axis.axisCode, entry.axis.direction)?.let { input ->
                     dispatchInputReleased(input, fromController = true)
+                }
+            }
+        }
+
+        for (entry in secondaryAxisEntries) {
+            entry.state.value = 0f
+            if (entry.state.active) {
+                entry.state.active = false
+                secondaryControllerConfiguration?.let { secCfg ->
+                    resolveAxisInput(MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_MOVE, 0f, 0f, 0), entry.axis.axisCode, entry.axis.direction, secCfg)?.let { input ->
+                        dispatchInputReleased(input, fromController = true)
+                    }
                 }
             }
         }
@@ -214,9 +259,10 @@ class InputProcessor(
 
     override fun onKeyEvent(keyEvent: KeyEvent): Boolean {
         val keyCode = keyEvent.keyCode
-        var input = controllerConfiguration.keyToInput(keyCode)
+        val activeConfig = resolveConfigForEvent(keyEvent.device, keyEvent.deviceId)
+        var input = activeConfig.keyToInput(keyCode) ?: controllerConfiguration.keyToInput(keyCode)
         if (input == null) {
-            input = resolveTriggerKeyFallback(keyCode)
+            input = resolveTriggerKeyFallback(keyCode, activeConfig) ?: resolveTriggerKeyFallback(keyCode, controllerConfiguration)
         }
 
         val fromController = keyEvent.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK)
@@ -236,12 +282,13 @@ class InputProcessor(
 
                 // 1. Check user custom chords first
                 for (modKey in heldPhysicalKeys) {
-                    val customChordInput = controllerConfiguration.chordToInput(modKey, keyCode)
+                    val customChordInput = activeConfig.chordToInput(modKey, keyCode)
+                        ?: controllerConfiguration.chordToInput(modKey, keyCode)
                     if (customChordInput != null) {
                         activeChordTriggers[keyCode] = customChordInput
                         consumedChordModifiers.add(modKey)
                         // Release modifier if it was previously pressed as a system input or hold-fast-forward
-                        (controllerConfiguration.keyToInput(modKey) ?: resolveTriggerKeyFallback(modKey))?.let { modInput ->
+                        (activeConfig.keyToInput(modKey) ?: resolveTriggerKeyFallback(modKey, activeConfig))?.let { modInput ->
                             if (modInput.isSystemInput || modInput == Input.HOLD_FAST_FORWARD) {
                                 dispatchInputReleased(modInput, fromController)
                             }
@@ -339,13 +386,16 @@ class InputProcessor(
 
     override fun onMotionEvent(motionEvent: MotionEvent): Boolean {
         if (isControllerMotionEvent(motionEvent)) {
-            val slot2Handled = processSlot2AnalogFromMotionEvent(motionEvent)
+            val activeConfig = resolveConfigForEvent(motionEvent.device, motionEvent.deviceId)
+            val useSecondary = (activeConfig === secondaryControllerConfiguration && secondaryAxisEntries.isNotEmpty())
+            val slot2Handled = processSlot2AnalogFromMotionEvent(motionEvent, activeConfig)
 
             val analogDeadzone = getGamepadAnalogDeadzone()
             val eventDeviceId = motionEvent.deviceId
+            val targetEntries = if (useSecondary) secondaryAxisEntries else axisEntries
             var handledAnyAxis = false
-            for (i in axisEntries.indices) {
-                val entry = axisEntries[i]
+            for (i in targetEntries.indices) {
+                val entry = targetEntries[i]
                 val axis = entry.axis
                 if (axis.deviceId != null && axis.deviceId != eventDeviceId) {
                     continue
@@ -362,7 +412,7 @@ class InputProcessor(
                 val threshold = if (isHatAxis) 0.5f else maxOf(analogDeadzone, 0.15f)
 
                 if (axisState.shouldToggleFor(newValue = clampedValue, threshold = threshold)) {
-                    resolveAxisInput(motionEvent, axis.axisCode, axis.direction)?.let { input ->
+                    resolveAxisInput(motionEvent, axis.axisCode, axis.direction, activeConfig)?.let { input ->
                         if (axisState.active) {
                             axisState.active = false
                             dispatchInputReleased(input, fromController = true)
@@ -380,18 +430,21 @@ class InputProcessor(
         }
     }
 
-    private fun resolveTriggerKeyFallback(keyCode: Int): Input? {
+    private fun resolveTriggerKeyFallback(
+        keyCode: Int,
+        config: ControllerConfiguration = controllerConfiguration,
+    ): Input? {
         return when (keyCode) {
             KeyEvent.KEYCODE_BUTTON_R2 -> {
                 for (axisCode in r2Axes) {
-                    val input = controllerConfiguration.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE)
+                    val input = config.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE)
                     if (input != null) return input
                 }
                 null
             }
             KeyEvent.KEYCODE_BUTTON_L2 -> {
                 for (axisCode in l2Axes) {
-                    val input = controllerConfiguration.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE)
+                    val input = config.axisToInput(axisCode, InputConfig.Assignment.Axis.Direction.POSITIVE)
                     if (input != null) return input
                 }
                 null
@@ -400,26 +453,31 @@ class InputProcessor(
         }
     }
 
-    private fun resolveAxisInput(motionEvent: MotionEvent, axisCode: Int, direction: InputConfig.Assignment.Axis.Direction): Input? {
-        val direct = controllerConfiguration.axisToInput(axisCode, direction)
+    private fun resolveAxisInput(
+        motionEvent: MotionEvent,
+        axisCode: Int,
+        direction: InputConfig.Assignment.Axis.Direction,
+        config: ControllerConfiguration = controllerConfiguration,
+    ): Input? {
+        val direct = config.axisToInput(axisCode, direction) ?: controllerConfiguration.axisToInput(axisCode, direction)
         if (direct != null) return direct
 
         if (direction == InputConfig.Assignment.Axis.Direction.POSITIVE) {
             val isStickAxis = (axisCode == MotionEvent.AXIS_Z || axisCode == MotionEvent.AXIS_RZ) && isBilateralAxis(motionEvent, axisCode)
             if (!isStickAxis && axisCode in r2Axes) {
                 for (altAxis in r2Axes) {
-                    val altInput = controllerConfiguration.axisToInput(altAxis, direction)
+                    val altInput = config.axisToInput(altAxis, direction)
                     if (altInput != null) return altInput
                 }
-                val keyInput = controllerConfiguration.keyToInput(KeyEvent.KEYCODE_BUTTON_R2)
+                val keyInput = config.keyToInput(KeyEvent.KEYCODE_BUTTON_R2)
                 if (keyInput != null) return keyInput
             }
             if (!isStickAxis && axisCode in l2Axes) {
                 for (altAxis in l2Axes) {
-                    val altInput = controllerConfiguration.axisToInput(altAxis, direction)
+                    val altInput = config.axisToInput(altAxis, direction)
                     if (altInput != null) return altInput
                 }
-                val keyInput = controllerConfiguration.keyToInput(KeyEvent.KEYCODE_BUTTON_L2)
+                val keyInput = config.keyToInput(KeyEvent.KEYCODE_BUTTON_L2)
                 if (keyInput != null) return keyInput
             }
         }
@@ -458,7 +516,7 @@ class InputProcessor(
                 systemInputListener.onKeyPress(input)
             }
         } else {
-            if (input != Input.HOLD_FAST_FORWARD && input != Input.FAST_FORWARD) {
+            if (input != Input.HOLD_FAST_FORWARD && input != Input.FAST_FORWARD && input != Input.REWIND) {
                 val now = SystemClock.uptimeMillis()
                 val prev = lastFrontendInputPressMs[input] ?: 0L
                 if (now - prev < 250L) {
@@ -606,8 +664,11 @@ class InputProcessor(
             || motionEvent.isFromSource(InputDevice.SOURCE_GAMEPAD)
     }
 
-    private fun processSlot2AnalogFromMotionEvent(motionEvent: MotionEvent): Boolean {
-        val slot2Mapping = controllerConfiguration.slot2AnalogMapping
+    private fun processSlot2AnalogFromMotionEvent(
+        motionEvent: MotionEvent,
+        activeConfig: ControllerConfiguration = controllerConfiguration,
+    ): Boolean {
+        val slot2Mapping = activeConfig.slot2AnalogMapping
         val mappedDeviceId = slot2Mapping.effectiveDeviceId()
         val mappedDeviceConnected = mappedDeviceId == null || InputDevice.getDevice(mappedDeviceId) != null
         if (mappedDeviceId != null && mappedDeviceId != motionEvent.deviceId && mappedDeviceConnected) {
@@ -630,15 +691,19 @@ class InputProcessor(
         val analogX = if (mappedX.absoluteValue < deadzone) 0f else mappedX
         val analogY = if (mappedY.absoluteValue < deadzone) 0f else mappedY
         dispatchSlot2AnalogInput(analogX, analogY)
-        // Map physical controller right analog stick -> New 3DS C-Stick (guarding AXIS_Z/RZ when unipolar triggers)
+        // Map physical controller right analog stick -> New 3DS C-Stick (guarding bound hotkey axes & unipolar triggers)
         val cStickPrefX = if (isBilateralAxis(motionEvent, MotionEvent.AXIS_Z)) MotionEvent.AXIS_Z else MotionEvent.AXIS_RX
         val cStickPrefY = if (isBilateralAxis(motionEvent, MotionEvent.AXIS_RZ)) MotionEvent.AXIS_RZ else MotionEvent.AXIS_RY
-        val rawCStickX = resolveSlot2AxisValue(
+        val isCStickXBound = activeConfig.axisToInput(cStickPrefX, InputConfig.Assignment.Axis.Direction.POSITIVE) != null ||
+            activeConfig.axisToInput(cStickPrefX, InputConfig.Assignment.Axis.Direction.NEGATIVE) != null
+        val isCStickYBound = activeConfig.axisToInput(cStickPrefY, InputConfig.Assignment.Axis.Direction.POSITIVE) != null ||
+            activeConfig.axisToInput(cStickPrefY, InputConfig.Assignment.Axis.Direction.NEGATIVE) != null
+        val rawCStickX = if (isCStickXBound) 0f else resolveSlot2AxisValue(
             motionEvent = motionEvent,
             preferredAxisCode = cStickPrefX,
             fallbackAxisCodes = if (cStickPrefX == MotionEvent.AXIS_Z) intArrayOf(MotionEvent.AXIS_RX) else intArrayOf(),
         ).coerceIn(-1f, 1f)
-        val rawCStickY = resolveSlot2AxisValue(
+        val rawCStickY = if (isCStickYBound) 0f else resolveSlot2AxisValue(
             motionEvent = motionEvent,
             preferredAxisCode = cStickPrefY,
             fallbackAxisCodes = if (cStickPrefY == MotionEvent.AXIS_RZ) intArrayOf(MotionEvent.AXIS_RY) else intArrayOf(),

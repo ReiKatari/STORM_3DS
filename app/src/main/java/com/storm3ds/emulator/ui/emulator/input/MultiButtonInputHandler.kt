@@ -24,6 +24,15 @@ abstract class MultiButtonInputHandler(
     private val tempInputList = mutableListOf<Input>()
 
     open val isRadialDpad: Boolean = false
+    private var floatingOriginX = 0f
+    private var floatingOriginY = 0f
+    private var floatingActive = false
+
+    private fun resolveLeftControlMode(v: View): Int {
+        val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(v.context)
+        return sp.getString("pref_touch_dpad_mode", null)?.toIntOrNull()?.coerceIn(0, 2)
+            ?: if (sp.getBoolean("pref_touch_dpad_stick_mode", false)) 1 else 0
+    }
 
     override fun onTouch(v: View, event: MotionEvent): Boolean {
         if (!areDimensionsInitialized || viewWidth != v.width || viewHeight != v.height) {
@@ -33,17 +42,30 @@ abstract class MultiButtonInputHandler(
             areDimensionsInitialized = true
         }
 
+        val isFloating = isRadialDpad && resolveLeftControlMode(v) == 2
+        val dpadView = v as? com.storm3ds.emulator.ui.common.views.ModernDpadView
         newPressedInputs.clear()
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_POINTER_DOWN -> {
+                if (isFloating && (event.actionMasked == MotionEvent.ACTION_DOWN || !floatingActive)) {
+                    floatingOriginX = event.getX(0)
+                    floatingOriginY = event.getY(0)
+                    floatingActive = true
+                    dpadView?.setFloatingStickState(true, floatingOriginX, floatingOriginY, floatingOriginX, floatingOriginY)
+                }
                 val pointerCount = event.pointerCount
                 for (i in 0 until pointerCount) {
                     val px = event.getX(i)
                     val py = event.getY(i)
 
                     if (isRadialDpad) {
-                        processRadialDpad(px, py, newPressedInputs)
+                        if (isFloating && i == 0) {
+                            dpadView?.setFloatingStickState(true, floatingOriginX, floatingOriginY, px, py)
+                            processRadialDpadFromOrigin(px, py, floatingOriginX, floatingOriginY, newPressedInputs)
+                        } else {
+                            processRadialDpad(px, py, newPressedInputs)
+                        }
                     } else {
                         processAccurateButtons(px, py, newPressedInputs)
                     }
@@ -58,7 +80,12 @@ abstract class MultiButtonInputHandler(
                     val py = event.getY(i)
 
                     if (isRadialDpad) {
-                        processRadialDpad(px, py, newPressedInputs)
+                        if (isFloating && floatingActive) {
+                            dpadView?.setFloatingStickState(true, floatingOriginX, floatingOriginY, px, py)
+                            processRadialDpadFromOrigin(px, py, floatingOriginX, floatingOriginY, newPressedInputs)
+                        } else {
+                            processRadialDpad(px, py, newPressedInputs)
+                        }
                     } else {
                         processAccurateButtons(px, py, newPressedInputs)
                     }
@@ -66,6 +93,10 @@ abstract class MultiButtonInputHandler(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 newPressedInputs.clear()
+                if (floatingActive) {
+                    floatingActive = false
+                    dpadView?.setFloatingStickState(false, 0f, 0f, 0f, 0f)
+                }
             }
         }
 
@@ -146,10 +177,18 @@ abstract class MultiButtonInputHandler(
     }
 
     private fun processRadialDpad(px: Float, py: Float, outInputs: MutableList<Input>) {
-        val cx = viewWidth / 2f
-        val cy = viewHeight / 2f
-        val dx = px - cx
-        val dy = py - cy
+        processRadialDpadFromOrigin(px, py, viewWidth / 2f, viewHeight / 2f, outInputs)
+    }
+
+    private fun processRadialDpadFromOrigin(
+        px: Float,
+        py: Float,
+        originX: Float,
+        originY: Float,
+        outInputs: MutableList<Input>,
+    ) {
+        val dx = px - originX
+        val dy = py - originY
         val dist = sqrt(dx * dx + dy * dy)
         val deadzone = viewWidth * 0.10f
 

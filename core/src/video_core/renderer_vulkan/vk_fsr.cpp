@@ -519,7 +519,6 @@ void FsrUpscaler::EnsureImages(vk::Extent2D easu_extent, vk::Extent2D out_extent
     if (!create_slot(easu_slot, easu_extent) || !create_slot(history_slots[0], easu_extent) ||
         !create_slot(history_slots[1], easu_extent) || !create_slot(output_slot, out_extent)) {
         DestroyImages();
-        resources_failed = true;
         return;
     }
 

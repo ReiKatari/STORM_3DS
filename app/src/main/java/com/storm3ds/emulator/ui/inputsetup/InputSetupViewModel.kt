@@ -1,7 +1,10 @@
 package com.storm3ds.emulator.ui.inputsetup
 
+import android.os.Build
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import kotlinx.coroutines.flow.StateFlow
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -34,10 +37,28 @@ class InputSetupViewModel @Inject constructor(
         Y,
     }
 
+    data class ConnectedGamepadInfo(
+        val deviceId: Int,
+        val name: String,
+        val descriptor: String,
+    )
+
     private var rom = savedStateHandle.get<RomParcelable>(InputSetupActivity.KEY_ROM)?.rom
 
+    private val _selectedPlayer = MutableStateFlow(0)
+    val selectedPlayer: StateFlow<Int> = _selectedPlayer.asStateFlow()
+
+    private val _p1DeviceDescriptor = MutableStateFlow(settingsRepository.getAssignedDeviceDescriptorForPlayer(0))
+    val p1DeviceDescriptor: StateFlow<String?> = _p1DeviceDescriptor.asStateFlow()
+
+    private val _p2DeviceDescriptor = MutableStateFlow(settingsRepository.getAssignedDeviceDescriptorForPlayer(1))
+    val p2DeviceDescriptor: StateFlow<String?> = _p2DeviceDescriptor.asStateFlow()
+
+    private val _connectedGamepads = MutableStateFlow<List<ConnectedGamepadInfo>>(emptyList())
+    val connectedGamepads: StateFlow<List<ConnectedGamepadInfo>> = _connectedGamepads.asStateFlow()
+
     private val initialConfiguration = rom?.config?.customControllerConfiguration
-        ?: settingsRepository.getControllerConfiguration()
+        ?: settingsRepository.getControllerConfigurationForPlayer(0)
     private val _inputConfig = MutableStateFlow(initialConfiguration.copy().inputMapper)
     val inputConfiguration = _inputConfig.asStateFlow()
 
@@ -63,19 +84,84 @@ class InputSetupViewModel @Inject constructor(
     private var hasLocalChanges = false
 
     init {
+        refreshConnectedGamepads()
         rom?.let { initialRom ->
             viewModelScope.launch {
                 val refreshedRom = romsRepository.getRomAtUri(initialRom.uri) ?: return@launch
                 if (hasLocalChanges) {
                     return@launch
                 }
-                val refreshedConfiguration = refreshedRom.config.customControllerConfiguration
-                    ?: settingsRepository.getControllerConfiguration()
                 rom = refreshedRom
-                _inputConfig.value = refreshedConfiguration.copy().inputMapper
-                _slot2AnalogMapping.value = refreshedConfiguration.slot2AnalogMapping
+                if (_selectedPlayer.value == 0) {
+                    val refreshedConfiguration = refreshedRom.config.customControllerConfiguration
+                        ?: settingsRepository.getControllerConfigurationForPlayer(0)
+                    _inputConfig.value = refreshedConfiguration.copy().inputMapper
+                    _slot2AnalogMapping.value = refreshedConfiguration.slot2AnalogMapping
+                }
             }
         }
+    }
+
+    fun refreshConnectedGamepads() {
+        val list = buildList {
+            for (id in InputDevice.getDeviceIds()) {
+                val dev = InputDevice.getDevice(id) ?: continue
+                val enabled = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) dev.isEnabled else true
+                val sources = dev.sources
+                val hasGamepadSource = (sources and (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)) != 0 ||
+                    dev.supportsSource(InputDevice.SOURCE_GAMEPAD) ||
+                    dev.supportsSource(InputDevice.SOURCE_JOYSTICK)
+                val hasFaceButtons = dev.hasKeys(
+                    KeyEvent.KEYCODE_BUTTON_A,
+                    KeyEvent.KEYCODE_BUTTON_B,
+                    KeyEvent.KEYCODE_BUTTON_X,
+                    KeyEvent.KEYCODE_BUTTON_Y,
+                    KeyEvent.KEYCODE_BUTTON_START,
+                    KeyEvent.KEYCODE_DPAD_CENTER,
+                ).any { it } || (sources and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+                if (enabled && !dev.isVirtual && hasGamepadSource && hasFaceButtons) {
+                    val descriptor = dev.descriptor.takeIf { it.isNotBlank() } ?: "dev_${dev.vendorId}_${dev.productId}_${dev.id}"
+                    add(ConnectedGamepadInfo(deviceId = dev.id, name = dev.name ?: "Controller", descriptor = descriptor))
+                }
+            }
+        }
+        _connectedGamepads.value = list
+    }
+
+    fun selectPlayer(playerIndex: Int) {
+        val normalized = if (playerIndex == 1) 1 else 0
+        if (_selectedPlayer.value == normalized) return
+        stopAnyAssignment()
+        _selectedPlayer.value = normalized
+        val cfg = if (normalized == 0) {
+            rom?.config?.customControllerConfiguration ?: settingsRepository.getControllerConfigurationForPlayer(0)
+        } else {
+            settingsRepository.getControllerConfigurationForPlayer(1)
+        }
+        _inputConfig.value = cfg.copy().inputMapper
+        _slot2AnalogMapping.value = cfg.slot2AnalogMapping
+    }
+
+    fun swapPlayers() {
+        stopAnyAssignment()
+        settingsRepository.swapPlayerControllerConfigurations()
+        _p1DeviceDescriptor.value = settingsRepository.getAssignedDeviceDescriptorForPlayer(0)
+        _p2DeviceDescriptor.value = settingsRepository.getAssignedDeviceDescriptorForPlayer(1)
+        val cur = _selectedPlayer.value
+        val cfg = settingsRepository.getControllerConfigurationForPlayer(cur)
+        _inputConfig.value = cfg.copy().inputMapper
+        _slot2AnalogMapping.value = cfg.slot2AnalogMapping
+    }
+
+    fun assignDeviceToPlayer(playerIndex: Int, descriptor: String?) {
+        val normalized = if (playerIndex == 1) 1 else 0
+        val other = 1 - normalized
+        if (!descriptor.isNullOrBlank() && settingsRepository.getAssignedDeviceDescriptorForPlayer(other) == descriptor) {
+            settingsRepository.setAssignedDeviceDescriptorForPlayer(other, null)
+        }
+        settingsRepository.setAssignedDeviceDescriptorForPlayer(normalized, descriptor)
+        _p1DeviceDescriptor.value = settingsRepository.getAssignedDeviceDescriptorForPlayer(0)
+        _p2DeviceDescriptor.value = settingsRepository.getAssignedDeviceDescriptorForPlayer(1)
     }
 
     fun startInputAssignment(input: Input) {
@@ -265,8 +351,9 @@ class InputSetupViewModel @Inject constructor(
             slot2AnalogMapping = newMapping,
         )
         hasLocalChanges = true
+        val activePlayer = _selectedPlayer.value
         val currentRom = rom
-        if (currentRom != null) {
+        if (activePlayer == 0 && currentRom != null) {
             val updatedConfig = currentRom.config.copy(
                 inputMode = RomInputMode.CUSTOM,
                 customControllerConfiguration = currentConfiguration,
@@ -274,7 +361,7 @@ class InputSetupViewModel @Inject constructor(
             romsRepository.updateRomConfig(currentRom, updatedConfig)
             rom = currentRom.copy(config = updatedConfig)
         } else {
-            settingsRepository.setControllerConfiguration(currentConfiguration)
+            settingsRepository.setControllerConfigurationForPlayer(activePlayer, currentConfiguration)
         }
     }
 

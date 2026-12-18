@@ -14,6 +14,7 @@ class SingleButtonInputHandler(
     enableHapticFeedback: Boolean,
     touchVibrator: TouchVibrator,
     private val onLongPress: (() -> Unit)? = null,
+    private val longPressDelayMs: Long = 500L,
 ) : FeedbackInputHandler(inputListener, enableHapticFeedback, touchVibrator) {
 
     private var pressed = false
@@ -42,7 +43,7 @@ class SingleButtonInputHandler(
                         }
                     }
                     longPressRunnable = runnable
-                    handler.postDelayed(runnable, 500L)
+                    handler.postDelayed(runnable, longPressDelayMs)
                 } else {
                     setPressed(v, true)
                     performHapticFeedback(v, HapticFeedbackType.KEY_PRESS)

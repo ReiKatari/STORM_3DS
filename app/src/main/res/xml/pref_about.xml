@@ -69,7 +69,6 @@
         <ListPreference
                 android:key="github_update_channel"
                 android:title="@string/update_channel_title"
-                android:summary="%s"
                 android:entries="@array/update_channel_options"
                 android:entryValues="@array/update_channel_values"
                 android:defaultValue="stable"
@@ -80,7 +79,6 @@
         <ListPreference
                 android:key="update_download_source"
                 android:title="@string/update_download_source_title"
-                android:summary="%s"
                 android:entries="@array/update_download_source_options"
                 android:entryValues="@array/update_download_source_values"
                 android:defaultValue="ask"
@@ -117,12 +115,6 @@
                 android:key="credits_azaharplus"
                 android:title="@string/about_credits_azaharplus_title"
                 android:summary="@string/about_credits_azaharplus_summary"
-                app:iconSpaceReserved="false" />
-
-        <Preference
-                android:key="credits_watermelonds"
-                android:title="@string/about_credits_watermelonds_title"
-                android:summary="@string/about_credits_watermelonds_summary"
                 app:iconSpaceReserved="false" />
 
         <Preference

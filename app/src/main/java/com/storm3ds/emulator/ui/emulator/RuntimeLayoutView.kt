@@ -17,12 +17,14 @@ import com.storm3ds.emulator.ui.common.LayoutView
 import com.storm3ds.emulator.ui.emulator.input.BaseInputHandler
 import com.storm3ds.emulator.ui.emulator.input.ButtonsInputHandler
 import com.storm3ds.emulator.ui.emulator.input.DpadInputHandler
+import com.storm3ds.emulator.ui.emulator.input.FeedbackInputHandler
 import com.storm3ds.emulator.ui.emulator.input.FrontendInputHandler
 import com.storm3ds.emulator.ui.emulator.input.HybridScreenTouchscreenInputHandler
 import com.storm3ds.emulator.ui.emulator.input.IInputListener
 import com.storm3ds.emulator.ui.emulator.input.MultiButtonInputHandler
 import com.storm3ds.emulator.ui.emulator.input.SingleButtonInputHandler
 import com.storm3ds.emulator.ui.emulator.input.TouchscreenInputHandler
+import com.storm3ds.emulator.ui.common.views.IAnimatedInputView
 import com.storm3ds.emulator.ui.emulator.input.view.ToggleableImageView
 import com.storm3ds.emulator.ui.emulator.model.ConnectedControllersState
 import com.storm3ds.emulator.ui.emulator.model.RuntimeInputLayoutConfiguration
@@ -36,6 +38,8 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     lateinit var touchVibrator: TouchVibrator
 
     var onQuickSlotCarouselRequested: (() -> Unit)? = null
+    var onRewindSpeedWheelRequested: (() -> Unit)? = null
+    var onFastForwardSpeedWheelRequested: (() -> Unit)? = null
 
     private var currentRuntimeLayout: RuntimeInputLayoutConfiguration? = null
     private var frontendInputHandler: IInputListener? = null
@@ -48,6 +52,13 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     private var disableTouchControls = false
     private var hideTouchOnGamepad = true
     private var keepHotkeysOnGamepad = false
+
+    fun isFloatingStickModeEnabled(): Boolean {
+        val sp = PreferenceManager.getDefaultSharedPreferences(context)
+        val mode = sp.getString("pref_touch_dpad_mode", null)?.toIntOrNull()?.coerceIn(0, 2)
+            ?: if (sp.getBoolean("pref_touch_dpad_stick_mode", false)) 1 else 0
+        return mode == 2
+    }
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         if (key == null || key == "input_disable_touch_controls" || key == "input_hide_touch_on_gamepad" || key == "input_keep_hotkeys_on_gamepad") {
             disableTouchControls = prefs.getBoolean("input_disable_touch_controls", false)
@@ -204,13 +215,19 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         frontendInputHandler?.let {
             bindTouch(LayoutComponent.BUTTON_RESET, SingleButtonInputHandler(it, Input.RESET, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_PAUSE, SingleButtonInputHandler(it, Input.PAUSE, enableHapticFeedback, touchVibrator))
-            bindTouch(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, SingleButtonInputHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator))
+            bindTouch(
+                LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
+                SpeedHotkeyTouchHandler(it, Input.FAST_FORWARD, enableHapticFeedback, touchVibrator),
+            )
             bindTouch(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, SingleButtonInputHandler(it, Input.MICROPHONE, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT, SingleButtonInputHandler(it, Input.TOGGLE_SOFT_INPUT, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_SWAP_SCREENS, SingleButtonInputHandler(it, Input.SWAP_SCREENS, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_QUICK_SAVE, SingleButtonInputHandler(it, Input.QUICK_SAVE, enableHapticFeedback, touchVibrator, onLongPress = { onQuickSlotCarouselRequested?.invoke() }))
             bindTouch(LayoutComponent.BUTTON_QUICK_LOAD, SingleButtonInputHandler(it, Input.QUICK_LOAD, enableHapticFeedback, touchVibrator, onLongPress = { onQuickSlotCarouselRequested?.invoke() }))
-            bindTouch(LayoutComponent.BUTTON_REWIND, SingleButtonInputHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator))
+            bindTouch(
+                LayoutComponent.BUTTON_REWIND,
+                SpeedHotkeyTouchHandler(it, Input.REWIND, enableHapticFeedback, touchVibrator),
+            )
             bindTouch(LayoutComponent.BUTTON_TRANSLATE, SingleButtonInputHandler(it, Input.TRANSLATE, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS, SingleButtonInputHandler(it, Input.TOGGLE_EXTRA_BUTTONS, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_LOCK_ROTATION, SingleButtonInputHandler(it, Input.LOCK_ROTATION, enableHapticFeedback, touchVibrator))
@@ -362,6 +379,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 val componentView = getLayoutComponentView(component)
                 animateComponentVisibility(componentView?.view, false, 0f)
                 (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
+                (componentView?.baseInputHandler as? SpeedHotkeyTouchHandler)?.release()
                 (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
             }
         }
@@ -379,6 +397,7 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 animateComponentVisibility(componentView?.view, show, targetAlpha)
                 if (!show) {
                     (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
+                    (componentView?.baseInputHandler as? SpeedHotkeyTouchHandler)?.release()
                     (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
                 }
             }
@@ -425,6 +444,57 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         getLayoutComponentViews().forEach { compView ->
             if (!compView.component.isScreen()) {
                 compView.view.invalidate()
+            }
+        }
+    }
+
+    private class SpeedHotkeyTouchHandler(
+        inputListener: IInputListener,
+        private val input: Input,
+        enableHapticFeedback: Boolean,
+        touchVibrator: TouchVibrator,
+    ) : FeedbackInputHandler(inputListener, enableHapticFeedback, touchVibrator) {
+        private var touchDown = false
+        private var activeView: View? = null
+
+        override fun onTouch(v: View, event: android.view.MotionEvent): Boolean {
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    if (touchDown) return true
+                    touchDown = true
+                    activeView = v
+                    v.isPressed = true
+                    (v as? IAnimatedInputView)?.updatePressedInputs(setOf(input))
+                    performHapticFeedback(v, HapticFeedbackType.KEY_PRESS)
+                    inputListener.onKeyPress(input)
+                }
+                android.view.MotionEvent.ACTION_UP -> {
+                    if (!touchDown) return true
+                    touchDown = false
+                    v.isPressed = false
+                    (v as? IAnimatedInputView)?.updatePressedInputs(emptySet())
+                    performHapticFeedback(v, HapticFeedbackType.KEY_RELEASE)
+                    inputListener.onKeyReleased(input)
+                    activeView = null
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> release()
+            }
+            return true
+        }
+
+        fun release() {
+            if (!touchDown) return
+            touchDown = false
+            activeView?.let {
+                it.isPressed = false
+                (it as? IAnimatedInputView)?.updatePressedInputs(emptySet())
+            }
+            activeView = null
+            val handler = inputListener as? FrontendInputHandler
+            when (input) {
+                Input.FAST_FORWARD -> handler?.onFastForwardCanceled() ?: inputListener.onKeyReleased(input)
+                Input.REWIND -> handler?.onRewindCanceled() ?: inputListener.onKeyReleased(input)
+                else -> inputListener.onKeyReleased(input)
             }
         }
     }

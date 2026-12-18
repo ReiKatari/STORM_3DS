@@ -31,6 +31,10 @@ class RomParcelable : Parcelable {
         val installedDsiWareIcon = parcel.createByteArray()
         val isDsiEnhanced = parcel.readInt() == 1
         val gameCode = parcel.readString() ?: ""
+        val isCloudSgw = parcel.readInt() == 1
+        val sgwDownloadUrl = parcel.readString()
+        val sgwPlatformTag = parcel.readString()
+        val sgwSizeBytes = parcel.readLong()
         rom = Rom(
             name!!,
             developerName,
@@ -46,6 +50,10 @@ class RomParcelable : Parcelable {
             installedDsiWareIcon = installedDsiWareIcon,
             isDsiEnhanced = isDsiEnhanced,
             gameCode = gameCode,
+            isCloudSgw = isCloudSgw,
+            sgwDownloadUrl = sgwDownloadUrl,
+            sgwPlatformTag = sgwPlatformTag,
+            sgwSizeBytes = sgwSizeBytes,
         )
     }
 
@@ -64,6 +72,10 @@ class RomParcelable : Parcelable {
         dest.writeByteArray(rom.installedDsiWareIcon)
         dest.writeInt(if (rom.isDsiEnhanced) 1 else 0)
         dest.writeString(rom.gameCode)
+        dest.writeInt(if (rom.isCloudSgw) 1 else 0)
+        dest.writeString(rom.sgwDownloadUrl)
+        dest.writeString(rom.sgwPlatformTag)
+        dest.writeLong(rom.sgwSizeBytes)
     }
 
     override fun describeContents(): Int {

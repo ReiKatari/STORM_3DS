@@ -292,8 +292,8 @@ class MelonDSApplication : Application(), Configuration.Provider {
         runCatching { createNotificationChannels() }
         runCatching { com.storm3ds.emulator.common.AppLocaleSync.syncFromPreferences(this) }
         runCatching { applyTheme() }
-        runCatching { extractTurnkeySysdataBios() }
         migrationScope.launch(Dispatchers.IO) {
+            runCatching { extractTurnkeySysdataBios() }
             runCatching { giveLibrashaderACacheDirectory() }
             runCatching { RomDisplayNameManager.init(this@MelonDSApplication) }
             runCatching { appLogFileRecorder.start() }

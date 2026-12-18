@@ -598,7 +598,8 @@ bool Instance::CreateDevice(vk::SurfaceKHR probe_surface) {
 
     const bool is_nvidia = driver_id == vk::DriverIdKHR::eNvidiaProprietary;
     const bool is_moltenvk = driver_id == vk::DriverIdKHR::eMoltenvk;
-    const bool is_arm = driver_id == vk::DriverIdKHR::eArmProprietary;
+    const bool is_arm = driver_id == vk::DriverIdKHR::eArmProprietary ||
+                        (driver_id == vk::DriverIdKHR{} && properties.vendorID == 0x13B5);
     const bool is_qualcomm =
         driver_id == vk::DriverIdKHR::eQualcommProprietary ||
         (driver_id == vk::DriverIdKHR{} && properties.vendorID == 0x5143);

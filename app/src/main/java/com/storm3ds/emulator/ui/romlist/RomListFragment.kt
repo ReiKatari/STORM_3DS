@@ -151,7 +151,11 @@ class RomListFragment : Fragment() {
                     }
 
                     val checkAndLaunch = { rom: Rom ->
-                        romSelectedListener?.invoke(rom)
+                        if (rom.isCloudSgw) {
+                            launchCloudSgwRom(rom)
+                        } else {
+                            romSelectedListener?.invoke(rom)
+                        }
                     }
 
                     val topContinueRom = state.continuePlaying.firstOrNull()
@@ -265,8 +269,73 @@ class RomListFragment : Fragment() {
                         onCompressOrDecompressZ3ds = { rom -> confirmAndConvertZ3ds(rom) },
                         onSetInsertedCartridge = { rom -> setInsertedCartridgeForHomeMenu(rom) },
                         onUninstallInstalledTitle = { rom -> uninstallInstalledTitleForRom(rom) },
+                        onDeleteGame = { rom ->
+                            viewLifecycleOwner.lifecycleScope.launch {
+                                val deleted = romListViewModel.deleteLocalRom(rom)
+                                val msgRes = if (deleted) R.string.delete_game_success else R.string.delete_game_failed
+                                if (isAdded) {
+                                    Toast.makeText(requireContext(), msgRes, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        },
                     )
                 }
+            }
+        }
+    }
+
+    private fun launchCloudSgwRom(rom: Rom) {
+        val ctx = context ?: return
+        var cancelled = false
+        val progressBar = android.widget.ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = true
+            max = 100
+        }
+        val statusView = android.widget.TextView(ctx).apply {
+            text = getString(R.string.sgw_direct_play_streaming, rom.name)
+            setPadding(0, 0, 0, 20)
+        }
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad / 2)
+            addView(statusView)
+            addView(progressBar)
+        }
+        val dialog = AlertDialog.Builder(ctx)
+            .setTitle(R.string.sgw_direct_play_title)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled = true }
+            .setCancelable(false)
+            .show()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val cachedFile = runCatching {
+                com.storm3ds.emulator.sgw.SgwRomInstaller.streamToCacheForDirectPlay(
+                    context = ctx.applicationContext,
+                    rom = rom,
+                    isCancelled = { cancelled },
+                    onProgress = { cur, total ->
+                        activity?.runOnUiThread {
+                            if (total > 0L) {
+                                progressBar.isIndeterminate = false
+                                progressBar.progress = ((cur * 100L) / total).toInt().coerceIn(0, 100)
+                            }
+                        }
+                    },
+                )
+            }.getOrNull()
+            runCatching { dialog.dismiss() }
+            if (cancelled) return@launch
+            if (cachedFile != null && cachedFile.exists()) {
+                val playableRom = rom.copy(
+                    uri = android.net.Uri.fromFile(cachedFile),
+                    fileName = cachedFile.name,
+                    isCloudSgw = false,
+                )
+                romSelectedListener?.invoke(playableRom)
+            } else if (isAdded) {
+                Toast.makeText(requireContext(), R.string.sgw_direct_play_failed, Toast.LENGTH_LONG).show()
             }
         }
     }

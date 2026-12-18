@@ -36,7 +36,7 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.22.1 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.25.0 (Android)"
     private val TRANSIENT_IMAGE_HTTP_CODES = setOf(408, 429, 500, 502, 503, 504)
     private val LIBRETRO_HOST_PREFIXES = listOf(
         "https://cdn.jsdelivr.net/gh/libretro-thumbnails/",
@@ -49,7 +49,7 @@ object SgwApiClient {
     private val REGION_TOKEN_REGEX = Regex("""\[([A-Za-z]{2,4}(?:[,/][A-Za-z]{2,4})*)]""")
     private val KNOWN_REGION_CODES = setOf(
         "EU", "EUR", "US", "USA", "JP", "JPN", "WW", "AU", "AUS",
-        "KR", "TW", "CN", "RU", "RUS", "UK", "FR", "DE", "ES", "IT",
+        "BR", "BRA", "KR", "KOR", "TW", "CN", "RU", "RUS", "UK", "FR", "DE", "ES", "IT",
     )
     private val SERIAL_3DS_REGEX = Regex("""\b((?:CTR|KTR)-[A-Z0-9]{1,2}-[A-Z0-9]{3,5})\b""", RegexOption.IGNORE_CASE)
     private val TITLE_ID_HEX_REGEX = Regex("""\b(0004[0-9A-Fa-f]{12})\b""")
@@ -1263,6 +1263,7 @@ object SgwApiClient {
             "EU", "EUR", "EUROPE", "E", "ЕВРОПА", "PAL", "UK", "GBR", "GREAT BRITAIN" -> "EUR"
             "JP", "JPN", "JAPAN", "J", "ЯПОНИЯ", "NTSC-J" -> "JPN"
             "RU", "RUS", "RUSSIA", "РОССИЯ", "РФ" -> "RUS"
+            "BR", "BRA", "BRAZIL", "БРАЗИЛИЯ" -> "BRA"
             "KR", "KOR", "KOREA", "КОРЕЯ", "SOUTH KOREA" -> "KOR"
             "CN", "CHN", "CHINA", "КИТАЙ" -> "CHN"
             "AU", "AUS", "AUSTRALIA", "АВСТРАЛИЯ" -> "AUS"
@@ -1278,6 +1279,7 @@ object SgwApiClient {
                 "ЯПОН" in cleaned || "JAPAN" in cleaned -> "JPN"
                 "РОССИ" in cleaned || "RUSSIA" in cleaned -> "RUS"
                 "КОРЕ" in cleaned || "KOREA" in cleaned -> "KOR"
+                "БРАЗИЛ" in cleaned || "BRAZIL" in cleaned -> "BRA"
                 "КИТА" in cleaned || "CHINA" in cleaned -> "CHN"
                 "АВСТРАЛ" in cleaned || "AUSTRALIA" in cleaned -> "AUS"
                 "ТАЙВАН" in cleaned || "TAIWAN" in cleaned -> "TWN"

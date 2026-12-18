@@ -22,7 +22,6 @@
         <com.storm3ds.emulator.ui.settings.preferences.SoftwareInputBehaviourPreference
                 android:key="soft_input_behaviour"
                 android:title="@string/soft_input_behaviour"
-                android:summary="%s"
                 android:entries="@array/soft_input_behaviour_options"
                 android:entryValues="@array/soft_input_behaviour"
                 android:defaultValue="hide_system_buttons_when_controller_connected"
@@ -69,16 +68,24 @@
         <ListPreference
                 android:key="button_color_theme"
                 android:title="@string/button_color_theme"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/button_color_theme_options"
                 android:entryValues="@array/button_color_theme_values"
                 android:defaultValue="cyber_cyan" />
 
+        <ListPreference
+                android:key="pref_touch_dpad_mode"
+                android:title="@string/pref_touch_dpad_mode_title"
+                android:entries="@array/pref_touch_dpad_mode_options"
+                android:entryValues="@array/pref_touch_dpad_mode_values"
+                android:defaultValue="0"
+                app:useSimpleSummaryProvider="true"
+                app:iconSpaceReserved="false" />
+
         <SwitchPreference
-                android:key="pref_touch_dpad_stick_mode"
-                android:title="@string/pref_touch_dpad_stick_mode_title"
-                android:summary="@string/pref_touch_dpad_stick_mode_summary"
+                android:key="pref_touch_swap_dpad_and_stick"
+                android:title="@string/pref_touch_swap_dpad_and_stick_title"
+                android:summary="@string/pref_touch_swap_dpad_and_stick_summary"
                 app:iconSpaceReserved="false"
                 android:defaultValue="false" />
 

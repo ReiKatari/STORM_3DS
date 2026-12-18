@@ -119,7 +119,7 @@ fun DualScreenPresetsDialog(
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
                 .systemBarsPadding()
-                .padding(bottom = 16.dp)
+                .padding(vertical = if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 4.dp else 10.dp)
                 .clickable(
                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
                     indication = null,

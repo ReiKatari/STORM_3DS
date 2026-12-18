@@ -7,6 +7,24 @@ import com.storm3ds.emulator.domain.model.VideoRenderer
 
 object DevicePerformanceProfiler {
 
+    enum class OptimizationProfile(val key: String) {
+        OPT_LITE("lite"),
+        OPT_BALANCED("balanced"),
+        OPT_PERFORMANCE("performance"),
+        OPT_HIGH_ACCURACY("accuracy");
+
+        companion object {
+            const val PREF_KEY = "3ds_optimization_profile"
+
+            fun fromKey(raw: String?): OptimizationProfile = when (raw?.trim()?.lowercase()) {
+                "lite", "0" -> OPT_LITE
+                "performance", "2" -> OPT_PERFORMANCE
+                "accuracy", "high_accuracy", "3" -> OPT_HIGH_ACCURACY
+                else -> OPT_BALANCED
+            }
+        }
+    }
+
     enum class DeviceTier {
         LEGACY_LOW,
         MID_RANGE,

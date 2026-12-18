@@ -51,6 +51,22 @@ class InputPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
 
+        findPreference<androidx.preference.ListPreference>("pref_touch_dpad_mode")?.let { modePref ->
+            val sp = preferenceManager.sharedPreferences
+            val initialMode = sp?.getString("pref_touch_dpad_mode", null)
+                ?: if (sp?.getBoolean("pref_touch_dpad_stick_mode", false) == true) "1" else "0"
+            if (modePref.value != initialMode) {
+                modePref.value = initialMode
+            }
+            modePref.setOnPreferenceChangeListener { _, newValue ->
+                val modeInt = (newValue as? String)?.toIntOrNull()?.coerceIn(0, 2) ?: 0
+                sp?.edit()
+                    ?.putBoolean("pref_touch_dpad_stick_mode", modeInt != 0)
+                    ?.apply()
+                true
+            }
+        }
+
         val supportsVibe = vibrator.supportsVibration()
         if (!supportsVibe) {
             touchVibratePreference.isVisible = false

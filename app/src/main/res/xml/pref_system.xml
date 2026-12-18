@@ -133,6 +133,14 @@
                 android:entries="@array/jit_perf_mode_options"
                 android:entryValues="@array/jit_perf_mode_values"
                 android:defaultValue="auto" />
+
+        <ListPreference
+                android:key="3ds_optimization_profile"
+                android:title="@string/perf_mode_title"
+                app:iconSpaceReserved="false"
+                android:entries="@array/opt_profile_options"
+                android:entryValues="@array/opt_profile_values"
+                android:defaultValue="balanced" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -173,7 +181,6 @@
         <ListPreference
                 android:key="dsi_camera_source"
                 android:title="@string/dsi_camera_source"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/dsi_camera_source_options"
                 android:entryValues="@array/dsi_camera_source_values"

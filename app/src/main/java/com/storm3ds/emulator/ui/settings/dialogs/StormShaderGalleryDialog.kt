@@ -56,6 +56,8 @@ import androidx.documentfile.provider.DocumentFile
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.domain.model.VideoFiltering
 import com.storm3ds.emulator.domain.model.VideoRenderer
+import com.storm3ds.emulator.ui.common.StormDropdownOption
+import com.storm3ds.emulator.ui.common.StormPlatformDropdown
 import com.storm3ds.emulator.ui.settings.RetroArchShaderDialogs
 import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
 import com.storm3ds.emulator.ui.theme.SpaceGrotesk
@@ -101,6 +103,124 @@ private enum class PreviewCompareMode(val labelRes: Int) {
 
 object StormShaderGalleryLoader {
 
+    private val BUNDLED_ALIAS_STEMS = setOf(
+        "dot",
+        "lcd3x",
+        "lcd3x-sharp",
+        "lcd-grid-v2",
+        "crt-lottes",
+        "crt-lottes-fast",
+        "crt-geom",
+        "crt-geom-mini",
+        "crt-easymode",
+        "zfast-crt",
+        "crt-scanlines",
+        "vhs-retro",
+        "sabr-v3",
+        "xbrz-smooth",
+        "saturn-ntsc-composite",
+        "nearest",
+        "bilinear",
+        "scale2x",
+        "fsr1-easu-rcas",
+        "fsr3-temporal-rcas",
+        "stock",
+    )
+
+    internal fun normalizeShaderPath(rawPath: String?): String {
+        return rawPath
+            ?.trim()
+            ?.replace('\\', '/')
+            ?.removePrefix("./")
+            ?.removePrefix("internal:")
+            ?.removePrefix("folder:")
+            ?.trimStart('/')
+            ?.lowercase()
+            .orEmpty()
+    }
+
+    internal fun extractPresetStem(normalizedPath: String): String {
+        val fileName = normalizedPath.substringAfterLast('/')
+        return fileName
+            .removeSuffix(".slangp")
+            .removeSuffix(".glslp")
+            .removeSuffix(".slang")
+            .removeSuffix(".glsl")
+    }
+
+    internal fun resolveInitialSelectedId(
+        items: List<ShaderGalleryItem>,
+        initialFiltering: String,
+        initialPresetPath: String?,
+    ): String? {
+        if (items.isEmpty()) return null
+        if (initialFiltering.equals("__use_global__", ignoreCase = true)) {
+            return items.firstOrNull { it.id == "__use_global__" }?.id ?: items.first().id
+        }
+        val normPreset = normalizeShaderPath(initialPresetPath)
+        val usePresetMatch = normPreset.isNotEmpty() &&
+            normPreset != "none" &&
+            (initialFiltering.equals("retroarch", ignoreCase = true) || initialFiltering.isBlank())
+        if (usePresetMatch) {
+            val exactPresetMatch = items.firstOrNull { item ->
+                val itemNorm = normalizeShaderPath(item.presetPath)
+                itemNorm.isNotEmpty() && (
+                    itemNorm == normPreset ||
+                        normPreset.endsWith("/$itemNorm") ||
+                        itemNorm.endsWith("/$normPreset")
+                    )
+            }
+            if (exactPresetMatch != null) {
+                return exactPresetMatch.id
+            }
+        }
+        val builtinMatch = items.firstOrNull { item ->
+            item.isBuiltin && item.filteringKey.equals(initialFiltering, ignoreCase = true)
+        }
+        return (builtinMatch ?: items.first()).id
+    }
+
+    internal fun isItemSelected(selectedItemId: String?, item: ShaderGalleryItem): Boolean {
+        return !selectedItemId.isNullOrEmpty() && item.id == selectedItemId
+    }
+
+    internal fun deduplicateGalleryItems(rawItems: List<ShaderGalleryItem>): List<ShaderGalleryItem> {
+        val result = ArrayList<ShaderGalleryItem>(rawItems.size)
+        val seenIds = mutableSetOf<String>()
+        val seenPresetKeys = mutableSetOf<String>()
+        val seenBuiltinFilteringKeys = mutableSetOf<String>()
+
+        for (item in rawItems) {
+            val idKey = item.id.trim().lowercase()
+            if (idKey.isEmpty() || !seenIds.add(idKey)) {
+                continue
+            }
+            val normPreset = normalizeShaderPath(item.presetPath)
+            if (normPreset.isNotEmpty() && normPreset != "none") {
+                val fileName = normPreset.substringAfterLast('/')
+                val stem = extractPresetStem(normPreset)
+                if (!seenPresetKeys.add(normPreset)) {
+                    continue
+                }
+                seenPresetKeys += fileName
+                if (stem.isNotEmpty()) {
+                    if (item.isCustom && stem in BUNDLED_ALIAS_STEMS) {
+                        continue
+                    }
+                    seenPresetKeys += stem
+                }
+            }
+            if (item.isBuiltin && item.filteringKey != "retroarch") {
+                val fk = item.filteringKey.lowercase()
+                if (!seenBuiltinFilteringKeys.add(fk)) {
+                    continue
+                }
+            }
+            result += item
+        }
+        return result
+    }
+
     fun loadGalleryItems(
         context: Context,
         renderer: VideoRenderer,
@@ -109,6 +229,19 @@ object StormShaderGalleryLoader {
     ): List<ShaderGalleryItem> {
         val items = mutableListOf<ShaderGalleryItem>()
         val seenPresetKeys = mutableSetOf<String>()
+        val coveredBuiltinKeys = mutableSetOf<String>()
+
+        fun registerSeenPreset(rawPath: String?) {
+            val norm = normalizeShaderPath(rawPath)
+            if (norm.isNotEmpty() && norm != "none") {
+                seenPresetKeys += norm
+                seenPresetKeys += norm.substringAfterLast('/')
+                val stem = extractPresetStem(norm)
+                if (stem.isNotEmpty()) {
+                    seenPresetKeys += stem
+                }
+            }
+        }
 
         if (allowUseGlobal) {
             items += ShaderGalleryItem(
@@ -137,11 +270,13 @@ object StormShaderGalleryLoader {
                     VideoFiltering.AI_UPSCALE, VideoFiltering.FSR1, VideoFiltering.FSR3 -> "upscale_aa"
                     else -> "pixel"
                 }
+                val fk = filtering.name.lowercase()
+                coveredBuiltinKeys += fk
                 items += ShaderGalleryItem(
-                    id = "builtin_${filtering.name.lowercase()}",
+                    id = "builtin_$fk",
                     name = label,
                     group = group,
-                    filteringKey = filtering.name.lowercase(),
+                    filteringKey = fk,
                     presetPath = if (filtering == VideoFiltering.NONE) "none" else null,
                     dsBuiltin = filtering.name,
                     passes = 1,
@@ -170,21 +305,20 @@ object StormShaderGalleryLoader {
                 val targetFiltering = mapBuiltinToFiltering(dsBuiltin)
                 val isBuiltinEntry = targetFiltering != "retroarch"
 
-                if (effectivePreset.isNotBlank()) {
-                    seenPresetKeys += effectivePreset.lowercase()
-                }
-                if (presetPath.isNotBlank()) {
-                    seenPresetKeys += presetPath.lowercase()
-                }
-                if (fallback.isNotBlank()) {
-                    seenPresetKeys += fallback.lowercase()
+                registerSeenPreset(effectivePreset)
+                registerSeenPreset(presetPath)
+                registerSeenPreset(fallback)
+
+                // Avoid duplicating built-in VideoFiltering items already added in step 1
+                if (isBuiltinEntry && targetFiltering in coveredBuiltinKeys) {
+                    continue
                 }
 
                 items += ShaderGalleryItem(
                     id = id.ifBlank { "cat_$i" },
                     name = name,
                     group = group,
-                    filteringKey = targetFiltering,
+                    filteringKey = if (isBuiltinEntry) targetFiltering else "retroarch",
                     presetPath = effectivePreset.ifBlank { null },
                     dsBuiltin = dsBuiltin,
                     passes = passes,
@@ -200,12 +334,14 @@ object StormShaderGalleryLoader {
             RetroArchShaderDialogs.listInstalledPresetRelativePaths(context)
         }.getOrDefault(emptyList())
         installedPresets.forEach { rel ->
-            val lower = rel.lowercase()
+            val lower = normalizeShaderPath(rel)
             if (!(lower.endsWith(".slangp") || lower.endsWith(".glslp"))) return@forEach
-            if (seenPresetKeys.contains(lower)) return@forEach
-            val fileName = rel.substringAfterLast('/')
-            if (seenPresetKeys.contains(fileName.lowercase())) return@forEach
-            seenPresetKeys += lower
+            val fileName = lower.substringAfterLast('/')
+            val stem = extractPresetStem(lower)
+            if (lower in seenPresetKeys || fileName in seenPresetKeys || stem in seenPresetKeys || stem in BUNDLED_ALIAS_STEMS) {
+                return@forEach
+            }
+            registerSeenPreset(lower)
             val displayName = rel.removeSuffix(".slangp").removeSuffix(".glslp")
             items += ShaderGalleryItem(
                 id = "custom_$lower",
@@ -227,9 +363,11 @@ object StormShaderGalleryLoader {
                 val rootDoc = DocumentFile.fromTreeUri(context, customFolderUri)
                 if (rootDoc != null && rootDoc.isDirectory) {
                     collectSafPresets(rootDoc, "", 0, 3).forEach { rel ->
-                        val lower = rel.lowercase()
-                        if (!seenPresetKeys.contains(lower)) {
-                            seenPresetKeys += lower
+                        val lower = normalizeShaderPath(rel)
+                        val fileName = lower.substringAfterLast('/')
+                        val stem = extractPresetStem(lower)
+                        if (lower !in seenPresetKeys && fileName !in seenPresetKeys && stem !in seenPresetKeys) {
+                            registerSeenPreset(lower)
                             items += ShaderGalleryItem(
                                 id = "saf_$lower",
                                 name = rel.removeSuffix(".slangp").removeSuffix(".glslp"),
@@ -248,7 +386,7 @@ object StormShaderGalleryLoader {
             }
         }
 
-        return items
+        return deduplicateGalleryItems(items)
     }
 
     private fun resolveBundledOrFallbackPath(
@@ -308,6 +446,8 @@ object StormShaderGalleryLoader {
         "SCANLINES" -> "scanlines"
         "SCALE2X" -> "scale2x"
         "AI_UPSCALE" -> "ai_upscale"
+        "FSR1" -> "fsr1"
+        "FSR3" -> "fsr3"
         else -> "retroarch"
     }
 }
@@ -682,16 +822,17 @@ fun StormShaderGalleryDialogContent(
     var splitRatio by remember { mutableFloatStateOf(0.5f) }
     var previewMode by remember { mutableStateOf(PreviewCompareMode.SPLIT) }
 
-    var selectedItem by remember(allItems, initialFiltering, initialPresetPath) {
-        val cleanPreset = initialPresetPath?.trim().orEmpty()
-        val match = allItems.firstOrNull { item ->
-            if (cleanPreset.isNotBlank() && item.presetPath != null) {
-                item.presetPath.equals(cleanPreset, ignoreCase = true)
-            } else {
-                item.filteringKey.equals(initialFiltering, ignoreCase = true) && item.isBuiltin
-            }
-        } ?: allItems.firstOrNull()
-        mutableStateOf(match)
+    var selectedItemId by remember(allItems, initialFiltering, initialPresetPath) {
+        mutableStateOf(
+            StormShaderGalleryLoader.resolveInitialSelectedId(
+                items = allItems,
+                initialFiltering = initialFiltering,
+                initialPresetPath = initialPresetPath,
+            ),
+        )
+    }
+    val selectedItem = remember(allItems, selectedItemId) {
+        allItems.firstOrNull { it.id == selectedItemId }
     }
 
     val baseBitmap = remember(liveGameBitmap) {
@@ -805,38 +946,16 @@ fun StormShaderGalleryDialogContent(
                 }
             }
 
-            // Category chips
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-            ) {
-                ShaderGalleryCategory.entries.forEach { cat ->
-                    val selected = selectedCategory == cat
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (selected) colors.green.copy(alpha = 0.2f) else colors.surface2)
-                            .border(
-                                1.dp,
-                                if (selected) colors.green else colors.line,
-                                RoundedCornerShape(10.dp),
-                            )
-                            .clickable { selectedCategory = cat }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            text = stringResource(cat.labelRes),
-                            color = if (selected) colors.green else colors.text2,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 11.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                        )
-                    }
-                }
+            // Category Dropdown
+            val catOptions = ShaderGalleryCategory.entries.map { cat ->
+                StormDropdownOption(cat, stringResource(cat.labelRes), null)
             }
+            StormPlatformDropdown(
+                selected = selectedCategory,
+                options = catOptions,
+                onSelected = { selectedCategory = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             // Preset list
             if (filteredItems.isEmpty()) {
@@ -861,7 +980,7 @@ fun StormShaderGalleryDialogContent(
                         .heightIn(min = 120.dp, max = 230.dp),
                 ) {
                     items(filteredItems, key = { it.id }) { item ->
-                        val isSelected = selectedItem?.id == item.id
+                        val isSelected = StormShaderGalleryLoader.isItemSelected(selectedItemId, item)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -874,7 +993,7 @@ fun StormShaderGalleryDialogContent(
                                     RoundedCornerShape(12.dp),
                                 )
                                 .clickable {
-                                    selectedItem = item
+                                    selectedItemId = item.id
                                     if (item.filteringKey != "__use_global__") {
                                         onLivePreview?.invoke(item.filteringKey, item.presetPath)
                                     }

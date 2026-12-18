@@ -17,7 +17,6 @@
         <com.storm3ds.emulator.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_renderer"
                 android:title="@string/renderer"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_renderer_options"
                 android:entryValues="@array/video_renderer_values"
@@ -32,7 +31,6 @@
         <com.storm3ds.emulator.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_internal_resolution"
                 android:title="@string/internal_resolution"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_internal_resolution_options"
                 android:entryValues="@array/video_internal_resolution_values"
@@ -70,7 +68,6 @@
         <com.storm3ds.emulator.ui.settings.preferences.InGameLockedListPreference
                 android:key="video_filtering"
                 android:title="@string/filter"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_filtering_options"
                 android:entryValues="@array/video_filtering_values"
@@ -121,7 +118,6 @@
         <ListPreference
                 android:key="3ds_delay_render_thread_us"
                 android:title="@string/pref_3ds_delay_render_thread_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/delay_render_thread_us_options"
                 android:entryValues="@array/delay_render_thread_us_values"
@@ -130,7 +126,6 @@
         <ListPreference
                 android:key="3ds_texture_sampling"
                 android:title="@string/pref_3ds_texture_sampling_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/texture_sampling_options"
                 android:entryValues="@array/texture_sampling_values"
@@ -139,7 +134,6 @@
         <ListPreference
                 android:key="3ds_antialiasing"
                 android:title="@string/pref_3ds_antialiasing_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/antialiasing_3ds_options"
                 android:entryValues="@array/antialiasing_3ds_values"
@@ -190,7 +184,6 @@
         <ListPreference
                 android:key="video_fsr_quality_preset"
                 android:title="@string/pref_3ds_fsr_quality_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_fsr_quality_options"
                 android:entryValues="@array/video_fsr_quality_values"
@@ -222,7 +215,6 @@
         <ListPreference
                 android:key="video_vulkan_3d_depth_mode"
                 android:title="@string/video_vulkan_3d_depth_mode_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_vulkan_3d_depth_mode_options"
                 android:entryValues="@array/video_vulkan_3d_depth_mode_values"
@@ -281,7 +273,6 @@
         <ListPreference
                 android:key="video_retroarch_shader_filter"
                 android:title="@string/video_retroarch_shader_filter_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_retroarch_shader_filter_options"
                 android:entryValues="@array/video_retroarch_shader_filter_values"
@@ -290,7 +281,6 @@
         <ListPreference
                 android:key="video_retroarch_shader_scale"
                 android:title="@string/video_retroarch_shader_scale_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_retroarch_shader_scale_options"
                 android:entryValues="@array/video_retroarch_shader_scale_values"
@@ -398,7 +388,6 @@
         <ListPreference
                 android:key="video_console_skin_type"
                 android:title="@string/video_console_skin_type_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/console_skin_entries_v792"
                 android:entryValues="@array/console_skin_values_v792"
@@ -425,7 +414,6 @@
         <ListPreference
                 android:key="video_bezel_style"
                 android:title="@string/video_bezel_style_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_bezel_style_options"
                 android:entryValues="@array/video_bezel_style_values"
@@ -456,7 +444,6 @@
         <ListPreference
                 android:key="fps_counter_position"
                 android:title="@string/fps_counter_position"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/fps_counter_position_options"
                 android:entryValues="@array/fps_counter_position_values"
@@ -465,7 +452,6 @@
         <ListPreference
                 android:key="resolution_hud_position"
                 android:title="@string/resolution_hud_position_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/fps_counter_position_options"
                 android:entryValues="@array/fps_counter_position_values"
@@ -537,7 +523,6 @@
         <ListPreference
                 android:key="external_display_mode"
                 android:title="@string/external_display_mode"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/external_display_mode_options"
                 android:entryValues="@array/external_display_mode_values"
@@ -558,7 +543,6 @@
         <ListPreference
                 android:key="video_vulkan_driver_mode"
                 android:title="@string/video_vulkan_driver_mode"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/video_vulkan_driver_mode_options"
                 android:entryValues="@array/video_vulkan_driver_mode_values"

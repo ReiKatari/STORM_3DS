@@ -142,6 +142,8 @@ class SgwStoreViewModel @Inject constructor(
                 SgwQuickFilter.TRANSLATIONS -> item.hasTranslation || item.hasRussian
                 SgwQuickFilter.INSTALLED ->
                     st == SgwEntryInstallStatus.INSTALLED || st == SgwEntryInstallStatus.UPDATE_AVAILABLE
+                SgwQuickFilter.OTHER_TEAM ->
+                    (item.hasTranslation || item.hasRussian) && !item.isStormTeam
             }
         }
         val quickMatchesForUpdates: (SgwStoreItem) -> Boolean = { item ->
@@ -149,6 +151,8 @@ class SgwStoreViewModel @Inject constructor(
                 SgwQuickFilter.ALL, SgwQuickFilter.INSTALLED -> true
                 SgwQuickFilter.STORM_TEAM -> item.isStormTeam
                 SgwQuickFilter.TRANSLATIONS -> item.hasTranslation || item.hasRussian
+                SgwQuickFilter.OTHER_TEAM ->
+                    (item.hasTranslation || item.hasRussian) && !item.isStormTeam
             }
         }
         val filteredItems = when (activeFilter) {

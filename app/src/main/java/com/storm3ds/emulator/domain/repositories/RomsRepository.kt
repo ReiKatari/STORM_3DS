@@ -23,6 +23,7 @@ interface RomsRepository {
     fun setRomLastPlayed(rom: Rom, lastPlayed: Date)
     fun addRomPlayTime(rom: Rom, playTime: Duration)
     fun setRomFavorite(rom: Rom, favorite: Boolean)
+    suspend fun deleteLocalRom(rom: Rom): Boolean = false
     fun rescanRoms()
     fun scanForChanges() = rescanRoms()
     fun invalidateRoms()

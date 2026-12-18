@@ -273,12 +273,66 @@
              </property>
             </widget>
            </item>
-          </layout>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-     </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="rewind_speed_layout" native="true">
+           <layout class="QHBoxLayout" name="rewind_speed_layout_inner">
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="rewind_speed_label">
+              <property name="text">
+               <string>Rewind Speed:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="rewind_speed_combobox">
+              <item>
+               <property name="text">
+                <string notr="true">0.5x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">1x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">2x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">3x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">4x</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
      <item>
       <widget class="QGroupBox" name="screenshot_group">
        <property name="title">
@@ -334,12 +388,66 @@
              </property>
             </widget>
            </item>
-          </layout>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-     </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="rewind_speed_layout" native="true">
+           <layout class="QHBoxLayout" name="rewind_speed_layout_inner">
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="rewind_speed_label">
+              <property name="text">
+               <string>Rewind Speed:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="rewind_speed_combobox">
+              <item>
+               <property name="text">
+                <string notr="true">0.5x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">1x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">2x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">3x</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string notr="true">4x</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
      <item alignment="Qt::AlignRight">
       <widget class="QPushButton" name="button_reset_defaults">
        <property name="text">

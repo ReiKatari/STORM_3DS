@@ -90,11 +90,25 @@ void ConfigureGeneral::SetConfiguration() {
         ui->toggle_background_mute->setChecked(
             UISettings::values.mute_when_in_background.GetValue());
         ui->toggle_hide_mouse->setChecked(UISettings::values.hide_mouse.GetValue());
+        ui->toggle_sgw_direct_play->setChecked(UISettings::values.sgw_direct_play_enabled.GetValue());
+        {
+            const double rw = UISettings::values.rewind_speed_multiplier.GetValue();
+            int rw_idx = 1;
+            if (rw <= 0.75) {
+                rw_idx = 0;
+            } else if (rw >= 3.5) {
+                rw_idx = 4;
+            } else if (rw >= 2.5) {
+                rw_idx = 3;
+            } else if (rw >= 1.5) {
+                rw_idx = 2;
+            }
+            ui->rewind_speed_combobox->setCurrentIndex(rw_idx);
+        }
 #ifdef ENABLE_QT_UPDATE_CHECKER
         ui->toggle_update_checker->setChecked(
             UISettings::values.check_for_update_on_start.GetValue());
-        ui->update_channel_combobox->setCurrentIndex(
-            UISettings::values.update_check_channel.GetValue());
+        ui->update_channel_combobox->setCurrentIndex(0);
         {
             const auto& src = UISettings::values.update_download_source.GetValue();
             int idx = 0;
@@ -192,9 +206,15 @@ void ConfigureGeneral::ApplyConfiguration() {
         UISettings::values.pause_when_in_background = ui->toggle_background_pause->isChecked();
         UISettings::values.mute_when_in_background = ui->toggle_background_mute->isChecked();
         UISettings::values.hide_mouse = ui->toggle_hide_mouse->isChecked();
+        UISettings::values.sgw_direct_play_enabled = ui->toggle_sgw_direct_play->isChecked();
+        {
+            static constexpr double kRewindSpeeds[] = {0.5, 1.0, 2.0, 3.0, 4.0};
+            const int idx = std::clamp(ui->rewind_speed_combobox->currentIndex(), 0, 4);
+            UISettings::values.rewind_speed_multiplier = kRewindSpeeds[idx];
+        }
 #ifdef ENABLE_QT_UPDATE_CHECKER
         UISettings::values.check_for_update_on_start = ui->toggle_update_checker->isChecked();
-        UISettings::values.update_check_channel = ui->update_channel_combobox->currentIndex();
+        UISettings::values.update_check_channel = UISettings::UpdateCheckChannels::STABLE;
         switch (ui->update_source_combobox->currentIndex()) {
         case 1:
             UISettings::values.update_download_source = "storm_games_world";
@@ -236,6 +256,7 @@ void ConfigureGeneral::SetupPerGameUI() {
     });
 
     ui->turbo_limit->setVisible(false);
+    ui->rewind_speed_layout->setVisible(false);
     ui->general_group->setVisible(false);
     ui->button_reset_defaults->setVisible(false);
     ui->toggle_gamemode->setVisible(false);

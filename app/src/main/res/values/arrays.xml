@@ -859,4 +859,46 @@
         <item>@string/input_fast_forward</item>
         <item>@string/input_hold_fast_forward</item>
     </string-array>
+    <string-array name="rewind_speed_values" translatable="false">
+        <item>0.5</item>
+        <item>1.0</item>
+        <item>2.0</item>
+        <item>3.0</item>
+        <item>4.0</item>
+    </string-array>
+    <string-array name="rewind_speed_options" translatable="false">
+        <item>0.5x</item>
+        <item>1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+    </string-array>
+    <string-array name="pref_touch_dpad_mode_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="pref_touch_dpad_mode_options">
+        <item>@string/touch_left_mode_dpad</item>
+        <item>@string/touch_left_mode_stick</item>
+        <item>@string/touch_left_mode_floating</item>
+    </string-array>
+    <string-array name="opt_profile_values" translatable="false">
+        <item>lite</item>
+        <item>balanced</item>
+        <item>performance</item>
+        <item>accuracy</item>
+    </string-array>
+    <string-array name="opt_profile_options">
+        <item>@string/opt_lite</item>
+        <item>@string/opt_balanced</item>
+        <item>@string/opt_performance</item>
+        <item>@string/opt_accuracy</item>
+    </string-array>
+    <string-array name="opt_profile_descriptions">
+        <item>@string/opt_lite_desc</item>
+        <item>@string/opt_balanced_desc</item>
+        <item>@string/opt_performance_desc</item>
+        <item>@string/opt_accuracy_desc</item>
+    </string-array>
 </resources>

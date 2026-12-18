@@ -515,8 +515,8 @@ class Storm3dsCoreTest {
         )
 
         val v13Plus = AdrenoVulkanDriverSupport.classifyMaliArchFamily("Immortalis-G925")
-        assertEquals(AdrenoVulkanDriverSupport.MaliArchFamily.UNSUPPORTED_V13_PLUS, v13Plus)
-        assertFalse(v13Plus.isSupportedByMalisx2())
+        assertEquals(AdrenoVulkanDriverSupport.MaliArchFamily.V13_FIFTH_GEN, v13Plus)
+        assertTrue(v13Plus.isSupportedByMalisx2())
 
         assertTrue(AdrenoVulkanDriverSupport.isDriverLikelyMalisx2Package("malisx2-v1.zip", "Mesa PanVK", "libvulkan_panfrost.so"))
         assertFalse(AdrenoVulkanDriverSupport.isDriverLikelyAdrenoTurnipPackage("malisx2-v1.zip", "Mesa PanVK", "libvulkan_panfrost.so"))
@@ -1985,7 +1985,7 @@ class Storm3dsCoreTest {
         val headerBlock = composables.substring(headerStart, headerEnd)
         assertFalse("TopBar WatermelonLibraryHeader must not contain ViewList/GridView button", "ViewList" in headerBlock || "GridView" in headerBlock)
         assertTrue("TopBar WatermelonLibraryHeader must support optional NetPlay button", "showTopBarMultiplayerButton" in headerBlock)
-        assertTrue("FilterChipsRow must use full RetroAchievements label", "RomFilter.WITH_RETRO_ACHIEVEMENTS -> \"\uD83C\uDFC6 \$titleText\"" in composables)
+        assertTrue("FilterChipsRow must use full RetroAchievements label", "RomFilter.WITH_RETRO_ACHIEVEMENTS, stringResource(R.string.rom_filter_retro_achievements)" in composables)
         assertFalse("FilterChipsRow must not abbreviate RetroAchievements as RA", "\"\uD83C\uDFC6 RA\"" in composables)
 
         val setupDialog = File(srcJava, "com/storm3ds/emulator/ui/settings/System3dsSetupDialog.kt").readText()
@@ -1994,10 +1994,7 @@ class Storm3dsCoreTest {
         assertFalse("System3dsSetupDialog must not duplicate 3ds_console_model", "3ds_console_model" in setupDialog)
 
         val romListRow = File(srcJava, "com/storm3ds/emulator/ui/romlist/composables/RomListRow.kt").readText()
-        val col2Idx = romListRow.indexOf("// 2. Column 2:")
-        val pillIdx = romListRow.indexOf("StormCoverPlatformPill(")
-        assertTrue("StormCoverPlatformPill must be inside cover TopStart (before Column 2)", col2Idx > 0 && pillIdx in 0 until col2Idx)
-        assertEquals("RomListRow must have only one StormCoverPlatformPill in cover TopStart", pillIdx, romListRow.lastIndexOf("StormCoverPlatformPill("))
+        assertEquals("RomListRow must not render platform badge over covers (user rule)", -1, romListRow.indexOf("StormCoverPlatformPill("))
     }
 
     @Test
@@ -2105,8 +2102,8 @@ class Storm3dsCoreTest {
 
         val coreDir = File("../core").canonicalFile.let { if (it.exists()) it else File("core") }
         val qtSgw = File(coreDir, "src/citra_qt/sgw_store_dialog.cpp").readText()
-        val allTabIdx = qtSgw.indexOf("""tab_bar->addTab(tr("All (%1)").arg(0))""")
-        val threeDsTabIdx = qtSgw.indexOf("""tab_bar->addTab(tr("Nintendo 3DS (%1)").arg(0))""")
+        val allTabIdx = qtSgw.indexOf("""platform_combo->setItemText(0, tr("All (%1)")""")
+        val threeDsTabIdx = qtSgw.indexOf("""platform_combo->setItemText(1, tr("Nintendo 3DS (%1)")""")
         assertTrue("Qt SGW dialog must add All tab before Nintendo 3DS", allTabIdx in 0 until threeDsTabIdx)
     }
 
@@ -2214,8 +2211,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.22.1", BuildConfig.VERSION_NAME)
-        assertEquals(12201, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.2", BuildConfig.VERSION_NAME)
+        assertEquals(12502, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2325,5 +2322,58 @@ class Storm3dsCoreTest {
         assertTrue("DspInterface must flush FIFO on rewind", "FlushForRewind()" in dspTxt && "rewind_flush_requested" in dspTxt)
         assertTrue("DspInterface must ramp volume smoothly instead of holding DC last_frame", "smoothed_volume_scale" in dspTxt)
         assertFalse("DspInterface must not hold last_frame forever across frames", "Hold last emitted frame" in dspTxt)
+    }
+
+    @Test
+    fun `ecosystem rules 1 to 24 parity checks hold for android and windows`() {
+        val appRoot = File("src/main").takeIf { it.exists() } ?: File("app/src/main")
+        val projRoot = if (File("core").exists()) File(".") else File("..")
+
+        // Rule 15 & Rule 24: Version bump + bezels/icons deployed
+        assertEquals("1.25.2", BuildConfig.VERSION_NAME)
+        assertEquals(12502, BuildConfig.VERSION_CODE)
+        val bezelStyles = listOf(
+            "hardware_art.webp", "hardware_art_portrait.webp",
+            "classic_cartridge.webp", "classic_cartridge_portrait.webp",
+            "super_border.webp", "super_border_portrait.webp",
+            "cyber_arcade.webp", "cyber_arcade_portrait.webp",
+            "museum_dark.webp", "museum_dark_portrait.webp",
+            "retro_magazine.webp", "retro_magazine_portrait.webp",
+        )
+        for (b in bezelStyles) {
+            assertTrue("Android bezel missing: $b", File(appRoot, "assets/bezels/$b").isFile)
+            assertTrue("Windows bezel missing: $b", File(projRoot, "core/dist/bezels/$b").isFile)
+        }
+        val manifestTxt = File(appRoot, "assets/bezels/bezels_catalog.json").readText()
+        assertFalse("RetroArch must not appear in built-in bezel catalog", "RetroArch" in manifestTxt)
+        assertFalse("Bezel Project must not appear in built-in bezel catalog", "Bezel Project" in manifestTxt)
+
+        // Rule 1, 4, 14, 16: Settings XML + ru strings
+        val prefRoms = File(appRoot, "res/xml/pref_roms.xml").readText()
+        assertTrue("sgw_direct_play_enabled must exist in pref_roms.xml", "sgw_direct_play_enabled" in prefRoms)
+        val prefRewind = File(appRoot, "res/xml/pref_rewind.xml").readText()
+        assertTrue("rewind_speed_multiplier must exist in pref_rewind.xml", "rewind_speed_multiplier" in prefRewind)
+        val prefInput = File(appRoot, "res/xml/pref_input.xml").readText()
+        assertTrue("pref_touch_dpad_mode must exist in pref_input.xml", "pref_touch_dpad_mode" in prefInput)
+        assertTrue("pref_touch_swap_dpad_and_stick must exist in pref_input.xml", "pref_touch_swap_dpad_and_stick" in prefInput)
+        for (xmlFile in File(appRoot, "res/xml").listFiles { _, n -> n.startsWith("pref_") && n.endsWith(".xml") }.orEmpty()) {
+            assertFalse("Raw %s summary in ${xmlFile.name}", """android:summary="%s"""" in xmlFile.readText())
+        }
+        val ruStr = File(appRoot, "res/values-b+ru/strings.xml").readText()
+        assertTrue("Rule 4 RU badge term missing", "Бейджи RetroAchievements" in ruStr)
+        assertFalse("Rule 4 RU cover leak remains", "в качестве обложек" in ruStr)
+
+        // Rule 15, 16, 21, 23, 24: Compose & Activity wiring
+        val radialTxt = File(appRoot, "java/com/storm3ds/emulator/ui/emulator/ui/SpeedRadialWheelMenu.kt").readText()
+        assertTrue("StormRewindRadialMenu missing", "fun StormRewindRadialMenu(" in radialTxt)
+        assertTrue("StormFastForwardRadialMenu missing", "fun StormFastForwardRadialMenu(" in radialTxt)
+        val actTxt = File(appRoot, "java/com/storm3ds/emulator/ui/emulator/EmulatorActivity.kt").readText()
+        assertTrue("Activity OnBackPressedCallback missing", "OnBackPressedCallback(true)" in actTxt)
+        assertTrue("Continuous hold-rewind loop missing", "startHoldRewindLoop()" in actTxt)
+        assertTrue("Reactive emulatorPrefsListener missing", "emulatorPrefsListener" in actTxt)
+        val inputProcTxt = File(appRoot, "java/com/storm3ds/emulator/ui/emulator/input/InputProcessor.kt").readText()
+        assertTrue("P2 controller routing missing in InputProcessor", "secondaryControllerConfiguration" in inputProcTxt)
+        val runtimeTxt = File(appRoot, "java/com/storm3ds/emulator/ui/emulator/RuntimeLayoutView.kt").readText()
+        assertTrue("Auto-hide touch default must be true", "getBoolean(\"input_hide_touch_on_gamepad\", true)" in runtimeTxt)
     }
 }

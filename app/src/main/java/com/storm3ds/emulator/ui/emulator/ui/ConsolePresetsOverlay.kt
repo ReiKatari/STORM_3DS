@@ -132,7 +132,7 @@ fun ConsolePresetsOverlay(
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
                 .systemBarsPadding()
-                .padding(bottom = 16.dp)
+                .padding(vertical = if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 4.dp else 10.dp)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -145,7 +145,7 @@ fun ConsolePresetsOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .fillMaxHeight(0.85f)
+                    .fillMaxHeight(if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 1.0f else 0.85f)
                     .padding(horizontal = 14.dp, vertical = 6.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)

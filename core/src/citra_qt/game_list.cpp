@@ -6,6 +6,7 @@
 #include <iostream>
 #include <QActionGroup>
 #include <QApplication>
+#include <QComboBox>
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -225,6 +226,20 @@ GameListSearchField::GameListSearchField(GameList* parent) : QWidget{parent} {
     button_filter_close->setFixedSize(26, 26);
     connect(button_filter_close, &QToolButton::clicked, parent, &GameList::OnFilterCloseClicked);
     layout_filter->setSpacing(10);
+    platform_filter_combo = new QComboBox(this);
+    platform_filter_combo->setIconSize(QSize(18, 18));
+    platform_filter_combo->setMinimumWidth(185);
+    platform_filter_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_all.png")),
+                                   tr("All Platforms"), QStringLiteral("all"));
+    platform_filter_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_3ds.png")),
+                                   tr("Nintendo 3DS"), QStringLiteral("3ds"));
+    platform_filter_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_new_3ds.png")),
+                                   tr("New Nintendo 3DS"), QStringLiteral("new_3ds"));
+    platform_filter_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_virtual_boy.png")),
+                                   tr("Nintendo Virtual Boy"), QStringLiteral("virtual_boy"));
+    connect(platform_filter_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            [parent, this](int) { parent->OnTextChanged(edit_filter->text()); });
+    layout_filter->addWidget(platform_filter_combo);
     layout_filter->addWidget(label_filter);
     layout_filter->addWidget(edit_filter);
     layout_filter->addWidget(label_filter_result);
@@ -267,12 +282,17 @@ void GameList::OnItemExpanded(const QModelIndex& item) {
 void GameList::OnTextChanged(const QString& new_text) {
     const int folder_count = tree_view->model()->rowCount();
     QString edit_filter_text = new_text.toLower();
+    const QString platform_filter =
+        search_field->platform_filter_combo
+            ? search_field->platform_filter_combo->currentData().toString()
+            : QStringLiteral("all");
+    const bool has_platform_filter = !platform_filter.isEmpty() && platform_filter != QStringLiteral("all");
     QStandardItem* folder;
     int children_total = 0;
 
-    // If the searchfield is empty every item is visible
-    // Otherwise the filter gets applied
-    if (edit_filter_text.isEmpty()) {
+    // If both searchfield and platform filter are empty every item is visible
+    // Otherwise apply text + platform filters
+    if (edit_filter_text.isEmpty() && !has_platform_filter) {
         tree_view->setRowHidden(0, item_model->invisibleRootItem()->index(),
                                 UISettings::values.favorited_ids.size() == 0);
         for (int i = 1; i < folder_count; ++i) {
@@ -295,6 +315,8 @@ void GameList::OnTextChanged(const QString& new_text) {
             for (int j = 0; j < children_count; ++j) {
                 ++children_total;
                 const QStandardItem* child = folder->child(j, 0);
+                const QString item_plat = child->data(GameListItemPath::PlatformRole).toString();
+                const bool plat_ok = !has_platform_filter || item_plat == platform_filter;
                 const QString file_path =
                     child->data(GameListItemPath::FullPathRole).toString().toLower();
                 const QString file_title =
@@ -302,17 +324,14 @@ void GameList::OnTextChanged(const QString& new_text) {
                 const QString file_program_id =
                     child->data(GameListItemPath::ProgramIdRole).toString().toLower();
 
-                // Only items which filename in combination with its title contains all words
-                // that are in the searchfield will be visible in the gamelist
-                // The search is case insensitive because of toLower()
-                // I decided not to use Qt::CaseInsensitive in containsAllWords to prevent
-                // multiple conversions of edit_filter_text for each game in the gamelist
                 const QString file_name =
                     file_path.mid(file_path.lastIndexOf(QLatin1Char{'/'}) + 1) + QLatin1Char{' '} +
                     file_title;
-                if (ContainsAllWords(file_name, edit_filter_text) ||
-                    (file_program_id.length() == 16 &&
-                     edit_filter_text.contains(file_program_id))) {
+                const bool text_ok = edit_filter_text.isEmpty() ||
+                                     ContainsAllWords(file_name, edit_filter_text) ||
+                                     (file_program_id.length() == 16 &&
+                                      edit_filter_text.contains(file_program_id));
+                if (plat_ok && text_ok) {
                     tree_view->setRowHidden(j, folder_index, false);
                     ++result_count;
                 } else {
@@ -490,9 +509,12 @@ void GameList::ClearFilter() {
 
 void GameList::AddDirEntry(GameListDir* entry_items) {
     item_model->invisibleRootItem()->appendRow(entry_items);
-    tree_view->setExpanded(
-        entry_items->index(),
-        UISettings::values.game_dirs[entry_items->data(GameListDir::GameDirRole).toInt()].expanded);
+    const int dir_idx = entry_items->data(GameListDir::GameDirRole).toInt();
+    const bool expanded =
+        (dir_idx >= 0 && dir_idx < UISettings::values.game_dirs.size())
+            ? UISettings::values.game_dirs[dir_idx].expanded
+            : true;
+    tree_view->setExpanded(entry_items->index(), expanded);
 }
 
 void GameList::AddEntry(const QList<QStandardItem*>& entry_items, GameListDir* parent) {
@@ -507,9 +529,13 @@ void GameList::ValidateEntry(const QModelIndex& item) {
         const QString file_path = selected.data(GameListItemPath::FullPathRole).toString();
         if (file_path.isEmpty())
             return;
-        const QFileInfo file_info(file_path);
-        if (!file_info.exists() || file_info.isDir())
-            return;
+        const bool is_cloud_sgw = selected.data(GameListItemPath::IsCloudSgwRole).toBool() ||
+                                  file_path.startsWith(QStringLiteral("sgw://"));
+        if (!is_cloud_sgw) {
+            const QFileInfo file_info(file_path);
+            if (!file_info.exists() || file_info.isDir())
+                return;
+        }
         // Users usually want to run a different game after closing one
         search_field->clear();
         emit GameChosen(file_path);
@@ -773,7 +799,15 @@ void GameList::AddGamePopup(QMenu& context_menu, const QString& path, const QStr
 #endif
 
     context_menu.addSeparator();
+    const bool is_cloud_sgw = path.startsWith(QStringLiteral("sgw://"));
+    QAction* delete_rom_action = nullptr;
+    if (!is_cloud_sgw && !is_installed && QFileInfo(path).isFile()) {
+        delete_rom_action = context_menu.addAction(tr("Delete ROM File..."));
+    }
     QAction* properties = context_menu.addAction(tr("Properties"));
+    if (is_cloud_sgw) {
+        properties->setEnabled(false);
+    }
 
     const u32 program_id_high = (program_id >> 32) & 0xFFFFFFFF;
     // TODO: Use proper bitmasks for these kinds of checks.
@@ -909,6 +943,30 @@ void GameList::AddGamePopup(QMenu& context_menu, const QString& path, const QStr
 #endif
     connect(properties, &QAction::triggered, this,
             [this, path]() { emit OpenPerGameGeneralRequested(path); });
+    if (delete_rom_action) {
+        connect(delete_rom_action, &QAction::triggered, this, [this, path, name] {
+            const QFileInfo fi(path);
+            const QString display_name = name.isEmpty() ? fi.fileName() : name;
+            const auto answer = QMessageBox::question(
+                this, tr("Delete ROM File?"),
+                tr("Are you sure you want to permanently delete '%1' (%2) from disk?")
+                    .arg(display_name, fi.fileName()),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+            if (answer != QMessageBox::Yes) {
+                return;
+            }
+            QFile f(path);
+            if (!f.remove()) {
+                f.setPermissions(f.permissions() | QFileDevice::WriteOwner | QFileDevice::WriteUser);
+                if (!f.remove()) {
+                    QMessageBox::warning(this, tr("Delete ROM File"),
+                                         tr("Failed to delete '%1'.").arg(fi.fileName()));
+                    return;
+                }
+            }
+            RefreshGameDirectory();
+        });
+    }
     connect(open_shader_cache_location, &QAction::triggered, this, [this, program_id] {
         if (FileUtil::CreateFullPath(FileUtil::GetUserPath(FileUtil::UserPath::ShaderDir))) {
             emit OpenFolderRequested(program_id, GameListOpenTarget::SHADER_CACHE);
@@ -1332,8 +1390,10 @@ GameListPlaceholder::GameListPlaceholder(GMainWindow* parent) : QWidget{parent} 
     btn_row->addWidget(add_folder_btn);
     for (const QStorageInfo& vol : QStorageInfo::mountedVolumes()) {
         if (!vol.isValid() || !vol.isReady() || vol.isRoot()) continue;
-        auto* vol_btn = new QPushButton(QStringLiteral("%1 (%2)").arg(vol.displayName(), vol.rootPath()), this);
-        connect(vol_btn, &QPushButton::clicked, this, [this] { emit AddDirectory(); });
+        const QString vol_root = vol.rootPath();
+        auto* vol_btn = new QPushButton(QStringLiteral("%1 (%2)").arg(vol.displayName(), vol_root), this);
+        connect(vol_btn, &QPushButton::clicked, this,
+                [this, vol_root] { emit AddVolumeDirectory(vol_root); });
         btn_row->addWidget(vol_btn);
     }
     layout->addLayout(btn_row);

@@ -69,6 +69,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
@@ -138,6 +139,10 @@ fun InputSetupScreen(
     val comboConflict by viewModel.comboConflict.collectAsStateWithLifecycle()
     val slot2AnalogMapping by viewModel.slot2AnalogMapping.collectAsStateWithLifecycle()
     val slot2AxisUnderConfiguration by viewModel.slot2AxisUnderAssignment.collectAsStateWithLifecycle()
+    val selectedPlayer by viewModel.selectedPlayer.collectAsStateWithLifecycle()
+    val p1DeviceDescriptor by viewModel.p1DeviceDescriptor.collectAsStateWithLifecycle()
+    val p2DeviceDescriptor by viewModel.p2DeviceDescriptor.collectAsStateWithLifecycle()
+    val connectedGamepads by viewModel.connectedGamepads.collectAsStateWithLifecycle()
     val onInputAssignedEvent = viewModel.onInputAssignedEvent
 
     InputSetupScreenContent(
@@ -147,6 +152,14 @@ fun InputSetupScreen(
         comboConflict = comboConflict,
         slot2AnalogMapping = slot2AnalogMapping,
         slot2AxisUnderConfiguration = slot2AxisUnderConfiguration,
+        selectedPlayer = selectedPlayer,
+        p1DeviceDescriptor = p1DeviceDescriptor,
+        p2DeviceDescriptor = p2DeviceDescriptor,
+        connectedGamepads = connectedGamepads,
+        onSelectPlayer = viewModel::selectPlayer,
+        onSwapPlayers = viewModel::swapPlayers,
+        onAssignDeviceToPlayer = viewModel::assignDeviceToPlayer,
+        onRefreshConnectedGamepads = viewModel::refreshConnectedGamepads,
         onInputAssignedEvent = onInputAssignedEvent,
         onInputClick = viewModel::startInputAssignment,
         onComboClick = viewModel::startComboAssignment,
@@ -232,6 +245,14 @@ private fun InputSetupScreenContent(
     comboConflict: Input? = null,
     slot2AnalogMapping: Slot2AnalogMapping,
     slot2AxisUnderConfiguration: InputSetupViewModel.Slot2AnalogAxisTarget?,
+    selectedPlayer: Int = 0,
+    p1DeviceDescriptor: String? = null,
+    p2DeviceDescriptor: String? = null,
+    connectedGamepads: List<InputSetupViewModel.ConnectedGamepadInfo> = emptyList(),
+    onSelectPlayer: (Int) -> Unit = {},
+    onSwapPlayers: () -> Unit = {},
+    onAssignDeviceToPlayer: (Int, String?) -> Unit = { _, _ -> },
+    onRefreshConnectedGamepads: () -> Unit = {},
     onInputAssignedEvent: Flow<Input>,
     onInputClick: (Input) -> Unit,
     onComboClick: (Input) -> Unit = {},
@@ -334,6 +355,19 @@ private fun InputSetupScreenContent(
                 ),
                 verticalArrangement = Arrangement.spacedBy(9.dp),
             ) {
+                item(key = "player_port_cards") {
+                    PlayerPortSelectorCards(
+                        selectedPlayer = selectedPlayer,
+                        p1DeviceDescriptor = p1DeviceDescriptor,
+                        p2DeviceDescriptor = p2DeviceDescriptor,
+                        connectedGamepads = connectedGamepads,
+                        onSelectPlayer = onSelectPlayer,
+                        onSwapPlayers = onSwapPlayers,
+                        onAssignDeviceToPlayer = onAssignDeviceToPlayer,
+                        onRefreshDevices = onRefreshConnectedGamepads,
+                    )
+                }
+
                 item(key = "summary_card") {
                     InputSummaryCard(
                         mappedCount = mappedCount,
@@ -443,6 +477,241 @@ private fun InputSetupScreenContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PlayerPortSelectorCards(
+    selectedPlayer: Int,
+    p1DeviceDescriptor: String?,
+    p2DeviceDescriptor: String?,
+    connectedGamepads: List<InputSetupViewModel.ConnectedGamepadInfo>,
+    onSelectPlayer: (Int) -> Unit,
+    onSwapPlayers: () -> Unit,
+    onAssignDeviceToPlayer: (Int, String?) -> Unit,
+    onRefreshDevices: () -> Unit,
+) {
+    val colors = watermelon
+    val p1Accent = Color(0xFF00E5FF)
+    val p2Accent = Color(0xFF10B981)
+
+    val p1DeviceName = connectedGamepads.firstOrNull { it.descriptor == p1DeviceDescriptor }?.name
+        ?: if (p1DeviceDescriptor != null) stringResource(R.string.input_player_device_assigned) else stringResource(R.string.input_player_device_auto)
+    val p2DeviceName = connectedGamepads.firstOrNull { it.descriptor == p2DeviceDescriptor }?.name
+        ?: if (p2DeviceDescriptor != null) stringResource(R.string.input_player_device_assigned) else stringResource(R.string.input_player_device_auto)
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayerPortCard(
+                portLabel = stringResource(R.string.input_player_1_label),
+                deviceSubtitle = p1DeviceName,
+                accent = p1Accent,
+                selected = selectedPlayer == 0,
+                onClick = { onSelectPlayer(0) },
+                modifier = Modifier.weight(1f),
+            )
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.surface2)
+                    .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                    .clickable(onClick = onSwapPlayers)
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        imageVector = Icons.Filled.SwapHoriz,
+                        contentDescription = stringResource(R.string.input_swap_players_label),
+                        tint = colors.text,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.input_swap_players_label),
+                        color = colors.text2,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 9.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            PlayerPortCard(
+                portLabel = stringResource(R.string.input_player_2_label),
+                deviceSubtitle = p2DeviceName,
+                accent = p2Accent,
+                selected = selectedPlayer == 1,
+                onClick = { onSelectPlayer(1) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Gamepad,
+                        contentDescription = null,
+                        tint = colors.green,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.input_connected_devices_title),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = stringResource(R.string.refresh),
+                    tint = colors.text2,
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clickable(onClick = onRefreshDevices),
+                )
+            }
+
+            if (connectedGamepads.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.input_connected_devices_empty),
+                    color = colors.text2,
+                    fontSize = 11.5.sp,
+                )
+            } else {
+                connectedGamepads.forEach { dev ->
+                    val isP1 = p1DeviceDescriptor == dev.descriptor
+                    val isP2 = p2DeviceDescriptor == dev.descriptor
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(colors.surface2)
+                            .padding(horizontal = 9.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = dev.name,
+                            color = colors.text,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PortAssignPill(
+                            label = "1P",
+                            accent = p1Accent,
+                            selected = isP1,
+                            onClick = { onAssignDeviceToPlayer(0, if (isP1) null else dev.descriptor) },
+                        )
+                        PortAssignPill(
+                            label = "2P",
+                            accent = p2Accent,
+                            selected = isP2,
+                            onClick = { onAssignDeviceToPlayer(1, if (isP2) null else dev.descriptor) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerPortCard(
+    portLabel: String,
+    deviceSubtitle: String,
+    accent: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = watermelon
+    val shape = RoundedCornerShape(13.dp)
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(
+                if (selected) accent.copy(alpha = if (colors.isDark) 0.20f else 0.14f) else colors.surface2
+            )
+            .border(
+                width = if (selected) 1.8.dp else 1.dp,
+                color = if (selected) accent else colors.line,
+                shape = shape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = portLabel,
+            color = if (selected) accent else colors.text,
+            fontFamily = SpaceGrotesk,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+        )
+        Text(
+            text = deviceSubtitle,
+            color = colors.text2,
+            fontSize = 10.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun PortAssignPill(
+    label: String,
+    accent: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = watermelon
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (selected) accent.copy(alpha = 0.25f) else colors.surface)
+            .border(1.dp, if (selected) accent else colors.line, RoundedCornerShape(6.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(
+            text = label,
+            color = if (selected) accent else colors.text2,
+            fontFamily = SpaceGrotesk,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

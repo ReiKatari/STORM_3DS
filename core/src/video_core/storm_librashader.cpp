@@ -2010,7 +2010,23 @@ bool StormLibrashader::ApplyOpenGL(GLuint source_tex, u32 source_width, u32 sour
         c_opt.force_no_mipmaps = false;
         c_opt.disable_cache = false;
 
-        if (libra_error_t err = api.gl_chain_create(&preset, loader, &c_opt, &impl->gl_chain)) {
+        libra_error_t err = api.gl_chain_create(&preset, loader, &c_opt, &impl->gl_chain);
+#ifdef __ANDROID__
+        if (err) {
+            api.DescribeAndFreeErr("gl_filter_chain_create(auto)", err);
+            for (const u16 gles_ver : {static_cast<u16>(300), static_cast<u16>(320)}) {
+                c_opt.glsl_version = gles_ver;
+                err = api.gl_chain_create(&preset, loader, &c_opt, &impl->gl_chain);
+                if (!err) {
+                    break;
+                }
+                if (gles_ver != 320) {
+                    api.DescribeAndFreeErr("gl_filter_chain_create(gles)", err);
+                }
+            }
+        }
+#endif
+        if (err) {
             const std::string reason = api.DescribeAndFreeErr("gl_filter_chain_create", err);
             GetDiagnostics().Record("OpenGL", false, preset_path, source_width, source_height,
                                     output_width, output_height, reason);

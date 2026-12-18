@@ -6,7 +6,7 @@ $baseDir = $PSScriptRoot
 if (-not $baseDir) { $baseDir = "F:\STORM 3DS" }
 
 $appConfigPath = Join-Path $baseDir "buildSrc\src\main\kotlin\AppConfig.kt"
-$appVersion = "1.24.0"
+$appVersion = "1.25.2"
 if (Test-Path $appConfigPath) {
     $cfgText = Get-Content $appConfigPath -Raw
     if ($cfgText -match 'versionName\s*=\s*"([^"]+)"') {
@@ -111,6 +111,8 @@ $env:STORM_EXE = $exePath
 $env:STORM_CER = $cerInstaller
 $env:STORM_REL_DIR = $winReleaseDir
 $env:STORM_BIOS_DIR = $biosSourceDir
+$env:STORM_BEZELS_DIR = (Join-Path $baseDir "core\dist\bezels")
+$env:STORM_ICONS_DIR = (Join-Path $baseDir "core\dist\icons")
 $env:PYTHONUTF8 = "1"
 @'
 import os, zipfile, tempfile, shutil
@@ -178,6 +180,18 @@ try:
                     zout.write(fp, arcname=f"shaders/{fn}")
         for fp, arcname in bios_files:
             zout.write(fp, arcname=arcname)
+        bezels_dir = os.environ.get("STORM_BEZELS_DIR", "")
+        if os.path.isdir(bezels_dir):
+            for fn in sorted(os.listdir(bezels_dir)):
+                fp = os.path.join(bezels_dir, fn)
+                if os.path.isfile(fp):
+                    zout.write(fp, arcname=f"assets/bezels/{fn}")
+        icons_dir = os.environ.get("STORM_ICONS_DIR", "")
+        if os.path.isdir(icons_dir):
+            for fn in sorted(os.listdir(icons_dir)):
+                fp = os.path.join(icons_dir, fn)
+                if os.path.isfile(fp) and fn.startswith("ic_"):
+                    zout.write(fp, arcname=f"icons/{fn}")
     shutil.move(tmp_zip, zip_path)
 finally:
     if os.path.exists(tmp_zip):

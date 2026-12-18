@@ -292,12 +292,39 @@ set(SGW_BOXARTS_QRC ${CMAKE_CURRENT_BINARY_DIR}/sgw_boxarts.qrc)
 file(WRITE ${SGW_BOXARTS_QRC} "<RCC><qresource prefix=\"/sgw\">\n<file alias=\"named_boxarts_3ds_index.txt\">${PROJECT_SOURCE_DIR}/dist/named_boxarts_3ds_index.txt</file>\n</qresource></RCC>\n")
 qt_add_resources(SGW_BOXARTS ${SGW_BOXARTS_QRC})
 
+file(GLOB STORM_BEZEL_WEBP_FILES "${PROJECT_SOURCE_DIR}/dist/bezels/*.webp")
+set(STORM_BEZELS_QRC ${CMAKE_CURRENT_BINARY_DIR}/storm_bezels.qrc)
+file(WRITE ${STORM_BEZELS_QRC} "<RCC><qresource prefix=\"/storm_bezels\">\n")
+foreach (BEZEL_WEBP ${STORM_BEZEL_WEBP_FILES})
+    get_filename_component(BEZEL_NAME ${BEZEL_WEBP} NAME)
+    file(APPEND ${STORM_BEZELS_QRC} "<file alias=\"${BEZEL_NAME}\">${BEZEL_WEBP}</file>\n")
+endforeach ()
+file(APPEND ${STORM_BEZELS_QRC} "</qresource></RCC>\n")
+qt_add_resources(STORM_BEZELS_RES ${STORM_BEZELS_QRC})
+
+file(GLOB STORM_PLAT_ICON_FILES
+    "${PROJECT_SOURCE_DIR}/dist/icons/ic_plat_*.png"
+    "${PROJECT_SOURCE_DIR}/dist/icons/ic_cat_*.png"
+    "${PROJECT_SOURCE_DIR}/dist/icons/ic_reg_*.png"
+    "${PROJECT_SOURCE_DIR}/dist/icons/ic_src_*.png"
+)
+set(STORM_PLAT_ICONS_QRC ${CMAKE_CURRENT_BINARY_DIR}/storm_plat_icons.qrc)
+file(WRITE ${STORM_PLAT_ICONS_QRC} "<RCC><qresource prefix=\"/storm_plat_icons\">\n")
+foreach (PLAT_ICON ${STORM_PLAT_ICON_FILES})
+    get_filename_component(ICON_NAME ${PLAT_ICON} NAME)
+    file(APPEND ${STORM_PLAT_ICONS_QRC} "<file alias=\"${ICON_NAME}\">${PLAT_ICON}</file>\n")
+endforeach ()
+file(APPEND ${STORM_PLAT_ICONS_QRC} "</qresource></RCC>\n")
+qt_add_resources(STORM_PLAT_ICONS_RES ${STORM_PLAT_ICONS_QRC})
+
 target_sources(citra_qt
     PRIVATE
         ${COMPAT_LIST}
         ${ICONS}
         ${LANGUAGES}
         ${SGW_BOXARTS}
+        ${STORM_BEZELS_RES}
+        ${STORM_PLAT_ICONS_RES}
         ${THEMES}
 )
 

@@ -7,11 +7,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.items
+import com.storm3ds.emulator.ui.common.StormDropdownOption
+import com.storm3ds.emulator.ui.common.StormPlatformDropdown
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
@@ -152,46 +153,39 @@ private fun ConsoleBezelPickerDialogContent(
                 )
             }
 
-            // Per-system filter chips (All strictly first)
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 6.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(BezelPickerFilter.entries, key = { it.name }) { filter ->
-                    val isSel = activeFilter == filter
-                    val label = filter.labelRes?.let { stringResource(it) } ?: filter.rawLabel.orEmpty()
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSel) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                            .border(
-                                width = 1.dp,
-                                color = if (isSel) colors.green else colors.line,
-                                shape = RoundedCornerShape(10.dp),
-                            )
-                            .clickable { activeFilter = filter }
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            text = label,
-                            color = if (isSel) colors.green else colors.text2,
-                            fontFamily = SpaceGrotesk,
-                            fontSize = 11.5.sp,
-                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1,
-                        )
+            // Per-system Dropdown selector with bespoke Nano Banana 3 icon on the LEFT
+            val allLabel = stringResource(R.string.bezel_filter_all)
+            val autoLabel = stringResource(R.string.bezel_filter_auto)
+            val filterOptions = remember(allLabel, autoLabel) {
+                BezelPickerFilter.entries.map { f ->
+                    val lbl = when (f) {
+                        BezelPickerFilter.ALL -> allLabel
+                        BezelPickerFilter.AUTO -> autoLabel
+                        else -> f.rawLabel.orEmpty()
                     }
+                    val icon = when (f) {
+                        BezelPickerFilter.ALL, BezelPickerFilter.AUTO -> R.drawable.ic_plat_all
+                        BezelPickerFilter.THREEDS -> R.drawable.ic_plat_3ds
+                        BezelPickerFilter.NEW_THREEDS -> R.drawable.ic_plat_new_3ds
+                        BezelPickerFilter.VIRTUAL_BOY -> R.drawable.ic_plat_virtual_boy
+                    }
+                    StormDropdownOption(f, lbl, icon)
                 }
             }
+            StormPlatformDropdown(
+                selected = activeFilter,
+                options = filterOptions,
+                onSelected = { activeFilter = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            )
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 460.dp),
+                    .weight(1f, fill = false),
                 contentPadding = PaddingValues(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -210,6 +204,8 @@ private fun ConsoleBezelPickerDialogContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .height(IntrinsicSize.Max)
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(14.dp))
                             .background(if (isSelected) colors.green.copy(alpha = 0.14f) else colors.surface2)
                             .border(
@@ -296,12 +292,11 @@ private fun ConsoleBezelPickerDialogContent(
                             text = bezelTitle,
                             color = if (isSelected) colors.green else colors.text,
                             fontFamily = SpaceGrotesk,
-                            fontSize = 11.5.sp,
+                            fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             minLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                             lineHeight = 14.sp,
                             modifier = Modifier.fillMaxWidth(),
                         )

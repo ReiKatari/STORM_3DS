@@ -13,6 +13,14 @@ object StormCompilerProfile {
 
     val ALL_KEYS = listOf(AUTO, COMPATIBILITY, BALANCED, PERFORMANCE, ULTRA)
 
+    fun labelResFor(rawProfile: String?): Int = when (normalize(rawProfile)) {
+        AUTO -> com.storm3ds.emulator.R.string.storm_compiler_mode_auto
+        COMPATIBILITY -> com.storm3ds.emulator.R.string.storm_compiler_mode_compatibility
+        BALANCED -> com.storm3ds.emulator.R.string.storm_compiler_mode_balanced
+        PERFORMANCE -> com.storm3ds.emulator.R.string.storm_compiler_mode_performance
+        else -> com.storm3ds.emulator.R.string.storm_compiler_mode_ultra
+    }
+
     data class ResolvedCompilerConfig(
         val profileKey: String,
         val effectiveKey: String,

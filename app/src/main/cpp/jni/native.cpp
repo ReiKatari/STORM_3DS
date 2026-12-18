@@ -388,15 +388,17 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
             has_live_surface, paused_mutex, running_cv);
     }
 
+    static std::atomic<bool> init_holds_surface_lock{false};
     system.RegisterOnInitCallback([](bool init_start) {
         if (init_start) {
             surface_mutex.lock();
+            init_holds_surface_lock.store(true, std::memory_order_release);
             if (!s_surface && !stop_run.load()) {
                 std::unique_lock<std::recursive_mutex> wait_lock(surface_mutex, std::adopt_lock);
                 surface_cv.wait(wait_lock, [] { return s_surface != nullptr || stop_run.load(); });
                 wait_lock.release();
             }
-        } else {
+        } else if (init_holds_surface_lock.exchange(false, std::memory_order_acq_rel)) {
             surface_mutex.unlock();
         }
     });
@@ -499,6 +501,9 @@ static Core::System::ResultStatus RunCitra(const std::string& filepath) {
             LOG_ERROR(Frontend,
                       "Vulkan startup failed during system.Load ({}); falling back to OpenGL",
                       err.what());
+            if (init_holds_surface_lock.exchange(false, std::memory_order_acq_rel)) {
+                surface_mutex.unlock();
+            }
             system.Shutdown();
             Settings::values.graphics_api.SetValue(Settings::GraphicsAPI::OpenGL);
             {
@@ -723,7 +728,7 @@ static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
     }
     uint32_t count = 0;
     if (api_version < VK_API_VERSION_1_0 || !get(VK_NULL_HANDLE, "vkCreateInstance") ||
-        !get(VK_NULL_HANDLE, "vkEnumerateInstanceLayerProperties") || !enumerate_exts ||
+        !enumerate_exts ||
         enumerate_exts(nullptr, &count, nullptr) != VK_SUCCESS || count == 0) {
         return nullptr;
     }
@@ -1059,7 +1064,13 @@ void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& cus
                              "Loaded PanVK/Panfrost/MaliSX2 driver with native Android surface: {}",
                              custom_driver_name);
                     loaded_custom = true;
+                } else {
+                    unsetenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER");
+                    unsetenv("MESA_NO_ERROR");
                 }
+            } else {
+                unsetenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER");
+                unsetenv("MESA_NO_ERROR");
             }
 #if defined(STORM_ENABLE_ADRENOTOOLS) && CITRA_ARCH(arm64)
             if (!handle) {

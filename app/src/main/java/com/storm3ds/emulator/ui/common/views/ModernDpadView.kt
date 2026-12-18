@@ -110,6 +110,20 @@ class ModernDpadView @JvmOverloads constructor(
     private val stickyLockedInputs = mutableSetOf<Input>()
     private val holdTimerRunnables = mutableMapOf<Input, Runnable>()
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var floatingStickActive = false
+    private var floatingOriginX = 0f
+    private var floatingOriginY = 0f
+    private var floatingThumbX = 0f
+    private var floatingThumbY = 0f
+
+    fun setFloatingStickState(active: Boolean, originX: Float, originY: Float, thumbX: Float, thumbY: Float) {
+        floatingStickActive = active
+        floatingOriginX = originX
+        floatingOriginY = originY
+        floatingThumbX = thumbX
+        floatingThumbY = thumbY
+        invalidate()
+    }
 
     init {
         dpadInputs.forEach { input ->
@@ -402,8 +416,31 @@ class ModernDpadView @JvmOverloads constructor(
             }
         }
 
-        val isStickMode = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean("pref_touch_dpad_stick_mode", false)
+        val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val dpadMode = sp.getString("pref_touch_dpad_mode", null)?.toIntOrNull()?.coerceIn(0, 2)
+            ?: if (sp.getBoolean("pref_touch_dpad_stick_mode", false)) 1 else 0
+
+        if (dpadMode == 2) {
+            if (!floatingStickActive) {
+                return
+            }
+            val maxR = armLength * 0.92f
+            val dx = floatingThumbX - floatingOriginX
+            val dy = floatingThumbY - floatingOriginY
+            val dist = kotlin.math.hypot(dx, dy)
+            val clampedX = if (dist > maxR && dist > 0f) floatingOriginX + dx / dist * maxR else floatingThumbX
+            val clampedY = if (dist > maxR && dist > 0f) floatingOriginY + dy / dist * maxR else floatingThumbY
+            canvas.drawCircle(floatingOriginX, floatingOriginY, maxR, wellPaint)
+            canvas.drawCircle(floatingOriginX, floatingOriginY, maxR, wellStrokePaint)
+            val knobR = armLength * 0.46f
+            canvas.drawCircle(clampedX + 2f, clampedY + 3f, knobR, shadowPaint)
+            canvas.drawCircle(clampedX, clampedY, knobR, bodyPaint)
+            canvas.drawCircle(clampedX, clampedY, knobR, bevelLightPaint)
+            canvas.drawCircle(clampedX, clampedY, knobR * 0.62f, centerDishPaint)
+            return
+        }
+
+        val isStickMode = dpadMode == 1
 
         if (isStickMode) {
             // Draw outer circular track
@@ -634,7 +671,7 @@ class ModernDpadView @JvmOverloads constructor(
     }
 
     private val prefListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == "pref_touch_dpad_stick_mode" || key == "button_color_theme") {
+        if (key == "pref_touch_dpad_stick_mode" || key == "pref_touch_dpad_mode" || key == "button_color_theme") {
             postInvalidate()
         }
     }

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">STORM 3DS</string>
-    <string name="ok">OK</string>
+    <string name="ok">ОК</string>
     <string name="yes">Да</string>
     <string name="no">Нет</string>
     <string name="on">Включено</string>
@@ -76,7 +76,7 @@
     <string name="settings_category_audio">Звук</string>
     <string name="settings_category_input">Управление</string>
     <string name="settings_category_system">Система и BIOS</string>
-    <string name="settings_category_retroachievements">RetroAchievements</string>
+    <string name="settings_category_retroachievements">С достижениями</string>
     <string name="pref_theme">Тема оформления</string>
     <string name="pref_theme_summary">Выберите тему оформления интерфейса</string>
     <string name="theme_option_light">STORM DAY (Светлая)</string>
@@ -185,7 +185,7 @@
     <string name="hybrid_screen">Гибридный экран</string>
     <string name="custom_layout">Пользовательский макет</string>
     <string name="input_a">A</string>
-    <string name="input_b">B</string>
+    <string name="input_b">Б</string>
     <string name="input_x">X</string>
     <string name="input_y">Y</string>
     <string name="input_left">Влево</string>
@@ -198,8 +198,8 @@
     <string name="input_down_joy">Стик вниз</string>
     <string name="input_l">L</string>
     <string name="input_r">R</string>
-    <string name="input_start">Start</string>
-    <string name="input_select">Select</string>
+    <string name="input_start">Start (Старт)</string>
+    <string name="input_select">Select (Выбор)</string>
     <string name="input_lid">Закрыть крышку</string>
     <string name="input_pause">Пауза</string>
     <string name="input_fast_forward">Ускорение (переключатель)</string>
@@ -339,7 +339,7 @@
     <string name="retro_achievements_load_error">Не удалось загрузить достижения для этой игры</string>
     <string name="retro_achievements_no_achievements">Достижений для этой игры не найдено</string>
     <string name="retro_achievements_relaunch_to_apply_settings">Перезапустите игру для применения настроек RetroAchievements</string>
-    <string name="label_rom_config_retroachievements">RetroAchievements</string>
+    <string name="label_rom_config_retroachievements">С достижениями</string>
     <string name="label_rom_config_retroachievements_for_rom">Достижения для этой игры</string>
     <string name="retro_achievements_global_enabled">Глобальная настройка (включено)</string>
     <string name="retro_achievements_global_disabled">Глобальная настройка (выключено)</string>
@@ -411,7 +411,7 @@
     <string name="offline_ra_pending_softcore_expired_notice">Срок действия офлайн журнала истек (%1$d).</string>
     <string name="offline_ra_in_ledger_badge">В журнале</string>
     <string name="offline_ra_ledger_integrity">Целостность журнала: %1$s</string>
-    <string name="offline_ra_ledger_integrity_ok">OK</string>
+    <string name="offline_ra_ledger_integrity_ok">ОК</string>
     <string name="offline_ra_ledger_integrity_tampered">ИЗМЕНЕНО</string>
     <string name="offline_ra_ledger_expiration">Истекает через: %1$s</string>
     <string name="offline_ra_ledger_expired">Истекло</string>
@@ -796,7 +796,7 @@
     <string name="check_for_updates_summary">Периодическая проверка доступных обновлений</string>
     <string name="rom_icon_filtering">Фильтрация иконок игр</string>
     <string name="rom_ra_cover_enabled">Бейджи RetroAchievements</string>
-    <string name="rom_ra_cover_enabled_summary">Использовать значки игр RetroAchievements в качестве обложек</string>
+    <string name="rom_ra_cover_enabled_summary">Отображать бейджи RetroAchievements в списке игр после первого запуска с активной сессией</string>
     <string name="rom_filter_all">Все игры</string>
     <string name="rom_filter_favorites">Избранные</string>
     <string name="rom_filter_ds">Игры Nintendo 3DS</string>
@@ -1031,7 +1031,7 @@
     <string name="vibrate_on_touch">Вибрация при нажатии</string>
     <string name="vibration_strength">Сила тактильного отклика</string>
     <string name="soft_input_opacity">Прозрачность экранных кнопок</string>
-    <string name="retroachievements">RetroAchievements</string>
+    <string name="retroachievements">С достижениями</string>
     <string name="retroachievements_summary">Авторизация, достижения, софдкор и таблицы лидеров</string>
     <string name="enable_retroachievements">Включить RetroAchievements</string>
     <string name="enable_retroachievements_summary">Отслеживание достижений и рекордов</string>
@@ -1735,4 +1735,51 @@
     <string name="pref_show_topbar_multiplayer_summary">Показывать значок сетевой игры (NetPlay) в шапке главного экрана. Всегда доступно в верхнем меню.</string>
     <string name="action_netplay_menu">Сетевая игра (NetPlay)</string>
     <string name="pause_menu_stereo_3d">Стерео-3D</string>
+    <string name="delete_game_action">Удалить игру</string>
+    <string name="delete_game_subtitle">Убрать из библиотеки и удалить файл ROM с накопителя</string>
+    <string name="delete_game_confirm_title">Удалить файл ROM?</string>
+    <string name="delete_game_confirm_message">Безвозвратно удалить "%1$s" (%2$s) с накопителя?</string>
+    <string name="delete_game_success">Удалено: "%1$s"</string>
+    <string name="delete_game_failed">Не удалось удалить "%1$s"</string>
+    <string name="sgw_direct_play_title">Мгновенный запуск STORM GAMES WORLD</string>
+    <string name="sgw_direct_play_summary">Показывать облачный каталог в библиотеке и загружать во временный кэш при запуске</string>
+    <string name="sgw_direct_play_streaming">Потоковая загрузка "%1$s"...</string>
+    <string name="sgw_direct_play_failed">Не удалось загрузить облачный ROM "%1$s"</string>
+    <string name="rewind_speed_title">Скорость перемотки назад</string>
+    <string name="rewind_speed_changed_toast">Скорость перемотки: %1$s</string>
+    <string name="pref_touch_dpad_mode_title">Режим левого элемента управления</string>
+    <string name="touch_left_mode_floating_enabled">Левый режим: невидимый плавающий стик</string>
+    <string name="pref_touch_swap_dpad_and_stick_title">Инверсия для левшей (лево &lt;-&gt; право)</string>
+    <string name="pref_touch_swap_dpad_and_stick_summary">Зеркально поменять местами левую и правую зоны сенсорных кнопок</string>
+    <string name="input_player_1_label">Игрок 1 (1P)</string>
+    <string name="input_player_2_label">Игрок 2 (2P)</string>
+    <string name="input_swap_players_label">1P &lt;-&gt; 2P</string>
+    <string name="input_player_device_assigned">Закреплен геймпад</string>
+    <string name="input_player_device_auto">Автоопределение</string>
+    <string name="input_connected_devices_title">Подключенные геймпады (Bluetooth / USB)</string>
+    <string name="input_connected_devices_empty">Физические геймпады Bluetooth или USB не обнаружены</string>
+    <string name="radial_wheel_rewind_title">Колесо скорости перемотки</string>
+    <string name="radial_wheel_fast_forward_title">Колесо скорости ускорения</string>
+    <string name="radial_wheel_open_timeline">Открыть ленту времени</string>
+    <string name="radial_wheel_max">МАКС</string>
+    <string name="radial_wheel_enable_ff">Включить ускорение</string>
+    <string name="radial_wheel_disable_ff">Выключить ускорение</string>
+    <string name="input_assigned_controller">Назначенный контроллер</string>
+    <string name="touch_left_mode_dpad">Крестовина</string>
+    <string name="touch_left_mode_stick">Виртуальный стик</string>
+    <string name="touch_left_mode_floating">Плавающий стик</string>
+    <string name="storm_compiler_mode_auto">Авто (Адаптивный)</string>
+    <string name="storm_compiler_mode_compatibility">Совместимость (Надёжный)</string>
+    <string name="storm_compiler_mode_balanced">Сбалансированный</string>
+    <string name="storm_compiler_mode_performance">Производительность (Турбо)</string>
+    <string name="storm_compiler_mode_ultra">Ультра (STORM COMPILER Макс)</string>
+    <string name="perf_mode_title">Режим производительности</string>
+    <string name="opt_lite">Лёгкий (старые устройства)</string>
+    <string name="opt_lite_desc">Минимальная нагрузка: отключает тяжёлые шейдеры, FSR 3 и генерацию кадров на слабых устройствах</string>
+    <string name="opt_balanced">Сбалансированный</string>
+    <string name="opt_balanced_desc">Оптимальный баланс скорости 60 FPS, перемотки и чёткой графики LCD</string>
+    <string name="opt_performance">Производительность</string>
+    <string name="opt_performance_desc">Максимальная отзывчивость, асинхронный конвейер шейдеров и полное графическое масштабирование для мощных устройств</string>
+    <string name="opt_accuracy">Максимальная точность</string>
+    <string name="opt_accuracy_desc">Точная синхронизация оборудования, чистый звук DSP и расширенный буфер перемотки</string>
 </resources>

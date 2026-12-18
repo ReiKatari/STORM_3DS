@@ -311,12 +311,14 @@ void Swapchain::SetSurfaceProperties() {
         return;
     }
 
-    // Prefer identity transform so blitImage matches SurfaceFlinger cleanly without CPU/GPU pre-rotation
-    // stalls; Android ignores eSuboptimalKHR in AcquireNextImage/Present when currentTransform differs.
-    transform = vk::SurfaceTransformFlagBitsKHR::eIdentity;
-    if (!(capabilities.supportedTransforms & transform)) {
-        transform = capabilities.currentTransform;
-    }
+    // Prefer identity transform when supported and compatible with surface extents; fall back to
+    // currentTransform when rotated landscape extents require pre-rotation alignment.
+    const bool identity_fits =
+        (capabilities.supportedTransforms & vk::SurfaceTransformFlagBitsKHR::eIdentity) &&
+        width <= capabilities.maxImageExtent.width &&
+        height <= capabilities.maxImageExtent.height;
+    transform = identity_fits ? vk::SurfaceTransformFlagBitsKHR::eIdentity
+                              : capabilities.currentTransform;
 
     extent = capabilities.currentExtent;
     if (capabilities.currentExtent.width == std::numeric_limits<u32>::max() ||
@@ -365,9 +367,15 @@ void Swapchain::Destroy() {
         device.destroySwapchainKHR(swapchain);
         swapchain = VK_NULL_HANDLE;
     }
-    for (u32 i = 0; i < image_count; i++) {
-        device.destroySemaphore(image_acquired[i]);
-        device.destroySemaphore(present_ready[i]);
+    for (vk::Semaphore semaphore : image_acquired) {
+        if (semaphore) {
+            device.destroySemaphore(semaphore);
+        }
+    }
+    for (vk::Semaphore semaphore : present_ready) {
+        if (semaphore) {
+            device.destroySemaphore(semaphore);
+        }
     }
     image_acquired.clear();
     present_ready.clear();

@@ -7,7 +7,7 @@
     <string name="shader_gallery_cat_all">전체</string>
     <string name="shader_gallery_cat_analog">아날로그 효과</string>
     <string name="shader_gallery_cat_builtin">내장</string>
-    <string name="shader_gallery_cat_crt">CRT</string>
+    <string name="shader_gallery_cat_crt">CRT 브라운관</string>
     <string name="shader_gallery_cat_custom">사용자 지정</string>
     <string name="shader_gallery_cat_featured">추천</string>
     <string name="shader_gallery_cat_handheld">휴대용 (LCD)</string>

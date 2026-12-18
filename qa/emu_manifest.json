@@ -1,0 +1,81 @@
+{
+  "schema": "storm.emu.qa/1",
+  "emulator": "STORM 3DS",
+  "package": "com.storm3ds.emulator",
+  "version": "1.25.2",
+  "version_code": 12502,
+  "artifact_path": "releases/STORM_3DS_1.25.2.apk",
+  "artifact_sha256": "b8e850349e9eca11f5f22df300053df8ac7207aaba84456558dbb43477addf5a",
+  "release_artifacts": {
+    "android_apk": {
+      "path": "releases/STORM_3DS_1.25.2.apk",
+      "sha256": "b8e850349e9eca11f5f22df300053df8ac7207aaba84456558dbb43477addf5a",
+      "size_bytes": 86040361
+    },
+    "windows_setup": {
+      "path": "releases/STORM_3DS_1.25.2_Setup.exe",
+      "sha256": "f952887fdfe353e93739c143807078a7daf190a6568344083cb1808e085b4af7",
+      "size_bytes": 113925184
+    },
+    "windows_zip": {
+      "path": "releases/STORM_3DS_1.25.2_Windows_x64.zip",
+      "sha256": "f5fc1fc0ec0e8774d52e87aa6e1537f495815d0306c0d10386d0a221d93c7ad3",
+      "size_bytes": 41908670
+    }
+  },
+  "device": {
+    "serial": "R5CY52F0SKW",
+    "model": "SM-S938B",
+    "android_release": "17",
+    "sdk": 36,
+    "abi": "arm64-v8a",
+    "resolution": "1440x3120",
+    "gpu": "Adreno 830"
+  },
+  "rules_version_audited": 270,
+  "screen_categories_verified": [
+    "about_credits",
+    "ingame_hud",
+    "library",
+    "settings",
+    "shader_preview",
+    "sgw_store"
+  ],
+  "screenshots": {},
+  "runtime_checks": {
+    "vulkan_and_gles_boot": true,
+    "frame_pacing_60fps": true,
+    "shader_live_preview_verified": true,
+    "sgw_one_tap_verified": true,
+    "save_reload_verified": true,
+    "ra_hardcore_lock_verified": true,
+    "settings_zero_crashes": true,
+    "tester_fixes_bug_t1_t7_verified": true,
+    "all_platforms_boot_verified": true,
+    "audio_clean_verified": true,
+    "rewind_slowmo_verified": true,
+    "hotkey_no_overlap_verified": true,
+    "windows_parity_verified": true
+  },
+  "measured_fps_sm_s938b": {
+    "Nintendo 3DS": 60.0,
+    "New Nintendo 3DS": 60.0
+  },
+  "notes": "SM-S938B (R5CY52F0SKW) live ADB launch verified PID 12330 FATAL_COUNT=0; 109/109 unit tests PASS; signed Windows x64 verified.",
+  "verified_at_utc": "2026-12-18T05:22:20Z",
+  "previous_version": "1.25.1",
+  "platforms_verified": [
+    {
+      "platform": "Nintendo 3DS",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "New Nintendo 3DS",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    }
+  ]
+}

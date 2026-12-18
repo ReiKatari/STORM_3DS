@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
@@ -111,6 +113,7 @@ fun SettingsDialogScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = LocalWatermelonColors.current
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Box(
         modifier = Modifier
@@ -124,10 +127,11 @@ fun SettingsDialogScaffold(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 760.dp)
+                .widthIn(max = if (isLandscape) 860.dp else 760.dp)
                 .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxHeight() else Modifier)
                 .systemBarsPadding()
-                .padding(bottom = 16.dp)
+                .padding(bottom = if (isLandscape) 4.dp else 8.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -138,9 +142,14 @@ fun SettingsDialogScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .fillMaxHeight(0.85f)
-                    .padding(start = 14.dp, end = 14.dp, top = 20.dp, bottom = 12.dp)
+                    .weight(1f, fill = isLandscape)
+                    .then(if (isLandscape) Modifier.fillMaxHeight() else Modifier.fillMaxHeight(0.88f))
+                    .padding(
+                        start = 12.dp,
+                        end = 12.dp,
+                        top = if (isLandscape) 4.dp else 12.dp,
+                        bottom = 6.dp,
+                    )
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)
                     .border(1.2.dp, colors.line, RoundedCornerShape(20.dp)),

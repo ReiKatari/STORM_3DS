@@ -168,7 +168,7 @@ fun RewindOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .fillMaxHeight(0.86f)
+                    .fillMaxHeight(if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 1.0f else 0.85f)
                     .padding(vertical = 4.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)

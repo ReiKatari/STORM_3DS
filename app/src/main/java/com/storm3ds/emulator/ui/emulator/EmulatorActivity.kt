@@ -1,5 +1,6 @@
 package com.storm3ds.emulator.ui.emulator
 
+import android.os.Looper
 import kotlin.math.roundToInt
 
 import android.content.BroadcastReceiver
@@ -279,7 +280,14 @@ class EmulatorActivity : AppCompatActivity() {
     private val cameraImagePickerLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                    )
+                } catch (_: Throwable) {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
             }
         }
         com.storm3ds.emulator.nativebridge.camera.StillImageCameraHelper.onFilePickerResult(uri?.toString())
@@ -427,14 +435,29 @@ class EmulatorActivity : AppCompatActivity() {
         var microphoneEnabled = true
             private set
 
-        private val fastForwardMode: com.storm3ds.emulator.domain.model.input.FastForwardMode
-            get() = com.storm3ds.emulator.domain.model.input.FastForwardMode.fromPreferenceValue(
-                PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
-                    .getString(
-                        "input_fast_forward_mode",
-                        com.storm3ds.emulator.domain.model.input.FastForwardMode.TOGGLE.prefValue,
-                    )
+        private val fastForwardGestureController by lazy {
+            com.storm3ds.emulator.ui.emulator.input.SpeedHotkeyGestureController(
+                isCurrentlyActive = { fastForwardEnabled },
+                canActivate = { viewModel.onFastForwardToggleRequested() },
+                onSetActive = { active -> setFastForwardLatched(active) },
+                onOpenRadialWheel = { openFastForwardRadialWheel() },
             )
+        }
+
+        private val rewindGestureController by lazy {
+            com.storm3ds.emulator.ui.emulator.input.SpeedHotkeyGestureController(
+                isCurrentlyActive = { isHoldRewinding },
+                canActivate = { canStartRewindPlayback() },
+                onSetActive = { active ->
+                    if (active) {
+                        startHoldRewindLoop()
+                    } else {
+                        stopHoldRewindLoop()
+                    }
+                },
+                onOpenRadialWheel = { openRewindRadialWheel() },
+            )
+        }
 
         override fun onSoftInputTogglePressed() {
             binding.viewLayoutControls.toggleSoftInputVisibility()
@@ -442,36 +465,50 @@ class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onPausePressed() {
+            stopHoldRewindLoop()
+            rewindGestureController.reset()
+            fastForwardGestureController.onCancel()
             viewModel.pauseEmulator(true)
         }
 
         override fun onFastForwardPressed() {
-            if (!viewModel.onFastForwardToggleRequested()) {
-                return
-            }
-            if (fastForwardMode == com.storm3ds.emulator.domain.model.input.FastForwardMode.HOLD) {
-                if (fastForwardHoldKeyPressed) {
-                    return
-                }
-                fastForwardHoldKeyPressed = true
-                binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
-                presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
-            } else {
-                fastForwardEnabled = !fastForwardEnabled
-                binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
-                presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, fastForwardEnabled)
-            }
-            updateFastForwardState()
+            fastForwardGestureController.onPressDown()
         }
 
         override fun onFastForwardReleased() {
-            if (!fastForwardHoldKeyPressed) {
+            fastForwardGestureController.onPressUp()
+        }
+
+        override fun onFastForwardCanceled() {
+            fastForwardGestureController.onCancel()
+        }
+
+        fun setFastForwardLatched(enabled: Boolean) {
+            if (enabled && !viewModel.onFastForwardToggleRequested()) {
                 return
             }
+            if (enabled) {
+                // Mutual exclusion: enabling Fast Forward disables Rewind
+                stopHoldRewindLoop()
+                rewindGestureController.reset()
+            }
+            fastForwardEnabled = enabled
+            val visualActive = fastForwardEnabled || fastForwardHoldPressed || fastForwardHoldKeyPressed
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, visualActive)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, visualActive)
+            updateFastForwardState()
+        }
+
+        fun disableFastForwardFromRewind() {
+            if (!fastForwardEnabled && !fastForwardHoldPressed && !fastForwardHoldKeyPressed) {
+                return
+            }
+            fastForwardEnabled = false
+            fastForwardHoldPressed = false
             fastForwardHoldKeyPressed = false
-            val active = fastForwardEnabled || fastForwardHoldPressed
-            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
-            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
+            fastForwardGestureController.reset()
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, false)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, false)
             updateFastForwardState()
         }
 
@@ -479,7 +516,11 @@ class EmulatorActivity : AppCompatActivity() {
             if (fastForwardHoldPressed || !viewModel.onFastForwardToggleRequested()) {
                 return
             }
+            stopHoldRewindLoop()
+            rewindGestureController.reset()
             fastForwardHoldPressed = true
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, true)
             updateFastForwardState()
         }
 
@@ -488,6 +529,9 @@ class EmulatorActivity : AppCompatActivity() {
                 return
             }
             fastForwardHoldPressed = false
+            val active = fastForwardEnabled || fastForwardHoldPressed || fastForwardHoldKeyPressed
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, active)
             updateFastForwardState()
         }
 
@@ -535,7 +579,27 @@ class EmulatorActivity : AppCompatActivity() {
         }
 
         override fun onRewind() {
-            viewModel.onOpenRewind()
+            rewindGestureController.onPressDown()
+        }
+
+        override fun onRewindReleased() {
+            rewindGestureController.onPressUp()
+        }
+
+        override fun onRewindCanceled() {
+            rewindGestureController.onCancel()
+        }
+
+        override fun onRewindHoldPressed() {
+            rewindGestureController.onPressDown()
+        }
+
+        override fun onRewindHoldReleased() {
+            rewindGestureController.onPressUp()
+        }
+
+        fun resetRewindGesture() {
+            rewindGestureController.reset()
         }
 
         override fun onTranslate() {
@@ -552,11 +616,20 @@ class EmulatorActivity : AppCompatActivity() {
 
         override fun onToggleAnalogStick() {
             val prefs = PreferenceManager.getDefaultSharedPreferences(this@EmulatorActivity)
-            val current = prefs.getBoolean("pref_touch_dpad_stick_mode", false)
-            val next = !current
-            prefs.edit().putBoolean("pref_touch_dpad_stick_mode", next).apply()
-            val msg = getString(if (next) R.string.compat_touch_stick_mode_enabled else R.string.compat_touch_dpad_mode_enabled)
-            Toast.makeText(this@EmulatorActivity, msg, Toast.LENGTH_SHORT).show()
+            val currentMode = (prefs.getString("pref_touch_dpad_mode", null)?.toIntOrNull()
+                ?: if (prefs.getBoolean("pref_touch_dpad_stick_mode", false)) 1 else 0).coerceIn(0, 2)
+            val nextMode = (currentMode + 1) % 3
+            prefs.edit()
+                .putString("pref_touch_dpad_mode", nextMode.toString())
+                .putBoolean("pref_touch_dpad_stick_mode", nextMode != 0)
+                .apply()
+            val msgRes = when (nextMode) {
+                0 -> R.string.compat_touch_dpad_mode_enabled
+                1 -> R.string.compat_touch_stick_mode_enabled
+                else -> R.string.touch_left_mode_floating_enabled
+            }
+            Toast.makeText(this@EmulatorActivity, msgRes, Toast.LENGTH_SHORT).show()
+            binding.viewLayoutControls.invalidateInputControlViews()
             binding.viewLayoutControls.invalidate()
         }
 
@@ -565,6 +638,8 @@ class EmulatorActivity : AppCompatActivity() {
         }
 
         fun clearFastForwardHold() {
+            fastForwardGestureController.onCancel()
+            rewindGestureController.onCancel()
             if (!fastForwardHoldPressed && !fastForwardHoldKeyPressed) {
                 return
             }
@@ -766,6 +841,161 @@ class EmulatorActivity : AppCompatActivity() {
     private var raHardcoreConfirmOpenedFromPauseMenu = false
     private val isExtendedPauseMenuState = mutableStateOf(false)
     private val showSlowMotionSpeedDialog = mutableStateOf(false)
+    private val showRewindRadialWheel = mutableStateOf(false)
+    private val showFastForwardRadialWheel = mutableStateOf(false)
+    private val rewindHoldHandler by lazy(LazyThreadSafetyMode.NONE) { Handler(Looper.getMainLooper()) }
+    private var isHoldRewinding = false
+    private var holdRewindAccumulator = 0f
+    private val holdRewindRunnable = object : Runnable {
+        override fun run() {
+            if (!isHoldRewinding || isDestroyed || isFinishing || isPausedStateOrOverlay() ||
+                !com.storm3ds.emulator.nativebridge.NativeLibrary.isRunning()
+            ) {
+                stopHoldRewindLoop()
+                frontendInputHandler.resetRewindGesture()
+                return
+            }
+            val rwRate = com.storm3ds.emulator.ui.emulator.rewind.RewindSpeedStepper.computeStepRate(
+                speedMultiplier = settingsRepository.getRewindSpeedMultiplier(),
+                rewindInterval = settingsRepository.getRewindPeriodSeconds(),
+            )
+            holdRewindAccumulator += rwRate
+            val steps = holdRewindAccumulator.toInt()
+            if (steps >= 1) {
+                holdRewindAccumulator -= steps
+                val rewound = com.storm3ds.emulator.nativebridge.NativeLibrary.rewindStepsBack(steps)
+                val remainingTimestamps = runCatching {
+                    com.storm3ds.emulator.nativebridge.NativeLibrary.getRewindTimelineTimestamps().size
+                }.getOrDefault(0)
+                if (!rewound || remainingTimestamps <= 1) {
+                    stopHoldRewindLoop()
+                    frontendInputHandler.resetRewindGesture()
+                    return
+                }
+            }
+            rewindHoldHandler.postDelayed(
+                this,
+                com.storm3ds.emulator.ui.emulator.rewind.RewindSpeedStepper.computeStepDelayMs(isHoldRewinding),
+            )
+        }
+    }
+
+    private fun canStartRewindPlayback(): Boolean {
+        if (!settingsRepository.isRewindEnabled()) {
+            Toast.makeText(this, R.string.rewind_not_enabled, Toast.LENGTH_SHORT).show()
+            return false
+        }
+        if (MelonEmulator.isRetroAchievementsHardcoreActive || viewModel.isRetroAchievementsHardcoreActive()) {
+            Toast.makeText(this, R.string.rewind_unavailable_ra_hardcore_enabled, Toast.LENGTH_SHORT).show()
+            return false
+        }
+        return true
+    }
+
+    private fun openRewindRadialWheel() {
+        if (!canStartRewindPlayback()) {
+            return
+        }
+        stopHoldRewindLoop()
+        frontendInputHandler.resetRewindGesture()
+        activeOverlays.addActiveOverlay(EmulatorOverlay.REWIND_RADIAL_WHEEL)
+        showRewindRadialWheel.value = true
+        viewModel.pauseEmulator(false)
+        requestOverlayHostFocus()
+    }
+
+    private fun openFastForwardRadialWheel() {
+        stopHoldRewindLoop()
+        frontendInputHandler.resetRewindGesture()
+        activeOverlays.addActiveOverlay(EmulatorOverlay.FAST_FORWARD_RADIAL_WHEEL)
+        showFastForwardRadialWheel.value = true
+        viewModel.pauseEmulator(false)
+        requestOverlayHostFocus()
+    }
+
+    private fun startHoldRewindLoop() {
+        if (!canStartRewindPlayback()) {
+            return
+        }
+        // Mutual exclusion: enabling Rewind disables Fast Forward
+        frontendInputHandler.disableFastForwardFromRewind()
+        if (isHoldRewinding) return
+        val timestamps = runCatching {
+            com.storm3ds.emulator.nativebridge.NativeLibrary.getRewindTimelineTimestamps()
+        }.getOrElse { LongArray(0) }
+        if (timestamps.isEmpty()) {
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, false)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, false)
+            return
+        }
+        isHoldRewinding = true
+        holdRewindAccumulator = 1.0f
+        binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, true)
+        presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, true)
+        MelonEmulator.setRewindActive(true)
+        rewindHoldHandler.post(holdRewindRunnable)
+    }
+
+    private fun stopHoldRewindLoop() {
+        if (!isHoldRewinding) {
+            binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, false)
+            presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, false)
+            return
+        }
+        isHoldRewinding = false
+        holdRewindAccumulator = 0f
+        rewindHoldHandler.removeCallbacks(holdRewindRunnable)
+        binding.viewLayoutControls.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, false)
+        presentation?.layoutView?.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, false)
+        MelonEmulator.setRewindActive(false)
+        if (!activeOverlays.hasActiveOverlays() && !isPausedStateOrOverlay()) {
+            viewModel.resumeEmulator()
+        }
+    }
+
+    private fun isPausedStateOrOverlay(): Boolean {
+        return pauseMenuState.value != null || hasComposeOverlayOpen()
+    }
+
+    private val emulatorPrefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (isDestroyed || isClosingEmulator) return@OnSharedPreferenceChangeListener
+        when (key) {
+            "video_bezel_enabled",
+            "video_bezel_style",
+            "video_bezel_opacity",
+            "video_bezel_custom_image_uri",
+            "video_console_skin_enabled",
+            "video_console_skin_type",
+            "video_oled_battery_saver" -> {
+                setupConsoleSkin()
+                updateRendererScreenAreas()
+            }
+            "input_hide_touch_on_gamepad",
+            "input_disable_touch_controls",
+            "input_keep_hotkeys_on_gamepad" -> {
+                binding.viewLayoutControls.refreshTouchControlPreferences()
+                presentation?.layoutView?.refreshTouchControlPreferences()
+            }
+            "pref_touch_dpad_mode",
+            "pref_touch_dpad_stick_mode" -> {
+                binding.viewLayoutControls.invalidateInputControlViews()
+                binding.viewLayoutControls.invalidate()
+            }
+            "pref_touch_swap_dpad_and_stick" -> {
+                viewModel.onSettingsChanged(resumeWhenFinished = false)
+                binding.viewLayoutControls.invalidateInputControlViews()
+            }
+            "fps_counter_position",
+            "resolution_hud_position" -> {
+                setupFpsCounter()
+                setupResolutionHud()
+            }
+            "p1_assigned_device_descriptor",
+            "p2_assigned_device_descriptor" -> {
+                setupInputHandling(viewModel.controllerConfiguration.value)
+            }
+        }
+    }
     private val isFrameAdvanceHudVisible = mutableStateOf(false)
     private val frameAdvanceCounterState = androidx.compose.runtime.mutableIntStateOf(0)
     private var isSlowMotionActive = false
@@ -1029,6 +1259,8 @@ class EmulatorActivity : AppCompatActivity() {
             setFrontendInputHandler(frontendInputHandler)
             setSystemInputHandler(melonTouchHandler)
             onQuickSlotCarouselRequested = { openQuickSlotCarousel() }
+            onRewindSpeedWheelRequested = { openRewindRadialWheel() }
+            onFastForwardSpeedWheelRequested = { openFastForwardRadialWheel() }
         }
         translatorManager.attachOverlay(binding.viewTranslationOverlay)
         translatorManager.requestMediaProjectionPermission = { captureIntent ->
@@ -1202,6 +1434,8 @@ class EmulatorActivity : AppCompatActivity() {
                     cheatsOverlayRomInfo.value != null ||
                     pauseMenu != null ||
                     showSlowMotionSpeedDialog.value ||
+                    showRewindRadialWheel.value ||
+                    showFastForwardRadialWheel.value ||
                     raHardcoreLoadConfirmTarget.value != null ||
                     raHardcorePeriodicLoadConfirm.value ||
                     showBootAnimation.value ||
@@ -1695,6 +1929,65 @@ class EmulatorActivity : AppCompatActivity() {
                         onDismiss = {
                             activeOverlays.removeActiveOverlay(EmulatorOverlay.SLOW_MOTION_DIALOG)
                             showSlowMotionSpeedDialog.value = false
+                            viewModel.resumeEmulator()
+                        },
+                    )
+                }
+
+                if (showRewindRadialWheel.value) {
+                    val activeRewindSpeed = settingsRepository.getRewindSpeedMultiplier()
+                    com.storm3ds.emulator.ui.emulator.ui.StormRewindRadialMenu(
+                        currentSpeed = activeRewindSpeed,
+                        isRewindActive = isHoldRewinding,
+                        onSelectSpeed = { speed ->
+                            settingsRepository.setRewindSpeedMultiplier(speed)
+                            val label = if (speed == 0.5f) "0.5x" else "${speed.toInt()}x"
+                            Toast.makeText(
+                                this@EmulatorActivity,
+                                getString(R.string.rewind_speed_changed_toast, label),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.REWIND_RADIAL_WHEEL)
+                            showRewindRadialWheel.value = false
+                            viewModel.resumeEmulator()
+                        },
+                        onOpenTimeline = {
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.REWIND_RADIAL_WHEEL)
+                            showRewindRadialWheel.value = false
+                            viewModel.onOpenRewind()
+                        },
+                        onDismiss = {
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.REWIND_RADIAL_WHEEL)
+                            showRewindRadialWheel.value = false
+                            viewModel.resumeEmulator()
+                        },
+                    )
+                }
+
+                if (showFastForwardRadialWheel.value) {
+                    val activeFfPref = defaultPrefs.getString("fast_forward_speed_multiplier", "-1") ?: "-1"
+                    com.storm3ds.emulator.ui.emulator.ui.StormFastForwardRadialMenu(
+                        currentSpeedPref = activeFfPref,
+                        isFastForwardActive = frontendInputHandler.fastForwardEnabled,
+                        onSelectSpeedPref = { speedPref ->
+                            defaultPrefs.edit().putString("fast_forward_speed_multiplier", speedPref).apply()
+                            viewModel.onSettingsChanged(resumeWhenFinished = false)
+                            if (!frontendInputHandler.fastForwardEnabled) {
+                                frontendInputHandler.setFastForwardLatched(true)
+                            }
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.FAST_FORWARD_RADIAL_WHEEL)
+                            showFastForwardRadialWheel.value = false
+                            viewModel.resumeEmulator()
+                        },
+                        onToggleFastForward = {
+                            frontendInputHandler.setFastForwardLatched(!frontendInputHandler.fastForwardEnabled)
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.FAST_FORWARD_RADIAL_WHEEL)
+                            showFastForwardRadialWheel.value = false
+                            viewModel.resumeEmulator()
+                        },
+                        onDismiss = {
+                            activeOverlays.removeActiveOverlay(EmulatorOverlay.FAST_FORWARD_RADIAL_WHEEL)
+                            showFastForwardRadialWheel.value = false
                             viewModel.resumeEmulator()
                         },
                     )
@@ -2677,6 +2970,12 @@ class EmulatorActivity : AppCompatActivity() {
         getSystemService<DisplayManager>()?.registerDisplayListener(displayListener, null)
         getSystemService<InputManager>()?.registerInputDeviceListener(connectedControllerManager, null)
         connectedControllerManager.startTrackingControllers()
+        val hasGamepad = connectedControllerManager.hasPhysicalGamepad.value
+        binding.viewLayoutControls.setHasPhysicalGamepadConnected(hasGamepad)
+        presentation?.layoutView?.setHasPhysicalGamepadConnected(hasGamepad)
+        binding.viewLayoutControls.refreshTouchControlPreferences()
+        presentation?.layoutView?.refreshTouchControlPreferences()
+        defaultPrefs.registerOnSharedPreferenceChangeListener(emulatorPrefsListener)
         registerThermalStatusListener()
     }
 
@@ -2765,6 +3064,7 @@ class EmulatorActivity : AppCompatActivity() {
                     }
 
                     setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
+                    setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, isHoldRewinding)
                     setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
                     setConnectedControllersState(connectedControllerManager.controllersState.value)
                 }
@@ -3380,6 +3680,7 @@ class EmulatorActivity : AppCompatActivity() {
             with(binding.viewLayoutControls) {
                 instantiateLayout(layoutConfiguration, LayoutTarget.MAIN_SCREEN)
                 setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
+                setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, isHoldRewinding)
                 setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
             }
             instantiatedLayoutIsLandscape = when (layoutConfiguration.layoutOrientation) {
@@ -3391,6 +3692,7 @@ class EmulatorActivity : AppCompatActivity() {
             presentation?.apply {
                 updateLayout(layoutConfiguration)
                 layoutView.setLayoutComponentToggleState(LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE, frontendInputHandler.fastForwardEnabled)
+                layoutView.setLayoutComponentToggleState(LayoutComponent.BUTTON_REWIND, isHoldRewinding)
                 layoutView.setLayoutComponentToggleState(LayoutComponent.BUTTON_MICROPHONE_TOGGLE, frontendInputHandler.microphoneEnabled)
             }
 
@@ -4608,13 +4910,33 @@ class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun setupInputHandling(controllerConfiguration: ControllerConfiguration) {
-        nativeInputListener = InputProcessor(controllerConfiguration, melonTouchHandler, frontendInputHandler, applicationContext)
+        nativeInputListener = InputProcessor(
+            controllerConfiguration = controllerConfiguration,
+            systemInputListener = melonTouchHandler,
+            frontendInputListener = frontendInputHandler,
+            context = applicationContext,
+            secondaryControllerConfiguration = settingsRepository.getControllerConfigurationForPlayer(1),
+            p1DeviceDescriptor = settingsRepository.getAssignedDeviceDescriptorForPlayer(0),
+            p2DeviceDescriptor = settingsRepository.getAssignedDeviceDescriptorForPlayer(1),
+        )
     }
 
     private fun handleBackPressed() {
         if (!bootRomReady.value) {
             runCatching { viewModel.abortLaunchAndStopEmulator() }
             finish()
+            return
+        }
+        if (showRewindRadialWheel.value) {
+            activeOverlays.removeActiveOverlay(EmulatorOverlay.REWIND_RADIAL_WHEEL)
+            showRewindRadialWheel.value = false
+            viewModel.resumeEmulator()
+            return
+        }
+        if (showFastForwardRadialWheel.value) {
+            activeOverlays.removeActiveOverlay(EmulatorOverlay.FAST_FORWARD_RADIAL_WHEEL)
+            showFastForwardRadialWheel.value = false
+            viewModel.resumeEmulator()
             return
         }
         if (translatorManager.hasActiveTranslationOverlay()) {
@@ -4638,6 +4960,8 @@ class EmulatorActivity : AppCompatActivity() {
     }
 
     private fun showPauseMenu(pauseMenu: PauseMenu) {
+        stopHoldRewindLoop()
+        frontendInputHandler.resetRewindGesture()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             binding.surfaceMain.holder.surface.isValid &&
             binding.surfaceMain.width > 0 &&
@@ -4679,6 +5003,8 @@ class EmulatorActivity : AppCompatActivity() {
         raHardcoreLoadConfirmTarget.value = null
         raHardcorePeriodicLoadConfirm.value = false
         showSlowMotionSpeedDialog.value = false
+        showRewindRadialWheel.value = false
+        showFastForwardRadialWheel.value = false
         isFrameAdvanceHudVisible.value = false
         frameAdvanceCounterState.intValue = 0
         presentation?.setInfoOverlayContent(null)
@@ -7015,6 +7341,13 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val imeVisible = runCatching {
+            androidx.core.view.ViewCompat.getRootWindowInsets(window.decorView)
+                ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+        }.getOrDefault(false)
+        if (imeVisible && event.keyCode != KeyEvent.KEYCODE_BUTTON_B) {
+            return super.dispatchKeyEvent(event)
+        }
         if (event.keyCode == KeyEvent.KEYCODE_ESCAPE && event.action == KeyEvent.ACTION_UP) {
             if (hasComposeOverlayOpen() || activeOverlays.hasActiveOverlays()) {
                 onBackPressedDispatcher.onBackPressed()
@@ -7122,6 +7455,8 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             showNetplayDialog.value || showAchievementList.value ||
             cheatsOverlayRomInfo.value != null || showQuickSlotCarousel.value ||
             showSlowMotionSpeedDialog.value ||
+            showRewindRadialWheel.value ||
+            showFastForwardRadialWheel.value ||
             rewindOverlayState.value != null || activeOverlays.hasActiveOverlays()
     }
 
@@ -7422,6 +7757,8 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     }
 
     private fun showRewindWindow(rewindWindow: RewindWindow) {
+        stopHoldRewindLoop()
+        frontendInputHandler.resetRewindGesture()
         MelonEmulator.setRewindActive(true)
         activeOverlays.addActiveOverlay(EmulatorOverlay.REWIND_WINDOW)
         rewindOverlayState.value = rewindWindow
@@ -7557,6 +7894,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         motionSensorManager.stopListening()
         cancelStartupPresentationRefreshes()
         stopShaderDiagnosticsPolling()
+        stopHoldRewindLoop()
         frontendInputHandler.clearFastForwardHold()
         melonTouchHandler.stopAllTurbo()
         enableScreenTimeOut()
@@ -7597,6 +7935,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         getSystemService<DisplayManager>()?.unregisterDisplayListener(displayListener)
         getSystemService<InputManager>()?.unregisterInputDeviceListener(connectedControllerManager)
         connectedControllerManager.stopTrackingControllers()
+        runCatching { defaultPrefs.unregisterOnSharedPreferenceChangeListener(emulatorPrefsListener) }
         unregisterThermalStatusListener()
         if (!isFrameRenderCoordinatorStopped) {
             frameRenderCoordinator.removeSurface(binding.surfaceMain)

@@ -290,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.24.0";
+    return "1.25.2";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -1178,6 +1178,10 @@ void GMainWindow::InitializeHotkeys() {
 
     connect_shortcut(QStringLiteral("Disable Turbo"), [&] { GMainWindow::SetTurboEnabled(false); });
 
+    connect_shortcut(QStringLiteral("Rewind Step"), [&] { StepRewindSnapshot(); });
+    hotkey_registry.SetHoldCallback(main_window, QStringLiteral("Rewind (Hold)"),
+                                    [this](bool held) { SetRewindHoldActive(held); });
+
     connect_shortcut(QStringLiteral("Increase Speed Limit"), [&] { AdjustSpeedLimit(true); });
     connect_shortcut(QStringLiteral("Decrease Speed Limit"), [&] { AdjustSpeedLimit(false); });
 
@@ -1433,6 +1437,11 @@ void GMainWindow::ConnectWidgetEvents() {
     connect(game_list, &GameList::AddDirectory, this, &GMainWindow::OnGameListAddDirectory);
     connect(game_list_placeholder, &GameListPlaceholder::AddDirectory, this,
             &GMainWindow::OnGameListAddDirectory);
+    connect(game_list_placeholder, &GameListPlaceholder::AddVolumeDirectory, this,
+            &GMainWindow::OnGameListAddVolumeDirectory);
+
+    connect(&rewind_capture_timer, &QTimer::timeout, this, &GMainWindow::CaptureRewindSnapshot);
+    connect(&rewind_step_timer, &QTimer::timeout, this, &GMainWindow::StepRewindSnapshot);
     connect(game_list, &GameList::ShowList, this, &GMainWindow::OnGameListShowList);
     connect(game_list, &GameList::PopulatingCompleted, this,
             [this] { multiplayer_state->UpdateGameList(game_list->GetModel()); });
@@ -1862,6 +1871,32 @@ bool GMainWindow::LoadROM(const QString& filename) {
 }
 
 void GMainWindow::BootGame(const QString& filename) {
+    if (filename.startsWith(QStringLiteral("sgw://"))) {
+        const QString payload = filename.mid(6);
+        const QStringList parts = payload.split(QLatin1Char{'|'});
+        const int game_id = parts.value(0).toInt();
+        const QString title_hint = parts.value(1);
+        const bool is_vb_cloud = (parts.value(2).toInt() != 0);
+        if (statusBar()) {
+            statusBar()->showMessage(tr("Streaming \"%1\"...").arg(title_hint));
+        }
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        QCoreApplication::processEvents();
+        std::string err_msg;
+        const auto cached =
+            SgwDirectPlay::StreamGameToCache(game_id, title_hint.toStdString(), is_vb_cloud, err_msg);
+        QApplication::restoreOverrideCursor();
+        if (!cached) {
+            QMessageBox::warning(
+                this, tr("STORM GAMES WORLD Direct Play"),
+                tr("Failed to stream cloud ROM \"%1\": %2")
+                    .arg(title_hint, QString::fromUtf8(err_msg.c_str())));
+            return;
+        }
+        BootGame(QString::fromStdString(*cached));
+        return;
+    }
+
     if (emu_thread || vb_emu_thread) {
         ShutdownGame();
     }
@@ -2042,6 +2077,8 @@ void GMainWindow::BootGame(const QString& filename) {
     loading_screen->show();
 
     emulation_running = true;
+    ClearRewindBuffer();
+    rewind_capture_timer.start(1500);
     if (ui->action_Fullscreen->isChecked()) {
         ShowFullscreen();
     }
@@ -2120,6 +2157,9 @@ void GMainWindow::ShutdownGame() {
     if (!emulation_running) {
         return;
     }
+    SetRewindHoldActive(false);
+    rewind_capture_timer.stop();
+    ClearRewindBuffer();
 
     if (ui->action_Fullscreen->isChecked()) {
         HideFullscreen();
@@ -2840,6 +2880,73 @@ void GMainWindow::OnGameListAddDirectory() {
         game_list->PopulateAsync(UISettings::values.game_dirs);
     } else {
         LOG_WARNING(Frontend, "Selected directory is already in the application list");
+    }
+}
+
+void GMainWindow::OnGameListAddVolumeDirectory(const QString& volume_path) {
+    if (volume_path.isEmpty()) {
+        return;
+    }
+    UISettings::GameDir game_dir{volume_path, true, true};
+    if (!UISettings::values.game_dirs.contains(game_dir)) {
+        UISettings::values.game_dirs.append(game_dir);
+    }
+    game_list->PopulateAsync(UISettings::values.game_dirs);
+}
+
+void GMainWindow::ClearRewindBuffer() {
+    rewind_ring.clear();
+    rewind_ring_bytes = 0;
+}
+
+void GMainWindow::CaptureRewindSnapshot() {
+    if (!emulation_running || is_vb_session || rewind_hold_active || !emu_thread ||
+        !emu_thread->IsRunning()) {
+        return;
+    }
+    std::vector<u8> buf = system.SaveStateBuffer();
+    if (buf.empty()) {
+        return;
+    }
+    constexpr std::size_t kMaxSnapshots = 60;
+    constexpr std::size_t kMaxBudgetBytes = 192ULL * 1024ULL * 1024ULL;
+    rewind_ring_bytes += buf.size();
+    rewind_ring.push_back(std::move(buf));
+    while (rewind_ring.size() > kMaxSnapshots || (rewind_ring.size() > 1 && rewind_ring_bytes > kMaxBudgetBytes)) {
+        rewind_ring_bytes -= rewind_ring.front().size();
+        rewind_ring.pop_front();
+    }
+}
+
+void GMainWindow::StepRewindSnapshot() {
+    if (!emulation_running || is_vb_session || rewind_ring.empty()) {
+        if (rewind_hold_active) {
+            SetRewindHoldActive(false);
+        }
+        return;
+    }
+    std::vector<u8> snap = std::move(rewind_ring.back());
+    rewind_ring.pop_back();
+    rewind_ring_bytes -= std::min(rewind_ring_bytes, snap.size());
+    system.LoadStateBuffer(std::move(snap));
+}
+
+void GMainWindow::SetRewindHoldActive(bool held) {
+    if (held == rewind_hold_active) {
+        return;
+    }
+    if (held && (!emulation_running || is_vb_session || rewind_ring.empty())) {
+        return;
+    }
+    rewind_hold_active = held;
+    Settings::values.audio_rewind_muted.store(held, std::memory_order_relaxed);
+    if (held) {
+        const double speed = std::clamp(UISettings::values.rewind_speed_multiplier.GetValue(), 0.5, 4.0);
+        const int interval_ms = std::clamp(static_cast<int>(std::lround(250.0 / speed)), 60, 600);
+        StepRewindSnapshot();
+        rewind_step_timer.start(interval_ms);
+    } else {
+        rewind_step_timer.stop();
     }
 }
 

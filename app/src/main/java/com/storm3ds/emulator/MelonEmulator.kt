@@ -1052,9 +1052,13 @@ object MelonEmulator {
         return NativeLibrary.rewindStepsBack(stepsBack)
     }
 
+    fun flushRewindAudio() {
+        runCatching { NativeLibrary.setRewindAudioMuted(true) }
+    }
+
     fun setRewindActive(active: Boolean) {
         if (active) {
-            runCatching { NativeLibrary.setRewindAudioMuted(true) }
+            flushRewindAudio()
             pauseEmulation()
         } else {
             resumeEmulation()

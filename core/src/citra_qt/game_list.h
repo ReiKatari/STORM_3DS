@@ -164,6 +164,7 @@ public:
 
 signals:
     void AddDirectory();
+    void AddVolumeDirectory(const QString& volume_path);
 
 private slots:
     void onUpdateThemedIcons();

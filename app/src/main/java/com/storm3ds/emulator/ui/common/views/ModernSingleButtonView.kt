@@ -77,15 +77,35 @@ class ModernSingleButtonView @JvmOverloads constructor(
 
     private var buttonScale = 1.0f
     private var buttonGlow = 0.0f
+    private var toggleGlow = 0.0f
     private var pressDepth = 0.0f
     private var targetDown = false
-    private var isToggledOn: Boolean = true
+    private val isHotkeyToggleComponent =
+        component == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE ||
+            component == LayoutComponent.BUTTON_REWIND
+    private var isToggledOn: Boolean = !isHotkeyToggleComponent
     private var animator: ValueAnimator? = null
+    private var toggleAnimator: ValueAnimator? = null
 
     fun setToggleState(enabled: Boolean) {
         if (isToggledOn != enabled) {
             isToggledOn = enabled
-            invalidate()
+            if (isHotkeyToggleComponent) {
+                toggleAnimator?.cancel()
+                val startGlow = toggleGlow
+                val endGlow = if (enabled) 1.0f else 0.0f
+                toggleAnimator = ValueAnimator.ofFloat(startGlow, endGlow).apply {
+                    duration = 180L
+                    interpolator = android.view.animation.DecelerateInterpolator()
+                    addUpdateListener { va ->
+                        toggleGlow = (va.animatedValue as Float).coerceIn(0f, 1f)
+                        invalidate()
+                    }
+                }
+                toggleAnimator?.start()
+            } else {
+                invalidate()
+            }
         }
     }
 
@@ -144,6 +164,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         animator?.cancel()
         animator = null
+        toggleAnimator?.cancel()
+        toggleAnimator = null
         holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
         holdTimerRunnable = null
         super.onDetachedFromWindow()
@@ -419,9 +441,10 @@ class ModernSingleButtonView @JvmOverloads constructor(
             // Drop shadow
             canvas.drawRoundRect(RectF(rect.left + 2f, rect.top + 3.5f, rect.right + 2f, rect.bottom + 3.5f), rx, rx, shadowPaint)
 
-            if (buttonGlow > 0f) {
+            val effectiveGlow = if (isHotkeyToggleComponent) maxOf(buttonGlow, toggleGlow) else buttonGlow
+            if (effectiveGlow > 0f) {
                 bgPaint.color = pressedBg
-                activeGlowPaint.alpha = (buttonGlow * 170).toInt()
+                activeGlowPaint.alpha = (effectiveGlow * 170).toInt()
                 val glowRect = RectF(rect.left - 3f, rect.top - 3f, rect.right + 3f, rect.bottom + 3f)
                 canvas.drawRoundRect(glowRect, rx + 3f, rx + 3f, activeGlowPaint)
                 canvas.drawRoundRect(rect, rx, rx, bgPaint)
@@ -432,7 +455,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 canvas.drawRoundRect(rect, rx, rx, strokePaint)
             }
 
-            if (buttonGlow > 0f) {
+            if (effectiveGlow > 0f) {
                 val activeTint = when (style) {
                     ButtonColorStyle.CLASSIC_WHITE -> Color.parseColor("#0284C7")
                     ButtonColorStyle.CRIMSON_RUBY -> Color.parseColor("#FF1744")

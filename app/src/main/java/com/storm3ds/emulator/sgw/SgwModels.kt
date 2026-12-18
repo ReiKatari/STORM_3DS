@@ -1,7 +1,10 @@
 package com.storm3ds.emulator.sgw
 
 import android.net.Uri
+import androidx.annotation.DrawableRes
+import com.storm3ds.emulator.R
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 enum class SgwPlatform(
     val platformId: Int,
@@ -88,6 +91,66 @@ enum class SgwQuickFilter {
     STORM_TEAM,
     TRANSLATIONS,
     INSTALLED,
+    OTHER_TEAM,
+}
+
+enum class SgwRegionFilter(val tag: String?, val labelRes: Int?) {
+    ALL(null, R.string.sgw_filter_all_regions),
+    USA("USA", null),
+    EUR("EUR", null),
+    JPN("JPN", null),
+    WW("WW", null),
+    BRA("BRA", null),
+    KOR("KOR", null),
+}
+
+sealed interface SgwSourceFilterOption {
+    data class Quick(val filter: SgwQuickFilter) : SgwSourceFilterOption
+    data class Team(val teamName: String) : SgwSourceFilterOption
+}
+
+object SgwFilterIcons {
+    @DrawableRes
+    fun regionIconRes(regionCode: String?): Int {
+        val norm = regionCode?.trim()?.uppercase(Locale.ROOT)
+        return when (norm) {
+            null, "", "ALL" -> R.drawable.ic_reg_all
+            "US", "USA" -> R.drawable.ic_reg_usa
+            "EU", "EUR" -> R.drawable.ic_reg_eur
+            "JP", "JPN" -> R.drawable.ic_reg_jpn
+            "WW", "WLD", "WORLD", "WORLDWIDE" -> R.drawable.ic_reg_ww
+            "BR", "BRA", "BRAZIL" -> R.drawable.ic_reg_bra
+            "KR", "KOR", "KOREA" -> R.drawable.ic_reg_kor
+            else -> R.drawable.ic_reg_ww
+        }
+    }
+
+    @DrawableRes
+    fun regionIconRes(filter: SgwRegionFilter): Int = regionIconRes(filter.tag)
+
+    @DrawableRes
+    fun sourceIconRes(quickFilter: SgwQuickFilter, teamName: String? = null): Int {
+        if (!teamName.isNullOrBlank()) {
+            return if (teamName.contains("STORM", ignoreCase = true)) {
+                R.drawable.ic_src_storm_team
+            } else {
+                R.drawable.ic_src_other_team
+            }
+        }
+        return when (quickFilter) {
+            SgwQuickFilter.ALL -> R.drawable.ic_src_all
+            SgwQuickFilter.STORM_TEAM -> R.drawable.ic_src_storm_team
+            SgwQuickFilter.TRANSLATIONS -> R.drawable.ic_cat_translations
+            SgwQuickFilter.INSTALLED -> R.drawable.ic_src_installed
+            SgwQuickFilter.OTHER_TEAM -> R.drawable.ic_src_other_team
+        }
+    }
+
+    @DrawableRes
+    fun sourceIconRes(option: SgwSourceFilterOption): Int = when (option) {
+        is SgwSourceFilterOption.Quick -> sourceIconRes(option.filter)
+        is SgwSourceFilterOption.Team -> sourceIconRes(SgwQuickFilter.OTHER_TEAM, option.teamName)
+    }
 }
 
 @Serializable

@@ -68,6 +68,7 @@ class InputSetupActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         window.applyImmersiveFullscreen()
+        viewModel.refreshConnectedGamepads()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

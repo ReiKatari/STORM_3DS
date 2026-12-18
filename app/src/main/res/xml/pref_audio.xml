@@ -36,7 +36,6 @@
                 android:key="3ds_audio_emulation"
                 android:title="@string/pref_3ds_audio_emulation_title"
                 android:dependency="sound_enabled"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/audio_emulation_3ds_options"
                 android:entryValues="@array/audio_emulation_3ds_values"
@@ -70,7 +69,6 @@
                 android:key="audio_latency"
                 android:title="@string/audio_latency"
                 android:dependency="sound_enabled"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 app:isPreferenceVisible="@bool/settings_audio_latency_enabled"
                 android:entries="@array/audio_latency_options"
@@ -148,7 +146,6 @@
         <ListPreference
                 android:key="mic_source"
                 android:title="@string/microphone_source"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/mic_source_options"
                 android:entryValues="@array/mic_source_values"

@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="ru">
     <context>
         <name>ARMRegisters</name>
@@ -46,7 +45,7 @@
             <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:7pt;"&gt;&amp;quot;3DS&amp;quot; is a trademark of Nintendo. STORM 3DS is not affiliated with Nintendo in any way.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
             <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=" font-size:7pt;"&gt;&amp;quot;3DS&amp;quot; является товарным знаком Nintendo. STORM 3DS никак не связан с компанией Nintendo.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
         </message>
-    </context>
+    <message><source>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS is a free and open source Nintendo 3DS &amp;amp; Virtual Boy emulator powered by STORM CORE and STORM COMPILER.&lt;/p&gt;&lt;p&gt;This software should not be used to play games you have not legally obtained.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source><translation>&lt;html&gt;&lt;body&gt;&lt;p&gt;STORM 3DS - бесплатный эмулятор Nintendo 3DS и Virtual Boy с открытым исходным кодом на базе STORM CORE и STORM COMPILER.&lt;/p&gt;&lt;p&gt;Данное ПО предназначено только для легально приобретенных копий игр.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation></message></context>
     <context>
         <name>BreakPointModel</name>
         <message>
@@ -1184,7 +1183,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="217" />
             <source>Enable Linear Filtering</source>
-            <translation type="unfinished" />
+            <translation>Линейная фильтрация</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="239" />
@@ -1199,7 +1198,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="280" />
             <source>Anime4K (OpenGL only)</source>
-            <translation type="unfinished" />
+            <translation>Anime4K (только OpenGL)</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="314" />
@@ -1268,7 +1267,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="340" />
             <source>Side by Side Full Width</source>
-            <translation type="unfinished" />
+            <translation>Рядом на всю ширину</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="345" />
@@ -1313,7 +1312,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="424" />
             <source>Disable Right Eye Rendering</source>
-            <translation type="unfinished" />
+            <translation>Отключить рендеринг правого глаза</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="427" />
@@ -1323,7 +1322,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="434" />
             <source>Swap Eyes</source>
-            <translation type="unfinished" />
+            <translation>Поменять глаза местами</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="444" />
@@ -1348,7 +1347,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="463" />
             <source>Dump textures</source>
-            <translation type="unfinished" />
+            <translation>Дамп текстур</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="470" />
@@ -1368,7 +1367,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_enhancements.ui" line="483" />
             <source>Async custom texture loading</source>
-            <translation type="unfinished" />
+            <translation>Асинхронная загрузка пользовательских текстур</translation>
         </message>
     <message><source>Nintendo 2DS / New 2DS XL profile is active: stereoscopic 3D is disabled for 3DS games (Virtual Boy still supports full 3D).</source><translation>Активен профиль Nintendo 2DS / New Nintendo 2DS XL: стерео-3D отключено для игр Nintendo 3DS (в Nintendo Virtual Boy 3D по-прежнему работает).</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message><message><source>Display Palette</source><translation>Цветовая палитра</translation></message><message><source>Classic Virtual Boy Red</source><translation>Классический красный Virtual Boy</translation></message><message><source>Monochrome White</source><translation>Монохромный белый</translation></message><message><source>Amber Gold</source><translation>Янтарное золото</translation></message><message><source>Matrix Green</source><translation>Матричный зеленый</translation></message><message><source>Storm Cyan</source><translation>Ледяной циан STORM</translation></message><message><source>Virtual Blue</source><translation>Виртуальный синий</translation></message><message><source>Warm Sepia</source><translation>Теплая сепия</translation></message><message><source>Anaglyph Glasses Preset</source><translation>Пресет анаглиф-очков</translation></message><message><source>Red / Cyan</source><translation>Красный / Циан</translation></message><message><source>Red / Blue</source><translation>Красный / Синий</translation></message><message><source>Green / Magenta</source><translation>Зеленый / Пурпурный</translation></message><message><source>Yellow / Blue</source><translation>Желтый / Синий</translation></message>    <message>
         <source>Shader Filter:</source>
@@ -1519,7 +1518,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_general.ui" line="195" />
             <source>Turbo Speed Limit:</source>
-            <translation type="unfinished" />
+            <translation>Лимит турбо-скорости:</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_general.ui" line="259" />
@@ -1568,7 +1567,7 @@ Would you like to ignore the error and continue?</source>
             <source>Are you sure you want to &lt;b&gt;reset your settings&lt;/b&gt; and close STORM 3DS?</source>
             <translation>Точно &lt;b&gt;сбросить все настройки&lt;/b&gt; и закрыть STORM 3DS?</translation>
         </message>
-    </context>
+    <message><source>STORM GAMES WORLD Direct Play</source><translation>Мгновенный запуск STORM GAMES WORLD</translation></message><message><source>Rewind Speed:</source><translation>Скорость перемотки:</translation></message></context>
     <context>
         <name>ConfigureGraphics</name>
         <message>
@@ -1604,7 +1603,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_graphics.ui" line="132" />
             <source>SPIR-V shader generation</source>
-            <translation type="unfinished" />
+            <translation>Генерация шейдеров SPIR-V</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_graphics.ui" line="139" />
@@ -1614,7 +1613,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_graphics.ui" line="142" />
             <source>Disable GLSL -&gt; SPIR-V optimizer</source>
-            <translation type="unfinished" />
+            <translation>Отключить оптимизатор GLSL -&gt; SPIR-V</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_graphics.ui" line="152" />
@@ -1639,7 +1638,7 @@ Would you like to ignore the error and continue?</source>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_graphics.ui" line="201" />
             <source>Accurate multiplication</source>
-            <translation type="unfinished" />
+            <translation>Точное умножение</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/configuration/configure_graphics.ui" line="214" />
@@ -2334,7 +2333,7 @@ Continuing will unbind the previous input. Proceed?</source>
             <source>Profile name already exists. Please choose a different name.</source>
             <translation>Профиль с таким именем уже существует. Выберите другое имя.</translation>
         </message>
-    </context>
+    <message><source>Player 1 (1P)</source><translation>Игрок 1 (1P)</translation></message><message><source>Player 2 (2P)</source><translation>Игрок 2 (2P)</translation></message><message><source>1P &lt;-&gt; 2P</source><translation>1P &lt;-&gt; 2P</translation></message><message><source>Refresh</source><translation>Обновить</translation></message><message><source>Connected Gamepads (Bluetooth / USB): None detected</source><translation>Подключенные геймпады (Bluetooth / USB): не обнаружены</translation></message><message><source>Connected Gamepads (Bluetooth / USB): %1</source><translation>Подключенные геймпады (Bluetooth / USB): %1</translation></message></context>
     <context>
         <name>ConfigureLayout</name>
         <message>
@@ -2579,7 +2578,7 @@ Continuing will unbind the previous input. Proceed?</source>
         <source>PNG Images (*.png);;All Files (*.*)</source>
         <translation>Изображения PNG (*.png);;Все файлы (*.*)</translation>
     </message>
-</context>
+<message><source>Auto (By Active System)</source><translation>Авто (по активной системе)</translation></message><message><source>Hardware Studio Art</source><translation>Аппаратная студия</translation></message><message><source>Classic Cartridge Edition</source><translation>Классический картридж</translation></message><message><source>Super Border Frame</source><translation>Рамка Super Border</translation></message><message><source>Cyber Arcade Edition</source><translation>Кибер-аркада</translation></message><message><source>Museum Dark Exhibit</source><translation>Музейная темная</translation></message><message><source>Retro Magazine Issue</source><translation>Ретро-журнал</translation></message><message><source>Custom Image Bezel</source><translation>Свой безел (изображение)</translation></message></context>
     <context>
         <name>ConfigureLayoutCycle</name>
         <message>
@@ -5999,7 +5998,7 @@ This will delete the application if installed, as well as any installed updates 
             <source>Name</source>
             <translation>Имя</translation>
         </message>
-    </context>
+    <message><source>Delete ROM File...</source><translation>Удалить файл ROM...</translation></message><message><source>Delete ROM File?</source><translation>Удалить файл ROM?</translation></message><message><source>Delete ROM File</source><translation>Удаление файла ROM</translation></message><message><source>Are you sure you want to permanently delete '%1' (%2) from disk?</source><translation>Безвозвратно удалить "%1" (%2) с диска?</translation></message><message><source>Failed to delete '%1'.</source><translation>Не удалось удалить "%1".</translation></message></context>
     <context>
         <name>GameListItemCompat</name>
         <message>
@@ -6098,7 +6097,7 @@ Screen.</source>
             <source>Enter pattern to filter</source>
             <translation>Введите шаблон для фильтрации</translation>
         </message>
-    </context>
+    <message><source>All Platforms</source><translation>Все платформы</translation></message><message><source>Nintendo 3DS</source><translation>Nintendo 3DS</translation></message><message><source>New Nintendo 3DS</source><translation>New Nintendo 3DS</translation></message><message><source>Nintendo Virtual Boy</source><translation>Nintendo Virtual Boy</translation></message></context>
     <context>
         <name>GameRegion</name>
         <message>
@@ -7859,7 +7858,7 @@ They may have left the room.</source>
             <source>none</source>
             <translation type="unfinished" />
         </message>
-    </context>
+    <message><source>STORM GAMES WORLD (Cloud)</source><translation>STORM GAMES WORLD (Облако)</translation></message></context>
     <context>
         <name>QtKeyboard</name>
         <message>
@@ -8446,7 +8445,7 @@ If you wish to clean up the files which were left in the old data location, you 
             <source>STORM GAMES WORLD...</source>
             <translation>STORM GAMES WORLD...</translation>
         </message>
-    </context>
+    <message><source>Streaming "%1"...</source><translation>Потоковая загрузка "%1"...</translation></message><message><source>STORM GAMES WORLD Direct Play</source><translation>Мгновенный запуск STORM GAMES WORLD</translation></message><message><source>Failed to stream cloud ROM "%1": %2</source><translation>Не удалось загрузить облачный ROM "%1": %2</translation></message><message><source>Rewind Step</source><translation>Шаг перемотки назад</translation></message><message><source>Rewind (Hold)</source><translation>Перемотка назад (удержание)</translation></message></context>
     <context>
         <name>SgwStoreDialog</name>
         <message>

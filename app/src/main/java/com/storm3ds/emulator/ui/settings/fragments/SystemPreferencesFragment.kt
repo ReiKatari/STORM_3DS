@@ -42,6 +42,7 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
     override fun resolveListPreferenceDescriptions(preference: ListPreference): List<CharSequence>? {
         val resId = when (preference.key) {
             "3ds_jit_mode" -> R.array.jit_perf_mode_descriptions
+            "3ds_optimization_profile" -> R.array.opt_profile_descriptions
             "3ds_console_model" -> R.array.console_model_descriptions
             "3ds_cpu_clock_percentage" -> R.array.cpu_clock_percentage_descriptions
             else -> return null
@@ -79,6 +80,9 @@ class SystemPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTi
         jitPreference?.isVisible = false
         val jitModePref = findPreference<ListPreference>("3ds_jit_mode")
         jitModePref?.let { bindDescribedListPreferenceSummary(it, R.array.jit_perf_mode_descriptions) }
+        findPreference<ListPreference>("3ds_optimization_profile")?.let {
+            bindDescribedListPreferenceSummary(it, R.array.opt_profile_descriptions)
+        }
         if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) {
             jitPreference?.isChecked = false
             stormCompilerPreference?.isChecked = false

@@ -36,6 +36,40 @@ class DefaultLayoutProvider(
 
     private fun dp(value: Float): Int = dpOverride?.invoke(value) ?: screenUnitsConverter!!.dpToPixels(value).toInt()
 
+    private fun isLeftHandedSwapEnabled(): Boolean {
+        val ctx = context ?: return false
+        return runCatching {
+            PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean("pref_touch_swap_dpad_and_stick", false)
+        }.getOrDefault(false)
+    }
+
+    private fun applyLeftHandedSwapIfEnabled(screenLayout: ScreenLayout, surfaceWidth: Int): ScreenLayout {
+        if (!isLeftHandedSwapEnabled() || surfaceWidth <= 0) return screenLayout
+        val comps = screenLayout.components ?: return screenLayout
+        val swappable = setOf(
+            LayoutComponent.DPAD,
+            LayoutComponent.RIGHT_DPAD,
+            LayoutComponent.CIRCLE_PAD,
+            LayoutComponent.C_STICK,
+            LayoutComponent.BUTTONS,
+            LayoutComponent.BUTTON_A,
+            LayoutComponent.BUTTON_B,
+            LayoutComponent.BUTTON_L,
+            LayoutComponent.BUTTON_R,
+            LayoutComponent.BUTTON_ZL,
+            LayoutComponent.BUTTON_ZR,
+        )
+        val swapped = comps.map { item ->
+            if (item.component in swappable) {
+                val r = item.rect
+                item.copy(rect = Rect((surfaceWidth - r.x - r.width).coerceAtLeast(0), r.y, r.width, r.height))
+            } else {
+                item
+            }
+        }
+        return screenLayout.copy(components = swapped)
+    }
+
     private fun isConsoleSkinEnabled(): Boolean {
         val ctx = context ?: return false
         return runCatching {
@@ -140,9 +174,12 @@ class DefaultLayoutProvider(
         )
         controls += centeredStrip(centerX, coreBarY, utilSize, utilGap, coreStrip)
 
+        // PortraitDockBar: unified full-width edge-to-edge sharp rectangular hotkey dock bar
+        val dockBarRect = Rect(safeLeft, coreBarY, actualWidth, (extraBarY + utilSize) - coreBarY)
         val extraStrip = listOf(
             LayoutComponent.BUTTON_QUICK_SAVE,
             LayoutComponent.BUTTON_QUICK_LOAD,
+            LayoutComponent.BUTTON_REWIND,
             LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
             LayoutComponent.BUTTON_HINGE,
             LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
@@ -156,6 +193,18 @@ class DefaultLayoutProvider(
         val rightRLeft = width - safeRight - lrWidth
         controls += PositionedLayoutComponent(Rect(rightRLeft, shoulderY, lrWidth, lrHeight), LayoutComponent.BUTTON_R)
         controls += PositionedLayoutComponent(Rect(rightRLeft - triggerGap - zlWidth, shoulderY + (lrHeight - zlHeight) / 2, zlWidth, zlHeight), LayoutComponent.BUTTON_ZR)
+
+        val shoulderClearLeft = safeLeft + lrWidth + triggerGap + zlWidth + dp(8f)
+        val shoulderClearRight = rightRLeft - triggerGap - zlWidth - dp(8f)
+        val shoulderCenterGap = shoulderClearRight - shoulderClearLeft
+        if (shoulderCenterGap >= dp(28f)) {
+            val sliderW = min(dp(26f), shoulderCenterGap)
+            val sliderH = max(dp(44f), lrHeight + dp(10f))
+            controls += PositionedLayoutComponent(
+                Rect(centerX - sliderW / 2, shoulderY - (sliderH - lrHeight) / 2, sliderW, sliderH),
+                LayoutComponent.SLIDER_3D_DEPTH,
+            )
+        }
 
         val minStickY = shoulderY + lrHeight + dp(4f)
         val maxCirclePadY = (dpadY - circlePadSize - dp(4f)).coerceAtLeast(minStickY)
@@ -244,7 +293,8 @@ class DefaultLayoutProvider(
         val lrHeight = dp(38f)
         val zlWidth = dp(48f)
         val zlHeight = dp(34f)
-        val utilSize = dp(36f)
+        val landscapeHotkeyReservePx = dp(102f).coerceAtMost(((bottomAnchor - safeTop) * 0.20f).toInt())
+        val utilSize = dp(36f).coerceAtMost(landscapeHotkeyReservePx.coerceAtLeast(dp(32f)))
         val utilGap = dp(6f)
         val trigGap = dp(6f)
 
@@ -298,6 +348,7 @@ class DefaultLayoutProvider(
         val extraStrip = listOf(
             LayoutComponent.BUTTON_QUICK_SAVE,
             LayoutComponent.BUTTON_QUICK_LOAD,
+            LayoutComponent.BUTTON_REWIND,
             LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
             LayoutComponent.BUTTON_HINGE,
             LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
@@ -338,7 +389,7 @@ class DefaultLayoutProvider(
                 railWidth = leftPillarW,
                 startY = leftUtilsTop,
                 maxBottomY = circlePadY - dp(4f),
-                preferredSize = dp(26f),
+                preferredSize = dp(LANDSCAPE_HOTKEY_MIN_DP),
                 gap = dp(4f),
                 components = coreStrip,
             )
@@ -354,7 +405,7 @@ class DefaultLayoutProvider(
                 railWidth = rightPillarW,
                 startY = rightUtilsTop,
                 maxBottomY = cStickY - dp(4f),
-                preferredSize = dp(26f),
+                preferredSize = dp(LANDSCAPE_HOTKEY_MIN_DP),
                 gap = dp(4f),
                 components = extraStrip,
             )
@@ -535,7 +586,7 @@ class DefaultLayoutProvider(
             skinEnabled = skinEnabled,
         )
 
-        return ScreenLayout(listOf(*screenComponents) + controls)
+        return applyLeftHandedSwapIfEnabled(ScreenLayout(listOf(*screenComponents) + controls), width)
     }
 
     private fun buildDefaultLandscapeLayout(
@@ -591,7 +642,7 @@ class DefaultLayoutProvider(
         }
 
         val controls = buildLandscapeControls(width, height, safe, screenBounds = screenComponents.map { it.rect })
-        return ScreenLayout(listOf(*screenComponents) + controls)
+        return applyLeftHandedSwapIfEnabled(ScreenLayout(listOf(*screenComponents) + controls), width)
     }
 
     private fun buildDefaultFoldingPortraitLayout(width: Int, height: Int, folds: List<ScreenFold>, insets: Insets): ScreenLayout {
@@ -1081,6 +1132,9 @@ class DefaultLayoutProvider(
     }
 
     companion object {
+        const val LANDSCAPE_HOTKEY_MIN_DP = 46f
+        const val LANDSCAPE_HOTKEY_TOP_RESERVE_DP = 102f
+
         fun computePortraitDualScreenGeometry(
             width: Int,
             height: Int,

@@ -293,15 +293,68 @@ class RomListViewModel @Inject constructor(
                 }
         }
 
+        val sgwCloudRomsFlow = settingsRepository.observeSgwDirectPlayEnabled()
+            .distinctUntilChanged()
+            .map { enabled ->
+                if (!enabled) {
+                    emptyList()
+                } else {
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            com.storm3ds.emulator.sgw.SgwApiClient.fetchStoreCatalog(context, forceRefresh = false)
+                                .filter { it.canDownload }
+                                .map { item ->
+                                    val defaultExt = if (item.platform == com.storm3ds.emulator.sgw.SgwPlatform.VIRTUAL_BOY) "vb" else "cci"
+                                    val fileName = item.fileName?.takeIf { it.isNotBlank() } ?: "${item.title}.$defaultExt"
+                                    val cloudUri = Uri.parse("sgw-cloud://game/${item.key}")
+                                    item.coverUrl?.takeIf { it.isNotBlank() }?.let { cov ->
+                                        _boxArtByUri.update { m -> if (m.containsKey(cloudUri.toString())) m else m + (cloudUri.toString() to cov) }
+                                    }
+                                    Rom(
+                                        name = item.title,
+                                        developerName = item.developer.ifBlank { item.platform.label },
+                                        fileName = fileName,
+                                        uri = cloudUri,
+                                        parentTreeUri = null,
+                                        config = com.storm3ds.emulator.domain.model.rom.config.RomConfig(),
+                                        lastPlayed = null,
+                                        isDsiWareTitle = false,
+                                        retroAchievementsHash = "",
+                                        gameCode = item.codeName,
+                                        isCloudSgw = true,
+                                        sgwDownloadUrl = item.downloadUrls.firstOrNull(),
+                                        sgwPlatformTag = item.platform.label,
+                                        sgwSizeBytes = item.fileSizeBytes,
+                                    )
+                                }
+                        }.getOrDefault(emptyList())
+                    }
+                }
+            }
+
         viewModelScope.launch {
             combine(
                 romsRepository.getRoms(),
                 RomDisplayNameManager.modeFlow,
-            ) { romList, _ ->
-                romList
-            }.collect { romList ->
+                sgwCloudRomsFlow,
+            ) { romList, _, cloudRoms ->
+                romList to cloudRoms
+            }.collect { (romList, cloudRoms) ->
+                val mergedList = withContext(Dispatchers.Default) {
+                    if (cloudRoms.isEmpty()) {
+                        romList
+                    } else {
+                        val localNormNames = romList.map {
+                            com.storm3ds.emulator.sgw.SgwVersionComparator.normalizeGameTitle(it.name)
+                        }.toSet()
+                        val filteredCloud = cloudRoms.filter { cloud ->
+                            com.storm3ds.emulator.sgw.SgwVersionComparator.normalizeGameTitle(cloud.name) !in localNormNames
+                        }
+                        romList + filteredCloud
+                    }
+                }
                 val romsWithDocIds = withContext(Dispatchers.Default) {
-                    romList.map { rom ->
+                    mergedList.map { rom ->
                         val parentDocId = rom.parentTreeUri?.let { uri ->
                             runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull()
                                 ?: runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull()
@@ -500,6 +553,10 @@ class RomListViewModel @Inject constructor(
         settingsRepository.setRomViewMode(next)
     }
 
+    suspend fun deleteLocalRom(rom: Rom): Boolean {
+        return romsRepository.deleteLocalRom(rom)
+    }
+
     fun toggleFavorite(rom: Rom) {
         romsRepository.setRomFavorite(rom, !rom.isFavorite)
     }
@@ -568,7 +625,7 @@ class RomListViewModel @Inject constructor(
             modFilter
         }
 
-        if (roots.isEmpty()) {
+        if (roots.isEmpty() && sortedRoms.isEmpty()) {
             return@withContext RomBrowserUiState(
                 entries = emptyList(),
                 breadcrumbs = emptyList(),

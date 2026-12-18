@@ -76,11 +76,11 @@ ConfigureDialog::ConfigureDialog(QWidget* parent, HotkeyRegistry& registry_, Cor
     connect(ui->selectorList, &QListWidget::itemSelectionChanged, this,
             &ConfigureDialog::UpdateVisibleTabs);
 
-    setMinimumSize(720, 500);
+    setMinimumSize(820, 560);
     const QScreen* scr = parent ? parent->screen() : QGuiApplication::primaryScreen();
     const QRect avail = scr ? scr->availableGeometry() : QRect(0, 0, 1280, 800);
-    resize(std::min(960, std::max(720, avail.width() * 86 / 100)),
-           std::min(680, std::max(500, avail.height() * 86 / 100)));
+    resize(std::min(1180, std::max(840, avail.width() * 92 / 100)),
+           std::min(780, std::max(580, avail.height() * 92 / 100)));
     ui->selectorList->setCurrentRow(0);
 
     // Set up used key list synchronisation

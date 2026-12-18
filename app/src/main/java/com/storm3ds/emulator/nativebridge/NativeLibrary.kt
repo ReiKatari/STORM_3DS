@@ -339,7 +339,7 @@ object NativeLibrary {
             builder.show()
         }
         synchronized(coreErrorAlertLock) {
-            runCatching { coreErrorAlertLock.wait() }
+            runCatching { coreErrorAlertLock.wait(30_000L) }
         }
         return coreErrorAlertResult
     }
@@ -384,7 +384,7 @@ object NativeLibrary {
             builder.show()
         }
         synchronized(alertLock) {
-            runCatching { alertLock.wait() }
+            runCatching { alertLock.wait(30_000L) }
         }
         if (yesNo) result = alertResult
         return result
@@ -421,7 +421,7 @@ object NativeLibrary {
         activity.runOnUiThread {
             activity.requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CODE_NATIVE_CAMERA)
         }
-        synchronized(cameraPermissionLock) { runCatching { cameraPermissionLock.wait() } }
+        synchronized(cameraPermissionLock) { runCatching { cameraPermissionLock.wait(30_000L) } }
         return cameraPermissionGranted
     }
 
@@ -435,7 +435,7 @@ object NativeLibrary {
         activity.runOnUiThread {
             activity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_CODE_NATIVE_MIC)
         }
-        synchronized(micPermissionLock) { runCatching { micPermissionLock.wait() } }
+        synchronized(micPermissionLock) { runCatching { micPermissionLock.wait(30_000L) } }
         return micPermissionGranted
     }
 

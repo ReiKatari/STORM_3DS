@@ -12,10 +12,22 @@
             app:permissions="read_write"
             app:persistPermissions="true" />
 
+    <Preference
+            android:key="rom_storage_volumes"
+            android:title="@string/storage_volumes_quick_title"
+            android:summary="@string/storage_volumes_quick_summary"
+            app:iconSpaceReserved="false" />
+
+    <SwitchPreference
+            android:key="sgw_direct_play_enabled"
+            android:title="@string/sgw_direct_play_title"
+            android:summary="@string/sgw_direct_play_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
     <ListPreference
             android:key="rom_icon_filtering"
             android:title="@string/rom_icon_filtering"
-            android:summary="%s"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_icon_filtering_options"
             android:entryValues="@array/rom_icon_filtering_values"
@@ -24,7 +36,6 @@
     <ListPreference
             android:key="rom_display_name_mode"
             android:title="@string/rom_display_name_mode"
-            android:summary="%s"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_display_name_mode_options"
             android:entryValues="@array/rom_display_name_mode_values"
@@ -33,7 +44,6 @@
     <ListPreference
             android:key="rom_view_mode"
             android:title="@string/rom_view_mode"
-            android:summary="%s"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_view_mode_options"
             android:entryValues="@array/rom_view_mode_values"
@@ -42,7 +52,6 @@
     <ListPreference
             android:key="rom_card_style"
             android:title="@string/rom_card_style_title"
-            android:summary="%s"
             app:iconSpaceReserved="false"
             android:entries="@array/rom_card_style_options"
             android:entryValues="@array/rom_card_style_values"

@@ -21,6 +21,10 @@ data class Rom(
     val installedDsiWareIcon: ByteArray? = null,
     val isDsiEnhanced: Boolean = false,
     val gameCode: String = "",
+    val isCloudSgw: Boolean = false,
+    val sgwDownloadUrl: String? = null,
+    val sgwPlatformTag: String? = null,
+    val sgwSizeBytes: Long = 0L,
 ) {
     val isInstalledDsiWareShortcut: Boolean
         get() = uri.scheme == INSTALLED_DSIWARE_URI_SCHEME

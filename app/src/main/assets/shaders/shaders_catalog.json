@@ -1,17 +1,5 @@
 [
   {
-    "id": "dot_glsl",
-    "name": "Dot Matrix (dot.glsl)",
-    "group": "handheld",
-    "category": "handheld",
-    "presetPath": "handheld/shaders/dot.glsl",
-    "slangpFallback": "handheld/dot.slangp",
-    "passes": 1,
-    "featured": true,
-    "format": "glsl",
-    "dsBuiltin": "RETROARCH"
-  },
-  {
     "id": "dot_matrix_slang",
     "name": "Dot Matrix (RetroArch)",
     "group": "handheld",
@@ -19,8 +7,7 @@
     "presetPath": "handheld/dot.slangp",
     "passes": 1,
     "featured": true,
-    "format": "slangp",
-    "dsBuiltin": "RETROARCH"
+    "format": "slangp"
   },
   {
     "id": "ra_lcd_grid_v2",
@@ -38,16 +25,6 @@
     "group": "handheld",
     "category": "handheld",
     "presetPath": "handheld/lcd3x.slangp",
-    "passes": 1,
-    "featured": false,
-    "format": "slangp"
-  },
-  {
-    "id": "storm_lcd3x_sharp",
-    "name": "STORM LCD3X SHARP",
-    "group": "handheld",
-    "category": "handheld",
-    "presetPath": "lcd3x-sharp.slangp",
     "passes": 1,
     "featured": false,
     "format": "slangp"
@@ -93,17 +70,6 @@
     "format": "slangp"
   },
   {
-    "id": "ds_builtin_lcd",
-    "name": "STORM LCD MATRIX",
-    "group": "handheld",
-    "category": "handheld",
-    "presetPath": "handheld/lcd-grid-v2.slangp",
-    "dsBuiltin": "LCD",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
-  },
-  {
     "id": "ra_crt_lottes",
     "name": "CRT Lottes",
     "group": "crt",
@@ -129,16 +95,6 @@
     "group": "crt",
     "category": "crt",
     "presetPath": "crt/crt-geom.slangp",
-    "passes": 1,
-    "featured": false,
-    "format": "slangp"
-  },
-  {
-    "id": "storm_crt_geom_mini",
-    "name": "CRT Geom Mini",
-    "group": "crt",
-    "category": "crt",
-    "presetPath": "crt-geom-mini.slangp",
     "passes": 1,
     "featured": false,
     "format": "slangp"
@@ -229,39 +185,7 @@
     "group": "crt",
     "category": "crt",
     "presetPath": "crt-scanlines.slangp",
-    "passes": 1,
-    "featured": false,
-    "format": "slangp"
-  },
-  {
-    "id": "ds_builtin_scanlines",
-    "name": "STORM SCANLINES",
-    "group": "crt",
-    "category": "crt",
-    "presetPath": "crt-scanlines.slangp",
     "dsBuiltin": "SCANLINES",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
-  },
-  {
-    "id": "ra_nearest",
-    "name": "Nearest Crisp Pixel",
-    "group": "pixel",
-    "category": "pixel",
-    "presetPath": "nearest.slangp",
-    "dsBuiltin": "NONE",
-    "passes": 1,
-    "featured": false,
-    "format": "slangp"
-  },
-  {
-    "id": "ra_bilinear",
-    "name": "Bilinear Smooth",
-    "group": "pixel",
-    "category": "pixel",
-    "presetPath": "bilinear.slangp",
-    "dsBuiltin": "LINEAR",
     "passes": 1,
     "featured": false,
     "format": "slangp"
@@ -292,19 +216,8 @@
     "group": "pixel",
     "category": "pixel",
     "presetPath": "edge-smoothing/xbrz/xbrz-freescale.slangp",
-    "dsBuiltin": "XBR2",
     "passes": 1,
     "featured": true,
-    "format": "slangp"
-  },
-  {
-    "id": "storm_xbrz_smooth",
-    "name": "STORM XBRZ SMOOTH",
-    "group": "pixel",
-    "category": "pixel",
-    "presetPath": "xbrz-smooth.slangp",
-    "passes": 1,
-    "featured": false,
     "format": "slangp"
   },
   {
@@ -323,21 +236,9 @@
     "group": "pixel",
     "category": "pixel",
     "presetPath": "edge-smoothing/hqx/hq2x.slangp",
-    "dsBuiltin": "HQ2X",
     "passes": 5,
     "featured": false,
     "format": "slangp"
-  },
-  {
-    "id": "ds_builtin_hq4x",
-    "name": "hq4x HD Scaler",
-    "group": "pixel",
-    "category": "pixel",
-    "presetPath": "edge-smoothing/hqx/hq2x.slangp",
-    "dsBuiltin": "HQ4X",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
   },
   {
     "id": "ra_sabr",
@@ -356,7 +257,6 @@
     "group": "pixel",
     "category": "pixel",
     "presetPath": "edge-smoothing/scalefx/scalefx.slangp",
-    "dsBuiltin": "QUILEZ",
     "passes": 6,
     "featured": false,
     "format": "slangp"
@@ -393,17 +293,6 @@
     "passes": 2,
     "featured": true,
     "format": "slangp"
-  },
-  {
-    "id": "ds_builtin_ai_upscale",
-    "name": "STORM AI UPSCALE (ANIME4K)",
-    "group": "upscale_aa",
-    "category": "aa_ntsc",
-    "presetPath": "sharpen/adaptive-sharpen.slangp",
-    "dsBuiltin": "AI_UPSCALE",
-    "passes": 1,
-    "featured": false,
-    "format": "builtin"
   },
   {
     "id": "ra_fxaa",
@@ -451,16 +340,6 @@
     "group": "analog_fx",
     "category": "aa_ntsc",
     "presetPath": "ntsc-composite.slangp",
-    "passes": 1,
-    "featured": false,
-    "format": "slangp"
-  },
-  {
-    "id": "storm_saturn_ntsc",
-    "name": "NTSC Retro Composite",
-    "group": "analog_fx",
-    "category": "aa_ntsc",
-    "presetPath": "saturn-ntsc-composite.slangp",
     "passes": 1,
     "featured": false,
     "format": "slangp"

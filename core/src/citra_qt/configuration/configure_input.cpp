@@ -6,12 +6,17 @@
 #include <memory>
 #include <utility>
 #include <QInputDialog>
+#include <QFrame>
+#include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
 #include <QSlider>
 #include <QTimer>
+#ifdef HAVE_SDL2
+#include <SDL.h>
+#endif
 #include "citra_qt/configuration/config.h"
 #include "citra_qt/configuration/configure_input.h"
 #include "citra_qt/configuration/configure_motion_touch.h"
@@ -305,6 +310,7 @@ ConfigureInput::ConfigureInput(Core::System& _system, QWidget* parent)
     });
 
     LoadConfiguration();
+    SetupPlayerPortHeader();
 }
 
 ConfigureInput::~ConfigureInput() = default;
@@ -861,4 +867,122 @@ bool ConfigureInput::IsProfileNameDuplicate(const QString& name) const {
 void ConfigureInput::WarnProposedProfileNameIsDuplicate() {
     QMessageBox::warning(this, tr("Duplicate profile name"),
                          tr("Profile name already exists. Please choose a different name."));
+}
+
+void ConfigureInput::SetupPlayerPortHeader() {
+    auto* container = new QFrame(this);
+    container->setFrameShape(QFrame::StyledPanel);
+    auto* vbox = new QVBoxLayout(container);
+    vbox->setContentsMargins(10, 8, 10, 8);
+    vbox->setSpacing(6);
+
+    auto* row = new QHBoxLayout();
+    row->setSpacing(8);
+
+    p1_port_btn = new QPushButton(tr("Player 1 (1P)"), container);
+    swap_ports_btn = new QPushButton(tr("1P <-> 2P"), container);
+    p2_port_btn = new QPushButton(tr("Player 2 (2P)"), container);
+    auto* refresh_btn = new QPushButton(tr("Refresh"), container);
+    refresh_btn->setMaximumWidth(96);
+
+    row->addWidget(p1_port_btn, 1);
+    row->addWidget(swap_ports_btn);
+    row->addWidget(p2_port_btn, 1);
+    row->addWidget(refresh_btn);
+    vbox->addLayout(row);
+
+    connected_devices_label = new QLabel(container);
+    connected_devices_label->setWordWrap(true);
+    vbox->addWidget(connected_devices_label);
+
+    if (ui->rootLayout) {
+        ui->rootLayout->insertWidget(0, container);
+    }
+
+    connect(p1_port_btn, &QPushButton::clicked, this, [this] { SelectPlayerPort(0); });
+    connect(p2_port_btn, &QPushButton::clicked, this, [this] { SelectPlayerPort(1); });
+    connect(swap_ports_btn, &QPushButton::clicked, this, [this] { SwapPlayerPorts(); });
+    connect(refresh_btn, &QPushButton::clicked, this, [this] { RefreshConnectedGamepads(); });
+
+    SelectPlayerPort(0);
+    RefreshConnectedGamepads();
+}
+
+void ConfigureInput::SelectPlayerPort(int player_index) {
+    const int next_port = (player_index == 1) ? 1 : 0;
+    if (selected_player_port != next_port) {
+        ApplyConfiguration();
+        if (next_port == 1) {
+            int p2_idx = UISettings::values.p2_input_profile_index.GetValue();
+            if (p2_idx < 0 || p2_idx >= static_cast<int>(Settings::values.input_profiles.size())) {
+                Settings::CreateProfile("Player 2");
+                ui->profile->addItem(QStringLiteral("Player 2"));
+                p2_idx = ui->profile->count() - 1;
+                UISettings::values.p2_input_profile_index = p2_idx;
+            }
+            ui->profile->setCurrentIndex(p2_idx);
+        } else {
+            ui->profile->setCurrentIndex(0);
+        }
+        selected_player_port = next_port;
+    }
+
+    if (p1_port_btn && p2_port_btn) {
+        const bool p1_active = (selected_player_port == 0);
+        p1_port_btn->setStyleSheet(p1_active
+            ? QStringLiteral("QPushButton { border: 2px solid #00E5FF; color: #00E5FF; font-weight: bold; border-radius: 6px; padding: 6px; }")
+            : QStringLiteral("QPushButton { border: 1px solid #334155; border-radius: 6px; padding: 6px; }"));
+        p2_port_btn->setStyleSheet(!p1_active
+            ? QStringLiteral("QPushButton { border: 2px solid #10B981; color: #10B981; font-weight: bold; border-radius: 6px; padding: 6px; }")
+            : QStringLiteral("QPushButton { border: 1px solid #334155; border-radius: 6px; padding: 6px; }"));
+    }
+}
+
+void ConfigureInput::SwapPlayerPorts() {
+    ApplyConfiguration();
+    const int p1_idx = 0;
+    int p2_idx = UISettings::values.p2_input_profile_index.GetValue();
+    if (p2_idx < 0 || p2_idx >= static_cast<int>(Settings::values.input_profiles.size())) {
+        Settings::CreateProfile("Player 2");
+        ui->profile->addItem(QStringLiteral("Player 2"));
+        p2_idx = ui->profile->count() - 1;
+        UISettings::values.p2_input_profile_index = p2_idx;
+    }
+    if (p1_idx != p2_idx && p2_idx < static_cast<int>(Settings::values.input_profiles.size())) {
+        std::swap(Settings::values.input_profiles[p1_idx].buttons,
+                  Settings::values.input_profiles[p2_idx].buttons);
+        std::swap(Settings::values.input_profiles[p1_idx].analogs,
+                  Settings::values.input_profiles[p2_idx].analogs);
+        Settings::SaveProfile(p1_idx);
+        Settings::SaveProfile(p2_idx);
+    }
+    const std::string p1_g = UISettings::values.p1_device_guid.GetValue();
+    const std::string p2_g = UISettings::values.p2_device_guid.GetValue();
+    UISettings::values.p1_device_guid = p2_g;
+    UISettings::values.p2_device_guid = p1_g;
+    Settings::LoadProfile(ui->profile->currentIndex());
+    LoadConfiguration();
+    RefreshConnectedGamepads();
+}
+
+void ConfigureInput::RefreshConnectedGamepads() {
+    if (!connected_devices_label) return;
+    QStringList devs;
+#ifdef HAVE_SDL2
+    const int count = SDL_NumJoysticks();
+    for (int i = 0; i < count; ++i) {
+        const char* name = SDL_JoystickNameForIndex(i);
+        char guid_buf[64]{};
+        SDL_JoystickGetGUIDString(SDL_JoystickGetDeviceGUID(i), guid_buf, sizeof(guid_buf));
+        const QString port_tag = (i == 0) ? QStringLiteral("[1P]") : (i == 1 ? QStringLiteral("[2P]") : QString());
+        devs << QStringLiteral("%1 %2").arg(port_tag, QString::fromUtf8(name ? name : "Gamepad")).trimmed();
+    }
+#endif
+    if (devs.isEmpty()) {
+        connected_devices_label->setText(
+            tr("Connected Gamepads (Bluetooth / USB): None detected"));
+    } else {
+        connected_devices_label->setText(
+            tr("Connected Gamepads (Bluetooth / USB): %1").arg(devs.join(QStringLiteral(" | "))));
+    }
 }

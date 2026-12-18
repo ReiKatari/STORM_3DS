@@ -1,5 +1,9 @@
 package com.storm3ds.emulator.ui.emulator.ui
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.platform.LocalConfiguration
+import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,6 +79,7 @@ fun PauseMenuCustomizerDialog(
 ) {
     val colors = watermelon
     val context = LocalContext.current
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     // Build the initial list in custom order
     val initialOrder = remember(availableOptions) {
@@ -121,8 +126,17 @@ fun PauseMenuCustomizerDialog(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 520.dp)
-                .padding(16.dp)
+                .widthIn(max = if (isLandscape) 600.dp else 520.dp)
+                .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxHeight() else Modifier)
+                .padding(horizontal = 12.dp, vertical = if (isLandscape) 4.dp else 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = isLandscape)
                 .clip(RoundedCornerShape(22.dp))
                 .background(colors.surface)
                 .border(1.dp, colors.line, RoundedCornerShape(22.dp))
@@ -131,7 +145,7 @@ fun PauseMenuCustomizerDialog(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { /* consume clicks */ }
-                .padding(top = 18.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
+                .padding(top = if (isLandscape) 10.dp else 16.dp, bottom = 12.dp, start = 16.dp, end = 16.dp),
         ) {
             // Header
             Row(
@@ -176,17 +190,7 @@ fun PauseMenuCustomizerDialog(
                     }
                 }
 
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.cancel),
-                        tint = colors.text2,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                // Removed top-right close button in favor of unified bottom-center Back button
             }
 
             Spacer(Modifier.height(14.dp))
@@ -444,6 +448,13 @@ fun PauseMenuCustomizerDialog(
                     )
                 }
             }
+        }
+
+        Spacer(Modifier.height(6.dp))
+        UnifiedBackButton(
+            onClick = onDismiss,
+            modifier = Modifier.padding(bottom = 2.dp),
+        )
         }
 
         RequestInitialFocus(doneFocusRequester)

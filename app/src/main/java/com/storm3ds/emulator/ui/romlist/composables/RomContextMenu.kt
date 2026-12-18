@@ -76,11 +76,13 @@ fun RomContextMenu(
     onCompressOrDecompressZ3ds: ((Rom) -> Unit)? = null,
     onSetInsertedCartridge: ((Rom) -> Unit)? = null,
     onUninstallInstalledTitle: ((Rom) -> Unit)? = null,
+    onDeleteGame: ((Rom) -> Unit)? = null,
 ) {
     if (rom == null) return
     val colors = watermelon
     val context = LocalContext.current
     var showTechnicalInfo by remember(rom.uri) { mutableStateOf(false) }
+    var showDeleteConfirm by remember(rom.uri) { mutableStateOf(false) }
     val boxArtRepo = remember(context) {
         runCatching { com.storm3ds.emulator.di.entrypoint.BoxArtEntryPoint.resolve(context).boxArtRepository() }.getOrNull()
     }
@@ -88,6 +90,84 @@ fun RomContextMenu(
         value = withContext(Dispatchers.IO) {
             boxArtRepo?.hasCustomCover(rom) ?: false
         }
+    }
+
+    if (showDeleteConfirm && !rom.isCloudSgw) {
+        Dialog(onDismissRequest = { showDeleteConfirm = false }) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colors.surface,
+                elevation = 20.dp,
+                modifier = Modifier.widthIn(max = 330.dp),
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Text(
+                        text = stringResource(R.string.delete_game_confirm_title),
+                        color = colors.text,
+                        fontFamily = SpaceGrotesk,
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(
+                            R.string.delete_game_confirm_message,
+                            romDisplayName(rom),
+                            rom.fileName,
+                        ),
+                        color = colors.text2,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.surface2)
+                                .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                                .clickable { showDeleteConfirm = false },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(android.R.string.cancel),
+                                color = colors.text2,
+                                fontFamily = SpaceGrotesk,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.red)
+                                .clickable {
+                                    showDeleteConfirm = false
+                                    onDeleteGame?.invoke(rom)
+                                    onDismiss()
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.delete_game_action),
+                                color = androidx.compose.ui.graphics.Color.White,
+                                fontFamily = SpaceGrotesk,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        return
     }
 
     if (showTechnicalInfo) {
@@ -218,7 +298,7 @@ fun RomContextMenu(
                             onDismiss()
                         },
                     )
-                    if (onPickCustomCover != null) {
+                    if (onPickCustomCover != null && !rom.isCloudSgw) {
                         ContextItem(
                             icon = Icons.Filled.Image,
                             iconTint = colors.text2,
@@ -230,7 +310,7 @@ fun RomContextMenu(
                             },
                         )
                     }
-                    if (hasCustomCover && onClearCustomCover != null) {
+                    if (hasCustomCover && onClearCustomCover != null && !rom.isCloudSgw) {
                         ContextItem(
                             icon = Icons.Filled.Delete,
                             iconTint = colors.red,
@@ -258,7 +338,7 @@ fun RomContextMenu(
                     val isInsertableCart = !rom.isInstalledDsiWareShortcut &&
                         extLower in setOf("3ds", "cci", "zcci", "z3ds", "cxi", "zcxi", "bcci", "bcxi")
 
-                    if (onDeleteShaderCache != null && !rom.isInstalledDsiWareShortcut) {
+                    if (onDeleteShaderCache != null && !rom.isInstalledDsiWareShortcut && !rom.isCloudSgw) {
                         ContextItem(
                             icon = Icons.Filled.CleaningServices,
                             iconTint = colors.text2,
@@ -270,7 +350,7 @@ fun RomContextMenu(
                             },
                         )
                     }
-                    if (onCompressOrDecompressZ3ds != null && (isZ3dsCompressible || isZ3dsCompressed)) {
+                    if (onCompressOrDecompressZ3ds != null && !rom.isCloudSgw && (isZ3dsCompressible || isZ3dsCompressed)) {
                         ContextItem(
                             icon = Icons.Filled.Archive,
                             iconTint = colors.green,
@@ -285,7 +365,7 @@ fun RomContextMenu(
                             },
                         )
                     }
-                    if (onSetInsertedCartridge != null && isInsertableCart) {
+                    if (onSetInsertedCartridge != null && !rom.isCloudSgw && isInsertableCart) {
                         ContextItem(
                             icon = Icons.Filled.Album,
                             iconTint = colors.text2,
@@ -297,7 +377,7 @@ fun RomContextMenu(
                             },
                         )
                     }
-                    if (onUninstallInstalledTitle != null && !rom.isInstalledDsiWareShortcut) {
+                    if (onUninstallInstalledTitle != null && !rom.isInstalledDsiWareShortcut && !rom.isCloudSgw) {
                         ContextItem(
                             icon = Icons.Filled.DiscFull,
                             iconTint = colors.red,
@@ -306,6 +386,17 @@ fun RomContextMenu(
                             onClick = {
                                 onUninstallInstalledTitle(rom)
                                 onDismiss()
+                            },
+                        )
+                    }
+                    if (onDeleteGame != null && !rom.isCloudSgw && !rom.isInstalledDsiWareShortcut) {
+                        ContextItem(
+                            icon = Icons.Filled.Delete,
+                            iconTint = colors.red,
+                            label = stringResource(R.string.delete_game_action),
+                            subtitle = stringResource(R.string.delete_game_subtitle),
+                            onClick = {
+                                showDeleteConfirm = true
                             },
                         )
                     }

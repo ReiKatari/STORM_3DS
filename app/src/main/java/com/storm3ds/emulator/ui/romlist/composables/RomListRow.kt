@@ -160,19 +160,7 @@ fun RomListRow(
                 boxArtLoading = boxArtLoading,
                 modifier = Modifier.fillMaxSize(),
             )
-            Column(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(3.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                StormCoverPlatformPill(
-                    text = platformText,
-                    isAccentSecondary = isSecondaryPlatform,
-                    isVirtualBoy = isVirtualBoyRom(rom),
-                    compact = true,
-                )
-            }
+            // Platform badge removed from cover art per Rule 68 (platform filter dropdown is used instead)
             if (rom.isFavorite) {
                 Box(
                     modifier = Modifier

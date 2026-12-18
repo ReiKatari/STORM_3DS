@@ -228,7 +228,7 @@ public:
         return static_cast<u64>(ticks <= 0 ? 0 : ticks);
     }
     std::uint64_t GetTicksForCode(bool is_thumb, VAddr, std::uint32_t instruction) override {
-        if (Settings::values.storm_jit_mode == 2) {
+        if (Settings::values.storm_jit_mode >= 2) {
             return 1;
         }
         return Core::TicksForInstruction(is_thumb, instruction);

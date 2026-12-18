@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <cmath>
 #include <mutex>
+#include <QCoreApplication>
+#include <QDir>
 #include <QFileInfo>
 #include <QFont>
 #include <QFontMetricsF>
@@ -153,6 +155,64 @@ const StylePalette& ResolvePalette(const std::string& style_key, const std::stri
 QColor WithAlpha(QColor c, qreal a) {
     c.setAlphaF(std::clamp<qreal>(a, 0.0, 1.0));
     return c;
+}
+
+QString ResolveNanoBananaBezelStem(const std::string& style_key) {
+    if (style_key == "hardware_art" || style_key == "bezel_3ds_classic" ||
+        style_key == "bezel_n3ds_classic" || style_key == "bezel_vb_classic" ||
+        style_key == "auto_system" || style_key.empty()) {
+        return QStringLiteral("hardware_art");
+    }
+    if (style_key == "classic_cartridge" || style_key == "bezel_2ds_classic") {
+        return QStringLiteral("classic_cartridge");
+    }
+    if (style_key == "super_border" || style_key == "bezel_n3ds_blueprint" ||
+        style_key == "bezel_3ds_blueprint" || style_key == "bezel_vb_blueprint") {
+        return QStringLiteral("super_border");
+    }
+    if (style_key == "cyber_arcade" || style_key == "bezel_3ds_arcade" ||
+        style_key == "bezel_vb_cyber") {
+        return QStringLiteral("cyber_arcade");
+    }
+    if (style_key == "museum_dark" || style_key == "bezel_n3ds_carbon") {
+        return QStringLiteral("museum_dark");
+    }
+    if (style_key == "retro_magazine" || style_key == "bezel_3ds_crimson") {
+        return QStringLiteral("retro_magazine");
+    }
+    return QStringLiteral("hardware_art");
+}
+
+QPixmap LoadCachedNanoBananaBezel(const std::string& style_key, bool is_portrait) {
+    static std::mutex webp_cache_mutex;
+    static std::map<std::string, QPixmap> webp_cache;
+
+    const QString stem = ResolveNanoBananaBezelStem(style_key);
+    const QString filename = is_portrait ? QStringLiteral("%1_portrait.webp").arg(stem)
+                                         : QStringLiteral("%1.webp").arg(stem);
+    const std::string cache_key = filename.toStdString();
+
+    std::scoped_lock lock{webp_cache_mutex};
+    if (const auto it = webp_cache.find(cache_key); it != webp_cache.end()) {
+        return it->second;
+    }
+
+    const QString exe_dir = QCoreApplication::applicationDirPath();
+    const QStringList candidates = {
+        QStringLiteral(":/storm_bezels/%1").arg(filename),
+        QStringLiteral("%1/assets/bezels/%2").arg(exe_dir, filename),
+        QStringLiteral("%1/bezels/%2").arg(exe_dir, filename),
+    };
+    QPixmap loaded;
+    for (const QString& candidate : candidates) {
+        QPixmap pm(candidate);
+        if (!pm.isNull()) {
+            loaded = pm;
+            break;
+        }
+    }
+    webp_cache.emplace(cache_key, loaded);
+    return loaded;
 }
 
 QPixmap LoadCachedCustomPixmap(const std::string& path) {
@@ -478,6 +538,12 @@ void DrawRightConsoleArt(QPainter& p, const StylePalette& pal, const SystemInfo&
 const std::vector<StyleDescriptor>& GetStyleDescriptors() {
     static const std::vector<StyleDescriptor> kDescriptors = {
         {"auto_system", "Auto (By Active System)"},
+        {"hardware_art", "Hardware Studio Art"},
+        {"classic_cartridge", "Classic Cartridge Edition"},
+        {"super_border", "Super Border Frame"},
+        {"cyber_arcade", "Cyber Arcade Edition"},
+        {"museum_dark", "Museum Dark Exhibit"},
+        {"retro_magazine", "Retro Magazine Issue"},
         {"bezel_3ds_classic", "Nintendo 3DS - Classic Side-Art"},
         {"bezel_3ds_arcade", "Nintendo 3DS - Retro Arcade"},
         {"bezel_3ds_blueprint", "Nintendo 3DS - Hardware Blueprint"},
@@ -488,7 +554,7 @@ const std::vector<StyleDescriptor>& GetStyleDescriptors() {
         {"bezel_vb_classic", "Nintendo Virtual Boy - Classic Side-Art"},
         {"bezel_vb_cyber", "Nintendo Virtual Boy - 1995 Cyber Grid"},
         {"bezel_vb_blueprint", "Nintendo Virtual Boy - Optical Blueprint"},
-        {"bezel_custom_png", "Custom PNG Bezel"},
+        {"bezel_custom_png", "Custom Image Bezel"},
     };
     return kDescriptors;
 }
@@ -551,6 +617,16 @@ void PaintBezel(QPainter& painter, int w_int, int h_int, const std::vector<QRect
             painter.restore();
             return;
         }
+    }
+
+    // Nano Banana 3 per-platform WebP bezel asset (landscape 1600x900 / portrait 720x1600)
+    const bool is_portrait = (h_int > w_int);
+    const QPixmap bundled_webp = LoadCachedNanoBananaBezel(style_key, is_portrait);
+    if (!bundled_webp.isNull()) {
+        painter.setOpacity(alpha);
+        painter.drawPixmap(QRect(0, 0, w_int, h_int), bundled_webp);
+        painter.restore();
+        return;
     }
 
     // 1. Studio backdrop gradient

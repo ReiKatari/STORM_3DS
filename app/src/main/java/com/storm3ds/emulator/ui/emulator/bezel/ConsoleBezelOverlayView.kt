@@ -340,12 +340,13 @@ fun ConsoleBezelFullFrame(
 
     val context = LocalContext.current
     val isPortraitLayout = surfaceHeight > surfaceWidth
-    val studioAssetKey = remember(resolvedStyle.artMode) {
-        when (resolvedStyle.artMode) {
-            BezelArtMode.RETRO_ARCADE, BezelArtMode.CYBER_1995 -> "cyber_arcade"
-            BezelArtMode.COLLECTOR_CRIMSON, BezelArtMode.VINTAGE_POSTER -> "retro_magazine"
-            BezelArtMode.CARBON_PRO, BezelArtMode.CRYSTAL_SMOKED -> "museum_dark"
-            BezelArtMode.BLUEPRINT -> "super_border"
+    val studioAssetKey = remember(resolvedStyle) {
+        when {
+            resolvedStyle == ConsoleBezelStyle.THREEDS_CLASSIC -> "classic_cartridge"
+            resolvedStyle.artMode == BezelArtMode.RETRO_ARCADE || resolvedStyle.artMode == BezelArtMode.CYBER_1995 -> "cyber_arcade"
+            resolvedStyle.artMode == BezelArtMode.COLLECTOR_CRIMSON || resolvedStyle.artMode == BezelArtMode.VINTAGE_POSTER -> "retro_magazine"
+            resolvedStyle.artMode == BezelArtMode.CARBON_PRO || resolvedStyle.artMode == BezelArtMode.CRYSTAL_SMOKED -> "museum_dark"
+            resolvedStyle.artMode == BezelArtMode.BLUEPRINT -> "super_border"
             else -> "hardware_art"
         }
     }

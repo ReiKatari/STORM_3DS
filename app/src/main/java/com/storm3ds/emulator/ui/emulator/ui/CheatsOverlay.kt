@@ -244,7 +244,7 @@ fun CheatsOverlay(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
-                    .fillMaxHeight(0.85f)
+                    .fillMaxHeight(if (androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }) 1.0f else 0.85f)
                     .padding(horizontal = 14.dp, vertical = 6.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .background(colors.surface)

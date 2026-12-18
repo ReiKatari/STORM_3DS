@@ -38,6 +38,7 @@ enum class GameListItemType {
     SystemDir = QStandardItem::UserType + 4,
     AddDir = QStandardItem::UserType + 5,
     Favorites = QStandardItem::UserType + 6,
+    SgwCloudDir = QStandardItem::UserType + 7,
 };
 
 Q_DECLARE_METATYPE(GameListItemType);
@@ -168,6 +169,8 @@ public:
     static constexpr int LongTitleRole = SortRole + 5;
     static constexpr int MediaTypeRole = SortRole + 6;
     static constexpr int CanInsertRole = SortRole + 7;
+    static constexpr int PlatformRole = SortRole + 8;
+    static constexpr int IsCloudSgwRole = SortRole + 9;
 
     GameListItemPath() = default;
     GameListItemPath(const QString& game_path, std::span<const u8> smdh_data, u64 program_id,
@@ -179,6 +182,8 @@ public:
         setData(qulonglong(extdata_id), ExtdataIdRole);
         setData(quint32(media_type), MediaTypeRole);
         setData(quint32(can_insert), CanInsertRole);
+        setData(QStringLiteral("3ds"), PlatformRole);
+        setData(false, IsCloudSgwRole);
 
         if (UISettings::values.game_list_icon_size.GetValue() ==
             UISettings::GameListIconSize::NoIcon) {
@@ -225,6 +230,8 @@ public:
         setData(qulonglong(0), ExtdataIdRole);
         setData(quint32(media_type), MediaTypeRole);
         setData(quint32(0), CanInsertRole);
+        setData(QStringLiteral("3ds"), PlatformRole);
+        setData(false, IsCloudSgwRole);
         if (UISettings::values.game_list_icon_size.GetValue() ==
                 UISettings::GameListIconSize::NoIcon ||
             icon.isNull()) {
@@ -456,6 +463,11 @@ public:
             setData(game_dir->path, Qt::DisplayRole);
             break;
         }
+        case GameListItemType::SgwCloudDir:
+            setData(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_all.png")).pixmap(icon_size),
+                    Qt::DecorationRole);
+            setData(QObject::tr("STORM GAMES WORLD (Cloud)"), Qt::DisplayRole);
+            break;
         default:
             break;
         }
@@ -518,6 +530,7 @@ public:
 };
 
 class GameList;
+class QComboBox;
 class QHBoxLayout;
 class QTreeView;
 class QLabel;
@@ -557,6 +570,7 @@ private:
 
     QHBoxLayout* layout_filter = nullptr;
     QTreeView* tree_view = nullptr;
+    QComboBox* platform_filter_combo = nullptr;
     QLabel* label_filter = nullptr;
     QLineEdit* edit_filter = nullptr;
     QLabel* label_filter_result = nullptr;

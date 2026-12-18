@@ -29,6 +29,24 @@ import com.storm3ds.emulator.R
 import com.storm3ds.emulator.databinding.ActivitySettingsBinding
 import com.storm3ds.emulator.ui.settings.fragments.MainPreferencesFragment
 
+/**
+ * Canonical 12-page STORM ecosystem Settings hub router (E260).
+ */
+enum class SettingsPage {
+    HOME,
+    SYSTEM,
+    VIDEO,
+    AUDIO,
+    CONTROLS,
+    GAMEPAD,
+    SAVE_FILES,
+    MULTIPLAYER,
+    RETRO_ACHIEVEMENTS,
+    LIBRARY,
+    GENERAL,
+    ABOUT,
+}
+
 @AndroidEntryPoint
 class SettingsActivity :
     AppCompatActivity(),
@@ -423,5 +441,32 @@ class SettingsActivity :
             addToBackStack(null)
         }
         return true
+    }
+
+    fun openSettingsPage(page: SettingsPage) {
+        if (page == SettingsPage.GAMEPAD) {
+            startActivity(android.content.Intent(this, com.storm3ds.emulator.ui.inputsetup.InputSetupActivity::class.java))
+            return
+        }
+        val fragmentClassName = when (page) {
+            SettingsPage.HOME -> MainPreferencesFragment::class.java.name
+            SettingsPage.SYSTEM -> com.storm3ds.emulator.ui.settings.fragments.SystemPreferencesFragment::class.java.name
+            SettingsPage.VIDEO -> com.storm3ds.emulator.ui.settings.fragments.VideoPreferencesFragment::class.java.name
+            SettingsPage.AUDIO -> com.storm3ds.emulator.ui.settings.fragments.AudioPreferencesFragment::class.java.name
+            SettingsPage.CONTROLS -> com.storm3ds.emulator.ui.settings.fragments.InputPreferencesFragment::class.java.name
+            SettingsPage.SAVE_FILES -> com.storm3ds.emulator.ui.settings.fragments.SaveFilesPreferencesFragment::class.java.name
+            SettingsPage.MULTIPLAYER -> com.storm3ds.emulator.ui.settings.fragments.GeneralPreferencesFragment::class.java.name
+            SettingsPage.RETRO_ACHIEVEMENTS -> com.storm3ds.emulator.ui.settings.fragments.RetroAchievementsPreferencesFragment::class.java.name
+            SettingsPage.LIBRARY -> com.storm3ds.emulator.ui.settings.fragments.RomsPreferencesFragment::class.java.name
+            SettingsPage.GENERAL -> com.storm3ds.emulator.ui.settings.fragments.GeneralPreferencesFragment::class.java.name
+            SettingsPage.ABOUT -> com.storm3ds.emulator.ui.settings.fragments.AboutPreferencesFragment::class.java.name
+            SettingsPage.GAMEPAD -> return
+        }
+        val fragment = supportFragmentManager.fragmentFactory.instantiate(classLoader, fragmentClassName)
+        supportFragmentManager.commit {
+            setCustomAnimations(R.anim.fragment_translate_enter_push, R.anim.fragment_translate_exit_push, R.anim.fragment_translate_enter_pop, R.anim.fragment_translate_exit_pop)
+            replace(binding.settingsContainer.id, fragment)
+            if (page != SettingsPage.HOME) addToBackStack(page.name)
+        }
     }
 }

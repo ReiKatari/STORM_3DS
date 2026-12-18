@@ -241,6 +241,92 @@ object SgwRomInstaller {
         }
     }
 
+    private const val SGW_STREAM_CACHE_MAX_BYTES = 1536L * 1024L * 1024L // 1.5 GB LRU cache
+
+    suspend fun streamToCacheForDirectPlay(
+        context: Context,
+        rom: Rom,
+        isCancelled: () -> Boolean,
+        onProgress: (Long, Long) -> Unit,
+    ): File? = withContext(Dispatchers.IO) {
+        if (!rom.isCloudSgw) return@withContext null
+        val cacheDir = File(context.cacheDir, "sgw_stream_cache").apply { mkdirs() }
+        val safeKey = rom.uri.toString()
+            .removePrefix("sgw-cloud://")
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(80)
+        val existingCached = cacheDir.listFiles()?.firstOrNull { f ->
+            f.isFile && f.length() >= MIN_VALID_ROM_BYTES &&
+                f.name.startsWith("${safeKey}_") &&
+                f.extension.lowercase() in PLAYABLE_EXTENSIONS
+        }
+        if (existingCached != null) {
+            existingCached.setLastModified(System.currentTimeMillis())
+            return@withContext existingCached
+        }
+
+        val itemKey = rom.uri.toString().removePrefix("sgw-cloud://game/")
+        val catalog = runCatching { SgwApiClient.fetchStoreCatalog(context, forceRefresh = false) }.getOrNull().orEmpty()
+        val storeItem = catalog.firstOrNull { it.key == itemKey }
+        val candidateUrls = buildList {
+            rom.sgwDownloadUrl?.takeIf { it.isNotBlank() }?.let { add(it) }
+            if (storeItem != null) {
+                val (urls, _) = resolveDownloadTarget(storeItem, SgwDownloadSourceChoice("cloud", "", "", "", storeItem.latestTranslation, true))
+                addAll(urls)
+            }
+        }.distinct()
+        if (candidateUrls.isEmpty()) return@withContext null
+
+        val partFile = File(cacheDir, "${safeKey}.part")
+        var extractedTemp: File? = null
+        try {
+            val outcome = SgwApiClient.downloadWithResume(
+                candidateUrls = candidateUrls,
+                partFile = partFile,
+                expectedSizeBytes = rom.sgwSizeBytes,
+                fallbackFileName = rom.fileName.ifBlank { "${safeKey}.cci" },
+                onProgress = onProgress,
+                isCancelled = isCancelled,
+            )
+            if (!outcome.success || isCancelled() || !currentCoroutineContext().isActive) {
+                return@withContext null
+            }
+            val syntheticItem = storeItem ?: SgwStoreItem(
+                key = itemKey,
+                gameId = 0,
+                title = rom.name,
+                platform = if (rom.isVirtualBoy) SgwPlatform.VIRTUAL_BOY else SgwPlatform.THREEDS,
+            )
+            val syntheticChoice = SgwDownloadSourceChoice("cloud", "", "", "", storeItem?.latestTranslation, true)
+            val (payload, cleanName) = prepareRomPayload(partFile, outcome.suggestedFileName ?: rom.fileName, syntheticItem, syntheticChoice)
+            extractedTemp = if (payload.absolutePath != partFile.absolutePath) payload else null
+            verifyRomPayload(payload)
+
+            val ext = cleanName.substringAfterLast('.', "cci").lowercase()
+            val finalFile = File(cacheDir, "${safeKey}_${cleanName.substringBeforeLast('.')}.$ext")
+            if (finalFile.exists()) finalFile.delete()
+            if (!payload.renameTo(finalFile)) {
+                payload.copyTo(finalFile, overwrite = true)
+            }
+            finalFile.setLastModified(System.currentTimeMillis())
+            evictLruStreamCache(cacheDir, SGW_STREAM_CACHE_MAX_BYTES)
+            finalFile
+        } finally {
+            runCatching { partFile.delete() }
+            runCatching { extractedTemp?.takeIf { it.exists() }?.delete() }
+        }
+    }
+
+    private fun evictLruStreamCache(cacheDir: File, maxBytes: Long) {
+        val files = cacheDir.listFiles()?.filter { it.isFile && !it.name.endsWith(".part") }?.sortedBy { it.lastModified() } ?: return
+        var total = files.sumOf { it.length() }
+        for (f in files) {
+            if (total <= maxBytes) break
+            val sz = f.length()
+            if (f.delete()) total -= sz
+        }
+    }
+
     private suspend fun resolveDownloadTarget(
         item: SgwStoreItem,
         choice: SgwDownloadSourceChoice,

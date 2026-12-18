@@ -72,4 +72,5 @@
     <string name="ui_rom_hdr_netplay_label">Netplay</string>
     <string name="ui_rom_hdr_saves_label">Saves</string>
     <string name="sgw_catalog_total_summary">Total: %1$d (%2$s)</string>
+    <string name="sgw_filter_other_teams">Other teams</string>
 </resources>

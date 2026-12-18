@@ -21,6 +21,7 @@ class QPushButton;
 class QSlider;
 class QString;
 class QTimer;
+class QVBoxLayout;
 
 namespace Ui {
 class ConfigureInput;
@@ -157,4 +158,14 @@ private:
 
     bool IsProfileNameDuplicate(const QString& name) const;
     void WarnProposedProfileNameIsDuplicate();
+    void SetupPlayerPortHeader();
+    void RefreshConnectedGamepads();
+    void SelectPlayerPort(int player_index);
+    void SwapPlayerPorts();
+
+    int selected_player_port = 0;
+    QPushButton* p1_port_btn = nullptr;
+    QPushButton* p2_port_btn = nullptr;
+    QPushButton* swap_ports_btn = nullptr;
+    QLabel* connected_devices_label = nullptr;
 };

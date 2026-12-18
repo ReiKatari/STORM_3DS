@@ -134,7 +134,14 @@ class RomListActivity : AppCompatActivity() {
     private fun enqueueCiaInstall(uri: android.net.Uri) {
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                    )
+                } catch (_: Throwable) {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
             }
             val workId = com.storm3ds.emulator.nativebridge.utils.CiaInstallWorker.enqueueInstallAndReturnId(
                 applicationContext,
@@ -182,7 +189,14 @@ class RomListActivity : AppCompatActivity() {
         val vm = viewModel
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                    )
+                } catch (_: Throwable) {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
             }
             val rom = vm.getRomAtUri(uri)
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {

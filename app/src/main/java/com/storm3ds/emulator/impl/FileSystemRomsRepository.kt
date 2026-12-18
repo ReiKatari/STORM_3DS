@@ -1,5 +1,6 @@
 package com.storm3ds.emulator.impl
 
+import kotlinx.coroutines.withContext
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
@@ -484,6 +485,36 @@ class FileSystemRomsRepository(
 
         roms[romIndex] = romInList.copy(isFavorite = favorite)
         onRomsChanged()
+    }
+
+    override suspend fun deleteLocalRom(rom: Rom): Boolean = withContext(Dispatchers.IO) {
+        if (rom.isCloudSgw || rom.isInstalledDsiWareShortcut) return@withContext false
+        val deletedFile = runCatching {
+            val uri = rom.uri
+            when {
+                uri.scheme == "file" && !uri.path.isNullOrBlank() -> {
+                    val f = File(uri.path!!)
+                    !f.exists() || f.delete()
+                }
+                else -> {
+                    val doc = DocumentFile.fromSingleUri(context, uri)
+                    if (doc != null && doc.exists() && doc.delete()) {
+                        true
+                    } else {
+                        val direct = FileUtils.resolveDirectFileFromExternalStorageUri(uri)
+                        if (direct != null && direct.exists()) direct.delete() else false
+                    }
+                }
+            }
+        }.getOrDefault(false)
+
+        if (!deletedFile) return@withContext false
+
+        val removed = roms.removeAll { it.hasSameFileAsRom(rom) }
+        if (removed) {
+            onRomsChanged(persist = true)
+        }
+        true
     }
 
     override fun rescanRoms() {

@@ -105,6 +105,9 @@ class SharedPreferencesSettingsRepository(
     companion object {
         private const val TAG = "SPSettingsRepository"
         private const val CONTROLLER_CONFIG_FILE = "controller_config.json"
+        private const val CONTROLLER_CONFIG_P2_FILE = "controller_config_p2.json"
+        private const val KEY_P1_DEVICE_DESCRIPTOR = "input_p1_device_descriptor"
+        private const val KEY_P2_DEVICE_DESCRIPTOR = "input_p2_device_descriptor"
         private const val KEY_EXTERNAL_DISPLAY_MODE = "external_display_mode"
         private const val KEY_DUAL_SCREEN_PRESET = "dual_screen_preset"
         private const val KEY_DUAL_SCREEN_INTEGER_SCALE = "dual_screen_integer_scale"
@@ -242,11 +245,11 @@ class SharedPreferencesSettingsRepository(
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    private val controllerConfiguration by lazy {
-        val initialConfiguration = try {
+    private fun loadControllerConfigurationFromFile(fileName: String): ControllerConfiguration {
+        return try {
             val rootSettingsDir = File(android.os.Environment.getExternalStorageDirectory(), "STORM 3DS/settings")
-            val storageConfig = File(rootSettingsDir, CONTROLLER_CONFIG_FILE)
-            val configFile = if (storageConfig.exists() && storageConfig.length() > 0) storageConfig else File(context.filesDir, CONTROLLER_CONFIG_FILE)
+            val storageConfig = File(rootSettingsDir, fileName)
+            val configFile = if (storageConfig.exists() && storageConfig.length() > 0) storageConfig else File(context.filesDir, fileName)
             configFile.inputStream().use {
                 val loadedConfiguration = json.decodeFromStream<ControllerConfigurationDto>(it)
                 loadedConfiguration.toControllerConfiguration()
@@ -254,8 +257,13 @@ class SharedPreferencesSettingsRepository(
         } catch (_: Exception) {
             controllerConfigurationFactory.buildDefaultControllerConfiguration()
         }
+    }
 
-        MutableStateFlow(initialConfiguration)
+    private val controllerConfiguration by lazy {
+        MutableStateFlow(loadControllerConfigurationFromFile(CONTROLLER_CONFIG_FILE))
+    }
+    private val controllerConfigurationP2 by lazy {
+        MutableStateFlow(loadControllerConfigurationFromFile(CONTROLLER_CONFIG_P2_FILE))
     }
     private val preferenceSharedFlows = mutableMapOf<String, MutableSharedFlow<Unit>>()
     private val driverListLock = Any()
@@ -1975,6 +1983,10 @@ class SharedPreferencesSettingsRepository(
         return preferences.getBoolean("sound_enabled", true)
     }
 
+    override fun getRewindPeriodSeconds(): Int {
+        return getRewindPeriod().coerceIn(1, 30)
+    }
+
     private fun getRewindPeriod(): Int {
         return preferences.getInt("rewind_period", 10)
     }
@@ -2984,6 +2996,94 @@ class SharedPreferencesSettingsRepository(
     override fun setScreenViewLocked(locked: Boolean) {
         preferences.edit {
             putBoolean("screen_view_locked", locked)
+        }
+    }
+
+    override fun getRewindSpeedMultiplier(): Float {
+        val raw = preferences.getString("rewind_speed_multiplier", "1.0") ?: "1.0"
+        return (raw.toFloatOrNull() ?: 1.0f).coerceIn(0.5f, 4.0f)
+    }
+
+    override fun setRewindSpeedMultiplier(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 4.0f)
+        val formatted = if (clamped == 0.5f) "0.5" else "${clamped.toInt()}.0"
+        preferences.edit {
+            putString("rewind_speed_multiplier", formatted)
+        }
+    }
+
+    override fun observeRewindSpeedMultiplier(): Flow<Float> {
+        return getOrCreatePreferenceSharedFlow("rewind_speed_multiplier") {
+            getRewindSpeedMultiplier()
+        }
+    }
+
+    override fun isSgwDirectPlayEnabled(): Boolean {
+        return preferences.getBoolean("sgw_direct_play_enabled", false)
+    }
+
+    override fun observeSgwDirectPlayEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("sgw_direct_play_enabled") {
+            isSgwDirectPlayEnabled()
+        }
+    }
+
+    override fun getControllerConfigurationForPlayer(playerIndex: Int): ControllerConfiguration {
+        return if (playerIndex == 1) controllerConfigurationP2.value else controllerConfiguration.value
+    }
+
+    override fun observeControllerConfigurationForPlayer(playerIndex: Int): StateFlow<ControllerConfiguration> {
+        return if (playerIndex == 1) controllerConfigurationP2 else controllerConfiguration
+    }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    override fun setControllerConfigurationForPlayer(
+        playerIndex: Int,
+        controllerConfiguration: ControllerConfiguration,
+    ) {
+        if (playerIndex != 1) {
+            setControllerConfiguration(controllerConfiguration)
+            return
+        }
+        this.controllerConfigurationP2.value = controllerConfiguration
+        try {
+            val dto = ControllerConfigurationDto.fromControllerConfiguration(controllerConfiguration)
+            val extRoot = runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull()
+            val targetDir = if (extRoot != null) {
+                File(extRoot, "STORM 3DS/settings").apply { mkdirs() }
+            } else {
+                context.filesDir
+            }
+            val storageConfig = File(targetDir, CONTROLLER_CONFIG_P2_FILE)
+            storageConfig.outputStream().use {
+                json.encodeToStream(dto, it)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to save P2 controller configuration", e)
+        }
+        settingsBackupManager.requestMirrorWrite()
+    }
+
+    override fun swapPlayerControllerConfigurations() {
+        val p1 = controllerConfiguration.value
+        val p2 = controllerConfigurationP2.value
+        setControllerConfigurationForPlayer(0, p2)
+        setControllerConfigurationForPlayer(1, p1)
+        val p1Dev = getAssignedDeviceDescriptorForPlayer(0)
+        val p2Dev = getAssignedDeviceDescriptorForPlayer(1)
+        setAssignedDeviceDescriptorForPlayer(0, p2Dev)
+        setAssignedDeviceDescriptorForPlayer(1, p1Dev)
+    }
+
+    override fun getAssignedDeviceDescriptorForPlayer(playerIndex: Int): String? {
+        val key = if (playerIndex == 1) KEY_P2_DEVICE_DESCRIPTOR else KEY_P1_DEVICE_DESCRIPTOR
+        return preferences.getString(key, null)?.takeIf { it.isNotBlank() }
+    }
+
+    override fun setAssignedDeviceDescriptorForPlayer(playerIndex: Int, descriptor: String?) {
+        val key = if (playerIndex == 1) KEY_P2_DEVICE_DESCRIPTOR else KEY_P1_DEVICE_DESCRIPTOR
+        preferences.edit {
+            if (descriptor.isNullOrBlank()) remove(key) else putString(key, descriptor)
         }
     }
 }

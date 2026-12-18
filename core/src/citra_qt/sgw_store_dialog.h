@@ -22,7 +22,6 @@ class QListWidget;
 class QProgressBar;
 class QPushButton;
 class QSplitter;
-class QTabBar;
 
 struct SgwQtStoreItem {
     std::string key;
@@ -105,7 +104,8 @@ private:
     QLabel* header_count_label = nullptr;
     QLineEdit* search_edit = nullptr;
     QComboBox* filter_combo = nullptr;
-    QTabBar* tab_bar = nullptr;
+    QComboBox* region_combo = nullptr;
+    QComboBox* platform_combo = nullptr;
     QPushButton* refresh_btn = nullptr;
     QSplitter* main_splitter = nullptr;
     QListWidget* list_widget = nullptr;
@@ -128,6 +128,12 @@ private:
 
     std::vector<SgwQtStoreItem> all_items;
     std::vector<int> visible_indices;
+};
+
+namespace SgwDirectPlay {
+std::optional<std::string> StreamGameToCache(int game_id, const std::string& title_hint,
+                                             bool is_vb, std::string& out_error);
+} // namespace SgwDirectPlay
     std::map<std::string, QPixmap> cover_pixmap_cache;
 
     bool user_selected_tab = false;

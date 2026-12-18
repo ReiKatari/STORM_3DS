@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -434,14 +435,16 @@ fun PauseMenuOverlay(
             modifier = Modifier
                 .widthIn(max = panelMaxWidth)
                 .fillMaxWidth()
+                .then(if (isLandscape) Modifier.fillMaxHeight() else Modifier)
                 .navigationBarsPadding()
-                .padding(bottom = if (isLandscape) 4.dp else 12.dp)
+                .padding(top = if (isLandscape) 4.dp else 8.dp, bottom = if (isLandscape) 4.dp else 6.dp)
                 .focusProperties { canFocus = false }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                 ) { /* consume clicks inside panel */ },
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = if (isLandscape) Arrangement.SpaceBetween else Arrangement.Bottom,
         ) {
             val horizontalEdge = if (isLandscape) 16.dp else 12.dp
 
@@ -950,7 +953,7 @@ fun PauseMenuOverlay(
                 }
             }
 
-            // Bottom Controls: Back Button (in Landscape) + Quick Slot (in Landscape) + Extended Pause Menu Toggle + Tile Customizer
+            // Bottom Controls: Quick Slot (in Landscape) + Extended Pause Menu Toggle + Tile Customizer
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -958,13 +961,6 @@ fun PauseMenuOverlay(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (isLandscape) {
-                    UnifiedBackButton(
-                        onClick = onResume,
-                        size = 38.dp,
-                        iconSize = 18.dp,
-                    )
-                }
                 if (rom != null && isLandscape) {
                     val activeQuickSlotLabel = if (activeQuickSlot in 1..8) {
                         stringResource(R.string.quick_slot_active_slot_header, activeQuickSlot)
@@ -1084,14 +1080,14 @@ fun PauseMenuOverlay(
                 }
             }
 
-            if (!isLandscape) {
-                Spacer(Modifier.height(4.dp))
-                // Unified Bottom Center Back Arrow
-                UnifiedBackButton(
-                    onClick = onResume,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-            }
+            Spacer(Modifier.height(4.dp))
+            // Unified Bottom-Center Back Arrow (compact 38dp in landscape, 42dp in portrait)
+            UnifiedBackButton(
+                onClick = onResume,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(vertical = 4.dp),
+            )
         }
 
         if (showCustomizer) {

@@ -5,6 +5,7 @@
 #pragma once
 
 #include <array>
+#include <deque>
 #include <memory>
 #include <optional>
 #include <set>
@@ -280,6 +281,7 @@ private slots:
     void OnGameListDumpRomFS(QString game_path, u64 program_id);
     void OnGameListOpenDirectory(const QString& directory);
     void OnGameListAddDirectory();
+    void OnGameListAddVolumeDirectory(const QString& volume_path);
     void OnGameListShowList(bool show);
     void OnGameListOpenPerGameProperties(const QString& file);
     void OnConfigurePerGame();
@@ -382,6 +384,10 @@ private:
     void InitializeMainToolbar();
     void UpdateToolbarState();
     void RetranslateToolbar();
+    void CaptureRewindSnapshot();
+    void StepRewindSnapshot();
+    void SetRewindHoldActive(bool held);
+    void ClearRewindBuffer();
     std::string GetEffectiveScreenshotPath() const;
 #ifdef __unix__
     void SetGamemodeEnabled(bool state);
@@ -432,6 +438,11 @@ private:
 
     // Hotkeys
     bool turbo_mode_active = false;
+    bool rewind_hold_active = false;
+    QTimer rewind_capture_timer;
+    QTimer rewind_step_timer;
+    std::deque<std::vector<u8>> rewind_ring;
+    std::size_t rewind_ring_bytes = 0;
 
     // Whether emulation is currently running in Citra.
     bool emulation_running = false;

@@ -156,11 +156,6 @@ class AboutPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             true
         }
 
-        findPreference<Preference>("credits_watermelonds")?.setOnPreferenceClickListener {
-            openExternalUrl("https://github.com/ReiKatari/STORM_3DS")
-            true
-        }
-
         findPreference<Preference>("credits_mednafen_vb")?.setOnPreferenceClickListener {
             openExternalUrl("https://mednafen.github.io/")
             true

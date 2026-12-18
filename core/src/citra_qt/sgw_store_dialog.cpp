@@ -51,7 +51,6 @@
 #include <QScrollArea>
 #include <QSplitter>
 #include <QStyledItemDelegate>
-#include <QTabBar>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <json.hpp>
@@ -297,6 +296,9 @@ std::string NormalizeRegionCode(const std::string& raw) {
     if (u == "KR" || u == "KOR" || u == "KOREA" || u.find("KOREA") != std::string::npos) {
         return "KR";
     }
+    if (u == "BR" || u == "BRA" || u == "BRAZIL" || u.find("BRAZIL") != std::string::npos) {
+        return "BRA";
+    }
     if (u == "TW" || u == "TWN" || u == "TAIWAN" || u.find("TAIWAN") != std::string::npos) {
         return "TW";
     }
@@ -304,6 +306,51 @@ std::string NormalizeRegionCode(const std::string& raw) {
         return "AU";
     }
     return u;
+}
+
+QIcon SgwRegionIcon(const QString& region_code) {
+    const QString norm = region_code.trimmed().toUpper();
+    if (norm.isEmpty() || norm == QStringLiteral("ALL")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_all.png"));
+    }
+    if (norm == QStringLiteral("USA") || norm == QStringLiteral("US")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_usa.png"));
+    }
+    if (norm == QStringLiteral("EUR") || norm == QStringLiteral("EU")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_eur.png"));
+    }
+    if (norm == QStringLiteral("JPN") || norm == QStringLiteral("JP")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_jpn.png"));
+    }
+    if (norm == QStringLiteral("BRA") || norm == QStringLiteral("BR")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_bra.png"));
+    }
+    if (norm == QStringLiteral("KOR") || norm == QStringLiteral("KR")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_kor.png"));
+    }
+    return QIcon(QStringLiteral(":/storm_plat_icons/ic_reg_ww.png"));
+}
+
+QIcon SgwSourceIcon(const QString& source_key) {
+    if (source_key == QStringLiteral("all")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_src_all.png"));
+    }
+    if (source_key == QStringLiteral("storm_team")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_src_storm_team.png"));
+    }
+    if (source_key == QStringLiteral("translations")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_cat_translations.png"));
+    }
+    if (source_key == QStringLiteral("installed")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_src_installed.png"));
+    }
+    if (source_key == QStringLiteral("updates")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_cat_saves.png"));
+    }
+    if (source_key == QStringLiteral("ra")) {
+        return QIcon(QStringLiteral(":/storm_plat_icons/ic_cat_achievements.png"));
+    }
+    return QIcon(QStringLiteral(":/storm_plat_icons/ic_src_other_team.png"));
 }
 
 std::vector<std::string> SplitRegionTokens(const std::string& regions_str) {
@@ -1129,7 +1176,7 @@ bool WinHttpDownloadToFile(const std::string& full_url, const std::filesystem::p
         return false;
     }
 
-    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Client/1.24.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Client/1.25.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         out_error_detail = "WinHttpOpen failed";
@@ -1154,7 +1201,7 @@ bool WinHttpDownloadToFile(const std::string& full_url, const std::filesystem::p
     DWORD redir = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
     WinHttpSetOption(hRequest, WINHTTP_OPTION_REDIRECT_POLICY, &redir, sizeof(redir));
 
-    const wchar_t* hdr = L"User-Agent: STORM-3DS-Client/1.24.0\r\nAccept: */*\r\n";
+    const wchar_t* hdr = L"User-Agent: STORM-3DS-Client/1.25.0\r\nAccept: */*\r\n";
     BOOL sent = WinHttpSendRequest(hRequest, hdr, static_cast<DWORD>(-1L), WINHTTP_NO_REQUEST_DATA, 0, 0, 0);
     if (!sent || !WinHttpReceiveResponse(hRequest, nullptr)) {
         WinHttpCloseHandle(hRequest);
@@ -1288,7 +1335,7 @@ std::optional<std::string> FetchFirstHost(const std::string& path) {
 #ifdef _WIN32
     for (const char* host : SGW_HOSTS) {
         const std::string full_url = std::string("https://") + host + path;
-        if (auto res = WinHttpFetchUrl(full_url, L"application/json", L"STORM-3DS-Client/1.24.0")) {
+        if (auto res = WinHttpFetchUrl(full_url, L"application/json", L"STORM-3DS-Client/1.25.0")) {
             return res;
         }
     }
@@ -1653,7 +1700,7 @@ struct LibretroIndexStore {
             const auto json_opt = WinHttpFetchUrl(
                 api_url,
                 L"application/vnd.github+json,*/*",
-                L"Mozilla/5.0 STORM_3DS/1.24.0",
+                L"Mozilla/5.0 STORM_3DS/1.25.0",
                 30000);
             if (!json_opt) {
                 return out;
@@ -2005,7 +2052,7 @@ QImage LoadCoverImageForItem(const SgwQtStoreItem& item) {
         const auto bytes_opt = WinHttpFetchUrl(
             url,
             L"image/*,*/*",
-            L"Mozilla/5.0 STORM_3DS/1.24.0",
+            L"Mozilla/5.0 STORM_3DS/1.25.0",
             20000);
         if (!bytes_opt || bytes_opt->size() < 32) {
             return std::nullopt;
@@ -2282,34 +2329,55 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     search_edit->setClearButtonEnabled(true);
 
     filter_combo = new QComboBox(this);
-    filter_combo->addItem(tr("All"), 0);
-    filter_combo->addItem(tr("Installed"), 1);
-    filter_combo->addItem(tr("Update Available"), 2);
-    filter_combo->addItem(tr("Russian"), 3);
-    filter_combo->addItem(QStringLiteral("RetroAchievements"), 4);
+    filter_combo->setIconSize(QSize(20, 20));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("all")), tr("All"), QStringLiteral("all"));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("storm_team")), QStringLiteral("STORM TEAM"),
+                          QStringLiteral("storm_team"));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("translations")), tr("Translations"),
+                          QStringLiteral("translations"));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("installed")), tr("Installed"),
+                          QStringLiteral("installed"));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("updates")), tr("Update Available"),
+                          QStringLiteral("updates"));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("ra")), QStringLiteral("RetroAchievements"),
+                          QStringLiteral("ra"));
+    filter_combo->addItem(SgwSourceIcon(QStringLiteral("other_team")), tr("Other Teams"),
+                          QStringLiteral("other_team"));
     filter_combo->setCurrentIndex(0);
-    filter_combo->setMinimumWidth(165);
+    filter_combo->setMinimumWidth(185);
+
+    region_combo = new QComboBox(this);
+    region_combo->setIconSize(QSize(20, 20));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("ALL")), tr("All Regions"), QStringLiteral("ALL"));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("USA")), QStringLiteral("USA"), QStringLiteral("USA"));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("EUR")), QStringLiteral("EUR"), QStringLiteral("EUR"));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("JPN")), QStringLiteral("JPN"), QStringLiteral("JPN"));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("WW")), QStringLiteral("WW"), QStringLiteral("WW"));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("BRA")), QStringLiteral("BRA"), QStringLiteral("BRA"));
+    region_combo->addItem(SgwRegionIcon(QStringLiteral("KOR")), QStringLiteral("KOR"), QStringLiteral("KOR"));
+    region_combo->setCurrentIndex(0);
+    region_combo->setMinimumWidth(135);
 
     refresh_btn = new QPushButton(tr("Refresh"), this);
 
+    // Platform & Category Dropdown Selector with bespoke Nano Banana 3 icons on the left
+    platform_combo = new QComboBox(this);
+    platform_combo->setIconSize(QSize(20, 20));
+    platform_combo->setMinimumWidth(240);
+    platform_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_all.png")), tr("All (%1)").arg(0), 0);
+    platform_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_3ds.png")), tr("Nintendo 3DS (%1)").arg(0), 1);
+    platform_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_new_3ds.png")), tr("New Nintendo 3DS (%1)").arg(0), 2);
+    platform_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_plat_virtual_boy.png")), tr("Nintendo Virtual Boy (%1)").arg(0), 3);
+    platform_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_cat_translations.png")), tr("Translations (%1)").arg(0), 4);
+    platform_combo->addItem(QIcon(QStringLiteral(":/storm_plat_icons/ic_cat_saves.png")), tr("Updates (%1)").arg(0), 5);
+    platform_combo->setCurrentIndex(0);
+
     top_row->addWidget(search_edit, 1);
+    top_row->addWidget(platform_combo);
     top_row->addWidget(filter_combo);
+    top_row->addWidget(region_combo);
     top_row->addWidget(refresh_btn);
     root->addLayout(top_row);
-
-    // 6 Tabs: "All" strictly first + Full Platform Names & Live Counts
-    tab_bar = new QTabBar(this);
-    tab_bar->setDrawBase(false);
-    tab_bar->setExpanding(false);
-    tab_bar->setUsesScrollButtons(true);
-    tab_bar->addTab(tr("All (%1)").arg(0));
-    tab_bar->addTab(tr("Nintendo 3DS (%1)").arg(0));
-    tab_bar->addTab(tr("New Nintendo 3DS (%1)").arg(0));
-    tab_bar->addTab(tr("Nintendo Virtual Boy (%1)").arg(0));
-    tab_bar->addTab(tr("Translations (%1)").arg(0));
-    tab_bar->addTab(tr("Updates (%1)").arg(0));
-    tab_bar->setCurrentIndex(0);
-    root->addWidget(tab_bar);
 
     // Master-Detail Splitter
     main_splitter = new QSplitter(Qt::Horizontal, this);
@@ -2431,7 +2499,10 @@ SgwStoreDialog::SgwStoreDialog(QWidget* parent) : QDialog(parent) {
     connect(search_edit, &QLineEdit::textChanged, this, &SgwStoreDialog::OnSearchOrFilterChanged);
     connect(filter_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             &SgwStoreDialog::OnSearchOrFilterChanged);
-    connect(tab_bar, &QTabBar::currentChanged, this, &SgwStoreDialog::OnTabChanged);
+    connect(region_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            &SgwStoreDialog::OnSearchOrFilterChanged);
+    connect(platform_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
+            &SgwStoreDialog::OnTabChanged);
     connect(refresh_btn, &QPushButton::clicked, this, &SgwStoreDialog::OnRefreshClicked);
     connect(action_btn, &QPushButton::clicked, this, &SgwStoreDialog::OnActionClicked);
     connect(cancel_btn, &QPushButton::clicked, this, &SgwStoreDialog::OnCancelClicked);
@@ -3201,6 +3272,34 @@ void SgwStoreDialog::StartCatalogLoad() {
                     }
                     return ToLowerAscii(a.title) < ToLowerAscii(b.title);
                 });
+
+                try {
+                    nlohmann::json cache_arr = nlohmann::json::array();
+                    for (const auto& ci : loaded) {
+                        if (!ci.has_catalog_file || ci.game_id <= 0) {
+                            continue;
+                        }
+                        cache_arr.push_back({
+                            {"game_id", ci.game_id},
+                            {"title", ci.title},
+                            {"platform_name", ci.platform_name},
+                            {"is_new_3ds", ci.is_new_3ds},
+                            {"regions", ci.regions},
+                            {"size_label", ci.size_label},
+                            {"cover_url", ci.cover_url},
+                            {"effective_version", ci.effective_version},
+                            {"has_rus", ci.has_rus},
+                        });
+                    }
+                    const std::string cache_path =
+                        FileUtil::GetUserPath(FileUtil::UserPath::ConfigDir) + "sgw_catalog_cache.json";
+                    FileUtil::CreateFullPath(cache_path);
+                    std::ofstream ofs(Utf8ToPath(cache_path), std::ios::binary | std::ios::trunc);
+                    if (ofs) {
+                        ofs << cache_arr.dump();
+                    }
+                } catch (...) {
+                }
             }
         } catch (...) {
             err_msg = "parse_failed";
@@ -3235,13 +3334,36 @@ void SgwStoreDialog::PopulateCatalogList() {
     visible_indices.clear();
 
     const QString query = search_edit->text().trimmed().toLower();
-    const int quick_filter = filter_combo ? filter_combo->currentData().toInt() : 0;
-    const int tab_idx = tab_bar->currentIndex();
+    const QString source_filter =
+        filter_combo ? filter_combo->currentData().toString() : QStringLiteral("all");
+    const QString region_filter =
+        region_combo ? region_combo->currentData().toString() : QStringLiteral("ALL");
+    const int tab_idx = platform_combo ? platform_combo->currentIndex() : 0;
     int count_3ds = 0;
     int count_new_3ds = 0;
     int count_vb = 0;
     int count_translations = 0;
     int updates_count = 0;
+    std::map<std::string, std::string> other_teams;
+
+    auto matches_region = [&](const SgwQtStoreItem& item) -> bool {
+        if (region_filter.isEmpty() || region_filter == QStringLiteral("ALL")) {
+            return true;
+        }
+        const auto tokens = SplitRegionTokens(item.regions);
+        if (tokens.empty()) {
+            return region_filter == QStringLiteral("WW");
+        }
+        for (const auto& tok : tokens) {
+            if (region_filter == QStringLiteral("USA") && (tok == "US" || tok == "USA")) return true;
+            if (region_filter == QStringLiteral("EUR") && (tok == "EU" || tok == "EUR")) return true;
+            if (region_filter == QStringLiteral("JPN") && (tok == "JP" || tok == "JPN")) return true;
+            if (region_filter == QStringLiteral("WW") && tok == "WW") return true;
+            if (region_filter == QStringLiteral("BRA") && (tok == "BR" || tok == "BRA")) return true;
+            if (region_filter == QStringLiteral("KOR") && (tok == "KR" || tok == "KOR")) return true;
+        }
+        return false;
+    };
 
     for (int i = 0; i < static_cast<int>(all_items.size()); ++i) {
         const auto& item = all_items[i];
@@ -3260,6 +3382,10 @@ void SgwStoreDialog::PopulateCatalogList() {
         }
         if (item.has_rus) ++count_translations;
         if (item.update_available) ++updates_count;
+        const std::string trimmed_author = TrimAscii(item.translation_author);
+        if (!trimmed_author.empty() && ToLowerAscii(trimmed_author).find("storm") == std::string::npos) {
+            other_teams.emplace(ToLowerAscii(trimmed_author), trimmed_author);
+        }
 
         if (tab_idx == 1 && item_plat_tab != 0) continue;
         if (tab_idx == 2 && item_plat_tab != 1) continue;
@@ -3267,10 +3393,18 @@ void SgwStoreDialog::PopulateCatalogList() {
         if (tab_idx == 4 && !item.has_rus) continue;
         if (tab_idx == 5 && !item.update_available) continue;
 
-        if (quick_filter == 1 && !item.is_installed) continue;
-        if (quick_filter == 2 && !item.update_available) continue;
-        if (quick_filter == 3 && !item.has_rus) continue;
-        if (quick_filter == 4 && !item.has_ra) continue;
+        if (source_filter == QStringLiteral("storm_team") && !item.is_storm_team) continue;
+        if (source_filter == QStringLiteral("translations") && !item.has_rus) continue;
+        if (source_filter == QStringLiteral("installed") && !item.is_installed) continue;
+        if (source_filter == QStringLiteral("updates") && !item.update_available) continue;
+        if (source_filter == QStringLiteral("ra") && !item.has_ra) continue;
+        if (source_filter == QStringLiteral("other_team") && (!item.has_rus || item.is_storm_team)) continue;
+        if (source_filter.startsWith(QStringLiteral("team:"))) {
+            const std::string target_team = ToLowerAscii(source_filter.mid(5).toStdString());
+            if (ToLowerAscii(trimmed_author) != target_team) continue;
+        }
+
+        if (!matches_region(item)) continue;
 
         if (!query.isEmpty()) {
             const QString hay = QString::fromUtf8(
@@ -3286,12 +3420,29 @@ void SgwStoreDialog::PopulateCatalogList() {
     }
 
     updating_tabs = true;
-    tab_bar->setTabText(0, tr("All (%1)").arg(all_items.size()));
-    tab_bar->setTabText(1, tr("Nintendo 3DS (%1)").arg(count_3ds));
-    tab_bar->setTabText(2, tr("New Nintendo 3DS (%1)").arg(count_new_3ds));
-    tab_bar->setTabText(3, tr("Nintendo Virtual Boy (%1)").arg(count_vb));
-    tab_bar->setTabText(4, tr("Translations (%1)").arg(count_translations));
-    tab_bar->setTabText(5, tr("Updates (%1)").arg(updates_count));
+    if (filter_combo) {
+        const QString prev_source = filter_combo->currentData().toString();
+        filter_combo->blockSignals(true);
+        while (filter_combo->count() > 7) {
+            filter_combo->removeItem(filter_combo->count() - 1);
+        }
+        for (const auto& [team_lower, team_display] : other_teams) {
+            const QString team_key = QStringLiteral("team:") + QString::fromUtf8(team_lower.c_str());
+            filter_combo->addItem(SgwSourceIcon(team_key), QString::fromUtf8(team_display.c_str()),
+                                  team_key);
+        }
+        const int restore_idx = filter_combo->findData(prev_source);
+        filter_combo->setCurrentIndex(restore_idx >= 0 ? restore_idx : 0);
+        filter_combo->blockSignals(false);
+    }
+    if (platform_combo) {
+        platform_combo->setItemText(0, tr("All (%1)").arg(all_items.size()));
+        platform_combo->setItemText(1, tr("Nintendo 3DS (%1)").arg(count_3ds));
+        platform_combo->setItemText(2, tr("New Nintendo 3DS (%1)").arg(count_new_3ds));
+        platform_combo->setItemText(3, tr("Nintendo Virtual Boy (%1)").arg(count_vb));
+        platform_combo->setItemText(4, tr("Translations (%1)").arg(count_translations));
+        platform_combo->setItemText(5, tr("Updates (%1)").arg(updates_count));
+    }
     updating_tabs = false;
 
     if (header_count_label) {
@@ -3954,3 +4105,160 @@ void SgwStoreDialog::OnCancelClicked() {
         download_cancelled->store(true);
     }
 }
+
+namespace SgwDirectPlay {
+std::optional<std::string> StreamGameToCache(int game_id, const std::string& title_hint,
+                                             bool is_vb, std::string& out_error) {
+    if (game_id <= 0) {
+        out_error = "Invalid SGW game ID";
+        return std::nullopt;
+    }
+    const std::string cache_root =
+        FileUtil::GetUserPath(FileUtil::UserPath::CacheDir) + "sgw_stream_cache";
+    std::error_code ec;
+    const std::filesystem::path cache_dir = Utf8ToPath(cache_root);
+    std::filesystem::create_directories(cache_dir, ec);
+
+    const std::string prefix = std::to_string(game_id) + "_";
+    for (const auto& entry : std::filesystem::directory_iterator(cache_dir, ec)) {
+        if (!entry.is_regular_file(ec)) continue;
+        const std::string fname = PathToUtf8(entry.path().filename());
+        if (fname.rfind(prefix, 0) == 0 && entry.file_size(ec) > 64) {
+            std::filesystem::last_write_time(entry.path(), std::filesystem::file_time_type::clock::now(), ec);
+            return PathToUtf8(entry.path());
+        }
+    }
+
+    // Prune LRU cache above 1.5 GB
+    constexpr std::uintmax_t kMaxCacheBytes = 1610612736ULL;
+    struct CacheEntry {
+        std::filesystem::path path;
+        std::uintmax_t size;
+        std::filesystem::file_time_type mtime;
+    };
+    std::vector<CacheEntry> existing;
+    std::uintmax_t total_size = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(cache_dir, ec)) {
+        if (!entry.is_regular_file(ec)) continue;
+        const auto sz = entry.file_size(ec);
+        total_size += sz;
+        existing.push_back({entry.path(), sz, entry.last_write_time(ec)});
+    }
+    if (total_size > kMaxCacheBytes) {
+        std::sort(existing.begin(), existing.end(),
+                  [](const CacheEntry& a, const CacheEntry& b) { return a.mtime < b.mtime; });
+        for (const auto& e : existing) {
+            if (total_size <= (kMaxCacheBytes * 3) / 4) break;
+            if (std::filesystem::remove(e.path, ec)) {
+                total_size -= std::min(total_size, e.size);
+            }
+        }
+    }
+
+#ifdef _WIN32
+    std::vector<std::string> raw_urls = {
+        "/api/games/" + std::to_string(game_id) + "/download?format=cci",
+        "/api/games/" + std::to_string(game_id) + "/download",
+        "/dl/game/" + std::to_string(game_id),
+    };
+    const auto candidate_urls = ExpandFallbackUrls(raw_urls);
+    const std::filesystem::path part_path = cache_dir / (prefix + "stream.part");
+    std::filesystem::remove(part_path, ec);
+
+    auto cancel_flag = std::make_shared<std::atomic<bool>>(false);
+    std::string suggested_name;
+    std::uint64_t dl_bytes = 0;
+    bool dl_ok = false;
+    std::string last_err = "Failed to download cloud ROM";
+
+    for (const auto& url : candidate_urls) {
+        suggested_name.clear();
+        dl_bytes = 0;
+        std::filesystem::remove(part_path, ec);
+        int status_code = 0;
+        std::string err_detail;
+        if (WinHttpDownloadToFile(url, part_path, cancel_flag, suggested_name, dl_bytes,
+                                  status_code, err_detail, nullptr)) {
+            dl_ok = true;
+            break;
+        }
+        if (!err_detail.empty()) last_err = err_detail;
+    }
+
+    if (!dl_ok) {
+        out_error = last_err;
+        return std::nullopt;
+    }
+
+    const std::string fallback_ext = is_vb ? ".vb" : ".cci";
+    std::string clean_name = SanitizeFileName(
+        !suggested_name.empty() ? suggested_name : (title_hint + fallback_ext),
+        "sgw_game" + fallback_ext);
+
+    bool looks_zip = false;
+    const std::string lower_name = ToLowerAscii(clean_name);
+    if (lower_name.size() >= 4 && lower_name.substr(lower_name.size() - 4) == ".zip") {
+        looks_zip = true;
+    } else {
+        std::ifstream sig_in(part_path, std::ios::binary);
+        char magic[4]{};
+        if (sig_in.read(magic, 4) && magic[0] == 'P' && magic[1] == 'K' && magic[2] == 0x03 &&
+            magic[3] == 0x04) {
+            looks_zip = true;
+        }
+    }
+
+    std::filesystem::path final_path = cache_dir / (prefix + clean_name);
+    if (looks_zip) {
+        const std::filesystem::path extract_dir = cache_dir / (prefix + "unzip");
+        std::filesystem::remove_all(extract_dir, ec);
+        std::filesystem::create_directories(extract_dir, ec);
+        QProcess proc;
+        proc.start(QStringLiteral("tar"),
+                   {QStringLiteral("-xf"), QString::fromStdWString(part_path.wstring()),
+                    QStringLiteral("-C"), QString::fromStdWString(extract_dir.wstring())});
+        proc.waitForFinished(-1);
+        std::filesystem::remove(part_path, ec);
+
+        std::filesystem::path extracted_rom;
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(extract_dir, ec)) {
+            if (!entry.is_regular_file(ec)) continue;
+            const std::string ext = ToLowerAscii(PathToUtf8(entry.path().extension()));
+            for (const char* valid : PLAYABLE_EXTS) {
+                if (ext == valid) {
+                    extracted_rom = entry.path();
+                    clean_name = SanitizeFileName(PathToUtf8(entry.path().filename()), clean_name);
+                    break;
+                }
+            }
+            if (!extracted_rom.empty()) break;
+        }
+        if (extracted_rom.empty()) {
+            std::filesystem::remove_all(extract_dir, ec);
+            out_error = "No playable ROM found inside downloaded archive";
+            return std::nullopt;
+        }
+        final_path = cache_dir / (prefix + clean_name);
+        std::filesystem::rename(extracted_rom, final_path, ec);
+        if (ec) {
+            std::filesystem::copy_file(extracted_rom, final_path,
+                                       std::filesystem::copy_options::overwrite_existing, ec);
+        }
+        std::filesystem::remove_all(extract_dir, ec);
+    } else {
+        std::filesystem::rename(part_path, final_path, ec);
+    }
+
+    if (!std::filesystem::is_regular_file(final_path, ec)) {
+        out_error = "Failed to finalize cached ROM file";
+        return std::nullopt;
+    }
+    return PathToUtf8(final_path);
+#else
+    (void)title_hint;
+    (void)is_vb;
+    out_error = "Cloud streaming is supported on Windows builds via WinHTTP";
+    return std::nullopt;
+#endif
+}
+} // namespace SgwDirectPlay

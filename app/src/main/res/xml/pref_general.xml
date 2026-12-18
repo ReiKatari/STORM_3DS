@@ -10,7 +10,6 @@
         <ListPreference
                 android:key="theme"
                 android:title="@string/theme"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/theme_options"
                 android:entryValues="@array/theme_values"
@@ -19,7 +18,6 @@
         <ListPreference
                 android:key="app_orientation"
                 android:title="@string/app_orientation_title"
-                android:summary="%s"
                 app:useSimpleSummaryProvider="true"
                 app:iconSpaceReserved="false"
                 android:entries="@array/app_orientation_options"
@@ -29,7 +27,6 @@
         <ListPreference
                 android:key="theme_accent_color"
                 android:title="@string/theme_accent_color_title"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/theme_accent_color_options"
                 android:entryValues="@array/theme_accent_color_values"
@@ -81,7 +78,6 @@
         <ListPreference
                 android:key="fast_forward_speed_multiplier"
                 android:title="@string/fast_forward_max_speed"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/fast_forward_speed_multiplier_options"
                 android:entryValues="@array/fast_forward_speed_multiplier_values"
@@ -90,7 +86,6 @@
         <ListPreference
                 android:key="frame_limit_speed_multiplier"
                 android:title="@string/frame_limit_speed"
-                android:summary="%s"
                 app:iconSpaceReserved="false"
                 android:entries="@array/frame_limit_speed_multiplier_options"
                 android:entryValues="@array/frame_limit_speed_multiplier_values"

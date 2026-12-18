@@ -777,7 +777,38 @@ void ConfigureEnhancements::LoadShaderCatalog() {
         return QString();
     };
 
+    auto norm_path = [](const QString& p) -> QString {
+        return QDir::cleanPath(QDir::fromNativeSeparators(p.trimmed())).toLower();
+    };
+    auto extract_stem = [](const QString& p) -> QString {
+        return QFileInfo(p).completeBaseName().toLower();
+    };
+
+    static const std::set<QString> kBundledAliasStems = {
+        QStringLiteral("dot"),
+        QStringLiteral("lcd3x"),
+        QStringLiteral("lcd3x-sharp"),
+        QStringLiteral("lcd-grid-v2"),
+        QStringLiteral("crt-lottes"),
+        QStringLiteral("crt-lottes-fast"),
+        QStringLiteral("crt-geom"),
+        QStringLiteral("crt-geom-mini"),
+        QStringLiteral("crt-easymode"),
+        QStringLiteral("zfast-crt"),
+        QStringLiteral("crt-scanlines"),
+        QStringLiteral("vhs-retro"),
+        QStringLiteral("sabr-v3"),
+        QStringLiteral("xbrz-smooth"),
+        QStringLiteral("saturn-ntsc-composite"),
+        QStringLiteral("nearest"),
+        QStringLiteral("bilinear"),
+        QStringLiteral("stock"),
+    };
+
+    std::set<QString> seen_ids;
     std::set<QString> seen_paths;
+    std::set<QString> seen_rel_paths;
+    std::set<QString> seen_stems;
     if (!catalog_json_path.isEmpty()) {
         QFile f(catalog_json_path);
         if (f.open(QIODevice::ReadOnly)) {
@@ -790,17 +821,45 @@ void ConfigureEnhancements::LoadShaderCatalog() {
                     }
                     const QJsonObject obj = val.toObject();
                     ShaderCatalogItem item;
-                    item.id = obj.value(QStringLiteral("id")).toString();
-                    item.name = obj.value(QStringLiteral("name")).toString();
+                    item.id = obj.value(QStringLiteral("id")).toString().trimmed();
+                    item.name = obj.value(QStringLiteral("name")).toString().trimmed();
                     item.group = obj.value(QStringLiteral("group"))
                                      .toString(obj.value(QStringLiteral("category")).toString(QStringLiteral("pixel")));
-                    item.preset_rel_path = obj.value(QStringLiteral("presetPath")).toString();
-                    const QString fallback = obj.value(QStringLiteral("slangpFallback")).toString();
-                    item.ds_builtin = obj.value(QStringLiteral("dsBuiltin")).toString();
+                    item.preset_rel_path = obj.value(QStringLiteral("presetPath")).toString().trimmed();
+                    const QString fallback = obj.value(QStringLiteral("slangpFallback")).toString().trimmed();
+                    item.ds_builtin = obj.value(QStringLiteral("dsBuiltin")).toString().trimmed();
                     item.featured = obj.value(QStringLiteral("featured")).toBool(false);
                     item.resolved_file_path = resolve_shader_file(item.preset_rel_path, fallback);
-                    if (!item.resolved_file_path.isEmpty()) {
-                        seen_paths.insert(item.resolved_file_path.toLower());
+
+                    const QString id_key = item.id.toLower();
+                    const QString norm_resolved = norm_path(item.resolved_file_path);
+                    const QString norm_rel = norm_path(item.preset_rel_path);
+                    const QString norm_fallback = norm_path(fallback);
+
+                    if (!id_key.isEmpty() && seen_ids.count(id_key) > 0) {
+                        continue;
+                    }
+                    if (!norm_resolved.isEmpty() && seen_paths.count(norm_resolved) > 0) {
+                        continue;
+                    }
+                    if (!norm_rel.isEmpty() && seen_rel_paths.count(norm_rel) > 0) {
+                        continue;
+                    }
+
+                    if (!id_key.isEmpty()) {
+                        seen_ids.insert(id_key);
+                    }
+                    if (!norm_resolved.isEmpty()) {
+                        seen_paths.insert(norm_resolved);
+                        seen_stems.insert(extract_stem(norm_resolved));
+                    }
+                    if (!norm_rel.isEmpty()) {
+                        seen_rel_paths.insert(norm_rel);
+                        seen_stems.insert(extract_stem(norm_rel));
+                    }
+                    if (!norm_fallback.isEmpty()) {
+                        seen_rel_paths.insert(norm_fallback);
+                        seen_stems.insert(extract_stem(norm_fallback));
                     }
                     if (!item.name.isEmpty()) {
                         shader_catalog_items.push_back(std::move(item));
@@ -817,12 +876,18 @@ void ConfigureEnhancements::LoadShaderCatalog() {
         const QDir base_dir(primary_shader_dir);
         while (it.hasNext()) {
             const QString abs_path = QFileInfo(it.next()).absoluteFilePath();
-            if (seen_paths.count(abs_path.toLower()) > 0) {
+            const QString norm_abs = norm_path(abs_path);
+            const QString rel_path = norm_path(base_dir.relativeFilePath(abs_path));
+            const QString stem = extract_stem(norm_abs);
+            if (seen_paths.count(norm_abs) > 0 || seen_rel_paths.count(rel_path) > 0 ||
+                seen_stems.count(stem) > 0 || kBundledAliasStems.count(stem) > 0) {
                 continue;
             }
-            seen_paths.insert(abs_path.toLower());
+            seen_paths.insert(norm_abs);
+            seen_rel_paths.insert(rel_path);
+            seen_stems.insert(stem);
             ShaderCatalogItem custom;
-            custom.id = QStringLiteral("custom_") + abs_path;
+            custom.id = QStringLiteral("custom_") + rel_path;
             custom.preset_rel_path = base_dir.relativeFilePath(abs_path);
             custom.name = QFileInfo(abs_path).completeBaseName();
             custom.group = QStringLiteral("custom");
@@ -851,7 +916,8 @@ void ConfigureEnhancements::PopulateShaderCategoryCombo() {
 
 void ConfigureEnhancements::PopulateShaderCatalogCombo() {
     const QString cat = ui->retroarch_shader_category_combobox->currentData().toString();
-    const QString active_path = ui->retroarch_shader_path->text().trimmed().toLower();
+    const QString active_path =
+        QDir::cleanPath(QDir::fromNativeSeparators(ui->retroarch_shader_path->text().trimmed())).toLower();
     ui->retroarch_shader_catalog_combobox->blockSignals(true);
     ui->retroarch_shader_catalog_combobox->clear();
     ui->retroarch_shader_catalog_combobox->addItem(tr("-- Select Shader Preset --"), -1);
@@ -866,9 +932,21 @@ void ConfigureEnhancements::PopulateShaderCatalogCombo() {
             continue;
         }
         ui->retroarch_shader_catalog_combobox->addItem(entry.name, i);
-        if (!active_path.isEmpty() && !entry.resolved_file_path.isEmpty() &&
-            QDir::toNativeSeparators(entry.resolved_file_path).toLower() == active_path) {
-            matched_idx = ui->retroarch_shader_catalog_combobox->count() - 1;
+        if (matched_idx == 0 && !active_path.isEmpty()) {
+            const QString resolved_norm =
+                entry.resolved_file_path.isEmpty()
+                    ? QString()
+                    : QDir::cleanPath(QDir::fromNativeSeparators(entry.resolved_file_path)).toLower();
+            const QString rel_norm =
+                entry.preset_rel_path.isEmpty()
+                    ? QString()
+                    : QDir::cleanPath(QDir::fromNativeSeparators(entry.preset_rel_path)).toLower();
+            const bool exact_resolved = !resolved_norm.isEmpty() && resolved_norm == active_path;
+            const bool exact_rel = !rel_norm.isEmpty() &&
+                                   (active_path == rel_norm || active_path.endsWith(QLatin1Char('/') + rel_norm));
+            if (exact_resolved || exact_rel) {
+                matched_idx = ui->retroarch_shader_catalog_combobox->count() - 1;
+            }
         }
     }
     ui->retroarch_shader_catalog_combobox->setCurrentIndex(matched_idx);

@@ -1,5 +1,17 @@
 package com.storm3ds.emulator.ui.common
 
+import android.content.res.Configuration
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.DropdownMenu
+import androidx.compose.material.DropdownMenuItem
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.isUnspecified
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -38,6 +50,7 @@ import androidx.compose.ui.focus.FocusRequester
 import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -214,15 +227,26 @@ fun GamepadHintsFooter(
 fun UnifiedBackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: androidx.compose.ui.unit.Dp = 44.dp,
-    iconSize: androidx.compose.ui.unit.Dp = 20.dp,
+    size: Dp = Dp.Unspecified,
+    iconSize: Dp = Dp.Unspecified,
 ) {
     val colors = watermelon
     val accentColor = Color(com.storm3ds.emulator.ui.theme.AppThemeManager.getAccentColor())
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val resolvedSize = if (size.isUnspecified) {
+        if (isLandscape) 38.dp else 42.dp
+    } else {
+        size
+    }
+    val resolvedIconSize = if (iconSize.isUnspecified) {
+        if (isLandscape) 18.dp else 20.dp
+    } else {
+        iconSize
+    }
 
     Box(
         modifier = modifier
-            .size(size)
+            .size(resolvedSize)
             .clip(CircleShape)
             .background(colors.surface2)
             .border(1.5.dp, accentColor, CircleShape)
@@ -233,8 +257,139 @@ fun UnifiedBackButton(
             imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = androidx.compose.ui.res.stringResource(com.storm3ds.emulator.R.string.back),
             tint = colors.text,
-            modifier = Modifier.size(iconSize),
+            modifier = Modifier.size(resolvedIconSize),
         )
+    }
+}
+
+data class StormDropdownOption<T>(
+    val value: T,
+    val label: String,
+    @DrawableRes val iconRes: Int? = null,
+    val iconVector: ImageVector? = null,
+)
+
+@Composable
+fun <T> StormIconDropdown(
+    selected: T,
+    options: List<StormDropdownOption<T>>,
+    onSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    accentBorder: Color? = null,
+    compact: Boolean = false,
+) {
+    StormPlatformDropdown(
+        selected = selected,
+        options = options,
+        onSelected = onSelected,
+        modifier = modifier,
+        accentBorder = accentBorder,
+        compact = compact,
+    )
+}
+
+@Composable
+fun <T> StormPlatformDropdown(
+    selected: T,
+    options: List<StormDropdownOption<T>>,
+    onSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    accentBorder: Color? = null,
+    compact: Boolean = false,
+) {
+    val colors = watermelon
+    var expanded by remember { mutableStateOf(false) }
+    val activeOption = options.firstOrNull { it.value == selected } ?: options.firstOrNull()
+    val borderCol = accentBorder ?: colors.line
+
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(if (compact) 34.dp else 38.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(colors.surface2)
+                .border(1.dp, borderCol, RoundedCornerShape(10.dp))
+                .clickable { expanded = true }
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (activeOption?.iconVector != null) {
+                Icon(
+                    imageVector = activeOption.iconVector,
+                    contentDescription = null,
+                    tint = colors.green,
+                    modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+                )
+            } else if (activeOption?.iconRes != null) {
+                Image(
+                    painter = painterResource(activeOption.iconRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+                )
+            }
+            Text(
+                text = activeOption?.label.orEmpty(),
+                color = colors.text,
+                fontFamily = com.storm3ds.emulator.ui.theme.SpaceGrotesk,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                tint = colors.text2,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(colors.surface),
+        ) {
+            options.forEach { opt ->
+                val isSel = opt.value == selected
+                DropdownMenuItem(
+                    onClick = {
+                        expanded = false
+                        onSelected(opt.value)
+                    },
+                    modifier = Modifier.background(if (isSel) colors.greenDim else Color.Transparent),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (opt.iconVector != null) {
+                            Icon(
+                                imageVector = opt.iconVector,
+                                contentDescription = null,
+                                tint = if (isSel) colors.green else colors.text2,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        } else if (opt.iconRes != null) {
+                            Image(
+                                painter = painterResource(opt.iconRes),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Text(
+                            text = opt.label,
+                            color = if (isSel) colors.green else colors.text,
+                            fontFamily = com.storm3ds.emulator.ui.theme.SpaceGrotesk,
+                            fontSize = 12.5.sp,
+                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

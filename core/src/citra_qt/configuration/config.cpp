@@ -910,6 +910,11 @@ void QtConfig::ReadUIValues() {
         ReadBasicSetting(UISettings::values.mute_when_in_background);
         ReadBasicSetting(UISettings::values.hide_mouse);
         ReadBasicSetting(UISettings::values.use_on_screen_software_keyboard);
+        ReadBasicSetting(UISettings::values.sgw_direct_play_enabled);
+        ReadBasicSetting(UISettings::values.rewind_speed_multiplier);
+        ReadBasicSetting(UISettings::values.p2_input_profile_index);
+        ReadBasicSetting(UISettings::values.p1_device_guid);
+        ReadBasicSetting(UISettings::values.p2_device_guid);
     }
 
     qt_config->endGroup();
@@ -1474,6 +1479,11 @@ void QtConfig::SaveUIValues() {
         WriteBasicSetting(UISettings::values.mute_when_in_background);
         WriteBasicSetting(UISettings::values.hide_mouse);
         WriteBasicSetting(UISettings::values.use_on_screen_software_keyboard);
+        WriteBasicSetting(UISettings::values.sgw_direct_play_enabled);
+        WriteBasicSetting(UISettings::values.rewind_speed_multiplier);
+        WriteBasicSetting(UISettings::values.p2_input_profile_index);
+        WriteBasicSetting(UISettings::values.p1_device_guid);
+        WriteBasicSetting(UISettings::values.p2_device_guid);
     }
 
     qt_config->endGroup();

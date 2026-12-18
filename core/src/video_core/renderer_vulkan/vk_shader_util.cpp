@@ -3,6 +3,7 @@
 // Refer to the misc/licenses/gplv2.txt file included.
 
 #include <memory>
+#include <mutex>
 #include <SPIRV/GlslangToSpv.h>
 #include <glslang/Include/ResourceLimits.h>
 #include <glslang/Public/ShaderLang.h>
@@ -143,8 +144,10 @@ EShLanguage ToEshShaderStage(vk::ShaderStageFlagBits stage) {
 }
 
 bool InitializeCompiler() {
+    static std::mutex glslang_mutex;
     static bool glslang_initialized = false;
 
+    std::scoped_lock lock{glslang_mutex};
     if (glslang_initialized) {
         return true;
     }
@@ -159,23 +162,31 @@ bool InitializeCompiler() {
     glslang_initialized = true;
     return true;
 }
+
+u32 QueryInstanceApiVersion() {
+    if (VULKAN_HPP_DEFAULT_DISPATCHER.vkEnumerateInstanceVersion != nullptr) {
+        return vk::enumerateInstanceVersion();
+    }
+    return VK_API_VERSION_1_0;
+}
 } // Anonymous namespace
 
 std::vector<u32> OptimizeSPIRV(std::vector<u32> code) {
     std::vector<u32> result = code;
     static const spv_target_env vulkanEnv = []() {
-        spv_target_env env = SPV_ENV_VULKAN_1_1;
-        if (VULKAN_HPP_DEFAULT_DISPATCHER.vkEnumerateInstanceVersion != nullptr) {
-            const u32 available_version = vk::enumerateInstanceVersion();
-            if (VK_API_VERSION_MAJOR(available_version) >= 1 &&
-                VK_API_VERSION_MINOR(available_version) >= 3) {
-                env = SPV_ENV_VULKAN_1_3;
-            } else if (VK_API_VERSION_MAJOR(available_version) >= 1 &&
-                       VK_API_VERSION_MINOR(available_version) == 2) {
-                env = SPV_ENV_VULKAN_1_2;
-            }
+        const u32 available_version = QueryInstanceApiVersion();
+        const u32 major = VK_API_VERSION_MAJOR(available_version);
+        const u32 minor = VK_API_VERSION_MINOR(available_version);
+        if (major > 1 || (major == 1 && minor >= 3)) {
+            return SPV_ENV_VULKAN_1_3;
         }
-        return env;
+        if (major == 1 && minor == 2) {
+            return SPV_ENV_VULKAN_1_2;
+        }
+        if (major == 1 && minor == 1) {
+            return SPV_ENV_VULKAN_1_1;
+        }
+        return SPV_ENV_VULKAN_1_0;
     }();
 
     spvtools::Optimizer spv_opt(vulkanEnv);
@@ -217,9 +228,13 @@ std::vector<u32> CompileGLSL(std::string_view code, vk::ShaderStageFlagBits stag
     const char* pass_source_code = code.data();
     int pass_source_code_length = static_cast<int>(code.size());
 
+    const u32 available_version = QueryInstanceApiVersion();
+    const auto spv_version = (VK_API_VERSION_MAJOR(available_version) > 1 ||
+                              VK_API_VERSION_MINOR(available_version) >= 1)
+                                 ? glslang::EShTargetLanguageVersion::EShTargetSpv_1_3
+                                 : glslang::EShTargetLanguageVersion::EShTargetSpv_1_0;
     auto shader = std::make_unique<glslang::TShader>(lang);
-    shader->setEnvTarget(glslang::EShTargetSpv,
-                         glslang::EShTargetLanguageVersion::EShTargetSpv_1_3);
+    shader->setEnvTarget(glslang::EShTargetSpv, spv_version);
     shader->setStringsWithLengths(&pass_source_code, &pass_source_code_length, 1);
     shader->setPreamble(premable.data());
 

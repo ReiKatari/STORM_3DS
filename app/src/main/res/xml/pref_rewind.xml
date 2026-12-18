@@ -3,6 +3,15 @@
         xmlns:app="http://schemas.android.com/apk/res-auto"
         xmlns:tools="http://schemas.android.com/tools">
 
+    <ListPreference
+            android:key="rewind_speed_multiplier"
+            android:title="@string/rewind_speed_title"
+            android:entries="@array/rewind_speed_options"
+            android:entryValues="@array/rewind_speed_values"
+            android:defaultValue="1.0"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+
     <!-- Each step represents 1 second -->
     <SeekBarPreference
             android:key="rewind_period"
