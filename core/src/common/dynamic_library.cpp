@@ -14,7 +14,8 @@ namespace Common {
 
 DynamicLibrary::DynamicLibrary() = default;
 
-DynamicLibrary::DynamicLibrary(void* handle_) : handle{handle_} {}
+DynamicLibrary::DynamicLibrary(void* handle_, bool close_on_destroy_)
+    : handle{handle_}, close_on_destroy{close_on_destroy_} {}
 
 DynamicLibrary::DynamicLibrary(std::string_view name, int major, int minor) {
     auto full_name = GetLibraryName(name, major, minor);
@@ -23,11 +24,13 @@ DynamicLibrary::DynamicLibrary(std::string_view name, int major, int minor) {
 
 DynamicLibrary::~DynamicLibrary() {
     if (handle) {
+        if (close_on_destroy) {
 #if defined(_WIN32)
-        FreeLibrary(reinterpret_cast<HMODULE>(handle));
+            FreeLibrary(reinterpret_cast<HMODULE>(handle));
 #else
-        dlclose(handle);
+            dlclose(handle);
 #endif // defined(_WIN32)
+        }
         handle = nullptr;
     }
 }

@@ -775,7 +775,7 @@
     <string name="category_roms">Папки и список игр</string>
     <string name="category_roms_summary">Директории поиска, отображение обложек и кэш</string>
     <string name="category_system">Система Nintendo 3DS</string>
-    <string name="category_system_summary">New 3DS, частота ЦП, регион, JIT и ключи</string>
+    <string name="category_system_summary">New 3DS, частота ЦП, регион, STORM COMPILER и ключи</string>
     <string name="category_video">Видео и графика</string>
     <string name="category_video_summary">Графический движок, разрешение 3D, Vulkan и шейдеры</string>
     <string name="category_audio">Звуковые настройки</string>
@@ -875,11 +875,11 @@
     <string name="randomize_mac_address_summary">Генерировать новый MAC-адрес при каждом запуске</string>
     <string name="generate_new_mac_address">Сгенерировать новый MAC-адрес</string>
     <string name="generate_new_mac_address_description">Обновить MAC-адрес сетевого адаптера</string>
-    <string name="enable_jit">Включить JIT-компилятор</string>
+    <string name="enable_jit">Включить STORM COMPILER</string>
     <string name="enable_jit_summary">Динамическая рекомпиляция ЦП для максимальной скорости</string>
     <string name="enable_storm_compiler">STORM COMPILER (ARM11 + быстрая диспетчеризация)</string>
     <string name="enable_storm_compiler_summary">Единое ядро STORM CORE и движок STORM COMPILER для ARM11: таблица FastDispatch, прямой доступ PageTable со смещением, многопроходная IR-оптимизация и MRU-кэш шейдеров.</string>
-    <string name="jit_not_supported">JIT не поддерживается на данном устройстве</string>
+    <string name="jit_not_supported">STORM COMPILER не поддерживается на данном устройстве</string>
     <string name="save_internal_config_as_file">Сохранять настройки в файл</string>
     <string name="save_internal_config_as_file_summary">Экспорт конфигурации эмулятора</string>
     <string name="system_app_log_file_enabled">Запись логов приложения</string>
@@ -1782,4 +1782,14 @@
     <string name="opt_performance_desc">Максимальная отзывчивость, асинхронный конвейер шейдеров и полное графическое масштабирование для мощных устройств</string>
     <string name="opt_accuracy">Максимальная точность</string>
     <string name="opt_accuracy_desc">Точная синхронизация оборудования, чистый звук DSP и расширенный буфер перемотки</string>
+    <string name="library_sort_label">Сортировка</string>
+    <string name="library_sort_platform_chip">По платформе</string>
+    <string name="platform_filter_all">Платформа: Все</string>
+    <string name="skin_3d_classic">3D Классический корпус</string>
+    <string name="skin_3d_pearl_white">3D Жемчужно-белый</string>
+    <string name="skin_3d_cobalt_matte">3D Кобальтовый матовый</string>
+    <string name="skin_3d_obsidian">3D Обсидиан Карбон</string>
+    <string name="skin_3d_atomic_smoke">3D Полупрозрачный дымчатый</string>
+    <string name="auto_skin_bezel_title">Авто: 3D-скин (портрет) / Безель (ландшафт)</string>
+    <string name="auto_skin_bezel_sub">Автоматически включает 3D-скин в вертикальном режиме и студийный безель в горизонтальном</string>
 </resources>

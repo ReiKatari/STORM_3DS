@@ -70,10 +70,13 @@ class DefaultLayoutProvider(
         return screenLayout.copy(components = swapped)
     }
 
-    private fun isConsoleSkinEnabled(): Boolean {
+    private fun isConsoleSkinEnabled(isLandscape: Boolean = false): Boolean {
         val ctx = context ?: return false
         return runCatching {
-            PreferenceManager.getDefaultSharedPreferences(ctx).getBoolean("video_console_skin_enabled", false)
+            val sp = PreferenceManager.getDefaultSharedPreferences(ctx)
+            val skinPref = sp.getBoolean("video_console_skin_enabled", false)
+            val autoOrient = sp.getBoolean("auto_skin_bezel_orientation", false)
+            if (autoOrient) (!isLandscape && skinPref) else skinPref
         }.getOrDefault(false)
     }
 
@@ -880,7 +883,7 @@ class DefaultLayoutProvider(
         val orientation = variant.orientation
         val secondaryDisplay = variant.displays.secondaryScreenDisplay
         val safe = effectiveInsets(variant.uiInsets)
-        val skinEnabled = isConsoleSkinEnabled()
+        val skinEnabled = isConsoleSkinEnabled(isLandscape = orientation == Orientation.LANDSCAPE)
 
         val mainScreenLayout = if (orientation == Orientation.PORTRAIT) {
             val skinSideInset = if (skinEnabled) dp(6f) else 0

@@ -2999,6 +2999,19 @@ class SharedPreferencesSettingsRepository(
         }
     }
 
+    override val autoSkinBezelOrientation: Boolean
+        get() = isAutoSkinBezelOrientationEnabled()
+
+    override fun isAutoSkinBezelOrientationEnabled(): Boolean {
+        return preferences.getBoolean("auto_skin_bezel_orientation", false)
+    }
+
+    override fun setAutoSkinBezelOrientationEnabled(enabled: Boolean) {
+        preferences.edit {
+            putBoolean("auto_skin_bezel_orientation", enabled)
+        }
+    }
+
     override fun getRewindSpeedMultiplier(): Float {
         val raw = preferences.getString("rewind_speed_multiplier", "1.0") ?: "1.0"
         return (raw.toFloatOrNull() ?: 1.0f).coerceIn(0.5f, 4.0f)

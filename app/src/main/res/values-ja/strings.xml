@@ -291,7 +291,7 @@
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">検索ディレクトリ、アイコンフィルタ、キャッシュ設定</string>
     <string name="category_system">Nintendo 3DS システム</string>
-    <string name="category_system_summary">ファームウェア設定、カスタムBIOS、JIT</string>
+    <string name="category_system_summary">ファームウェア設定、カスタムBIOS、STORM COMPILER</string>
     <string name="theme">テーマ</string>
     <string name="fast_forward_max_speed">早送りの最大速度</string>
     <string name="frame_limit_speed">エミュレーション速度</string>
@@ -1767,4 +1767,14 @@
     <string name="opt_performance_desc">最高応答性、非同期シェーダー、高性能端末向けフルGPUスケーリング</string>
     <string name="opt_accuracy">最高精度</string>
     <string name="opt_accuracy_desc">厳密なハードウェア同期、高精度DSP音声、拡張巻き戻しバッファ</string>
+    <string name="library_sort_label">並び替え</string>
+    <string name="library_sort_platform_chip">プラットフォーム別</string>
+    <string name="platform_filter_all">プラットフォーム: すべて</string>
+    <string name="skin_3d_classic">3D クラシック本体</string>
+    <string name="skin_3d_pearl_white">3D パールホワイト</string>
+    <string name="skin_3d_cobalt_matte">3D コバルトマット</string>
+    <string name="skin_3d_obsidian">3D オブシディアン</string>
+    <string name="skin_3d_atomic_smoke">3D スモーククリア</string>
+    <string name="auto_skin_bezel_title">自動切替: 縦3Dスキン / 横ベゼル</string>
+    <string name="auto_skin_bezel_sub">縦画面では3D本体スキン、横画面ではスタジオベゼルに自動で切り替えます</string>
 </resources>

@@ -143,7 +143,7 @@
     <string name="category_roms">Biblioteca de ROMs</string>
     <string name="category_roms_summary">Directorio de búsqueda, filtros de iconos, configuración de caché</string>
     <string name="category_system">Sistema Nintendo 3DS</string>
-    <string name="category_system_summary">Configuración de firmware, BIOS customizado, JIT</string>
+    <string name="category_system_summary">Configuración de firmware, BIOS customizado, STORM COMPILER</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Velocidad máxima avance rápido</string>
     <string name="frame_limit_speed">Velocidad de emulación</string>
@@ -173,9 +173,9 @@
     <string name="randomize_mac_address_summary">Cuando está habilitado, se usa una dirección MAC aleatoria en cada arranque. Algunos juegos pensarán que se están ejecutando en un sistema diferente y puede romper eventos basados en el tiempo.</string>
     <string name="generate_new_mac_address">Generar nueva</string>
     <string name="generate_new_mac_address_description">Generar una nueva dirección MAC hará que los juegos piensen que se están ejecutando en un sistema diferente.</string>
-    <string name="enable_jit">Habilitar JIT</string>
+    <string name="enable_jit">Habilitar STORM COMPILER</string>
     <string name="enable_jit_summary">Mejora el rendimiento, pero puede provocar bloqueos o crasheos</string>
-    <string name="jit_not_supported">JIT solamente es compatible con dispositivos de 64 bits.</string>
+    <string name="jit_not_supported">STORM COMPILER solamente es compatible con dispositivos de 64 bits.</string>
     <string name="save_internal_config_as_file">Guardar configuración interna como archivo</string>
     <string name="save_internal_config_as_file_summary">Mantiene STORM 3DS.opts sincronizado en el directorio de archivos de guardado, o en una ruta de ROMs si no hay directorio de guardado configurado.</string>
     <string name="system_app_log_file_enabled">Escribir log de la app en la carpeta de ROMs</string>
@@ -1664,4 +1664,14 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="opt_performance_desc">Maxima respuesta, shaders asincronos y escalado GPU completo</string>
     <string name="opt_accuracy">Maxima precision</string>
     <string name="opt_accuracy_desc">Sincronizacion exacta de hardware, audio DSP preciso y bufer ampliado</string>
+    <string name="library_sort_label">Ordenar</string>
+    <string name="library_sort_platform_chip">Por plataforma</string>
+    <string name="platform_filter_all">Plataforma: Todas</string>
+    <string name="skin_3d_classic">3D Clasico Original</string>
+    <string name="skin_3d_pearl_white">3D Blanco Perla</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalto Mate</string>
+    <string name="skin_3d_obsidian">3D Obsidiana Carbono</string>
+    <string name="skin_3d_atomic_smoke">3D Humo Translucido</string>
+    <string name="auto_skin_bezel_title">Auto: Skin 3D (Vertical) / Bisel (Horizontal)</string>
+    <string name="auto_skin_bezel_sub">Cambia automaticamente entre carcasa 3D en vertical y bisel de estudio en horizontal</string>
 </resources>

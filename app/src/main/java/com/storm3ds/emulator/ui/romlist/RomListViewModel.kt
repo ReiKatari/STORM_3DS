@@ -802,6 +802,7 @@ class RomListViewModel @Inject constructor(
                 SortingMode.ALPHABETICALLY -> buildAlphabeticalRomComparator(sortingOrder)
                 SortingMode.RECENTLY_PLAYED -> buildRecentlyPlayedRomComparator(sortingOrder)
                 SortingMode.MOST_PLAYED -> buildMostPlayedRomComparator(sortingOrder)
+                SortingMode.PLATFORM -> buildPlatformRomComparator(sortingOrder)
             }
             roms.sortedWith { o1, o2 -> comparator.compare(o1.rom, o2.rom) }
         }.getOrElse {
@@ -858,6 +859,23 @@ class RomListViewModel @Inject constructor(
                 else -> if (sortingOrder == SortingOrder.ASCENDING) date1.compareTo(date2) else date2.compareTo(date1)
             }
             if (dateComparison != 0) dateComparison else nameComparator.compare(o1, o2)
+        }
+    }
+
+    private fun buildPlatformRomComparator(sortingOrder: SortingOrder): Comparator<Rom> {
+        val nameComparator = buildAlphabeticalRomComparator(SortingOrder.ASCENDING)
+        fun rank(r: Rom): Int = when {
+            com.storm3ds.emulator.ui.romlist.composables.isVirtualBoyRom(r) -> 2
+            com.storm3ds.emulator.ui.romlist.composables.isNew3dsRom(r) -> 1
+            else -> 0
+        }
+        return Comparator { o1, o2 ->
+            val cmp = if (sortingOrder == SortingOrder.ASCENDING) {
+                rank(o1).compareTo(rank(o2))
+            } else {
+                rank(o2).compareTo(rank(o1))
+            }
+            if (cmp != 0) cmp else nameComparator.compare(o1, o2)
         }
     }
 

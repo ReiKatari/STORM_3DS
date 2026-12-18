@@ -176,7 +176,7 @@
     <string name="pref_model_old_3ds">Nintendo 3DS</string>
     <string name="pref_ram_gb_format">%.1f GB</string>
     <string name="pref_summary_cpu_clock">CPU %1$s%%</string>
-    <string name="pref_summary_jit">JIT: %1$s</string>
+    <string name="pref_summary_jit">STORM COMPILER: %1$s</string>
     <string name="preparing_shaders">Preparando shaders...</string>
     <string name="res_hud_pos_bottom_left">Canto inferior esquerdo</string>
     <string name="res_hud_pos_bottom_right">Canto inferior direito</string>

@@ -210,7 +210,9 @@ object SgwGameUpdateChecker {
             }
 
             val candidates = rawCandidates.filter { item ->
-                (desc.platform == null || item.platform == desc.platform) && item.canDownload
+                (desc.platform == null || item.platform == desc.platform) &&
+                    item.canDownload &&
+                    hasDownloadableFile(item)
             }
             if (candidates.isEmpty()) continue
 
@@ -342,6 +344,18 @@ object SgwGameUpdateChecker {
         return if (regionMatched.isNotEmpty()) regionMatched else candidates
     }
 
+    private fun hasDownloadableFile(item: SgwStoreItem): Boolean {
+        val tr = item.latestTranslation
+        if (tr != null && (tr.fileUrl.isNotBlank() || tr.id > 0)) return true
+        val cat = item.catalogGame
+        if (cat != null) {
+            if (cat.variants.isNotEmpty()) return true
+            if (cat.variantsExplicitlyEmpty) return false
+            return cat.fileExists || cat.hasFile || item.downloadUrls.isNotEmpty()
+        }
+        return item.downloadUrls.isNotEmpty()
+    }
+
     private fun pickBestMatchingEntry(
         candidates: List<SgwStoreItem>,
         desc: LocalRomDescriptor,
@@ -355,6 +369,10 @@ object SgwGameUpdateChecker {
         val normLocalSerial = normalizeSerial(desc.gameCode)
 
         return candidates.maxWithOrNull { a, b ->
+            val aDl = if (hasDownloadableFile(a)) 1 else 0
+            val bDl = if (hasDownloadableFile(b)) 1 else 0
+            if (aDl != bDl) return@maxWithOrNull aDl.compareTo(bDl)
+
             val aMeta = if (metaGameId > 0 && a.gameId == metaGameId) 1 else 0
             val bMeta = if (metaGameId > 0 && b.gameId == metaGameId) 1 else 0
             if (aMeta != bMeta) return@maxWithOrNull aMeta.compareTo(bMeta)

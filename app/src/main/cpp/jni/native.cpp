@@ -684,6 +684,17 @@ static bool ContainsCaseInsensitive(const std::string& haystack, const char* nee
     return false;
 }
 
+static inline void safe_close_vk_lib(void*& lib, bool is_custom_driver) {
+    if (!lib) {
+        return;
+    }
+    // Never dlclose custom Mesa/Turnip/PanVK/MaliSX2 ICDs (background util_queue threads crash if unmapped).
+    if (!is_custom_driver) {
+        dlclose(lib);
+    }
+    lib = nullptr;
+}
+
 static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
                                           const std::string& custom_driver_name) {
     if (custom_driver_dir.empty() || custom_driver_name.empty()) {
@@ -695,27 +706,30 @@ static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
     }
     path += custom_driver_name;
 
-    std::unique_ptr<void, decltype(&dlclose)> driver(dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL),
-                                                     &dlclose);
+    void* driver = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (!driver) {
         return nullptr;
     }
+    const auto fail_close = [&]() -> void* {
+        safe_close_vk_lib(driver, true);
+        return nullptr;
+    };
 
     auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
-        dlsym(driver.get(), "vk_icdGetInstanceProcAddr"));
+        dlsym(driver, "vk_icdGetInstanceProcAddr"));
     if (!get) {
-        return nullptr;
+        return fail_close();
     }
 
     auto negotiate = reinterpret_cast<PFN_vk_icdNegotiateLoaderICDInterfaceVersion>(
-        dlsym(driver.get(), "vk_icdNegotiateLoaderICDInterfaceVersion"));
+        dlsym(driver, "vk_icdNegotiateLoaderICDInterfaceVersion"));
     if (!negotiate) {
         negotiate = reinterpret_cast<PFN_vk_icdNegotiateLoaderICDInterfaceVersion>(
             get(VK_NULL_HANDLE, "vk_icdNegotiateLoaderICDInterfaceVersion"));
     }
     uint32_t interface_version = 5;
     if (!negotiate || negotiate(&interface_version) != VK_SUCCESS || interface_version < 4) {
-        return nullptr;
+        return fail_close();
     }
 
     auto enumerate_version = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(
@@ -730,12 +744,12 @@ static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
     if (api_version < VK_API_VERSION_1_0 || !get(VK_NULL_HANDLE, "vkCreateInstance") ||
         !enumerate_exts ||
         enumerate_exts(nullptr, &count, nullptr) != VK_SUCCESS || count == 0) {
-        return nullptr;
+        return fail_close();
     }
 
     std::vector<VkExtensionProperties> extensions(count);
     if (enumerate_exts(nullptr, &count, extensions.data()) != VK_SUCCESS) {
-        return nullptr;
+        return fail_close();
     }
     const auto supports_ext = [&](const char* name) {
         return std::any_of(extensions.begin(), extensions.begin() + count,
@@ -745,10 +759,10 @@ static void* OpenDriverWithAndroidSurface(const std::string& custom_driver_dir,
     };
     if (!supports_ext(VK_KHR_SURFACE_EXTENSION_NAME) ||
         !supports_ext("VK_KHR_android_surface")) {
-        return nullptr;
+        return fail_close();
     }
 
-    return driver.release();
+    return driver;
 }
 
 static std::string JsonEscapeC(const char* input, size_t max_len) {
@@ -1054,7 +1068,11 @@ void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& cus
             const bool is_panvk = ContainsCaseInsensitive(custom_driver_name, "panvk") ||
                                 ContainsCaseInsensitive(custom_driver_name, "panfrost") ||
                                 ContainsCaseInsensitive(custom_driver_name, "malisx2") ||
-                                ContainsCaseInsensitive(custom_driver_name, "mali");
+                                ContainsCaseInsensitive(custom_driver_name, "mali") ||
+                                ContainsCaseInsensitive(custom_driver_dir, "panvk") ||
+                                ContainsCaseInsensitive(custom_driver_dir, "panfrost") ||
+                                ContainsCaseInsensitive(custom_driver_dir, "malisx2") ||
+                                ContainsCaseInsensitive(custom_driver_dir, "mali");
             if (is_panvk) {
                 setenv("PAN_I_WANT_A_BROKEN_VULKAN_DRIVER", "1", 1);
                 setenv("MESA_NO_ERROR", "1", 1);
@@ -1116,7 +1134,7 @@ void InitializeGpuDriver(const std::string& hook_lib_dir, const std::string& cus
 
         s_using_custom_driver.store(loaded_custom, std::memory_order_relaxed);
         if (handle != nullptr) {
-            vulkan_library = std::make_shared<Common::DynamicLibrary>(handle);
+            vulkan_library = std::make_shared<Common::DynamicLibrary>(handle, !loaded_custom);
         }
     }
 

@@ -11,7 +11,7 @@ namespace Common {
 class DynamicLibrary {
 public:
     explicit DynamicLibrary();
-    explicit DynamicLibrary(void* handle);
+    explicit DynamicLibrary(void* handle, bool close_on_destroy = true);
     explicit DynamicLibrary(std::string_view name, int major = -1, int minor = -1);
     ~DynamicLibrary();
 
@@ -44,7 +44,8 @@ public:
 private:
     void* GetRawSymbol(std::string_view name) const;
 
-    void* handle;
+    void* handle{};
+    bool close_on_destroy{true};
     std::string load_error;
 };
 

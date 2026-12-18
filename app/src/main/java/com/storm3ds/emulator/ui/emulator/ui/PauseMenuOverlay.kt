@@ -78,6 +78,7 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material.icons.filled.VolumeMute
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -134,6 +135,29 @@ import com.storm3ds.emulator.ui.theme.WatermelonColors
 import com.storm3ds.emulator.ui.theme.WatermelonMono
 import com.storm3ds.emulator.ui.theme.watermelon
 import kotlin.time.Duration
+
+internal fun pauseTileKey(option: PauseMenuOption): String = when (option) {
+    RomPauseMenuOption.SAVE_STATE, RomPauseMenuOption.QUICK_SAVE -> "save_state"
+    RomPauseMenuOption.LOAD_STATE, RomPauseMenuOption.QUICK_LOAD, RomPauseMenuOption.LOAD_PERIODIC_AUTOSAVE -> "load_state"
+    RomPauseMenuOption.QUICK_SLOT_CAROUSEL -> "saves"
+    RomPauseMenuOption.REWIND -> "rewind"
+    RomPauseMenuOption.SLOW_MOTION, RomPauseMenuOption.FRAME_ADVANCE -> "fast_forward"
+    RomPauseMenuOption.TAKE_SCREENSHOT -> "screenshot"
+    RomPauseMenuOption.CHEATS -> "cheats"
+    RomPauseMenuOption.STEREO_3D -> "video"
+    RomPauseMenuOption.VB_PALETTE -> "skins"
+    RomPauseMenuOption.LOAD_AMIIBO, RomPauseMenuOption.REMOVE_AMIIBO, RomPauseMenuOption.ROM_SETTINGS, RomPauseMenuOption.RENDERER_DEBUG -> "hardware"
+    RomPauseMenuOption.VIEW_ACHIEVEMENTS, RomPauseMenuOption.SYNC_RETRO_ACHIEVEMENTS -> "achievements"
+    RomPauseMenuOption.CALIBRATE_GYRO -> "sensors"
+    RomPauseMenuOption.NETPLAY -> "multiplayer"
+    RomPauseMenuOption.PRESETS -> "overlay"
+    RomPauseMenuOption.SCREEN_LAYOUT, FirmwarePauseMenuOption.SCREEN_LAYOUT, RomPauseMenuOption.CYCLE_LAYOUT -> "screen"
+    RomPauseMenuOption.TOGGLE_MUTE -> "audio"
+    RomPauseMenuOption.SETTINGS, FirmwarePauseMenuOption.SETTINGS -> "settings"
+    RomPauseMenuOption.RESET_COMPATIBILITY, RomPauseMenuOption.RESET, FirmwarePauseMenuOption.RESET -> "reset"
+    RomPauseMenuOption.EXIT, FirmwarePauseMenuOption.EXIT -> "exit"
+    else -> "settings"
+}
 
 internal fun pauseOptionIcon(option: PauseMenuOption, isAudioMuted: Boolean = false): ImageVector {
     return when (option) {
@@ -306,6 +330,7 @@ fun PauseMenuOverlay(
     var isScreenViewLocked by remember(context) { mutableStateOf(defaultPrefs.getBoolean("screen_view_locked", false)) }
     var isBezelEnabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("video_bezel_enabled", false)) }
     var bezelStyleKey by remember(context) { mutableStateOf(defaultPrefs.getString("video_bezel_style", "auto_system") ?: "auto_system") }
+    var isAutoSkinBezel by remember(context) { mutableStateOf(defaultPrefs.getBoolean("auto_skin_bezel_orientation", false)) }
     var isTouchControlsDisabled by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_disable_touch_controls", false)) }
     var isHideTouchOnGamepad by remember(context) { mutableStateOf(defaultPrefs.getBoolean("input_hide_touch_on_gamepad", true)) }
     androidx.compose.runtime.DisposableEffect(context) {
@@ -744,6 +769,7 @@ fun PauseMenuOverlay(
                     PauseOptionTile(
                         label = pauseMenu.labelOverride(option) ?: stringResource(option.textResource),
                         icon = pauseOptionIcon(option, isAudioMuted),
+                        tileKey = pauseTileKey(option),
                         badge = optionBadge,
                         isLandscape = isLandscape,
                         compactHeight = compactHeight,
@@ -761,196 +787,107 @@ fun PauseMenuOverlay(
                 }
             }
 
-            // Quick Display Controls: Screen View Lock + Auto-Adapting Bezel
+            // Sleek Uniform Colored Quick-Hotkey Icon Strip
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = horizontalEdge, vertical = 3.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = horizontalEdge, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isScreenViewLocked) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isScreenViewLocked) colors.green else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            val next = !isScreenViewLocked
-                            isScreenViewLocked = next
-                            defaultPrefs.edit().putBoolean("screen_view_locked", next).apply()
-                        }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = if (isScreenViewLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                        contentDescription = null,
-                        tint = if (isScreenViewLocked) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.screen_view_lock_title),
-                        color = if (isScreenViewLocked) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
                 val bezelStyleValues = remember(context) {
                     context.resources.getStringArray(R.array.video_bezel_style_values).toList()
                 }
-                val bezelStyleOptions = remember(context) {
-                    context.resources.getStringArray(R.array.video_bezel_style_options).toList()
-                }
-                val activeBezelLabel = remember(bezelStyleKey, bezelStyleValues, bezelStyleOptions) {
-                    val idx = bezelStyleValues.indexOf(bezelStyleKey)
-                    bezelStyleOptions.getOrNull(idx) ?: bezelStyleOptions.firstOrNull().orEmpty()
-                }
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isBezelEnabled) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isBezelEnabled) colors.green else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            if (!isBezelEnabled) {
-                                isBezelEnabled = true
-                                defaultPrefs.edit().putBoolean("video_bezel_enabled", true).apply()
+                PauseQuickHotkeyIconTile(
+                    icon = if (isScreenViewLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                    contentDesc = stringResource(R.string.screen_view_lock_title),
+                    active = isScreenViewLocked,
+                    accentColor = Color(0xFFF59E0B),
+                    onClick = {
+                        val next = !isScreenViewLocked
+                        isScreenViewLocked = next
+                        defaultPrefs.edit().putBoolean("screen_view_locked", next).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = Icons.Filled.Palette,
+                    contentDesc = stringResource(R.string.video_bezel_short),
+                    active = isBezelEnabled,
+                    accentColor = Color(0xFF14B8A6),
+                    onClick = {
+                        if (!isBezelEnabled) {
+                            isBezelEnabled = true
+                            val editor = defaultPrefs.edit()
+                                .putBoolean("video_bezel_enabled", true)
+                                .putBoolean("video_oled_battery_saver", false)
+                            if (!isAutoSkinBezel) {
+                                editor.putBoolean("video_console_skin_enabled", false)
+                            }
+                            editor.apply()
+                        } else {
+                            val nextIdx = bezelStyleValues.indexOf(bezelStyleKey) + 1
+                            if (nextIdx >= bezelStyleValues.size || bezelStyleValues.isEmpty()) {
+                                isBezelEnabled = false
+                                defaultPrefs.edit().putBoolean("video_bezel_enabled", false).apply()
                             } else {
-                                val nextIdx = bezelStyleValues.indexOf(bezelStyleKey) + 1
-                                if (nextIdx >= bezelStyleValues.size || bezelStyleValues.isEmpty()) {
-                                    isBezelEnabled = false
-                                    defaultPrefs.edit().putBoolean("video_bezel_enabled", false).apply()
-                                } else {
-                                    val nextKey = bezelStyleValues[nextIdx]
-                                    bezelStyleKey = nextKey
-                                    defaultPrefs.edit().putString("video_bezel_style", nextKey).apply()
-                                }
+                                val nextKey = bezelStyleValues[nextIdx]
+                                bezelStyleKey = nextKey
+                                defaultPrefs.edit().putString("video_bezel_style", nextKey).apply()
                             }
                         }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Palette,
-                        contentDescription = null,
-                        tint = if (isBezelEnabled) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = if (isBezelEnabled) {
-                            "${stringResource(R.string.video_bezel_short)}: $activeBezelLabel"
-                        } else {
-                            "${stringResource(R.string.video_bezel_short)}: ${stringResource(R.string.off)}"
-                        },
-                        color = if (isBezelEnabled) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-
-            // Quick Touch Input Controls: Disable Touch Controls + Auto-Hide on Gamepad
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalEdge, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val touchVisible = !isTouchControlsDisabled
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isTouchControlsDisabled) colors.red.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isTouchControlsDisabled) colors.red else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            val nextDisabled = !isTouchControlsDisabled
-                            isTouchControlsDisabled = nextDisabled
-                            defaultPrefs.edit().putBoolean("input_disable_touch_controls", nextDisabled).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = Icons.Filled.ScreenRotation,
+                    contentDesc = stringResource(R.string.auto_skin_bezel_title),
+                    active = isAutoSkinBezel,
+                    accentColor = Color(0xFF06B6D4),
+                    onClick = {
+                        val next = !isAutoSkinBezel
+                        isAutoSkinBezel = next
+                        val editor = defaultPrefs.edit().putBoolean("auto_skin_bezel_orientation", next)
+                        if (next) {
+                            editor.putBoolean("video_console_skin_enabled", true)
+                                .putBoolean("video_bezel_enabled", true)
+                                .putBoolean("video_oled_battery_saver", false)
+                            isBezelEnabled = true
+                            val curStyle = defaultPrefs.getString("video_bezel_style", null)
+                            if (curStyle.isNullOrBlank() || curStyle.equals("none", ignoreCase = true) || curStyle.equals("off", ignoreCase = true)) {
+                                editor.putString("video_bezel_style", "auto_system")
+                                bezelStyleKey = "auto_system"
+                            }
                         }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = if (touchVisible) Icons.Filled.TouchApp else Icons.Filled.Block,
-                        contentDescription = null,
-                        tint = if (isTouchControlsDisabled) colors.red else colors.green,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.pause_quick_touch_controls),
-                        color = if (isTouchControlsDisabled) colors.red else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (isHideTouchOnGamepad) colors.green.copy(alpha = 0.16f) else colors.surface2)
-                        .border(
-                            1.dp,
-                            if (isHideTouchOnGamepad) colors.green else colors.line,
-                            RoundedCornerShape(10.dp),
-                        )
-                        .bouncingClickable {
-                            val nextAutoHide = !isHideTouchOnGamepad
-                            isHideTouchOnGamepad = nextAutoHide
-                            defaultPrefs.edit().putBoolean("input_hide_touch_on_gamepad", nextAutoHide).apply()
-                        }
-                        .padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Gamepad,
-                        contentDescription = null,
-                        tint = if (isHideTouchOnGamepad) colors.green else colors.text2,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.pause_quick_auto_hide_gamepad),
-                        color = if (isHideTouchOnGamepad) colors.green else colors.text,
-                        fontFamily = Manrope,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+                        editor.apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = if (!isTouchControlsDisabled) Icons.Filled.TouchApp else Icons.Filled.Block,
+                    contentDesc = stringResource(R.string.pause_quick_touch_controls),
+                    active = !isTouchControlsDisabled,
+                    accentColor = if (isTouchControlsDisabled) colors.red else Color(0xFF3B82F6),
+                    forceColored = true,
+                    onClick = {
+                        val nextDisabled = !isTouchControlsDisabled
+                        isTouchControlsDisabled = nextDisabled
+                        defaultPrefs.edit().putBoolean("input_disable_touch_controls", nextDisabled).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                PauseQuickHotkeyIconTile(
+                    icon = Icons.Filled.Gamepad,
+                    contentDesc = stringResource(R.string.pause_quick_auto_hide_gamepad),
+                    active = isHideTouchOnGamepad,
+                    accentColor = Color(0xFF8B5CF6),
+                    onClick = {
+                        val nextAutoHide = !isHideTouchOnGamepad
+                        isHideTouchOnGamepad = nextAutoHide
+                        defaultPrefs.edit().putBoolean("input_hide_touch_on_gamepad", nextAutoHide).apply()
+                    },
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             // Bottom Controls: Quick Slot (in Landscape) + Extended Pause Menu Toggle + Tile Customizer
@@ -1142,13 +1079,57 @@ fun PauseMenuOverlay(
 }
 
 @Composable
+private fun PauseQuickHotkeyIconTile(
+    icon: ImageVector,
+    contentDesc: String,
+    active: Boolean,
+    accentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    forceColored: Boolean = false,
+) {
+    val colors = watermelon
+    val bgColor by animateColorAsState(
+        targetValue = if (active || forceColored) accentColor.copy(alpha = 0.20f) else colors.surface2,
+        label = "pause_hotkey_bg",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (active || forceColored) accentColor.copy(alpha = 0.85f) else colors.line,
+        label = "pause_hotkey_border",
+    )
+    val tintColor by animateColorAsState(
+        targetValue = if (active || forceColored) accentColor else colors.text2,
+        label = "pause_hotkey_tint",
+    )
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier
+            .height(40.dp)
+            .clip(shape)
+            .background(bgColor)
+            .border(1.2.dp, borderColor, shape)
+            .bouncingClickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDesc,
+            tint = tintColor,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
 private fun PauseOptionTile(
     label: String,
     icon: ImageVector,
+    tileKey: String = "settings",
     badge: String? = null,
     isLandscape: Boolean = false,
     compactHeight: Boolean = false,
     destructive: Boolean = false,
+    locked: Boolean = false,
     onClick: () -> Unit,
     focusRequester: FocusRequester? = null,
 ) {
@@ -1193,11 +1174,13 @@ private fun PauseOptionTile(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier.size(if (compactHeight) 20.dp else 22.dp),
+            StormPauseTileIcon(
+                tileKey = tileKey,
+                fallback = icon,
+                destructive = destructive,
+                locked = locked,
+                badgeSize = if (compactHeight) 30.dp else 32.dp,
+                iconSize = if (compactHeight) 17.dp else 18.dp,
             )
             Spacer(Modifier.height(4.dp))
             Text(

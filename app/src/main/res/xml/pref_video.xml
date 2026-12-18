@@ -379,6 +379,13 @@
             app:iconSpaceReserved="false">
 
         <SwitchPreference
+                android:key="auto_skin_bezel_orientation"
+                android:title="@string/auto_skin_bezel_title"
+                android:summary="@string/auto_skin_bezel_sub"
+                app:iconSpaceReserved="false"
+                android:defaultValue="false" />
+
+        <SwitchPreference
                 android:key="video_console_skin_enabled"
                 android:title="@string/video_console_skin_title"
                 android:summary="@string/video_console_skin_summary"

@@ -916,11 +916,15 @@ class LayoutEditorManagerView(
     fun reloadVisualPreviewSettings() {
         if (layoutTarget != LayoutTarget.MAIN_SCREEN) return
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        previewSkinEnabled = prefs.getBoolean("video_console_skin_enabled", false)
+        val autoOrient = prefs.getBoolean("auto_skin_bezel_orientation", false)
+        val isLandscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val skinPref = prefs.getBoolean("video_console_skin_enabled", false)
+        val bezelPref = prefs.getBoolean("video_bezel_enabled", false)
+        previewSkinEnabled = if (autoOrient) (!isLandscape && skinPref) else skinPref
         previewSkinTheme = com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(
             prefs.getString("video_console_skin_type", "aurora_auto_theme")
         )
-        previewBezelEnabled = !previewSkinEnabled && prefs.getBoolean("video_bezel_enabled", false)
+        previewBezelEnabled = if (autoOrient) (isLandscape && bezelPref) else (!previewSkinEnabled && bezelPref)
         previewBezelStyle = com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelStyle.fromKey(
             prefs.getString("video_bezel_style", "auto_system")
         )

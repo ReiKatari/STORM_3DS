@@ -966,6 +966,7 @@ class EmulatorActivity : AppCompatActivity() {
             "video_bezel_custom_image_uri",
             "video_console_skin_enabled",
             "video_console_skin_type",
+            "auto_skin_bezel_orientation",
             "video_oled_battery_saver" -> {
                 setupConsoleSkin()
                 updateRendererScreenAreas()
@@ -1301,6 +1302,11 @@ class EmulatorActivity : AppCompatActivity() {
             val areas = consoleSkinAreasState.value
             val (surfW, surfH) = consoleSkinSurfaceSizeState.value
             if (consoleSkinEnabledState.value) {
+                val skinPlat = when (bezelSystemState.value) {
+                    com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.NEW_THREEDS -> "new3ds"
+                    com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.VIRTUAL_BOY -> "virtual_boy"
+                    com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.THREEDS -> "3ds"
+                }
                 com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinFullFrame(
                     skinTheme = consoleSkinThemeState.value,
                     topScreenRect = areas?.topScreenRect,
@@ -1310,6 +1316,7 @@ class EmulatorActivity : AppCompatActivity() {
                     surfaceWidth = surfW,
                     surfaceHeight = surfH,
                     modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                    activePlatform = skinPlat,
                 )
             } else if (bezelEnabledState.value) {
                 com.storm3ds.emulator.ui.emulator.bezel.ConsoleBezelFullFrame(
@@ -5420,17 +5427,31 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         }
     }
 
+    private fun isLandscapeOrientation(): Boolean {
+        return resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
     private fun isConsoleSkinActive(): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        return prefs.getBoolean("video_console_skin_enabled", false)
+        val autoOrient = prefs.getBoolean("auto_skin_bezel_orientation", false)
+        val skinPref = prefs.getBoolean("video_console_skin_enabled", false)
+        return if (autoOrient) {
+            !isLandscapeOrientation() && skinPref
+        } else {
+            skinPref
+        }
     }
 
     fun isConsoleSkinEnabled(): Boolean = isConsoleSkinActive()
 
     private fun setupConsoleSkin() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)
-        val skinEnabled = isConsoleSkinActive()
-        val bezelEnabled = !skinEnabled && prefs.getBoolean("video_bezel_enabled", false)
+        val autoOrient = prefs.getBoolean("auto_skin_bezel_orientation", false)
+        val isLandscape = isLandscapeOrientation()
+        val skinPref = prefs.getBoolean("video_console_skin_enabled", false)
+        val bezelPref = prefs.getBoolean("video_bezel_enabled", false)
+        val skinEnabled = if (autoOrient) (!isLandscape && skinPref) else skinPref
+        val bezelEnabled = if (autoOrient) (isLandscape && bezelPref) else (!skinEnabled && bezelPref)
         val oledBatterySaver = prefs.getBoolean("video_oled_battery_saver", false) && !skinEnabled && !bezelEnabled
         val bgColor = if (oledBatterySaver) {
             android.graphics.Color.BLACK
@@ -7909,6 +7930,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         lastKnownGoodTopRect = null
         lastKnownGoodBottomRect = null
         updateOrientation(newConfig)
+        setupConsoleSkin()
         val isNewLandscape = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE
         val curW = binding.viewLayoutControls.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val curH = binding.viewLayoutControls.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels

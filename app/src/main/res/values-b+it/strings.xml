@@ -124,7 +124,7 @@
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">Cartella di ricerca, filtro icone, impostazioni cache</string>
     <string name="category_system">Sistema Nintendo 3DS</string>
-    <string name="category_system_summary">Impostazioni firmware, BIOS personalizzato, JIT</string>
+    <string name="category_system_summary">Impostazioni firmware, BIOS personalizzato, STORM COMPILER</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Velocità massima dell\'avanzamento rapido</string>
     <string name="rewind_description">Se abilitato, lo stato viene periodicamente salvato in maniera automatica. Ogni volta che si desidera tornare indietro di un breve lasso di tempo, è sufficiente aprire la schermata di riavvolgimento e selezionare lo stato da cui si desidera ripartire.\n\nAttenzione: attivando questa funzionalità, si potrebbero verificare dei rallentamenti se il dispositivo non è sufficientemente potente. Viene inoltre utilizzata una quantità considerevole di memoria, a seconda della frequenza con cui si desidera salvare lo stato e di quanto a lungo deve essere conservato.</string>
@@ -154,9 +154,9 @@
     <string name="randomize_mac_address_summary">Se abilitato, viene utilizzato un indirizzo MAC casuale ad ogni avvio. Questo potrebbe far sì che alcuni giochi credano di essere in esecuzione su una console diversa e ciò potrebbe compromettere il funzionamento degli eventi basati sul tempo.</string>
     <string name="generate_new_mac_address">Genera nuovo</string>
     <string name="generate_new_mac_address_description">Generare un nuovo indirizzo MAC farà credere ai giochi di essere in esecuzione su una console diversa.</string>
-    <string name="enable_jit">Abilita JIT</string>
+    <string name="enable_jit">Abilita STORM COMPILER</string>
     <string name="enable_jit_summary">Aumenta le prestazioni ma potrebbe causare rallentamenti e crash.</string>
-    <string name="jit_not_supported">JIT è supportato esclusivamente su dispositivi a 64 bit.</string>
+    <string name="jit_not_supported">STORM COMPILER è supportato esclusivamente su dispositivi a 64 bit.</string>
     <string name="threaded_rendering">Rendering multi-thread</string>
     <string name="fps_counter_position">Posizione contatore FPS</string>
     <string name="threaded_rendering_summary">Se abilitato, migliora le prestazioni nei giochi 3D ma può causare errori grafici.</string>
@@ -1666,4 +1666,14 @@ Importarli in STORM 3DS?</string>
     <string name="opt_performance_desc">Massima reattivita, shader asincroni e scaling GPU completo</string>
     <string name="opt_accuracy">Massima precisione</string>
     <string name="opt_accuracy_desc">Temporizzazione hardware accurata, audio DSP preciso e buffer esteso</string>
+    <string name="library_sort_label">Ordina</string>
+    <string name="library_sort_platform_chip">Per piattaforma</string>
+    <string name="platform_filter_all">Piattaforma: Tutte</string>
+    <string name="skin_3d_classic">3D Classico Originale</string>
+    <string name="skin_3d_pearl_white">3D Bianco Perla</string>
+    <string name="skin_3d_cobalt_matte">3D Cobalto Opaco</string>
+    <string name="skin_3d_obsidian">3D Ossidiana Carbonio</string>
+    <string name="skin_3d_atomic_smoke">3D Fume Traslucido</string>
+    <string name="auto_skin_bezel_title">Auto: Skin 3D (Verticale) / Cornice (Orizzontale)</string>
+    <string name="auto_skin_bezel_sub">Passa automaticamente tra scocca 3D in verticale e cornice studio in orizzontale</string>
 </resources>

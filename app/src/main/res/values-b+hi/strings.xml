@@ -384,11 +384,11 @@
     <string name="randomize_mac_address_summary">सक्षम होने पर, हर बूट पर एक यादृच्छिक MAC पता उपयोग होता है। इससे कुछ गेम समय-आधारित घटनाओं को तोड़ सकते हैं।</string>
     <string name="generate_new_mac_address">नया बनाएँ</string>
     <string name="generate_new_mac_address_description">नया MAC पता बनाने से गेम को लगेगा कि वे किसी अलग सिस्टम पर चल रहे हैं।</string>
-    <string name="enable_jit">JIT सक्षम करें</string>
+    <string name="enable_jit">STORM COMPILER सक्षम करें</string>
     <string name="enable_jit_summary">प्रदर्शन सुधारता है लेकिन कभी-कभी फ्रीज़ या क्रैश हो सकता है।</string>
     <string name="enable_storm_compiler">STORM COMPILER सक्षम करें</string>
     <string name="enable_storm_compiler_summary">तेज़ मेमोरी डिकोड पाइपलाइन के साथ एकीकृत STORM CORE डायनामिक रीकंपाइलर (ARM64 और x64)</string>
-    <string name="jit_not_supported">JIT केवल 64-बिट डिवाइस में समर्थित है।</string>
+    <string name="jit_not_supported">STORM COMPILER केवल 64-बिट डिवाइस में समर्थित है।</string>
     <string name="save_internal_config_as_file">आंतरिक कॉन्फ़िग को फ़ाइल के रूप में सहेजें</string>
     <string name="save_internal_config_as_file_summary">STORM_3DS.opts को सेव-फ़ाइल निर्देशिका या ROM निर्देशिका में सिंक रखता है।</string>
     <string name="system_app_log_file_enabled">ROM फ़ोल्डर में ऐप लॉग लिखें</string>
@@ -2012,7 +2012,7 @@ aes_keys.txt / key.txt: %3$s
     <string name="video_gpu_api_not_supported">समर्थित नहीं</string>
     <string name="compat_reset_safe_mode">सुरक्षित मोड रीसेट करें</string>
     <string name="compat_safe_mode_applied_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल, JIT बंद)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">सुरक्षित मोड सक्षम (%1$s, 1x स्केल, STORM COMPILER बंद)</string>
     <string name="compat_safe_mode_reset_toast">सुरक्षित मोड को डिफ़ॉल्ट सेटिंग्स पर रीसेट करें</string>
     <string name="compat_load_fallback_retry_toast">%1$s प्रारंभ करने में विफल रहा, %2$s के साथ पुनः प्रयास किया जा रहा है</string>
     <string name="compat_capability_fallback_toast">%1$s इस डिवाइस पर समर्थित नहीं है, %2$s पर स्विच किया गया है</string>
@@ -3284,4 +3284,14 @@ aes_keys.txt / key.txt: %3$s
     <string name="opt_performance_desc">अधिकतम प्रतिक्रिया, एसिंक शेडर पाइपलाइन और पूर्ण GPU स्केलिंग</string>
     <string name="opt_accuracy">अधिकतम सटीकता</string>
     <string name="opt_accuracy_desc">सटीक हार्डवेयर टाइमिंग, स्पष्ट DSP ऑडियो और विस्तारित रिवाइंड बफर</string>
+    <string name="library_sort_label">क्रमबद्ध</string>
+    <string name="library_sort_platform_chip">प्लेटफॉर्म के अनुसार</string>
+    <string name="platform_filter_all">प्लेटफ़ॉर्म: सभी</string>
+    <string name="skin_3d_classic">3D क्लासिक मूल</string>
+    <string name="skin_3d_pearl_white">3D पर्ल सिरेमिक सफेद</string>
+    <string name="skin_3d_cobalt_matte">3D कोबाल्ट मैट</string>
+    <string name="skin_3d_obsidian">3D ऑब्सीडियन कार्बन</string>
+    <string name="skin_3d_atomic_smoke">3D स्मोक पारदर्शी</string>
+    <string name="auto_skin_bezel_title">ऑटो: 3D स्किन (पोर्ट्रेट) / बेजल (लैंडस्केप)</string>
+    <string name="auto_skin_bezel_sub">पोर्ट्रेट में 3D कंसोल स्किन और लैंडस्केप में स्टूडियो बेजल अपने आप बदलता है</string>
 </resources>

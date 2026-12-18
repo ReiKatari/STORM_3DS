@@ -311,10 +311,63 @@ enum class ConsoleBezelStyle(
         fun fromKey(key: String?): ConsoleBezelStyle {
             if (key.isNullOrBlank()) return AUTO_SYSTEM
             val trimmed = key.trim().lowercase()
+            if (trimmed == "hardware_art") return AUTO_SYSTEM
             if (trimmed.startsWith("bezel_2ds_")) return THREEDS_CLASSIC
             if (trimmed.startsWith("bezel_n2dsxl_")) return NEW_THREEDS_CLASSIC
             return entries.firstOrNull { it.key.equals(trimmed, ignoreCase = true) } ?: AUTO_SYSTEM
         }
+    }
+}
+
+object BezelRepository {
+    private val bitmapCache = object : android.util.LruCache<String, ImageBitmap>(12 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int =
+            (value.width * value.height * 4).coerceAtLeast(1)
+    }
+
+    fun platformAssetDir(system: BezelSystem): String = when (system) {
+        BezelSystem.NEW_THREEDS -> "new3ds"
+        BezelSystem.VIRTUAL_BOY -> "virtual_boy"
+        BezelSystem.THREEDS -> "3ds"
+    }
+
+    fun getCached(platformDir: String, assetKey: String, isPortrait: Boolean): ImageBitmap? {
+        val cKey = "${platformDir}_${assetKey}_${if (isPortrait) "p" else "l"}"
+        return bitmapCache.get(cKey)
+    }
+
+    fun loadStudioBezel(
+        context: android.content.Context,
+        system: BezelSystem,
+        assetKey: String,
+        isPortrait: Boolean,
+    ): ImageBitmap? {
+        val platformDir = platformAssetDir(system)
+        val cKey = "${platformDir}_${assetKey}_${if (isPortrait) "p" else "l"}"
+        bitmapCache.get(cKey)?.let { return it }
+        val candidates = if (isPortrait) {
+            listOf(
+                "bezels/$platformDir/${assetKey}_portrait.webp",
+                "bezels/$platformDir/${assetKey}.webp",
+                "bezels/${assetKey}_portrait.webp",
+                "bezels/${assetKey}.webp",
+            )
+        } else {
+            listOf(
+                "bezels/$platformDir/${assetKey}.webp",
+                "bezels/${assetKey}.webp",
+            )
+        }
+        val decoded = candidates.firstNotNullOfOrNull { rel ->
+            runCatching {
+                context.assets.open(rel).use { stream ->
+                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                }
+            }.getOrNull()
+        } ?: return null
+        decoded.prepareToDraw()
+        bitmapCache.put(cKey, decoded)
+        return decoded
     }
 }
 
@@ -350,15 +403,18 @@ fun ConsoleBezelFullFrame(
             else -> "hardware_art"
         }
     }
-    var studioBezelBmp by remember(studioAssetKey, isPortraitLayout) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(studioAssetKey, isPortraitLayout) {
+    val platformAssetDir = remember(effectiveSystem) { BezelRepository.platformAssetDir(effectiveSystem) }
+    var studioBezelBmp by remember(platformAssetDir, studioAssetKey, isPortraitLayout) {
+        mutableStateOf(BezelRepository.getCached(platformAssetDir, studioAssetKey, isPortraitLayout))
+    }
+    LaunchedEffect(platformAssetDir, studioAssetKey, isPortraitLayout) {
         studioBezelBmp = withContext(Dispatchers.IO) {
-            val candidates = if (isPortraitLayout) listOf("bezels/${studioAssetKey}_portrait.webp", "bezels/${studioAssetKey}.webp") else listOf("bezels/${studioAssetKey}.webp")
-            candidates.firstNotNullOfOrNull { rel ->
-                runCatching {
-                    context.assets.open(rel).use { stream -> BitmapFactory.decodeStream(stream)?.asImageBitmap() }
-                }.getOrNull()
-            }
+            BezelRepository.loadStudioBezel(
+                context = context,
+                system = effectiveSystem,
+                assetKey = studioAssetKey,
+                isPortrait = isPortraitLayout,
+            )
         }
     }
     var customBitmap by remember(resolvedStyle, customImageUri) { mutableStateOf<ImageBitmap?>(null) }

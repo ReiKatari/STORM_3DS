@@ -241,7 +241,7 @@
     <string name="pref_model_new_3ds">New Nintendo 3DS</string>
     <string name="pref_model_old_3ds">Nintendo 3DS</string>
     <string name="pref_summary_cpu_clock">ЦП %1$s%%</string>
-    <string name="pref_summary_jit">JIT: %1$s</string>
+    <string name="pref_summary_jit">STORM COMPILER: %1$s</string>
     <string name="pref_ram_gb_format">%.1f ГБ</string>
     <string name="amiibo_loaded_toast">Amiibo загружен!</string>
     <string name="amiibo_load_failed_toast">Не удалось загрузить Amiibo (.bin)</string>

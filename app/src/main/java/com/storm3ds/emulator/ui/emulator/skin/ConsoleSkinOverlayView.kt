@@ -1,6 +1,9 @@
 package com.storm3ds.emulator.ui.emulator.skin
 
+import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.animation.animateColorAsState
@@ -15,7 +18,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -26,9 +31,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.preference.PreferenceManager
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import com.storm3ds.emulator.domain.model.Rect
 import com.storm3ds.emulator.ui.theme.AppThemeManager
 import com.storm3ds.emulator.ui.theme.WatermelonColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import kotlin.math.roundToInt
 
 enum class ConsoleSkinPlatform {
     NINTENDO_3DS,
@@ -131,6 +142,13 @@ enum class ConsoleSkinTheme {
                 "switch_neon", "switch_lite_turquoise", "storm_3ds_obsidian_pro", "switch_pro_gray" -> STORM_3DS_OBSIDIAN_PRO
                 "switch_oled_white" -> NEW_3DS_PEARL_WHITE
                 "switch_totk_oled" -> NEW_3DS_XL_HYRULE_GOLD
+
+                // Block 20 3D WebP Edition Aliases
+                "classic_3d" -> CLASSIC_3DS_FLARE_RED
+                "pearl_white_3d" -> CLASSIC_3DS_ICE_WHITE
+                "cobalt_matte_3d" -> CLASSIC_3DS_AQUA_BLUE
+                "obsidian_3d" -> CLASSIC_3DS_COSMO_BLACK
+                "atomic_smoke_3d" -> AURORA_AUTO_THEME
 
                 // Virtual Boy Visor Series
                 "virtual_boy_classic", "vb_classic" -> VIRTUAL_BOY_CLASSIC
@@ -864,6 +882,307 @@ private fun resolveSkinPalette(
     }
 }
 
+
+internal data class Skin3DCutout(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+)
+
+internal data class Skin3DManifestEntry(
+    val id: String,
+    val platform: String,
+    val style: String,
+    val assetFile: String,
+    val dual: Boolean,
+    val cutouts: List<Skin3DCutout>,
+)
+
+object Skin3DRepository {
+    val STYLES: List<String> = listOf(
+        "classic_3d",
+        "pearl_white_3d",
+        "cobalt_matte_3d",
+        "obsidian_3d",
+        "atomic_smoke_3d",
+    )
+
+    private val bitmapCache = object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int =
+            (value.width * value.height * 4).coerceAtLeast(1)
+    }
+
+    @Volatile
+    private var manifestCache: Map<String, Skin3DManifestEntry>? = null
+
+    fun resolvePlatformDir(theme: ConsoleSkinTheme, activePlatform: String? = null): String {
+        return when (theme.platformCategory()) {
+            ConsoleSkinPlatform.VIRTUAL_BOY -> "virtual_boy"
+            ConsoleSkinPlatform.NEW_NINTENDO_3DS -> "new3ds"
+            ConsoleSkinPlatform.NINTENDO_3DS -> {
+                if (theme == ConsoleSkinTheme.AURORA_AUTO_THEME &&
+                    (activePlatform == "new3ds" || activePlatform == "virtual_boy")
+                ) {
+                    activePlatform
+                } else {
+                    "3ds"
+                }
+            }
+        }
+    }
+
+    fun resolveEdition(theme: ConsoleSkinTheme, rawKey: String? = null): String {
+        val low = rawKey?.trim()?.lowercase().orEmpty()
+        for (st in STYLES) {
+            if (low == st || low.endsWith("__$st")) return st
+        }
+        return when (theme) {
+            ConsoleSkinTheme.AURORA_AUTO_THEME,
+            ConsoleSkinTheme.AURORA_MIDNIGHT,
+            ConsoleSkinTheme.AURORA_CYBERPUNK,
+            ConsoleSkinTheme.VIRTUAL_BOY_TOKYO_NIGHT,
+            ConsoleSkinTheme.VIRTUAL_BOY_STORM_CYBER -> "atomic_smoke_3d"
+
+            ConsoleSkinTheme.CLASSIC_3DS_ICE_WHITE,
+            ConsoleSkinTheme.CLASSIC_3DS_PEARL_PINK,
+            ConsoleSkinTheme.THREEDS_XL_SILVER_MARIO,
+            ConsoleSkinTheme.NEW_3DS_PEARL_WHITE -> "pearl_white_3d"
+
+            ConsoleSkinTheme.CLASSIC_3DS_AQUA_BLUE,
+            ConsoleSkinTheme.THREEDS_XL_BLUE_BLACK,
+            ConsoleSkinTheme.NEW_3DS_XL_METALLIC_BLUE,
+            ConsoleSkinTheme.CLASSIC_3DS_MIDNIGHT_PURPLE,
+            ConsoleSkinTheme.NEW_3DS_XL_GALAXY -> "cobalt_matte_3d"
+
+            ConsoleSkinTheme.CLASSIC_3DS_COSMO_BLACK,
+            ConsoleSkinTheme.NEW_3DS_MATTE_BLACK,
+            ConsoleSkinTheme.NEW_3DS_XL_METALLIC_BLACK,
+            ConsoleSkinTheme.STORM_3DS_OBSIDIAN_PRO,
+            ConsoleSkinTheme.VIRTUAL_BOY_CARBON_VR,
+            ConsoleSkinTheme.VIRTUAL_BOY_GUNMETAL_PRO -> "obsidian_3d"
+
+            else -> "classic_3d"
+        }
+    }
+
+    internal fun getManifestMap(context: Context): Map<String, Skin3DManifestEntry> {
+        manifestCache?.let { return it }
+        synchronized(this) {
+            manifestCache?.let { return it }
+            val parsed = runCatching {
+                val raw = context.assets.open("skins3d/skins3d_manifest.json").bufferedReader().use { it.readText() }
+                val root = JSONObject(raw)
+                val arr = root.optJSONArray("skins") ?: return@runCatching emptyMap()
+                val map = LinkedHashMap<String, Skin3DManifestEntry>(arr.length())
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val id = obj.optString("id").trim()
+                    val platform = obj.optString("platform").trim().lowercase()
+                    val style = obj.optString("style").trim().lowercase()
+                    if (platform.isEmpty() || style.isEmpty()) continue
+                    val cutsArr = obj.optJSONArray("cutouts")
+                    val cutouts = buildList {
+                        if (cutsArr != null) {
+                            for (j in 0 until cutsArr.length()) {
+                                val cObj = cutsArr.optJSONObject(j) ?: continue
+                                val l = cObj.optDouble("left", 0.0556).toFloat().coerceIn(0.01f, 0.45f)
+                                val t = cObj.optDouble("top", 0.055).toFloat().coerceIn(0.01f, 0.85f)
+                                val r = cObj.optDouble("right", 0.9444).toFloat().coerceIn(0.55f, 0.99f)
+                                val b = cObj.optDouble("bottom", 0.295).toFloat().coerceIn(0.10f, 0.95f)
+                                if (r > l && b > t) {
+                                    add(Skin3DCutout(l, t, r, b))
+                                }
+                            }
+                        }
+                    }
+                    val assetFile = obj.optString("assetFile", "$platform/$style.webp").trim()
+                    val entry = Skin3DManifestEntry(
+                        id = id.ifEmpty { "${platform}__${style}" },
+                        platform = platform,
+                        style = style,
+                        assetFile = assetFile,
+                        dual = obj.optBoolean("dual", cutouts.size >= 2),
+                        cutouts = cutouts,
+                    )
+                    map["${platform}__${style}"] = entry
+                }
+                map.toMap()
+            }.getOrDefault(emptyMap())
+            if (parsed.isNotEmpty()) {
+                manifestCache = parsed
+            }
+            return parsed
+        }
+    }
+
+    internal fun getEntry(context: Context, platformDir: String, edition: String): Skin3DManifestEntry? {
+        return getManifestMap(context)["${platformDir.lowercase()}__${edition.lowercase()}"]
+    }
+
+    private fun cacheKey(platformDir: String, edition: String, maxW: Int, maxH: Int): String {
+        val bucket = maxOf(maxW, maxH).coerceIn(256, 2400)
+        return "${platformDir.lowercase()}__${edition.lowercase()}__$bucket"
+    }
+
+    fun getCachedBitmap(platformDir: String, edition: String, maxW: Int, maxH: Int): ImageBitmap? {
+        return bitmapCache.get(cacheKey(platformDir, edition, maxW, maxH))
+    }
+
+    fun loadSkin3DBitmap(
+        context: Context,
+        platformDir: String,
+        edition: String,
+        maxW: Int,
+        maxH: Int,
+    ): ImageBitmap? {
+        val pLower = platformDir.lowercase()
+        val eLower = edition.lowercase()
+        val cKey = cacheKey(pLower, eLower, maxW, maxH)
+        bitmapCache.get(cKey)?.let { return it }
+
+        val entry = getManifestMap(context)["${pLower}__${eLower}"]
+        val candidates = listOfNotNull(
+            "skins3d/$pLower/$eLower.webp",
+            entry?.assetFile?.let { "skins3d/$it" },
+        ).distinct()
+
+        for (rel in candidates) {
+            val bmp = runCatching {
+                context.assets.open(rel).use { stream ->
+                    val bytes = stream.readBytes()
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    val targetMax = maxOf(maxW, maxH).coerceIn(256, 2400)
+                    var sample = 1
+                    while ((bounds.outWidth / sample) > targetMax || (bounds.outHeight / sample) > targetMax) {
+                        sample *= 2
+                    }
+                    val opts = BitmapFactory.Options().apply {
+                        inSampleSize = sample
+                        inPreferredConfig = Bitmap.Config.ARGB_8888
+                    }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)?.asImageBitmap()
+                }
+            }.getOrNull()
+            if (bmp != null) {
+                bmp.prepareToDraw()
+                bitmapCache.put(cKey, bmp)
+                return bmp
+            }
+        }
+        return null
+    }
+}
+
+private fun DrawScope.drawSingleScreen3DSkinWebp(
+    bmp: ImageBitmap,
+    cw: Int,
+    ch: Int,
+    screenRect: Rect,
+    cutout: Skin3DCutout,
+) {
+    val bw = bmp.width.coerceAtLeast(8)
+    val bh = bmp.height.coerceAtLeast(8)
+    val srcL = (bw * cutout.left).roundToInt().coerceIn(2, bw / 2 - 2)
+    val srcR = (bw * cutout.right).roundToInt().coerceIn(bw / 2 + 2, bw - 2)
+    val srcT = (bh * cutout.top).roundToInt().coerceIn(2, bh / 2)
+    val srcB = (bh * cutout.bottom).roundToInt().coerceIn(srcT + 4, bh - 2)
+
+    val dstT = screenRect.y.coerceIn(0, ch)
+    val dstB = screenRect.bottom.coerceIn(dstT, ch)
+    val dstL = screenRect.x.coerceIn(0, cw)
+    val dstR = screenRect.right.coerceIn(dstL, cw)
+    val midSrcH = (srcB - srcT).coerceAtLeast(1)
+    val midDstH = (dstB - dstT).coerceAtLeast(0)
+
+    drawRect(color = Color(0xFF06080E), size = Size(cw.toFloat(), ch.toFloat()))
+    if (dstT > 0) {
+        drawImage(bmp, IntOffset.Zero, IntSize(bw, srcT), IntOffset.Zero, IntSize(cw, dstT))
+    }
+    if (ch - dstB > 0) {
+        drawImage(bmp, IntOffset(0, srcB), IntSize(bw, (bh - srcB).coerceAtLeast(1)), IntOffset(0, dstB), IntSize(cw, ch - dstB))
+    }
+    if (midDstH > 0 && dstL > 0) {
+        drawImage(bmp, IntOffset(0, srcT), IntSize(srcL, midSrcH), IntOffset(0, dstT), IntSize(dstL, midDstH))
+    }
+    if (midDstH > 0 && cw - dstR > 0) {
+        drawImage(bmp, IntOffset(srcR, srcT), IntSize((bw - srcR).coerceAtLeast(1), midSrcH), IntOffset(dstR, dstT), IntSize(cw - dstR, midDstH))
+    }
+}
+
+private fun DrawScope.drawDualScreen3DSkinWebp(
+    bmp: ImageBitmap,
+    cw: Int,
+    ch: Int,
+    upperRect: Rect,
+    lowerRect: Rect,
+    cutTop: Skin3DCutout,
+    cutBot: Skin3DCutout,
+) {
+    val bw = bmp.width.coerceAtLeast(8)
+    val bh = bmp.height.coerceAtLeast(8)
+
+    val s0L = (bw * cutTop.left).roundToInt().coerceIn(2, bw / 2 - 2)
+    val s0R = (bw * cutTop.right).roundToInt().coerceIn(bw / 2 + 2, bw - 2)
+    val s0T = (bh * cutTop.top).roundToInt().coerceIn(2, bh / 2)
+    val s0B = (bh * cutTop.bottom).roundToInt().coerceIn(s0T + 4, bh - 8)
+
+    val s1L = (bw * cutBot.left).roundToInt().coerceIn(2, bw / 2 - 2)
+    val s1R = (bw * cutBot.right).roundToInt().coerceIn(bw / 2 + 2, bw - 2)
+    val s1T = (bh * cutBot.top).roundToInt().coerceIn(s0B + 2, bh - 4)
+    val s1B = (bh * cutBot.bottom).roundToInt().coerceIn(s1T + 4, bh - 2)
+
+    val d0T = upperRect.y.coerceIn(0, ch)
+    val d0B = upperRect.bottom.coerceIn(d0T, ch)
+    val d0L = upperRect.x.coerceIn(0, cw)
+    val d0R = upperRect.right.coerceIn(d0L, cw)
+
+    val d1T = lowerRect.y.coerceIn(d0B, ch)
+    val d1B = lowerRect.bottom.coerceIn(d1T, ch)
+    val d1L = lowerRect.x.coerceIn(0, cw)
+    val d1R = lowerRect.right.coerceIn(d1L, cw)
+
+    drawRect(color = Color(0xFF06080E), size = Size(cw.toFloat(), ch.toFloat()))
+
+    // 1. Upper lid above top screen
+    if (d0T > 0) {
+        drawImage(bmp, IntOffset.Zero, IntSize(bw, s0T), IntOffset.Zero, IntSize(cw, d0T))
+    }
+    // 2. Left & right wings beside top screen
+    val h0 = (d0B - d0T).coerceAtLeast(0)
+    val srcH0 = (s0B - s0T).coerceAtLeast(1)
+    if (h0 > 0) {
+        if (d0L > 0) {
+            drawImage(bmp, IntOffset(0, s0T), IntSize(s0L, srcH0), IntOffset(0, d0T), IntSize(d0L, h0))
+        }
+        if (cw - d0R > 0) {
+            drawImage(bmp, IntOffset(s0R, s0T), IntSize((bw - s0R).coerceAtLeast(1), srcH0), IntOffset(d0R, d0T), IntSize(cw - d0R, h0))
+        }
+    }
+    // 3. Clamshell hinge strip between top & bottom screens
+    val hingeDstH = (d1T - d0B).coerceAtLeast(0)
+    val hingeSrcH = (s1T - s0B).coerceAtLeast(1)
+    if (hingeDstH > 0) {
+        drawImage(bmp, IntOffset(0, s0B), IntSize(bw, hingeSrcH), IntOffset(0, d0B), IntSize(cw, hingeDstH))
+    }
+    // 4. Left & right margins beside bottom screen
+    val h1 = (d1B - d1T).coerceAtLeast(0)
+    val srcH1 = (s1B - s1T).coerceAtLeast(1)
+    if (h1 > 0) {
+        if (d1L > 0) {
+            drawImage(bmp, IntOffset(0, s1T), IntSize(s1L, srcH1), IntOffset(0, d1T), IntSize(d1L, h1))
+        }
+        if (cw - d1R > 0) {
+            drawImage(bmp, IntOffset(s1R, s1T), IntSize((bw - s1R).coerceAtLeast(1), srcH1), IntOffset(d1R, d1T), IntSize(cw - d1R, h1))
+        }
+    }
+    // 5. Bottom controller deck below touch screen
+    if (ch - d1B > 0) {
+        drawImage(bmp, IntOffset(0, s1B), IntSize(bw, (bh - s1B).coerceAtLeast(1)), IntOffset(0, d1B), IntSize(cw, ch - d1B))
+    }
+}
+
 @Composable
 fun ConsoleSkinFullFrame(
     skinTheme: ConsoleSkinTheme = ConsoleSkinTheme.CLASSIC_3DS_COSMO_BLACK,
@@ -876,6 +1195,7 @@ fun ConsoleSkinFullFrame(
     hybridBottomScreenRect: Rect? = null,
     surfaceWidth: Int = 0,
     surfaceHeight: Int = 0,
+    activePlatform: String? = null,
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
@@ -947,6 +1267,33 @@ fun ConsoleSkinFullFrame(
     )
 
     val density = LocalDensity.current
+    val dm = context.resources.displayMetrics
+    val targetMaxPx = remember(surfaceWidth, surfaceHeight, dm.widthPixels, dm.heightPixels) {
+        maxOf(surfaceWidth, surfaceHeight, dm.widthPixels, dm.heightPixels).coerceIn(320, 2400)
+    }
+    val platformDir = remember(activeTheme, activePlatform) {
+        Skin3DRepository.resolvePlatformDir(activeTheme, activePlatform)
+    }
+    val editionKey = remember(activeTheme, activeSkinKey, overrideTheme) {
+        Skin3DRepository.resolveEdition(activeTheme, if (overrideTheme) null else activeSkinKey)
+    }
+    val cachedFastBmp = remember(platformDir, editionKey, targetMaxPx) {
+        Skin3DRepository.getCachedBitmap(platformDir, editionKey, targetMaxPx, targetMaxPx)
+    }
+    val skin3dState by produceState<Pair<ImageBitmap?, Skin3DManifestEntry?>?>(
+        initialValue = cachedFastBmp?.let { it to Skin3DRepository.getEntry(context, platformDir, editionKey) },
+        platformDir,
+        editionKey,
+        targetMaxPx,
+    ) {
+        value = withContext(Dispatchers.IO) {
+            val bmp = Skin3DRepository.loadSkin3DBitmap(context, platformDir, editionKey, targetMaxPx, targetMaxPx)
+            val entry = Skin3DRepository.getEntry(context, platformDir, editionKey)
+            bmp to entry
+        }
+    }
+    val skin3dBmp = skin3dState?.first
+    val skin3dEntry = skin3dState?.second
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
@@ -1028,30 +1375,57 @@ fun ConsoleSkinFullFrame(
                     density = density.density,
                 )
             } else if (isDualScreen && isVertical) {
-                drawPortraitLayout(
-                    s1 = primaryA!!,
-                    s2 = primaryB!!,
-                    w = w,
-                    h = h,
-                    palette = palette,
-                    ledAlpha = ledAlpha,
-                    wifiAlpha = wifiAlpha,
-                    threeDAlpha = threeDAlpha,
-                    outerBezelPx = outerBezelPx,
-                    density = density.density,
-                )
+                val upperScr = if (primaryA!!.y <= primaryB!!.y) primaryA else primaryB
+                val lowerScr = if (primaryA.y <= primaryB.y) primaryB else primaryA
+                val cuts = skin3dEntry?.cutouts.orEmpty()
+                if (skin3dBmp != null && cuts.size >= 2) {
+                    drawDualScreen3DSkinWebp(
+                        bmp = skin3dBmp,
+                        cw = w.roundToInt().coerceAtLeast(1),
+                        ch = h.roundToInt().coerceAtLeast(1),
+                        upperRect = upperScr,
+                        lowerRect = lowerScr,
+                        cutTop = cuts[0],
+                        cutBot = cuts[1],
+                    )
+                } else {
+                    drawPortraitLayout(
+                        s1 = primaryA,
+                        s2 = primaryB,
+                        w = w,
+                        h = h,
+                        palette = palette,
+                        ledAlpha = ledAlpha,
+                        wifiAlpha = wifiAlpha,
+                        threeDAlpha = threeDAlpha,
+                        outerBezelPx = outerBezelPx,
+                        density = density.density,
+                    )
+                }
             } else {
-                drawSingleScreenLayout(
-                    single = primaryA!!,
-                    w = w,
-                    h = h,
-                    palette = palette,
-                    ledAlpha = ledAlpha,
-                    wifiAlpha = wifiAlpha,
-                    threeDAlpha = threeDAlpha,
-                    outerBezelPx = outerBezelPx,
-                    density = density.density,
-                )
+                val singleCut = skin3dEntry?.cutouts?.firstOrNull()
+                    ?: Skin3DCutout(0.0597f, 0.1125f, 0.9403f, 0.41f)
+                if (isVertical && skin3dBmp != null) {
+                    drawSingleScreen3DSkinWebp(
+                        bmp = skin3dBmp,
+                        cw = w.roundToInt().coerceAtLeast(1),
+                        ch = h.roundToInt().coerceAtLeast(1),
+                        screenRect = primaryA!!,
+                        cutout = singleCut,
+                    )
+                } else {
+                    drawSingleScreenLayout(
+                        single = primaryA!!,
+                        w = w,
+                        h = h,
+                        palette = palette,
+                        ledAlpha = ledAlpha,
+                        wifiAlpha = wifiAlpha,
+                        threeDAlpha = threeDAlpha,
+                        outerBezelPx = outerBezelPx,
+                        density = density.density,
+                    )
+                }
             }
 
             for (scr in allScreens) {

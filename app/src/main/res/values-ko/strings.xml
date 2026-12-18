@@ -384,7 +384,7 @@
     <string name="randomize_mac_address_summary">활성화하면 부팅할 때마다 무작위 MAC 주소가 사용됩니다. 일부 게임은 다른 기기로 인식하여 시간 기반 이벤트가 중단될 수 있습니다.</string>
     <string name="generate_new_mac_address">새로 생성</string>
     <string name="generate_new_mac_address_description">새 MAC 주소를 생성하면 게임이 다른 시스템에서 실행 중인 것으로 인식합니다.</string>
-    <string name="enable_jit">JIT 사용</string>
+    <string name="enable_jit">STORM COMPILER 사용</string>
     <string name="enable_jit_summary">성능을 향상시키지만 멈춤이나 충돌이 발생할 수 있습니다.</string>
     <string name="enable_storm_compiler">STORM COMPILER 활성화</string>
     <string name="enable_storm_compiler_summary">빠른 메모리 디코드 파이프라인을 갖춘 통합 STORM CORE 동적 재컴파일러 (ARM64 및 x64)</string>
@@ -2012,7 +2012,7 @@ SDMC: %7$s</string>
     <string name="video_gpu_api_not_supported">지원되지 않음</string>
     <string name="compat_reset_safe_mode">안전 모드 재설정</string>
     <string name="compat_safe_mode_applied_toast">안전 모드 활성화됨(%1$s, 1x 스케일)</string>
-    <string name="compat_safe_mode_jit_disabled_toast">안전 모드 활성화됨(%1$s, 1x 스케일, JIT 꺼짐)</string>
+    <string name="compat_safe_mode_jit_disabled_toast">안전 모드 활성화됨(%1$s, 1x 스케일, STORM COMPILER 꺼짐)</string>
     <string name="compat_safe_mode_reset_toast">안전 모드가 기본 설정으로 재설정됨</string>
     <string name="compat_load_fallback_retry_toast">%1$s을(를) 초기화하지 못했습니다. %2$s으로 다시 시도하는 중입니다.</string>
     <string name="compat_capability_fallback_toast">%1$s은(는) 이 장치에서 지원되지 않습니다. %2$s로 전환되었습니다.</string>
@@ -3284,4 +3284,14 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="opt_performance_desc">최대 응답성, 비동기 셰이더 파이프라인 및 고성능 기기용 GPU 스케일링</string>
     <string name="opt_accuracy">최대 정확도</string>
     <string name="opt_accuracy_desc">정밀한 하드웨어 타이밍, 정확한 DSP 오디오 및 확장 되감기 버퍼</string>
+    <string name="library_sort_label">정렬</string>
+    <string name="library_sort_platform_chip">플랫폼별</string>
+    <string name="platform_filter_all">플랫폼: 전체</string>
+    <string name="skin_3d_classic">3D 클래식 오리지널</string>
+    <string name="skin_3d_pearl_white">3D 펄 화이트</string>
+    <string name="skin_3d_cobalt_matte">3D 코발트 매트</string>
+    <string name="skin_3d_obsidian">3D 옵시디언 카본</string>
+    <string name="skin_3d_atomic_smoke">3D 스모크 반투명</string>
+    <string name="auto_skin_bezel_title">자동 전환: 세로 3D 스킨 / 가로 베젤</string>
+    <string name="auto_skin_bezel_sub">세로 모드에서는 3D 콘솔 스킨, 가로 모드에서는 스튜디오 베젤로 자동 전환합니다</string>
 </resources>

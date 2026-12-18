@@ -1,3 +1,9 @@
+## 1.25.3 (EQ8 UX & Core Polish Wave)
+- Fixed SGW HTTP 404 catalog entries/updates with /dl/game & release fallbacks and proper URI bracket encoding.
+- Replaced chaotic Pause Menu toggle labels with sleek uniform colored hotkey icon tiles and StormPauseTileIcon squircles.
+- Unified Home screen with MOD dropdown, 4-mode Sort bar with Platform sort, compact title, and TV-only Exit.
+- Unified STORM COMPILER branding across all locales and diagnostics.
+
 # STORM 3DS 1.25.2
 
 ## Русский (RU)

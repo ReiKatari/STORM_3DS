@@ -464,48 +464,7 @@ fun RomBrowserScreen(
                     hasNearbyMultiplayerRooms = nearbyRooms.isNotEmpty(),
                 )
 
-                if (!state.isSearchActive && sgwUpdatesByUri.isNotEmpty()) {
-                    var sgwBannerDismissed by rememberSaveable(sgwUpdatesByUri.size) { mutableStateOf(false) }
-                    if (!sgwBannerDismissed) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(colors.greenDim)
-                                .border(1.dp, colors.green, RoundedCornerShape(10.dp))
-                                .clickable { onOpenSgwStore(true) }
-                                .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.sgw_banner_updates_available, sgwUpdatesByUri.size),
-                                color = colors.text,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                text = stringResource(R.string.sgw_banner_open_updates),
-                                color = colors.green,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 4.dp),
-                            )
-                            IconButton(
-                                onClick = { sgwBannerDismissed = true },
-                                modifier = Modifier.size(40.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Close,
-                                    contentDescription = stringResource(R.string.close),
-                                    tint = colors.text2,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        }
-                    }
-                }
+
                 if (!state.isSearchActive) {
                     MultiplayerNearbyWatch()
                     if (nearbyRooms.isNotEmpty()) {
@@ -604,15 +563,11 @@ fun RomBrowserScreen(
                                 selected = state.filter,
                                 hasActiveModFilter = state.modFilter != com.storm3ds.emulator.domain.model.RomModFilter.NONE,
                                 onFilterSelected = onFilterSelected,
+                                selectedModFilter = state.modFilter,
+                                totalModCount = state.totalModRomsCount,
+                                modOptions = state.availableModOptions,
+                                onModFilterSelected = onModFilterSelected,
                             )
-                            if (state.availableModOptions.isNotEmpty()) {
-                                ModFilterChipsRow(
-                                    selected = state.modFilter,
-                                    totalModCount = state.totalModRomsCount,
-                                    options = state.availableModOptions,
-                                    onModFilterSelected = onModFilterSelected,
-                                )
-                            }
                             if (showSectionHeader) {
                                 val romsCount = state.entries.drop(folderCount).size
                                 LibrarySectionHeader(
@@ -738,15 +693,11 @@ fun RomBrowserScreen(
                             selected = state.filter,
                             hasActiveModFilter = state.modFilter != com.storm3ds.emulator.domain.model.RomModFilter.NONE,
                             onFilterSelected = onFilterSelected,
+                            selectedModFilter = state.modFilter,
+                            totalModCount = state.totalModRomsCount,
+                            modOptions = state.availableModOptions,
+                            onModFilterSelected = onModFilterSelected,
                         )
-                        if (state.availableModOptions.isNotEmpty()) {
-                            ModFilterChipsRow(
-                                selected = state.modFilter,
-                                totalModCount = state.totalModRomsCount,
-                                options = state.availableModOptions,
-                                onModFilterSelected = onModFilterSelected,
-                            )
-                        }
                         if (showContinueShelf) {
                             ContinuePlayingShelf(
                                 roms = state.continuePlaying,

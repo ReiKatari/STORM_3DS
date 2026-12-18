@@ -1,0 +1,290 @@
+{
+  "version": 1,
+  "skins": [
+    {
+      "id": "3ds__classic_3d",
+      "platform": "3ds",
+      "style": "classic_3d",
+      "assetFile": "3ds/classic_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "3ds__pearl_white_3d",
+      "platform": "3ds",
+      "style": "pearl_white_3d",
+      "assetFile": "3ds/pearl_white_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "3ds__cobalt_matte_3d",
+      "platform": "3ds",
+      "style": "cobalt_matte_3d",
+      "assetFile": "3ds/cobalt_matte_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "3ds__obsidian_3d",
+      "platform": "3ds",
+      "style": "obsidian_3d",
+      "assetFile": "3ds/obsidian_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "3ds__atomic_smoke_3d",
+      "platform": "3ds",
+      "style": "atomic_smoke_3d",
+      "assetFile": "3ds/atomic_smoke_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "new3ds__classic_3d",
+      "platform": "new3ds",
+      "style": "classic_3d",
+      "assetFile": "new3ds/classic_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "new3ds__pearl_white_3d",
+      "platform": "new3ds",
+      "style": "pearl_white_3d",
+      "assetFile": "new3ds/pearl_white_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "new3ds__cobalt_matte_3d",
+      "platform": "new3ds",
+      "style": "cobalt_matte_3d",
+      "assetFile": "new3ds/cobalt_matte_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "new3ds__obsidian_3d",
+      "platform": "new3ds",
+      "style": "obsidian_3d",
+      "assetFile": "new3ds/obsidian_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "new3ds__atomic_smoke_3d",
+      "platform": "new3ds",
+      "style": "atomic_smoke_3d",
+      "assetFile": "new3ds/atomic_smoke_3d.webp",
+      "dual": true,
+      "cutouts": [
+        {
+          "left": 0.0556,
+          "top": 0.055,
+          "right": 0.9444,
+          "bottom": 0.295
+        },
+        {
+          "left": 0.1528,
+          "top": 0.355,
+          "right": 0.8472,
+          "bottom": 0.5894
+        }
+      ]
+    },
+    {
+      "id": "virtual_boy__classic_3d",
+      "platform": "virtual_boy",
+      "style": "classic_3d",
+      "assetFile": "virtual_boy/classic_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "virtual_boy__pearl_white_3d",
+      "platform": "virtual_boy",
+      "style": "pearl_white_3d",
+      "assetFile": "virtual_boy/pearl_white_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "virtual_boy__cobalt_matte_3d",
+      "platform": "virtual_boy",
+      "style": "cobalt_matte_3d",
+      "assetFile": "virtual_boy/cobalt_matte_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "virtual_boy__obsidian_3d",
+      "platform": "virtual_boy",
+      "style": "obsidian_3d",
+      "assetFile": "virtual_boy/obsidian_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    },
+    {
+      "id": "virtual_boy__atomic_smoke_3d",
+      "platform": "virtual_boy",
+      "style": "atomic_smoke_3d",
+      "assetFile": "virtual_boy/atomic_smoke_3d.webp",
+      "dual": false,
+      "cutouts": [
+        {
+          "left": 0.0597,
+          "top": 0.1125,
+          "right": 0.9403,
+          "bottom": 0.41
+        }
+      ]
+    }
+  ]
+}

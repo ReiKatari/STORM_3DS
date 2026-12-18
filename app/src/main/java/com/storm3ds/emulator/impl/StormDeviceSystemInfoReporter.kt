@@ -89,7 +89,7 @@ object StormDeviceSystemInfoReporter {
                 appendLine("  Is Installed DSiWare Shortcut: ${rom.isInstalledDsiWareShortcut}")
                 appendLine("  Installed DSiWare TitleId: ${rom.installedDsiWareTitleId?.toString(16) ?: "null"}")
                 appendLine("  Video Renderer: $videoRenderer")
-                appendLine("  JIT Recompiler: $jitEnabled")
+                appendLine("  STORM COMPILER: $jitEnabled")
                 appendLine("  Custom BIOS Enabled: $customBiosEnabled")
                 appendLine("  DS Custom BIOS Status: $dsBiosStatus")
                 appendLine("  DSi Custom BIOS/NAND Status: $dsiBiosStatus")
@@ -211,7 +211,7 @@ object StormDeviceSystemInfoReporter {
 
             // 9. EMULATOR SUBSYSTEM ARCHITECTURE & STATUS
             appendLine("9. EMULATOR SUBSYSTEM ARCHITECTURE AND STATUS:")
-            appendLine("   ARM64 JIT Recompiler: Active and Optimized (64-bit JIT Engine)")
+            appendLine("   STORM COMPILER: Active and Optimized (64-bit Engine)")
             appendLine("   Vulkan 3D Engine: Active (SPIR-V Dynamic Indexing, Fence Sync, Pipeline Cache)")
             appendLine("   OpenGL ES 3.2 Renderer: Available Fallback")
             appendLine("   Librashader Shader Engine: Active (Rust C-API, Slang Shaders runtime)")
@@ -296,7 +296,7 @@ object StormDeviceSystemInfoReporter {
             appendLine("Execution Status: ${if (success) "SUCCESSFUL / RUNNING" else "FAILED / ERROR"}")
             appendLine("Console Type: ${if (rom.isDsiWareTitle || rom.isInstalledDsiWareShortcut) "Nintendo 3DSi" else "Nintendo 3DS"}")
             appendLine("Video Renderer: $videoRenderer")
-            appendLine("JIT Recompiler: ${if (jitEnabled) "ENABLED (ARM64)" else "DISABLED (Interpreter)"}")
+            appendLine("STORM COMPILER: ${if (jitEnabled) "ENABLED (ARM64)" else "DISABLED (Interpreter)"}")
             appendLine("Custom BIOS: ${if (customBiosEnabled) "ENABLED" else "DISABLED (FreeBIOS)"}")
             appendLine("DS BIOS Status: $dsBiosStatus")
             appendLine("DSi BIOS Status: $dsiBiosStatus")

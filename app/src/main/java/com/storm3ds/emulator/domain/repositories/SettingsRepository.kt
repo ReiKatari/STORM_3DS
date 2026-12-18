@@ -253,6 +253,10 @@ interface SettingsRepository {
     fun setDisplayLcdGridMode(mode: Int)
     fun isScreenViewLocked(): Boolean = false
     fun setScreenViewLocked(locked: Boolean) {}
+    val autoSkinBezelOrientation: Boolean
+        get() = isAutoSkinBezelOrientationEnabled()
+    fun isAutoSkinBezelOrientationEnabled(): Boolean = false
+    fun setAutoSkinBezelOrientationEnabled(enabled: Boolean) {}
     fun getActiveAiUpscalePresetName(): String?
     fun getHingeGapPixels(): Int
     fun setHingeGapPixels(pixels: Int)

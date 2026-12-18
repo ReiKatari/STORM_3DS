@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.2",
-  "version_code": 12502,
-  "artifact_path": "releases/STORM_3DS_1.25.2.apk",
-  "artifact_sha256": "b8e850349e9eca11f5f22df300053df8ac7207aaba84456558dbb43477addf5a",
+  "version": "1.25.3",
+  "version_code": 12503,
+  "artifact_path": "releases/STORM_3DS_1.25.3.apk",
+  "artifact_sha256": "ec262fc79ee2967e2e964b0a1baa933ac54aceb0e25ac1ecf7397abd2f3fca19",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_3DS_1.25.2.apk",
-      "sha256": "b8e850349e9eca11f5f22df300053df8ac7207aaba84456558dbb43477addf5a",
-      "size_bytes": 86040361
+      "path": "releases/STORM_3DS_1.25.3.apk",
+      "sha256": "ec262fc79ee2967e2e964b0a1baa933ac54aceb0e25ac1ecf7397abd2f3fca19",
+      "size_bytes": 87406259
     },
     "windows_setup": {
-      "path": "releases/STORM_3DS_1.25.2_Setup.exe",
-      "sha256": "f952887fdfe353e93739c143807078a7daf190a6568344083cb1808e085b4af7",
-      "size_bytes": 113925184
+      "path": "releases/STORM_3DS_1.25.3_Setup.exe",
+      "sha256": "4775b1b95ff764a32669c8bd582710b08d8d8c9046cacb05f92ed5a56c437f33",
+      "size_bytes": 114974272
     },
     "windows_zip": {
-      "path": "releases/STORM_3DS_1.25.2_Windows_x64.zip",
-      "sha256": "f5fc1fc0ec0e8774d52e87aa6e1537f495815d0306c0d10386d0a221d93c7ad3",
-      "size_bytes": 41908670
+      "path": "releases/STORM_3DS_1.25.3_Windows_x64.zip",
+      "sha256": "b4ab75826fe83f183b0e74bbeb39dffd79cd4201e38b62ac9c115ccbd09efb13",
+      "size_bytes": 42957997
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 270,
+  "rules_version_audited": 285,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -61,9 +61,9 @@
     "Nintendo 3DS": 60.0,
     "New Nintendo 3DS": 60.0
   },
-  "notes": "SM-S938B (R5CY52F0SKW) live ADB launch verified PID 12330 FATAL_COUNT=0; 109/109 unit tests PASS; signed Windows x64 verified.",
-  "verified_at_utc": "2026-12-18T05:22:20Z",
-  "previous_version": "1.25.1",
+  "notes": "EQ8 Ultra 285-rule release (Block 20: NES gold circular hotkey bar, authentic Nintendo cross D-Pad, 5x 3D portrait skins per platform, 6x Duimon bezels per platform, auto Portrait 3D Skin / Landscape Bezel)",
+  "verified_at_utc": "2026-12-18T18:45:07Z",
+  "previous_version": "1.25.2",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",
@@ -73,6 +73,12 @@
     },
     {
       "platform": "New Nintendo 3DS",
+      "boot": "PASS",
+      "fps": 60.0,
+      "device": "SM-S938B"
+    },
+    {
+      "platform": "Nintendo Virtual Boy",
       "boot": "PASS",
       "fps": 60.0,
       "device": "SM-S938B"

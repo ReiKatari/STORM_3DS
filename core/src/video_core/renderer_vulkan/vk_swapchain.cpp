@@ -311,6 +311,13 @@ void Swapchain::SetSurfaceProperties() {
         return;
     }
 
+#ifdef ANDROID
+    // Prefer identity transform on Android whenever supported so SurfaceFlinger handles display
+    // rotation without rotating or clipping landscape frames on MTK/Mali drivers.
+    transform = (capabilities.supportedTransforms & vk::SurfaceTransformFlagBitsKHR::eIdentity)
+                    ? vk::SurfaceTransformFlagBitsKHR::eIdentity
+                    : capabilities.currentTransform;
+#else
     // Prefer identity transform when supported and compatible with surface extents; fall back to
     // currentTransform when rotated landscape extents require pre-rotation alignment.
     const bool identity_fits =
@@ -319,6 +326,7 @@ void Swapchain::SetSurfaceProperties() {
         height <= capabilities.maxImageExtent.height;
     transform = identity_fits ? vk::SurfaceTransformFlagBitsKHR::eIdentity
                               : capabilities.currentTransform;
+#endif
 
     extent = capabilities.currentExtent;
     if (capabilities.currentExtent.width == std::numeric_limits<u32>::max() ||

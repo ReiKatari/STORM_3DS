@@ -1,128 +1,131 @@
-[
-  {
-    "id": "hardware_art",
-    "system": "3DS",
-    "variantStyle": "hardware_art",
-    "title": "Nintendo 3DS & Virtual Boy - Studio Hardware",
-    "assetFile": "bezels/hardware_art.webp",
-    "portraitAssetFile": "bezels/hardware_art_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#E11D48"
-  },
-  {
-    "id": "classic_cartridge",
-    "system": "3DS",
-    "variantStyle": "classic_cartridge",
-    "title": "Nintendo 3DS & Virtual Boy - Classic Cartridge",
-    "assetFile": "bezels/classic_cartridge.webp",
-    "portraitAssetFile": "bezels/classic_cartridge_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#E11D48"
-  },
-  {
-    "id": "super_border",
-    "system": "3DS",
-    "variantStyle": "super_border",
-    "title": "Nintendo 3DS & Virtual Boy - PVM Monitor",
-    "assetFile": "bezels/super_border.webp",
-    "portraitAssetFile": "bezels/super_border_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#E11D48"
-  },
-  {
-    "id": "cyber_arcade",
-    "system": "3DS",
-    "variantStyle": "cyber_arcade",
-    "title": "Nintendo 3DS & Virtual Boy - Neon Arcade Glass",
-    "assetFile": "bezels/cyber_arcade.webp",
-    "portraitAssetFile": "bezels/cyber_arcade_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#E11D48"
-  },
-  {
-    "id": "museum_dark",
-    "system": "3DS",
-    "variantStyle": "museum_dark",
-    "title": "Nintendo 3DS & Virtual Boy - Obsidian Carbon",
-    "assetFile": "bezels/museum_dark.webp",
-    "portraitAssetFile": "bezels/museum_dark_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#E11D48"
-  },
-  {
-    "id": "retro_magazine",
-    "system": "3DS",
-    "variantStyle": "retro_magazine",
-    "title": "Nintendo 3DS & Virtual Boy - Heritage Edition",
-    "assetFile": "bezels/retro_magazine.webp",
-    "portraitAssetFile": "bezels/retro_magazine_portrait.webp",
-    "cutLeft": 275,
-    "cutTop": 56,
-    "cutRight": 1325,
-    "cutBottom": 844,
-    "canvasW": 1600,
-    "canvasH": 900,
-    "portraitCutLeft": 43,
-    "portraitCutTop": 272,
-    "portraitCutRight": 677,
-    "portraitCutBottom": 748,
-    "portraitCanvasW": 720,
-    "portraitCanvasH": 1600,
-    "accentHex": "#E11D48"
-  }
-]
+{
+  "version": 2,
+  "bezels": [
+    {
+      "id": "3ds__hardware_art",
+      "platform": "3ds",
+      "style": "hardware_art",
+      "file": "3ds/hardware_art.webp",
+      "portraitFile": "3ds/hardware_art_portrait.webp"
+    },
+    {
+      "id": "3ds__classic_cartridge",
+      "platform": "3ds",
+      "style": "classic_cartridge",
+      "file": "3ds/classic_cartridge.webp",
+      "portraitFile": "3ds/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "3ds__super_border",
+      "platform": "3ds",
+      "style": "super_border",
+      "file": "3ds/super_border.webp",
+      "portraitFile": "3ds/super_border_portrait.webp"
+    },
+    {
+      "id": "3ds__cyber_arcade",
+      "platform": "3ds",
+      "style": "cyber_arcade",
+      "file": "3ds/cyber_arcade.webp",
+      "portraitFile": "3ds/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "3ds__museum_dark",
+      "platform": "3ds",
+      "style": "museum_dark",
+      "file": "3ds/museum_dark.webp",
+      "portraitFile": "3ds/museum_dark_portrait.webp"
+    },
+    {
+      "id": "3ds__retro_magazine",
+      "platform": "3ds",
+      "style": "retro_magazine",
+      "file": "3ds/retro_magazine.webp",
+      "portraitFile": "3ds/retro_magazine_portrait.webp"
+    },
+    {
+      "id": "new3ds__hardware_art",
+      "platform": "new3ds",
+      "style": "hardware_art",
+      "file": "new3ds/hardware_art.webp",
+      "portraitFile": "new3ds/hardware_art_portrait.webp"
+    },
+    {
+      "id": "new3ds__classic_cartridge",
+      "platform": "new3ds",
+      "style": "classic_cartridge",
+      "file": "new3ds/classic_cartridge.webp",
+      "portraitFile": "new3ds/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "new3ds__super_border",
+      "platform": "new3ds",
+      "style": "super_border",
+      "file": "new3ds/super_border.webp",
+      "portraitFile": "new3ds/super_border_portrait.webp"
+    },
+    {
+      "id": "new3ds__cyber_arcade",
+      "platform": "new3ds",
+      "style": "cyber_arcade",
+      "file": "new3ds/cyber_arcade.webp",
+      "portraitFile": "new3ds/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "new3ds__museum_dark",
+      "platform": "new3ds",
+      "style": "museum_dark",
+      "file": "new3ds/museum_dark.webp",
+      "portraitFile": "new3ds/museum_dark_portrait.webp"
+    },
+    {
+      "id": "new3ds__retro_magazine",
+      "platform": "new3ds",
+      "style": "retro_magazine",
+      "file": "new3ds/retro_magazine.webp",
+      "portraitFile": "new3ds/retro_magazine_portrait.webp"
+    },
+    {
+      "id": "virtual_boy__hardware_art",
+      "platform": "virtual_boy",
+      "style": "hardware_art",
+      "file": "virtual_boy/hardware_art.webp",
+      "portraitFile": "virtual_boy/hardware_art_portrait.webp"
+    },
+    {
+      "id": "virtual_boy__classic_cartridge",
+      "platform": "virtual_boy",
+      "style": "classic_cartridge",
+      "file": "virtual_boy/classic_cartridge.webp",
+      "portraitFile": "virtual_boy/classic_cartridge_portrait.webp"
+    },
+    {
+      "id": "virtual_boy__super_border",
+      "platform": "virtual_boy",
+      "style": "super_border",
+      "file": "virtual_boy/super_border.webp",
+      "portraitFile": "virtual_boy/super_border_portrait.webp"
+    },
+    {
+      "id": "virtual_boy__cyber_arcade",
+      "platform": "virtual_boy",
+      "style": "cyber_arcade",
+      "file": "virtual_boy/cyber_arcade.webp",
+      "portraitFile": "virtual_boy/cyber_arcade_portrait.webp"
+    },
+    {
+      "id": "virtual_boy__museum_dark",
+      "platform": "virtual_boy",
+      "style": "museum_dark",
+      "file": "virtual_boy/museum_dark.webp",
+      "portraitFile": "virtual_boy/museum_dark_portrait.webp"
+    },
+    {
+      "id": "virtual_boy__retro_magazine",
+      "platform": "virtual_boy",
+      "style": "retro_magazine",
+      "file": "virtual_boy/retro_magazine.webp",
+      "portraitFile": "virtual_boy/retro_magazine_portrait.webp"
+    }
+  ]
+}

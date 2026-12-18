@@ -277,6 +277,7 @@ fun <T> StormIconDropdown(
     modifier: Modifier = Modifier,
     accentBorder: Color? = null,
     compact: Boolean = false,
+    iconOnlyTrigger: Boolean = false,
 ) {
     StormPlatformDropdown(
         selected = selected,
@@ -285,6 +286,7 @@ fun <T> StormIconDropdown(
         modifier = modifier,
         accentBorder = accentBorder,
         compact = compact,
+        iconOnlyTrigger = iconOnlyTrigger,
     )
 }
 
@@ -296,6 +298,7 @@ fun <T> StormPlatformDropdown(
     modifier: Modifier = Modifier,
     accentBorder: Color? = null,
     compact: Boolean = false,
+    iconOnlyTrigger: Boolean = false,
 ) {
     val colors = watermelon
     var expanded by remember { mutableStateOf(false) }
@@ -306,44 +309,51 @@ fun <T> StormPlatformDropdown(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(if (compact) 34.dp else 38.dp)
+                .height(if (iconOnlyTrigger) 40.dp else if (compact) 34.dp else 38.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .background(colors.surface2)
                 .border(1.dp, borderCol, RoundedCornerShape(10.dp))
                 .clickable { expanded = true }
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = if (iconOnlyTrigger) 8.dp else 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = if (iconOnlyTrigger) {
+                Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+            } else {
+                Arrangement.spacedBy(8.dp)
+            },
         ) {
+            val triggerIconSize = if (iconOnlyTrigger) 24.dp else if (compact) 18.dp else 20.dp
             if (activeOption?.iconVector != null) {
                 Icon(
                     imageVector = activeOption.iconVector,
-                    contentDescription = null,
+                    contentDescription = if (iconOnlyTrigger) activeOption.label else null,
                     tint = colors.green,
-                    modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+                    modifier = Modifier.size(triggerIconSize),
                 )
             } else if (activeOption?.iconRes != null) {
                 Image(
                     painter = painterResource(activeOption.iconRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(if (compact) 18.dp else 20.dp),
+                    contentDescription = if (iconOnlyTrigger) activeOption.label else null,
+                    modifier = Modifier.size(triggerIconSize),
                 )
             }
-            Text(
-                text = activeOption?.label.orEmpty(),
-                color = colors.text,
-                fontFamily = com.storm3ds.emulator.ui.theme.SpaceGrotesk,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            if (!iconOnlyTrigger) {
+                Text(
+                    text = activeOption?.label.orEmpty(),
+                    color = colors.text,
+                    fontFamily = com.storm3ds.emulator.ui.theme.SpaceGrotesk,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
             Icon(
                 imageVector = Icons.Filled.ArrowDropDown,
                 contentDescription = null,
                 tint = colors.text2,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(if (iconOnlyTrigger) 16.dp else 18.dp),
             )
         }
 

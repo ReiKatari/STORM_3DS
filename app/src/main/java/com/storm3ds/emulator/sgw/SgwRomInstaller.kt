@@ -350,8 +350,10 @@ object SgwRomInstaller {
             translationRelease = tr,
             hasCatalogFile = hasCatalogFile,
             preferredFormat = preferred?.format,
+            preferredVariantUrl = preferred?.downloadUrl,
+            variants = variants,
         )
-        return Pair(urls, fallbackName)
+        return Pair((urls + item.downloadUrls).distinct(), fallbackName)
     }
 
     private fun prepareRomPayload(

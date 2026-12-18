@@ -142,7 +142,7 @@
     <string name="category_roms">ROM</string>
     <string name="category_roms_summary">Cari direktori, penyaringan ikon, pengaturan tembolok</string>
     <string name="category_system">Sistem Nintendo 3DS</string>
-    <string name="category_system_summary">Pengaturan firmware, BIOS kustom, JIT</string>
+    <string name="category_system_summary">Pengaturan firmware, BIOS kustom, STORM COMPILER</string>
     <string name="theme">Tema</string>
     <string name="fast_forward_max_speed">Maju-cepat kecepatan maks</string>
     <string name="rewind_description">Ketika diaktifkan, status penyimpanan disimpan otomatis secara berkala. Kapan pun anda ingin kembali ke kemajuan anda dalam waktu singkat, cukup buka layar putar ulang dan pilih status yang ingin anda lanjutkan.\n\nKetahuilah bawah dengan mengaktifkan fitur ini, anda mungkin sesekali mengalami lag jika perangkat anda tidak cukup kuat. Sejumlah besar memori juga digunakan tergantung pada seberapa sering anda ingin status ditangkap dan seberapa lama harus disimpan.</string>
@@ -172,9 +172,9 @@
     <string name="randomize_mac_address_summary">Ketika diaktifkan, alamat MAC acak digunakan pada setiap memulai. Ini mungkin menyebabkan beberapa permainan menganggapnya berjalan pada sistem yang berbeda dan dapat merusak peristiwa yang berdasarkan waktu.</string>
     <string name="generate_new_mac_address">Hasilkan yang baru</string>
     <string name="generate_new_mac_address_description">Menghasilkan alamat MAC baru akan membuat permainan menganggapnya berjalan pada sistem berbeda.</string>
-    <string name="enable_jit">Aktifkan JIT</string>
+    <string name="enable_jit">Aktifkan STORM COMPILER</string>
     <string name="enable_jit_summary">Meningkatkan kinerja namun dapat menyebabkan berhenti atau macet.</string>
-    <string name="jit_not_supported">JIT hanya didukung di perangkat 64 bit.</string>
+    <string name="jit_not_supported">STORM COMPILER hanya didukung di perangkat 64 bit.</string>
     <string name="backup_settings">Cadangkan pengaturan</string>
     <string name="restore_settings">Memulihkan pengaturan</string>
     <string name="settings_backup_success">Cadangan pengaturan dibuat.\n\nBerikut ini dilewati:\n• Sesi RetroAchievements\n• ROM/direktori penyimpanan\n• Direktori BIOS DS\n• Direktori BIOS DSi</string>
@@ -1678,4 +1678,14 @@ Impor ke STORM 3DS?</string>
     <string name="opt_performance_desc">Respons maksimal, shader asinkron, dan penskalaan GPU penuh</string>
     <string name="opt_accuracy">Akurasi Maksimal</string>
     <string name="opt_accuracy_desc">Sinkronisasi perangkat keras ketat, audio DSP akurat, dan buffer luas</string>
+    <string name="library_sort_label">Urutkan</string>
+    <string name="library_sort_platform_chip">Per platform</string>
+    <string name="platform_filter_all">Platform: Semua</string>
+    <string name="skin_3d_classic">3D Klasik Asli</string>
+    <string name="skin_3d_pearl_white">3D Putih Mutiara</string>
+    <string name="skin_3d_cobalt_matte">3D Kobalt Matte</string>
+    <string name="skin_3d_obsidian">3D Obsidian Karbon</string>
+    <string name="skin_3d_atomic_smoke">3D Asap Transparan</string>
+    <string name="auto_skin_bezel_title">Otomatis: Skin 3D (Potret) / Bezel (Lanskap)</string>
+    <string name="auto_skin_bezel_sub">Beralih otomatis antara skin konsol 3D di potret dan bezel studio di lanskap</string>
 </resources>

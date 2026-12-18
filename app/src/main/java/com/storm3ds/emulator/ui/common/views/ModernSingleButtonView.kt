@@ -75,27 +75,65 @@ class ModernSingleButtonView @JvmOverloads constructor(
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
     }
 
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val nesRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+    }
+
     private var buttonScale = 1.0f
     private var buttonGlow = 0.0f
     private var toggleGlow = 0.0f
+    private var pulsePhase = 1.0f
     private var pressDepth = 0.0f
     private var targetDown = false
     private val isHotkeyToggleComponent =
         component == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE ||
             component == LayoutComponent.BUTTON_REWIND
+    private val isNesCircularHotkey: Boolean =
+        component?.isHotkeyButton() == true &&
+            component != LayoutComponent.BUTTON_COMBO_1 &&
+            component != LayoutComponent.BUTTON_COMBO_2
     private var isToggledOn: Boolean = !isHotkeyToggleComponent
     private var animator: ValueAnimator? = null
     private var toggleAnimator: ValueAnimator? = null
+    private var pulseAnimator: ValueAnimator? = null
+
+    private fun updatePulseAnimation(active: Boolean) {
+        if (active && isHotkeyToggleComponent) {
+            if (pulseAnimator?.isRunning != true) {
+                pulseAnimator?.cancel()
+                pulseAnimator = ValueAnimator.ofFloat(0.50f, 1.0f).apply {
+                    duration = 1100L
+                    repeatMode = ValueAnimator.REVERSE
+                    repeatCount = ValueAnimator.INFINITE
+                    interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+                    addUpdateListener { va ->
+                        pulsePhase = (va.animatedValue as Float).coerceIn(0.45f, 1.0f)
+                        invalidate()
+                    }
+                }
+                pulseAnimator?.start()
+            }
+        } else {
+            pulseAnimator?.cancel()
+            pulseAnimator = null
+            pulsePhase = 1.0f
+        }
+    }
 
     fun setToggleState(enabled: Boolean) {
         if (isToggledOn != enabled) {
             isToggledOn = enabled
             if (isHotkeyToggleComponent) {
+                updatePulseAnimation(enabled)
                 toggleAnimator?.cancel()
                 val startGlow = toggleGlow
                 val endGlow = if (enabled) 1.0f else 0.0f
                 toggleAnimator = ValueAnimator.ofFloat(startGlow, endGlow).apply {
-                    duration = 180L
+                    duration = 220L
                     interpolator = android.view.animation.DecelerateInterpolator()
                     addUpdateListener { va ->
                         toggleGlow = (va.animatedValue as Float).coerceIn(0f, 1f)
@@ -166,6 +204,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
         animator = null
         toggleAnimator?.cancel()
         toggleAnimator = null
+        pulseAnimator?.cancel()
+        pulseAnimator = null
         holdTimerRunnable?.let { mainHandler.removeCallbacks(it) }
         holdTimerRunnable = null
         super.onDetachedFromWindow()
@@ -200,9 +240,13 @@ class ModernSingleButtonView @JvmOverloads constructor(
         val cx = w / 2f
         val cy = h / 2f
 
+        val isActiveSpeedHotkey = isNesCircularHotkey && isHotkeyToggleComponent && isToggledOn
+        val activeScale = if (isActiveSpeedHotkey) (1.0f + 0.05f * toggleGlow.coerceAtLeast(if (isToggledOn) 1f else 0f)) else 1.0f
+        val totalScale = activeScale * buttonScale
+
         canvas.save()
         canvas.translate(0f, pressDepth * 3.0f)
-        canvas.scale(buttonScale, buttonScale, cx, cy)
+        canvas.scale(totalScale, totalScale, cx, cy)
         shadowPaint.alpha = (89 * (1f - 0.40f * pressDepth)).toInt().coerceIn(22, 110)
 
         val padding = 4f
@@ -435,6 +479,109 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 }
             } else {
                 drawTextLabel(canvas, cx, cy, getLabel(), min(w, h) * 0.31f, w - padding * 4, style)
+            }
+        } else if (isNesCircularHotkey) {
+            // E281: STORM NES Gold-Standard Circular Hotkey Bar
+            val radius = (min(w, h) * 0.5f - padding).coerceAtLeast(4f)
+            val isRewind = component == LayoutComponent.BUTTON_REWIND
+            val isFastForward = component == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE
+            val crimsonRim = 0xFFEF4444.toInt()
+            val cyanRewindRim = 0xFF00E5FF.toInt()
+            val nesDarkFill = 0xCC111827.toInt()
+
+            val nesIconTint = when (component) {
+                LayoutComponent.BUTTON_PAUSE -> Color.WHITE
+                LayoutComponent.BUTTON_QUICK_SAVE -> 0xFF38BDF8.toInt()
+                LayoutComponent.BUTTON_QUICK_LOAD -> 0xFFA855F7.toInt()
+                LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> 0xFFEF4444.toInt()
+                LayoutComponent.BUTTON_REWIND -> 0xFFA855F7.toInt()
+                LayoutComponent.BUTTON_SWAP_SCREENS,
+                LayoutComponent.BUTTON_LOCK_ROTATION -> 0xFF00E5FF.toInt()
+                LayoutComponent.BUTTON_RESET -> 0xFFEF4444.toInt()
+                LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> if (isToggledOn) 0xFFEF4444.toInt() else Color.WHITE
+                else -> if (isToggledOn) 0xFF38BDF8.toInt() else 0xFF94A3B8.toInt()
+            }
+            val rimColor = if (isRewind) cyanRewindRim else crimsonRim
+            val haloColor = if (isRewind) cyanRewindRim else nesIconTint
+
+            val activeBoost = if (isHotkeyToggleComponent && isToggledOn) maxOf(toggleGlow, 1.0f) else 0.0f
+            val effectiveGlow = maxOf(buttonGlow, activeBoost)
+
+            // Drop shadow circle
+            canvas.drawCircle(cx + 1.5f, cy + 2.5f, radius, shadowPaint)
+
+            // Radial glow halo + pulsing highlight when FF/RW active or pressed
+            if (effectiveGlow > 0.01f) {
+                val pulseMult = if (isHotkeyToggleComponent && isToggledOn) pulsePhase else 1.0f
+                val intensity = maxOf(0.58f * activeBoost * pulseMult, buttonGlow)
+                val haloRadius = radius * (1.08f + 0.24f * maxOf(buttonGlow, activeBoost * pulseMult * 0.65f))
+                val haloAlpha = (intensity * 135f).toInt().coerceIn(0, 255)
+                val centerCol = (haloColor and 0x00FFFFFF) or (haloAlpha shl 24)
+                haloPaint.shader = RadialGradient(
+                    cx, cy, haloRadius,
+                    intArrayOf(centerCol, Color.TRANSPARENT),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP,
+                )
+                canvas.drawCircle(cx, cy, haloRadius, haloPaint)
+                haloPaint.shader = null
+            }
+
+            // Dark circular fill (0xCC111827) + subtle active tint overlay
+            bgPaint.color = nesDarkFill
+            canvas.drawCircle(cx, cy, radius, bgPaint)
+            if (effectiveGlow > 0.01f) {
+                val pulseMult = if (isHotkeyToggleComponent && isToggledOn) pulsePhase else 1.0f
+                val tintAlpha = (effectiveGlow * pulseMult * 92f).toInt().coerceIn(0, 120)
+                bgPaint.color = (haloColor and 0x00FFFFFF) or (tintAlpha shl 24)
+                canvas.drawCircle(cx, cy, radius, bgPaint)
+            }
+
+            // Circular rim (0xFFEF4444 crimson or 0xFF00E5FF cyan for Rewind)
+            val rimAlpha = if (effectiveGlow > 0.01f) {
+                val pulseMult = if ((isFastForward || isRewind) && isToggledOn) (0.72f + 0.28f * pulsePhase) else 1.0f
+                (255f * pulseMult).toInt().coerceIn(160, 255)
+            } else {
+                168
+            }
+            nesRimPaint.color = (rimColor and 0x00FFFFFF) or (rimAlpha shl 24)
+            nesRimPaint.strokeWidth = if (effectiveGlow > 0.01f) {
+                (radius * 0.11f).coerceIn(3.2f, 5.2f)
+            } else {
+                (radius * 0.075f).coerceIn(2.2f, 3.8f)
+            }
+            canvas.drawCircle(cx, cy, radius, nesRimPaint)
+
+            val activeGlyphTint = if (isRewind && effectiveGlow > 0.01f) {
+                Color.WHITE
+            } else if (isFastForward && effectiveGlow > 0.01f) {
+                0xFFFF6B6B.toInt()
+            } else {
+                nesIconTint
+            }
+            iconPaint.color = activeGlyphTint
+            textPaint.color = activeGlyphTint
+
+            val iconSize = min(w, h) * 0.48f
+            when (component) {
+                LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> drawFastForwardIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_REWIND -> drawRewindIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> drawMicrophoneIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_PAUSE -> drawPauseIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_RESET -> drawResetIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_SWAP_SCREENS -> drawSwapIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> drawTouchIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_QUICK_SAVE -> drawQuickSaveIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_QUICK_LOAD -> drawQuickLoadIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_HINGE -> drawHingeIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_TRANSLATE -> drawTranslateIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> drawToggleExtraIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_LOCK_ROTATION -> drawLockRotationIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> drawStickIcon(canvas, cx, cy, iconSize)
+                else -> {
+                    val label = getLabel().ifBlank { "BTN" }
+                    drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
+                }
             }
         } else {
             val rx = min(w, h) * 0.38f
