@@ -14,7 +14,9 @@ import android.os.Build
 import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
+import android.graphics.Rect
 import android.view.MotionEvent
+import android.view.WindowInsets
 import android.view.Window
 import android.view.WindowManager
 import android.widget.Toast
@@ -474,7 +476,26 @@ class EmulationActivity : AppCompatActivity() {
         }
     }
 
+    private fun isSoftwareKeyboardVisible(): Boolean {
+        val decor = window?.decorView ?: return false
+        if (!decor.isAttachedToWindow) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val insets = decor.rootWindowInsets
+            if (insets != null) return insets.isVisible(WindowInsets.Type.ime())
+        }
+        val rootHeight = decor.rootView?.height ?: decor.height
+        if (rootHeight <= 0) return false
+        val rect = Rect()
+        decor.getWindowVisibleDisplayFrame(rect)
+        val obscured = rootHeight - rect.bottom
+        val minPx = (100f * resources.displayMetrics.density).toInt()
+        return obscured > minPx && obscured > (rootHeight * 0.15f)
+    }
+
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (isSoftwareKeyboardVisible()) {
+            return super.dispatchGenericMotionEvent(event)
+        }
         // TODO: Move this check into native code - prevents crash if input pressed before starting emulation
         if (!NativeLibrary.isRunning() ||
             (event.source and InputDevice.SOURCE_CLASS_JOYSTICK == 0) ||

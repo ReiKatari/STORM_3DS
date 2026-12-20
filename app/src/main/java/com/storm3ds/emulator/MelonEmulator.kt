@@ -383,6 +383,8 @@ object MelonEmulator {
         runCatching {
             NativeLibrary.setAudioMuted(!cfg.soundEnabled)
             NativeLibrary.setMicrophoneInputType(inputType)
+            NativeLibrary.setAudioLatencyMode(cfg.audioLatency.latencyValue)
+            NativeLibrary.setAudioStereoPanorama(cfg.audioStereoPanorama)
         }
 
         val cameraSourcePref = prefs.getString("dsi_camera_source", "physical_cameras") ?: "physical_cameras"

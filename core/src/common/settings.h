@@ -818,12 +818,16 @@ extern double temporary_frame_limit;
 extern std::atomic<bool> audio_rewind_muted;
 extern std::atomic<bool> audio_fast_forward_muted;
 extern std::atomic<bool> audio_fast_forward_stretching;
+extern std::atomic<bool> audio_ff_exit_flush;
+extern std::atomic<int> audio_latency_mode;
+extern std::atomic<int> audio_stereo_panorama_level;
 static inline void ResetTemporaryFrameLimit() {
     is_temporary_frame_limit = false;
     temporary_frame_limit = 0;
     audio_rewind_muted.store(false, std::memory_order_relaxed);
     audio_fast_forward_muted.store(false, std::memory_order_relaxed);
     audio_fast_forward_stretching.store(false, std::memory_order_relaxed);
+    audio_ff_exit_flush.store(false, std::memory_order_relaxed);
 }
 static inline double GetFrameLimit() {
     return is_temporary_frame_limit ? temporary_frame_limit : values.frame_limit.GetValue();

@@ -10,6 +10,7 @@
 #include <mutex>
 #include <span>
 #include <boost/serialization/access.hpp>
+#include "audio_core/StormAudioStereoPanorama.hpp"
 #include "audio_core/audio_types.h"
 #include "audio_core/time_stretch.h"
 #include "common/common_types.h"
@@ -138,6 +139,7 @@ private:
     std::array<s16, 2> last_frame{};
     std::size_t fifo_low_fill = std::numeric_limits<std::size_t>::max();
     std::size_t backlog_window_frames = 0;
+    storm::audio::StormStereoPanoramaState stereo_panorama_state{};
     TimeStretcher time_stretcher;
     std::unique_ptr<Sink> sink;
 

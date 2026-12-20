@@ -7435,6 +7435,9 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (com.storm3ds.emulator.ui.common.StormBlockFocusCycle.isSoftwareKeyboardVisible(window?.decorView)) {
+            return super.dispatchGenericMotionEvent(event)
+        }
         if (activeOverlays.hasActiveOverlays()) {
             if (hasComposeOverlayOpen() && event.action == MotionEvent.ACTION_MOVE) {
                 val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)

@@ -43,6 +43,8 @@ import com.storm3ds.emulator.domain.model.defaultInternalAlignment
 import com.storm3ds.emulator.ui.settings.PreferenceFragmentHelper
 import com.storm3ds.emulator.ui.settings.PreferenceFragmentTitleProvider
 import com.storm3ds.emulator.ui.settings.SettingsActivity
+import com.storm3ds.emulator.ui.settings.dialogs.showTvCalibrationDialog
+import com.storm3ds.emulator.ui.settings.dialogs.showUnifiedSkinBezelDialog
 import com.storm3ds.emulator.ui.settings.preferences.InGameLockedListPreference
 import com.storm3ds.emulator.ui.settings.preferences.InGameLockedSwitchPreference
 import com.storm3ds.emulator.ui.settings.preferences.StoragePickerPreference
@@ -713,6 +715,26 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
             hideDependentsWhenInactive("video_bezel_enabled", "video_bezel_style", "video_bezel_opacity", "video_bezel_custom_image")
 
+            findPreference<Preference>("skin_bezel_unified")?.setOnPreferenceClickListener {
+                showUnifiedSkinBezelDialog(requireContext())
+                true
+            }
+            findPreference<Preference>("tv_calibration_mode")?.setOnPreferenceClickListener {
+                showTvCalibrationDialog(requireContext())
+                true
+            }
+            findPreference<SwitchPreference>("tv_calibration_background")?.setOnPreferenceChangeListener { _, newValue ->
+                val enabled = newValue as? Boolean ?: false
+                if (enabled) {
+                    val sp = preferenceManager.sharedPreferences
+                    val curMode = sp?.getString("tv_calibration_mode", "off")
+                    if (curMode.isNullOrBlank() || curMode == "off") {
+                        sp?.edit()?.putString("tv_calibration_mode", "white_snow")?.apply()
+                    }
+                }
+                true
+            }
+
             val oledSwitch = findPreference<SwitchPreference>("video_oled_battery_saver")
             val autoSkinBezelSwitch = findPreference<SwitchPreference>("auto_skin_bezel_orientation")
             val autoSkinBezelPref = preferenceManager.sharedPreferences?.getBoolean("auto_skin_bezel_orientation", false) == true
@@ -757,8 +779,18 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                                 autoOrientOverride = true,
                             )
                         } else {
-                            sp?.edit()?.putBoolean("auto_skin_bezel_orientation", false)?.apply()
-                            syncDisplayFrameInterlockState(autoOrientOverride = false)
+                            sp?.edit()
+                                ?.putBoolean("auto_skin_bezel_orientation", false)
+                                ?.putBoolean("video_console_skin_enabled", false)
+                                ?.putBoolean("video_bezel_enabled", false)
+                                ?.apply()
+                            skinSwitch?.isChecked = false
+                            bezelSwitch?.isChecked = false
+                            syncDisplayFrameInterlockState(
+                                skinOverride = false,
+                                bezelOverride = false,
+                                autoOrientOverride = false,
+                            )
                         }
                     }
                     ok

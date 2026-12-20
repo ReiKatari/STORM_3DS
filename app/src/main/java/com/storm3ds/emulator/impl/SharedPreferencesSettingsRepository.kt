@@ -588,6 +588,7 @@ class SharedPreferencesSettingsRepository(
             audioSpatialAudioEnabled = preferences.getBoolean("audio_spatial_audio_enabled", false),
             audioReverbEnabled = preferences.getBoolean("audio_reverb_enabled", false),
             wfcDnsServerIp = getWfcDnsServerIp(),
+            audioStereoPanorama = getAudioStereoPanorama(),
         )
     }
 
@@ -2011,6 +2012,10 @@ class SharedPreferencesSettingsRepository(
         return getEnumPreference("audio_latency", AudioLatency.MEDIUM)
     }
 
+    override fun getAudioStereoPanorama(): Int {
+        return preferences.getString("audio_stereo_panorama", "0")?.toIntOrNull()?.coerceIn(0, 12) ?: 0
+    }
+
     override fun getMicSource(): MicSource {
         return getEnumPreference("mic_source", MicSource.BLOW)
     }
@@ -3007,8 +3012,28 @@ class SharedPreferencesSettingsRepository(
     }
 
     override fun setAutoSkinBezelOrientationEnabled(enabled: Boolean) {
+        setAutoSkinBezelOrientation(enabled)
+    }
+
+    fun setAutoSkinBezelOrientation(enabled: Boolean) {
+        val skinEnabled = enabled
+        val bezelEnabled = enabled
         preferences.edit {
             putBoolean("auto_skin_bezel_orientation", enabled)
+            if (enabled) {
+                putBoolean("video_console_skin_enabled", skinEnabled)
+                putBoolean("video_bezel_enabled", bezelEnabled)
+                putBoolean("video_oled_battery_saver", false)
+                val curBezel = preferences.getString("video_bezel_style", null)
+                if (curBezel.isNullOrBlank() || curBezel.equals("none", ignoreCase = true) || curBezel.equals("off", ignoreCase = true)) {
+                    putString("video_bezel_style", "auto_system")
+                }
+            } else {
+                val skinEnabledOff = false
+                val bezelEnabledOff = false
+                putBoolean("video_console_skin_enabled", skinEnabledOff)
+                putBoolean("video_bezel_enabled", bezelEnabledOff)
+            }
         }
     }
 

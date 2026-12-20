@@ -32,7 +32,7 @@ import com.storm3ds.emulator.ui.layouteditor.model.LayoutTarget
 import javax.inject.Inject
 
 @AndroidEntryPoint
-// E281: Circular NES Gold-Standard hotkey buttons (0xCC111827, 0xFFEF4444, 0xFF00E5FF Rewind ring)
+// E281/E292: Circular NES Gold-Standard hotkey buttons (0xCC111827, uniform 0xFFEF4444 idle rim, active cyan Rewind glow)
 class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutView(context, attrs) {
 
     @Inject

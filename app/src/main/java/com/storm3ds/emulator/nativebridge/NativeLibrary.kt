@@ -220,6 +220,8 @@ object NativeLibrary {
     external fun setMicrophoneInputType(inputType: Int)
     external fun setAudioMuted(muted: Boolean)
     external fun setFastForwardAudioState(muted: Boolean, stretching: Boolean)
+    external fun setAudioLatencyMode(latencyMode: Int)
+    external fun setAudioStereoPanorama(level: Int)
     external fun installCiaSimple(path: String): Int
     external fun getCiaTitleId(path: String): Long
     external fun areAllBciaTitlesInstalled(path: String): Boolean

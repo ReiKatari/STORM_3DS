@@ -82,6 +82,9 @@ double temporary_frame_limit;
 std::atomic<bool> audio_rewind_muted{false};
 std::atomic<bool> audio_fast_forward_muted{false};
 std::atomic<bool> audio_fast_forward_stretching{false};
+std::atomic<bool> audio_ff_exit_flush{false};
+std::atomic<int> audio_latency_mode{1};
+std::atomic<int> audio_stereo_panorama_level{0};
 
 void LogSettings() {
     const auto log_setting = [](std::string_view name, const auto& value) {

@@ -315,25 +315,23 @@ class DefaultLayoutProvider(
                 )
         }
 
-        val dpadSize = if (canUseRails && needSideRailTopOrBottom) {
-            min(baseDpadSize, minPillarW)
-        } else {
-            baseDpadSize
-        }
-        val faceButtonsSize = dpadSize
+        val edgeAnchorMargin = dp(4f)
+        val bezelInvariantRail = baseDpadSize
+        val sideRailMode = canUseRails && needSideRailTopOrBottom
+        val dpadSize = if (canUseRails) min(bezelInvariantRail, minPillarW) else bezelInvariantRail
+        val faceButtonsSize = if (canUseRails) min(dpadSize, rightPillarW) else dpadSize
         val baseCirclePadSize = dp(if (compactHeight) 92f else 96f)
-        val circlePadSize = if (canUseRails && needSideRailTopOrBottom) {
-            min(dp(76f), dpadSize)
-        } else {
-            baseCirclePadSize
-        }
-        val cStickSize = dp(if (compactHeight) 52f else 58f)
+        val circlePadSize = if (canUseRails) min(baseCirclePadSize, leftPillarW) else baseCirclePadSize
+        val baseCStickSize = dp(if (compactHeight) 52f else 58f)
+        val cStickSize = if (canUseRails) min(baseCStickSize, rightPillarW) else baseCStickSize
 
         val controls = mutableListOf<PositionedLayoutComponent>()
 
-        val effTrigGap = if (canUseRails && minPillarW < lrWidth + trigGap + zlWidth) dp(4f) else trigGap
-        val effLrW = if (canUseRails) min(lrWidth, ((minPillarW - effTrigGap) * 0.56f).toInt().coerceAtLeast(dp(38f))) else lrWidth
-        val effZlW = if (canUseRails) min(zlWidth, (minPillarW - effLrW - effTrigGap).coerceAtLeast(dp(32f))) else zlWidth
+        val trigRaw = lrWidth + trigGap + zlWidth
+        val trigScale = if (sideRailMode && trigRaw > minPillarW) minPillarW.toFloat() / trigRaw.toFloat() else 1f
+        val effTrigGap = (trigGap * trigScale).toInt().coerceAtLeast(if (sideRailMode) dp(2f) else trigGap)
+        val effLrW = if (sideRailMode && trigRaw > minPillarW) (lrWidth * trigScale).toInt().coerceAtLeast(dp(28f)) else lrWidth
+        val effZlW = if (sideRailMode && trigRaw > minPillarW) (minPillarW - effLrW - effTrigGap).coerceAtLeast(dp(24f)) else zlWidth
 
         controls += PositionedLayoutComponent(Rect(safeLeft, safeTop, effLrW, lrHeight), LayoutComponent.BUTTON_L)
         controls += PositionedLayoutComponent(Rect(safeLeft + effLrW + effTrigGap, safeTop + (lrHeight - zlHeight) / 2, effZlW, zlHeight), LayoutComponent.BUTTON_ZL)

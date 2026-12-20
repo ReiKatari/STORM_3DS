@@ -1374,6 +1374,8 @@
         <item>16ビット</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>低 (遅延小 / 負荷高)</item>
         <item>中</item>
         <item>高 (遅延大 / 軽快)</item>

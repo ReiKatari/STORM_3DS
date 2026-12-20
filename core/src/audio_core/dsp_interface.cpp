@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstring>
 #include <vector>
+#include "audio_core/StormAudioStereoPanorama.hpp"
 #include "audio_core/dsp_interface.h"
 #include "audio_core/sink.h"
 #include "audio_core/sink_details.h"
@@ -23,6 +24,8 @@ namespace {
 constexpr u32 CsndFramesBeforeDspIdle = 2;
 /// Max amount of CSND pending samples.
 constexpr std::size_t MaxCsndPendingSamples = samples_per_frame * 4;
+/// Bounded audio ring overrun high watermark (~96ms @ 48kHz / ~140ms @ 32.7kHz).
+constexpr std::size_t kMaxBufferedFrames = 4608;
 } // namespace
 
 DspInterface::DspInterface(Core::System& system_)
@@ -132,6 +135,17 @@ void DspInterface::PushSamples(std::span<const std::array<s16, 2>> samples) {
 }
 
 void DspInterface::DrainFifoBacklog(std::size_t num_frames) {
+    // Immediate overrun trim if FIFO exceeds kMaxBufferedFrames
+    const std::size_t current_size = fifo.Size();
+    if (current_size > kMaxBufferedFrames) {
+        storm::audio::storm_trim_ring_overrun(
+            current_size,
+            static_cast<int>(native_sample_rate),
+            96,
+            48,
+            [&](std::size_t drop) { fifo.Pop(drop); });
+    }
+
     // The emulation thread produces a video frame of audio at a time, so the FIFO only needs enough
     // headroom to smooth those bursts. Audio that stays in the FIFO for a whole window without
     // being needed remains queued during a stall or at stream start. That extra data delays all
@@ -190,6 +204,19 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
         last_frame = {0, 0};
         smoothed_volume_scale = 0.0f;
         return;
+    }
+
+    if (Settings::audio_ff_exit_flush.exchange(false, std::memory_order_acq_rel)) {
+        const std::size_t flush_keep = std::max<std::size_t>(num_frames, native_sample_rate / 100);
+        const std::size_t sz = fifo.Size();
+        if (sz > flush_keep) {
+            fifo.Pop(sz - flush_keep);
+        }
+        time_stretcher.Clear();
+        flushing_time_stretcher = false;
+        performing_time_stretching = false;
+        fifo_low_fill = std::numeric_limits<std::size_t>::max();
+        backlog_window_frames = 0;
     }
 
     const float linear_volume = std::clamp(Settings::Volume(), 0.0f, 1.0f);
@@ -274,6 +301,17 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
             buffer[i * 2 + 1] = static_cast<s16>(
                 std::clamp(buffer[i * 2 + 1] * smoothed_volume_scale, -32768.0f, 32767.0f));
         }
+    }
+
+    const int pano_level = Settings::audio_stereo_panorama_level.load(std::memory_order_relaxed);
+    if (pano_level > 0 && frames_written > 0) {
+        storm::audio::storm_apply_stereo_panorama_s16(
+            buffer,
+            num_frames,
+            pano_level,
+            stereo_panorama_state,
+            static_cast<float>(native_sample_rate),
+            true);
     }
 
     if (frames_written == 0) {

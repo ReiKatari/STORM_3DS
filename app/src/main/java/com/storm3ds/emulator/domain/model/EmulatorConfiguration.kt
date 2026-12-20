@@ -55,4 +55,5 @@ data class EmulatorConfiguration(
         val enableRealtimeAudioOverride: Boolean? = null,
         val consoleModelOverride: Int? = null,
         val vbColorPaletteOverride: Int? = null,
+        val audioStereoPanorama: Int = 0,
 )

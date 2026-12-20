@@ -401,8 +401,25 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_set
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setFastForwardAudioState(
     JNIEnv*, jobject, jboolean muted, jboolean stretching) {
-    Settings::audio_fast_forward_muted.store(muted == JNI_TRUE, std::memory_order_release);
-    Settings::audio_fast_forward_stretching.store(stretching == JNI_TRUE, std::memory_order_release);
+    const bool was_ff = Settings::audio_fast_forward_muted.load(std::memory_order_acquire) ||
+                        Settings::audio_fast_forward_stretching.load(std::memory_order_acquire);
+    const bool now_muted = (muted == JNI_TRUE);
+    const bool now_stretch = (stretching == JNI_TRUE);
+    Settings::audio_fast_forward_muted.store(now_muted, std::memory_order_release);
+    Settings::audio_fast_forward_stretching.store(now_stretch, std::memory_order_release);
+    if (was_ff && !now_muted && !now_stretch) {
+        Settings::audio_ff_exit_flush.store(true, std::memory_order_release);
+    }
+}
+
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setAudioLatencyMode(
+    JNIEnv*, jobject, jint latency_mode) {
+    Settings::audio_latency_mode.store(static_cast<int>(latency_mode), std::memory_order_release);
+}
+
+JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setAudioStereoPanorama(
+    JNIEnv*, jobject, jint level) {
+    Settings::audio_stereo_panorama_level.store(std::clamp(static_cast<int>(level), 0, 12), std::memory_order_release);
 }
 
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setMicrophoneInputType(

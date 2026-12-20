@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.3",
-  "version_code": 12503,
-  "artifact_path": "releases/STORM_3DS_1.25.3.apk",
-  "artifact_sha256": "ec262fc79ee2967e2e964b0a1baa933ac54aceb0e25ac1ecf7397abd2f3fca19",
+  "version": "1.25.4",
+  "version_code": 12504,
+  "artifact_path": "releases/STORM_3DS_1.25.4.apk",
+  "artifact_sha256": "e9a9410c576e995f5b6b71ac19f90cb90a616d16900e01c4d9c8e986a066dc15",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_3DS_1.25.3.apk",
-      "sha256": "ec262fc79ee2967e2e964b0a1baa933ac54aceb0e25ac1ecf7397abd2f3fca19",
-      "size_bytes": 87406259
+      "path": "releases/STORM_3DS_1.25.4.apk",
+      "sha256": "e9a9410c576e995f5b6b71ac19f90cb90a616d16900e01c4d9c8e986a066dc15",
+      "size_bytes": 87506615
     },
     "windows_setup": {
-      "path": "releases/STORM_3DS_1.25.3_Setup.exe",
-      "sha256": "4775b1b95ff764a32669c8bd582710b08d8d8c9046cacb05f92ed5a56c437f33",
-      "size_bytes": 114974272
+      "path": "releases/STORM_3DS_1.25.4_Setup.exe",
+      "sha256": "a652036b904e897b42759eabb526df530400f11eb81cff2f0874629bfcdb7bf8",
+      "size_bytes": 116023360
     },
     "windows_zip": {
-      "path": "releases/STORM_3DS_1.25.3_Windows_x64.zip",
-      "sha256": "b4ab75826fe83f183b0e74bbeb39dffd79cd4201e38b62ac9c115ccbd09efb13",
-      "size_bytes": 42957997
+      "path": "releases/STORM_3DS_1.25.4_Windows_x64.zip",
+      "sha256": "cd5d56a8801a970b52e752afad937bb9b5fdac540d17fbabed403772bb66e94f",
+      "size_bytes": 44007327
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 285,
+  "rules_version_audited": 300,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -61,9 +61,9 @@
     "Nintendo 3DS": 60.0,
     "New Nintendo 3DS": 60.0
   },
-  "notes": "EQ8 Ultra 285-rule release (Block 20: NES gold circular hotkey bar, authentic Nintendo cross D-Pad, 5x 3D portrait skins per platform, 6x Duimon bezels per platform, auto Portrait 3D Skin / Landscape Bezel)",
-  "verified_at_utc": "2026-12-18T18:45:07Z",
-  "previous_version": "1.25.2",
+  "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
+  "verified_at_utc": "2026-12-20T19:27:29Z",
+  "previous_version": "1.25.3",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",

@@ -104,6 +104,14 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             }
         }
 
+        findPreference<ListPreference>("audio_stereo_panorama")?.let { panoPref ->
+            updateStereoPanoramaSummary(panoPref, panoPref.value)
+            panoPref.setOnPreferenceChangeListener { _, newValue ->
+                updateStereoPanoramaSummary(panoPref, newValue as? String)
+                true
+            }
+        }
+
         micSourcePreference?.let { micPref ->
             updateMicSourceSummary(micPref, micPref.value)
             micPref.setOnPreferenceChangeListener { _, newValue ->
@@ -357,6 +365,7 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
             "3ds_simulate_headphones",
             "volume",
             "audio_latency",
+            "audio_stereo_panorama",
         ).forEach { key ->
             findPreference<Preference>(key)?.isVisible = soundOn
         }
@@ -386,12 +395,23 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
         val index = pref.findIndexOfValue(value)
         val entry = if (index >= 0 && pref.entries != null && index < pref.entries.size) pref.entries[index] else (value ?: "")
         val approx = when (value) {
+            "ultra_low_6ms", "super_low_12ms" -> null
             "low" -> getString(R.string.v780_audio_latency_approx_low)
             "medium" -> getString(R.string.v780_audio_latency_approx_medium)
             "high" -> getString(R.string.v780_audio_latency_approx_high)
             else -> null
         }
         val text = if (approx != null) "$entry ($approx)" else entry.toString()
+        pref.summaryProvider = Preference.SummaryProvider<ListPreference> { text }
+    }
+
+    private fun updateStereoPanoramaSummary(pref: ListPreference, value: String?) {
+        val level = value?.toIntOrNull()?.coerceIn(0, 12) ?: 0
+        val text = if (level <= 0) {
+            getString(R.string.audio_stereo_panorama_off)
+        } else {
+            getString(R.string.audio_stereo_panorama_level, level)
+        }
         pref.summaryProvider = Preference.SummaryProvider<ListPreference> { text }
     }
 

@@ -2,11 +2,14 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
+#include <array>
 #include <cstdarg>
 #include <cstring>
 #include <mutex>
 #include <vector>
 #include <cubeb/cubeb.h>
+#include "audio_core/StormAudioStereoPanorama.hpp"
 #include "audio_core/audio_types.h"
 #include "audio_core/cubeb_sink.h"
 #include "common/logging/log.h"
@@ -76,8 +79,27 @@ CubebSink::CubebSink(std::string_view target_device_name) : impl(std::make_uniqu
         }
     }
 
+    const int latency_mode = Settings::audio_latency_mode.load(std::memory_order_acquire);
+    int latency_ms = 24;
+    if (latency_mode == 3) {
+        latency_ms = 6;
+    } else if (latency_mode == 4 || latency_mode == 0) {
+        latency_ms = 12;
+    } else if (latency_mode == 2) {
+        latency_ms = 48;
+    }
+    const u32 safe_frames = static_cast<u32>(storm::audio::storm_compute_safe_oboe_buffer_frames(
+        latency_ms,
+        static_cast<int>(native_sample_rate),
+        static_cast<int>(std::clamp<u32>(minimum_latency, 128u, 1024u)),
+        false,
+        0));
+    const u32 min_latency_floor = (latency_mode == 3)
+        ? std::max<u32>(256u, safe_frames)
+        : std::max<u32>(512u, std::max<u32>(safe_frames, minimum_latency));
+
     auto stream_err = cubeb_stream_init(impl->ctx, &impl->stream, "AzaharAudio", nullptr, nullptr,
-                                        output_device, &params, std::max(512u, minimum_latency),
+                                        output_device, &params, min_latency_floor,
                                         &Impl::DataCallback, &Impl::StateCallback, impl.get());
     if (stream_err != CUBEB_OK) {
         switch (stream_err) {

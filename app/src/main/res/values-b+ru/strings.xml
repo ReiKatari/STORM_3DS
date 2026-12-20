@@ -698,6 +698,8 @@
         <item>16-бит</item>
     </string-array>
     <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
         <item>Низкая (Высокая нагрузка)</item>
         <item>Средняя</item>
         <item>Высокая (Плавная)</item>
@@ -1031,7 +1033,7 @@
     <string name="vibrate_on_touch">Вибрация при нажатии</string>
     <string name="vibration_strength">Сила тактильного отклика</string>
     <string name="soft_input_opacity">Прозрачность экранных кнопок</string>
-    <string name="retroachievements">С достижениями</string>
+    <string name="retroachievements">RetroAchievements</string>
     <string name="retroachievements_summary">Авторизация, достижения, софдкор и таблицы лидеров</string>
     <string name="enable_retroachievements">Включить RetroAchievements</string>
     <string name="enable_retroachievements_summary">Отслеживание достижений и рекордов</string>

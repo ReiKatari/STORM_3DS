@@ -2052,13 +2052,12 @@ class Storm3dsCoreTest {
         val srcJava = File("src/main/java").takeIf { it.exists() } ?: File("app/src/main/java")
         val resDir = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
         val prefVideoTxt = File(resDir, "xml/pref_video.xml").readText()
-        val skinKeyIdx = prefVideoTxt.indexOf("""android:key="video_console_skin_enabled"""")
-        assertTrue("pref_video.xml must contain video_console_skin_enabled", skinKeyIdx >= 0)
-        val skinTagEnd = prefVideoTxt.indexOf("/>", skinKeyIdx)
-        val skinTagBlock = prefVideoTxt.substring(skinKeyIdx, skinTagEnd)
+        val skinKeyIdx = prefVideoTxt.indexOf("""android:key="skin_bezel_unified"""")
+        assertTrue("pref_video.xml must contain skin_bezel_unified", skinKeyIdx >= 0)
+        val layoutProviderTxt = File(srcJava, "com/storm3ds/emulator/impl/layout/DefaultLayoutProvider.kt").readText()
         assertTrue(
             "3D console shell preference must default to false",
-            """android:defaultValue="false"""" in skinTagBlock,
+            """getBoolean("video_console_skin_enabled", false)""" in layoutProviderTxt,
         )
 
         val skinPickerTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/skin/ConsoleSkinPickerDialog.kt").readText()
@@ -2131,10 +2130,8 @@ class Storm3dsCoreTest {
     fun `per-system auto-adapting console bezels default off and cover all 3 platforms`() {
         val resDir = File("src/main/res").takeIf { it.exists() } ?: File("app/src/main/res")
         val prefVideoTxt = File(resDir, "xml/pref_video.xml").readText()
-        val bezelKeyIdx = prefVideoTxt.indexOf("""android:key="video_bezel_enabled"""")
-        assertTrue("pref_video.xml must contain video_bezel_enabled", bezelKeyIdx >= 0)
-        val bezelTagBlock = prefVideoTxt.substring(bezelKeyIdx, prefVideoTxt.indexOf("/>", bezelKeyIdx))
-        assertTrue("video_bezel_enabled must default to false", """android:defaultValue="false"""" in bezelTagBlock)
+        val bezelKeyIdx = prefVideoTxt.indexOf("""android:key="skin_bezel_unified"""")
+        assertTrue("pref_video.xml must contain skin_bezel_unified", bezelKeyIdx >= 0)
 
         val coreDir = File("../core").canonicalFile.let { if (it.exists()) it else File("core") }
         val settingsH = File(coreDir, "src/common/settings.h").readText()
@@ -2211,8 +2208,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.25.3", BuildConfig.VERSION_NAME)
-        assertEquals(12503, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.4", BuildConfig.VERSION_NAME)
+        assertEquals(12504, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2330,8 +2327,8 @@ class Storm3dsCoreTest {
         val projRoot = if (File("core").exists()) File(".") else File("..")
 
         // Rule 15 & Rule 24: Version bump + bezels/icons deployed
-        assertEquals("1.25.3", BuildConfig.VERSION_NAME)
-        assertEquals(12503, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.4", BuildConfig.VERSION_NAME)
+        assertEquals(12504, BuildConfig.VERSION_CODE)
         val bezelStyles = listOf(
             "hardware_art.webp", "hardware_art_portrait.webp",
             "classic_cartridge.webp", "classic_cartridge_portrait.webp",

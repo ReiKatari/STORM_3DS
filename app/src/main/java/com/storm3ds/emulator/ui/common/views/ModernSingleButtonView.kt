@@ -501,11 +501,11 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> if (isToggledOn) 0xFFEF4444.toInt() else Color.WHITE
                 else -> if (isToggledOn) 0xFF38BDF8.toInt() else 0xFF94A3B8.toInt()
             }
-            val rimColor = if (isRewind) cyanRewindRim else crimsonRim
-            val haloColor = if (isRewind) cyanRewindRim else nesIconTint
-
             val activeBoost = if (isHotkeyToggleComponent && isToggledOn) maxOf(toggleGlow, 1.0f) else 0.0f
             val effectiveGlow = maxOf(buttonGlow, activeBoost)
+            val isHotkeyActive = effectiveGlow > 0.01f || (isHotkeyToggleComponent && isToggledOn)
+            val rimColor = if (isRewind && isHotkeyActive) cyanRewindRim else crimsonRim
+            val haloColor = if (isRewind) cyanRewindRim else nesIconTint
 
             // Drop shadow circle
             canvas.drawCircle(cx + 1.5f, cy + 2.5f, radius, shadowPaint)
@@ -537,7 +537,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 canvas.drawCircle(cx, cy, radius, bgPaint)
             }
 
-            // Circular rim (0xFFEF4444 crimson or 0xFF00E5FF cyan for Rewind)
+            // Uniform 0xFFEF4444 crimson idle rim across all 8 hotkeys; active Rewind glow uses cyan 0xFF00E5FF
             val rimAlpha = if (effectiveGlow > 0.01f) {
                 val pulseMult = if ((isFastForward || isRewind) && isToggledOn) (0.72f + 0.28f * pulsePhase) else 1.0f
                 (255f * pulseMult).toInt().coerceIn(160, 255)

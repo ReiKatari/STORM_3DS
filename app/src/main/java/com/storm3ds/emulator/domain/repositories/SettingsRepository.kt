@@ -138,6 +138,7 @@ interface SettingsRepository {
 
     fun isSoundEnabled(): Boolean
     fun getAudioLatency(): AudioLatency
+    fun getAudioStereoPanorama(): Int = 0
     fun getMicSource(): MicSource
     fun observeMicSource(): Flow<MicSource>
 
