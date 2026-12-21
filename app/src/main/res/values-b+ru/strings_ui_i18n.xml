@@ -101,7 +101,7 @@
     <string name="ui_rewind_jump_label">Прыжок:</string>
     <string name="ui_rewind_to_start">В начало</string>
     <string name="ui_rewind_minus_15s">-15с</string>
-    <string name="ui_rewind_now">Сейчас</string>
+    <string name="ui_rewind_now">Текущий кадр</string>
     <string name="ui_rewind_return_here">Вернуться сюда</string>
     <string name="ui_save_quick_short">⚡ Быстрый</string>
     <string name="ui_save_slot_num_fmt">Слот %1$d</string>
@@ -238,7 +238,7 @@
     <string name="ui_ra_integrity_bad">НАРУШЕНА</string>
     <string name="ui_ra_cache_expiry">Срок действия кэша</string>
     <string name="ui_ra_syncing_caps">СИНХРОНИЗАЦИЯ...</string>
-    <string name="ui_ra_sync_now_caps">СИНХРОНИЗИРОВАТЬ С СЕРВЕРОМ СЕЙЧАС</string>
+    <string name="ui_ra_sync_now_caps">СИНХРОНИЗИРОВАТЬ С СЕРВЕРОМ</string>
     <string name="ui_rom_browser_expand">Развернуть</string>
     <string name="ui_rom_browser_collapse">Свернуть</string>
     <string name="ui_rom_browser_total_fmt">Всего игр: %1$d</string>

@@ -817,7 +817,7 @@ class LayoutEditorManagerView(
             R.string.delete,
         )
         val themedContext = android.view.ContextThemeWrapper(context, R.style.AppTheme)
-        AlertDialog.Builder(themedContext)
+        AlertDialog.Builder(themedContext, R.style.WatermelonAlertDialog)
             .setTitle(R.string.edit)
             .setItems(actionLabels.map { resources.getString(it) }.toTypedArray()) { _, which ->
                 when (actionLabels[which]) {
@@ -881,7 +881,7 @@ class LayoutEditorManagerView(
     }
 
     private fun showUnsavedChangesExitDialog() {
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.layout_unsaved_changes_title)
             .setMessage(R.string.layout_unsaved_changes_message)
             .setPositiveButton(R.string.save) { _, _ ->

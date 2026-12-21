@@ -476,7 +476,7 @@ class NetPlayDialog(context: Context) : BottomSheetDialog(context) {
 
     private fun showModerationDialog() {
         val activity = CompatUtils.findActivity(context)
-        val dialog = MaterialAlertDialogBuilder(activity)
+        val dialog = MaterialAlertDialogBuilder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
         dialog.setTitle(R.string.multiplayer_moderation_title)
 
         val banList = NetPlayManager.getBanList()
@@ -494,7 +494,7 @@ class NetPlayDialog(context: Context) : BottomSheetDialog(context) {
         lateinit var adapter: BanListAdapter
 
         val onUnban: (String) -> Unit = { bannedItem ->
-            MaterialAlertDialogBuilder(activity).setTitle(R.string.multiplayer_unban_title)
+            MaterialAlertDialogBuilder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.multiplayer_unban_title)
                 .setMessage(activity.getString(R.string.multiplayer_unban_message, bannedItem))
                 .setPositiveButton(R.string.multiplayer_unban) { _, _ ->
                     NetPlayManager.netPlayUnbanUser(bannedItem)

@@ -46,7 +46,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.LinearProgressIndicator
@@ -114,6 +113,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okhttp3.OkHttpClient
 import java.util.Locale
+import com.storm3ds.emulator.ui.common.StormModalDialog
 
 private fun sgwPlatformIconRes(platform: SgwPlatform): Int = when (platform) {
     SgwPlatform.THREEDS -> R.drawable.ic_plat_3ds
@@ -896,7 +896,7 @@ fun SgwStoreScreen(
     }
 
     if (showSortDialog) {
-        AlertDialog(
+        StormModalDialog(
             onDismissRequest = { showSortDialog = false },
             backgroundColor = colors.surface,
             contentColor = colors.text,
@@ -1956,6 +1956,8 @@ private fun SgwGlobalDownloadBar(
                     text = "${downloadProgress.stageLabel}: $dlStr$totStr",
                     color = colors.text2,
                     fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(
@@ -1966,6 +1968,8 @@ private fun SgwGlobalDownloadBar(
                 modifier = Modifier
                     .clickable { onCancelDownload() }
                     .padding(horizontal = 8.dp, vertical = 4.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.height(5.dp))

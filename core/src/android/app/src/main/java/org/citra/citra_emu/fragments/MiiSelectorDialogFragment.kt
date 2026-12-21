@@ -31,7 +31,7 @@ class MiiSelectorDialogFragment : DialogFragment() {
                 0
             }
         MiiSelector.data.index = initialIndex
-        val builder = MaterialAlertDialogBuilder(requireActivity())
+        val builder = requireActivity().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(
                 if (config.title!!.isEmpty()) getString(R.string.mii_selector) else config.title
             )

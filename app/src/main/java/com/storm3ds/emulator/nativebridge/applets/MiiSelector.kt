@@ -26,7 +26,7 @@ object MiiSelector {
         val adapter = ArrayAdapter(themedContext, android.R.layout.select_dialog_singlechoice, items)
         var selectedIdx = config.initiallySelectedMiiIndex.toInt().coerceIn(0, items.lastIndex)
         data = MiiSelectorData(0L, selectedIdx)
-        val builder = MaterialAlertDialogBuilder(themedContext)
+        val builder = MaterialAlertDialogBuilder(themedContext, R.style.WatermelonAlertDialog)
             .setTitle(config.title?.takeIf { it.isNotBlank() } ?: "Select Mii")
             .setSingleChoiceItems(adapter, selectedIdx) { _, which ->
                 selectedIdx = which.coerceIn(0, items.lastIndex)

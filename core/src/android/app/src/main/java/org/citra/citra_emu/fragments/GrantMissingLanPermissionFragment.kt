@@ -31,7 +31,7 @@ class GrantMissingLanPermissionFragment : DialogFragment() {
 
         isCancelable = false
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.missing_permissions)
             .setMessage(R.string.lan_permission_lost)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->

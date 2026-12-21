@@ -651,7 +651,9 @@ private fun AchievementsHeader(
                             fontFamily = com.storm3ds.emulator.ui.theme.SpaceGrotesk,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color(0xFF38BDF8)
+                            color = androidx.compose.ui.graphics.Color(0xFF38BDF8),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
@@ -659,7 +661,9 @@ private fun AchievementsHeader(
                             fontFamily = com.storm3ds.emulator.ui.theme.WatermelonMono,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = colors.text
+                            color = colors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Spacer(Modifier.height(3.dp))
@@ -701,7 +705,9 @@ private fun AchievementsHeader(
                             fontFamily = com.storm3ds.emulator.ui.theme.SpaceGrotesk,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color(0xFFFBBF24)
+                            color = androidx.compose.ui.graphics.Color(0xFFFBBF24),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(Modifier.weight(1f))
                         Text(
@@ -709,7 +715,9 @@ private fun AchievementsHeader(
                             fontFamily = com.storm3ds.emulator.ui.theme.WatermelonMono,
                             fontSize = 9.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = colors.text
+                            color = colors.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Spacer(Modifier.height(3.dp))
@@ -751,11 +759,12 @@ private fun <T> ConsoleChipRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = watermelon
-    androidx.compose.foundation.lazy.LazyRow(
+    androidx.compose.foundation.layout.FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        items(options) { option ->
+        options.forEach { option ->
             val isSelected = option == selected
             Text(
                 text = label(option),
@@ -1051,7 +1060,7 @@ private fun LeaderboardRankingEntryUi(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            modifier = Modifier.width(56.dp),
+            modifier = Modifier.widthIn(min = 56.dp),
             text = stringResource(R.string.leaderboard_rank_fmt, entry.rank),
             style = MaterialTheme.typography.body2,
             fontWeight = FontWeight.Bold,

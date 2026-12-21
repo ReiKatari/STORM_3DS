@@ -313,7 +313,7 @@ class RomListFragment : Fragment() {
             addView(statusView)
             addView(progressBar)
         }
-        val dialog = AlertDialog.Builder(ctx)
+        val dialog = AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
             .setTitle(R.string.sgw_direct_play_title)
             .setView(container)
             .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled = true }
@@ -420,7 +420,7 @@ class RomListFragment : Fragment() {
                 return@launch
             }
             val tidHex = String.format(java.util.Locale.ROOT, "%016X", tid)
-            AlertDialog.Builder(requireContext())
+            requireContext().let { dialogCtx -> AlertDialog.Builder(dialogCtx, R.style.WatermelonAlertDialog) }
                 .setTitle(R.string.pref_3ds_uninstall_title_confirm_title)
                 .setMessage(getString(R.string.pref_3ds_uninstall_title_confirm_msg, rom.config.customName ?: rom.name, tidHex))
                 .setPositiveButton(R.string.pref_3ds_uninstall_title_action) { _, _ ->
@@ -446,7 +446,7 @@ class RomListFragment : Fragment() {
         val isCompressed = extLower in setOf("z3ds", "zcci", "zcxi", "z3dsx", "zcia")
         val shouldCompress = !isCompressed
         val titleRes = if (shouldCompress) R.string.rom_action_compress_z3ds else R.string.rom_action_decompress_z3ds
-        AlertDialog.Builder(ctx)
+        AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
             .setTitle(titleRes)
             .setMessage(getString(R.string.z3ds_convert_confirm_fmt, rom.fileName))
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -472,7 +472,7 @@ class RomListFragment : Fragment() {
             addView(progressBar)
             addView(statusText)
         }
-        val dialog = AlertDialog.Builder(ctx)
+        val dialog = AlertDialog.Builder(ctx, R.style.WatermelonAlertDialog)
             .setTitle(if (shouldCompress) R.string.rom_action_compress_z3ds else R.string.rom_action_decompress_z3ds)
             .setView(container)
             .setCancelable(false)
@@ -615,7 +615,7 @@ class RomListFragment : Fragment() {
                 return@launch
             }
 
-            AlertDialog.Builder(requireContext())
+            requireContext().let { dialogCtx -> AlertDialog.Builder(dialogCtx, R.style.WatermelonAlertDialog) }
                 .setTitle(R.string.rom_save_file_import_title)
                 .setMessage(getString(R.string.rom_save_file_import_message, rom.config.customName ?: rom.name))
                 .setPositiveButton(android.R.string.ok) { _, _ -> importSaveFile(rom, sourceUri) }

@@ -388,13 +388,12 @@ private fun Content(
         }
 
         // Quick Category Filter / Jump Bar
-        Row(
+        androidx.compose.foundation.layout.FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             RomConfigCategory.values().forEach { cat ->
                 val isSelected = (selectedFilter == cat)

@@ -110,7 +110,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
                 val suffix = vol.path?.let { " ($it)" }.orEmpty()
                 "$kindTitle$suffix"
             }.toTypedArray()
-            AlertDialog.Builder(requireContext())
+            requireContext().let { dialogCtx -> AlertDialog.Builder(dialogCtx, R.style.WatermelonAlertDialog) }
                 .setTitle(R.string.storage_volumes_quick_title)
                 .setItems(labels) { _, idx ->
                     volumeFolderLauncher.launch(volumes[idx].rootTreeUri)
@@ -137,7 +137,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
         updateRaCoversSummary()
 
         clearRomCachePreference.setOnPreferenceClickListener {
-            AlertDialog.Builder(requireContext())
+            requireContext().let { dialogCtx -> AlertDialog.Builder(dialogCtx, R.style.WatermelonAlertDialog) }
                 .setTitle(R.string.v780_clear_rom_cache_confirm_title)
                 .setMessage(R.string.v780_clear_rom_cache_confirm_message)
                 .setPositiveButton(R.string.v780_clear_rom_cache_confirm_title) { _, _ ->
@@ -321,7 +321,7 @@ class RomsPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTitl
             }
 
             if (!isAdded) return@launch
-            AlertDialog.Builder(requireContext())
+            requireContext().let { dialogCtx -> AlertDialog.Builder(dialogCtx, R.style.WatermelonAlertDialog) }
                 .setTitle(R.string.settings_mirror_detected_title)
                 .setMessage(R.string.settings_mirror_detected_message)
                 .setPositiveButton(R.string.settings_mirror_restore) { _, _ ->

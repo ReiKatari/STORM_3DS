@@ -105,7 +105,7 @@ class GamesFragment : Fragment() {
                             NativeLibrary.CompressStatus.INSTALLED_APPLICATION -> R.string.compress_decompress_installed_app
                         }
 
-                        MaterialAlertDialogBuilder(fragment.requireContext())
+                        fragment.requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
                             .setMessage(fragment.getString(resId))
                             .setPositiveButton(android.R.string.ok, null)
                             .show()

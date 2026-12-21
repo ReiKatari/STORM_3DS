@@ -670,6 +670,8 @@ private fun ExternalButtonHint(button: String, label: String) {
                 lineHeight = 9.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
@@ -678,6 +680,8 @@ private fun ExternalButtonHint(button: String, label: String) {
             fontFamily = WatermelonMono,
             fontSize = 10.sp,
             modifier = Modifier.padding(start = 6.dp),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

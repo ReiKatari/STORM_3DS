@@ -101,7 +101,7 @@ class HomeSettingsFragment : Fragment() {
                     }
 
                     val dialog = context?.let {
-                        MaterialAlertDialogBuilder(it)
+                        MaterialAlertDialogBuilder(it, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                             .setView(inputBinding.root)
                             .setTitle(getString(R.string.artic_base_enter_address))
                             .setPositiveButton(android.R.string.ok) { _, _ ->

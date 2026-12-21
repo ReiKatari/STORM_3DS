@@ -31,7 +31,7 @@ class SelectUserDirectoryDialogFragment(
 
         isCancelable = false
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(title)
             .setMessage(description)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->

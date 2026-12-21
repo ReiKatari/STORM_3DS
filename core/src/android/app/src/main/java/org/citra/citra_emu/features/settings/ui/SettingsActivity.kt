@@ -61,7 +61,7 @@ class SettingsActivity :
         val parsedId = gameId.toLongOrNull(16)
         if (parsedId == 0L) {
             // gameId of 0 means this is homebrew or another unsupported situation.
-            MaterialAlertDialogBuilder(this)
+            MaterialAlertDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.per_app_settings_unsupported)
                 .setMessage(R.string.per_app_settings_unsupported_description)
                 .setPositiveButton(android.R.string.ok, null)

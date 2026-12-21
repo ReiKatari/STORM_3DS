@@ -403,7 +403,7 @@ class EmulationFragment :
 
                 R.id.menu_exit -> {
                     emulationState.pause()
-                    MaterialAlertDialogBuilder(requireContext())
+                    requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
                         .setTitle(R.string.emulation_close_game)
                         .setMessage(R.string.emulation_close_game_message)
                         .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
@@ -713,7 +713,7 @@ class EmulationFragment :
         }
 
         val dialogCheckboxBinding = DialogCheckboxBinding.inflate(layoutInflater)
-        MaterialAlertDialogBuilder(requireContext())
+        requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.savestates)
             .setMessage(R.string.savestate_warning_message)
             .setView(dialogCheckboxBinding.root)
@@ -941,7 +941,7 @@ class EmulationFragment :
         buttonSlidingModes.add(getString(R.string.emulation_button_sliding_enabled))
         buttonSlidingModes.add(getString(R.string.emulation_button_sliding_alternative))
 
-        MaterialAlertDialogBuilder(requireContext())
+        requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.emulation_button_sliding)
             .setSingleChoiceItems(
                 buttonSlidingModes.toTypedArray(),
@@ -1263,7 +1263,7 @@ class EmulationFragment :
             enabledButtons[i] = preferences.getBoolean("buttonToggle$i", defaultValue)
         }
 
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.emulation_toggle_controls)
             .setMultiChoiceItems(
                 R.array.n3dsButtons,
@@ -1337,7 +1337,7 @@ class EmulationFragment :
         }
         val previousProgress = sliderBinding.slider.value.toInt()
 
-        MaterialAlertDialogBuilder(requireContext())
+        requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.emulation_control_scale)
             .setView(sliderBinding.root)
             .setNegativeButton(android.R.string.cancel) { _: DialogInterface?, _: Int ->
@@ -1389,7 +1389,7 @@ class EmulationFragment :
         }
         val previousProgress = sliderBinding.slider.value.toInt()
 
-        MaterialAlertDialogBuilder(requireContext())
+        requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.emulation_control_opacity)
             .setView(sliderBinding.root)
             .setNegativeButton(android.R.string.cancel) { _: DialogInterface?, _: Int ->
@@ -1448,7 +1448,7 @@ class EmulationFragment :
     }
 
     private fun showResetOverlayDialog() {
-        MaterialAlertDialogBuilder(requireContext())
+        requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(getString(R.string.emulation_touch_overlay_reset))
             .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
                 resetInputOverlay()

@@ -386,7 +386,7 @@ SDMC: %7$s</string>
     <string name="rom_shader_cache_tid_missing">Для этой игры не определен Title ID</string>
     <string name="rom_shader_cache_cleared_fmt">Кэш шейдеров очищен для %s</string>
     <string name="rom_set_inserted_cart_success_fmt">В слот картриджа установлена игра: %s</string>
-    <string name="z3ds_convert_confirm_fmt">Конвертировать \"%s\" сейчас? Новый файл создастся рядом без удаления оригинала.</string>
+    <string name="z3ds_convert_confirm_fmt">Конвертировать \"%s\"? Новый файл создастся рядом без удаления оригинала.</string>
     <string name="z3ds_compress_unsupported">Этот формат файла не поддерживает сжатие Z3DS</string>
     <string name="z3ds_compress_success_fmt">Конвертация завершена: %s</string>
     <string name="z3ds_compress_failed_fmt">Ошибка конвертации (%s)</string>

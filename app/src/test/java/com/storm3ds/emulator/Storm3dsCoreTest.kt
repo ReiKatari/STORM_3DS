@@ -1598,7 +1598,8 @@ class Storm3dsCoreTest {
         val netplayTxt = File(srcJava, "com/storm3ds/emulator/ui/romdetails/ui/NetplayLobbyDialog.kt").readText()
         assertTrue("NetplayLobbyDialog must use bottom-centered UnifiedBackButton", "UnifiedBackButton(" in netplayTxt)
         assertFalse("NetplayHubTab must not truncate tabs with ellipsis", "TextOverflow.Ellipsis" in netplayTxt.substringAfter("private fun NetplayHubTab(").substringBefore("private fun NetplayInputBox("))
-        assertTrue("NetplayLobbyDialog tab bar must scroll horizontally", "horizontalScroll(" in netplayTxt)
+        assertTrue("NetplayLobbyDialog tab bar must wrap via FlowRow (E311)", "FlowRow(" in netplayTxt)
+        assertFalse("NetplayLobbyDialog tab bar must not scroll horizontally (E311)", "horizontalScroll(" in netplayTxt)
 
         val layoutTxt = File(srcJava, "com/storm3ds/emulator/impl/layout/DefaultLayoutProvider.kt").readText()
         assertTrue("DefaultLayoutProvider must set minBottom = dp(4f)", "val minBottom = dp(4f)" in layoutTxt)
@@ -2208,8 +2209,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.25.5", BuildConfig.VERSION_NAME)
-        assertEquals(12505, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.6", BuildConfig.VERSION_NAME)
+        assertEquals(12506, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2327,8 +2328,8 @@ class Storm3dsCoreTest {
         val projRoot = if (File("core").exists()) File(".") else File("..")
 
         // Rule 15 & Rule 24: Version bump + bezels/icons deployed
-        assertEquals("1.25.5", BuildConfig.VERSION_NAME)
-        assertEquals(12505, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.6", BuildConfig.VERSION_NAME)
+        assertEquals(12506, BuildConfig.VERSION_CODE)
         val bezelStyles = listOf(
             "hardware_art.webp", "hardware_art_portrait.webp",
             "classic_cartridge.webp", "classic_cartridge_portrait.webp",

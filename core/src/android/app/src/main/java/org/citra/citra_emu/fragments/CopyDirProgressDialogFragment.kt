@@ -42,7 +42,7 @@ class CopyDirProgressDialogFragment : DialogFragment() {
         _binding = DialogCopyDirBinding.inflate(layoutInflater)
 
         isCancelable = false
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setView(binding.root)
             .setTitle(R.string.moving_data)
             .create()

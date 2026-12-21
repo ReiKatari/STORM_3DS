@@ -2753,7 +2753,7 @@ class EmulatorActivity : AppCompatActivity() {
             getString(R.string.offline_ra_pending_message, pendingUnlockCount)
         }
         offlineSyncChoiceDialog?.dismiss()
-        offlineSyncChoiceDialog = AlertDialog.Builder(this)
+        offlineSyncChoiceDialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(getString(R.string.offline_ra_pending_title))
             .setMessage(message)
             .setCancelable(false)
@@ -2783,7 +2783,7 @@ class EmulatorActivity : AppCompatActivity() {
     ) {
         hardcorePendingExitDialog?.dismiss()
         activeOverlays.addActiveOverlay(EmulatorOverlay.RA_PENDING_EXIT)
-        val builder = AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(getString(R.string.ra_pending_exit_title))
             .setMessage(
                 getString(
@@ -2829,7 +2829,7 @@ class EmulatorActivity : AppCompatActivity() {
         raPendingSyncResultDialog?.dismiss()
         raPendingSyncProgressDialog?.dismiss()
         activeOverlays.addActiveOverlay(EmulatorOverlay.RA_PENDING_SYNC)
-        val dialog = AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.ra_pending_syncing_title)
             .setMessage(
                 getString(
@@ -2860,7 +2860,7 @@ class EmulatorActivity : AppCompatActivity() {
         raPendingSyncProgressDialog = null
         raPendingSyncResultDialog?.dismiss()
         activeOverlays.addActiveOverlay(EmulatorOverlay.RA_PENDING_SYNC)
-        val dialog = AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.ra_pending_sync_result_title)
             .setMessage(
                 getString(
@@ -2935,7 +2935,7 @@ class EmulatorActivity : AppCompatActivity() {
 
     private fun showOfflineAchievementsSyncProgressDialog(totalUnlockCount: Int) {
         offlineSyncProgressDialog?.dismiss()
-        offlineSyncProgressDialog = AlertDialog.Builder(this)
+        offlineSyncProgressDialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(getString(R.string.offline_ra_syncing_title))
             .setMessage(getString(R.string.offline_ra_syncing_message, totalUnlockCount))
             .setCancelable(false)
@@ -3143,7 +3143,7 @@ class EmulatorActivity : AppCompatActivity() {
             viewModel.pauseEmulator(false)
 
             activeOverlays.addActiveOverlay(EmulatorOverlay.SWITCH_NEW_ROM_DIALOG)
-            AlertDialog.Builder(this)
+            AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
                     .setTitle(getString(R.string.title_emulator_running))
                     .setMessage(getString(R.string.message_stop_emulation))
                     .setPositiveButton(R.string.ok) { _, _ ->
@@ -4643,7 +4643,7 @@ class EmulatorActivity : AppCompatActivity() {
             request.presetName,
             duration,
         )
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.shader_heavy_compile_title)
             .setMessage(message)
             .setCancelable(false)
@@ -5738,7 +5738,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
     private fun showVulkanDebugViewModeDialog() {
         val labels = vulkanDebugViewModeLabels().toTypedArray()
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.vulkan_debug_view_mode_title)
             .setSingleChoiceItems(labels, currentVulkanDebugViewMode.coerceIn(0, labels.lastIndex)) { dialog, which ->
                 currentVulkanDebugViewMode = which.coerceIn(0, 3)
@@ -6104,7 +6104,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     ) {
         val showRuntimeButtons = isDebuggableBuild() && backAction != null
         activeOverlays.addActiveOverlay(EmulatorOverlay.PAUSE_MENU)
-        val dialog = AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(title)
             .setItems(entries.map { it.title }.toTypedArray()) { _, which ->
                 entries[which].action()
@@ -6155,7 +6155,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         }
 
         activeOverlays.addActiveOverlay(EmulatorOverlay.PAUSE_MENU)
-        val dialog = AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(title)
             .setView(scrollView)
             .setNegativeButton(R.string.navigate_back, null)
@@ -7730,7 +7730,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     private fun showRomLoadErrorDialog() {
         dismissActiveErrorDialogs()
         activeOverlays.addActiveOverlay(EmulatorOverlay.ROM_LOAD_ERROR_DIALOG)
-        romLoadErrorDialog = AlertDialog.Builder(this)
+        romLoadErrorDialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setCancelable(false)
             .setTitle(R.string.error_load_rom)
             .setMessage(R.string.error_load_rom_message)
@@ -7748,7 +7748,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     private fun showRomNotFoundDialog(romPath: String) {
         dismissActiveErrorDialogs()
         activeOverlays.addActiveOverlay(EmulatorOverlay.ROM_NOT_FOUND_DIALOG)
-        romNotFoundDialog = AlertDialog.Builder(this)
+        romNotFoundDialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.error_rom_not_found)
             .setMessage(getString(R.string.error_rom_not_found_info, romPath))
             .setPositiveButton(R.string.ok) { _, _ ->
@@ -7765,7 +7765,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
     private fun showFirmwareLoadErrorDialog(error: EmulatorState.FirmwareLoadError) {
         dismissActiveErrorDialogs()
         activeOverlays.addActiveOverlay(EmulatorOverlay.FIRMWARE_LOAD_ERROR_DIALOG)
-        firmwareLoadErrorDialog = AlertDialog.Builder(this)
+        firmwareLoadErrorDialog = AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setCancelable(false)
             .setTitle(R.string.error_load_firmware)
             .setMessage(resources.getString(R.string.error_load_firmware_message, error.reason.toString()))

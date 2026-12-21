@@ -150,7 +150,7 @@ android {
                     )
                     arguments(
                         "-DDYNARMIC_IGNORE_ASSERTS=ON",
-                        "-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=-flto=thin -fuse-ld=lld -Wl,-O3,--lto-O3,--gc-sections,--icf=safe",
+                        "-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=-flto=thin -fuse-ld=lld -Wl,-O3,--lto-O3,--gc-sections,--icf=safe,-z,max-page-size=16384",
                     )
                 }
             }

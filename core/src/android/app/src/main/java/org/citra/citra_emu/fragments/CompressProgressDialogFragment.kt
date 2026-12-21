@@ -73,7 +73,7 @@ class CompressProgressDialogFragment : DialogFragment() {
             }
         }
 
-        val builder = MaterialAlertDialogBuilder(requireContext())
+        val builder = requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setView(view)
             .setCancelable(false)
             .setNegativeButton(android.R.string.cancel) {

@@ -33,7 +33,7 @@ class UpdateAvailableNotificationFragment(
         val updateNotificationDescription =
             getString(R.string.update_available_description, newVersion)
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.update_available)
             .setMessage(updateNotificationDescription)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->

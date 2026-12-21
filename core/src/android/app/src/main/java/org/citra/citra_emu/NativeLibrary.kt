@@ -406,7 +406,7 @@ object NativeLibrary {
     class AlertMessageDialogFragment : DialogFragment() {
         override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
             // Create object used for waiting.
-            val builder = MaterialAlertDialogBuilder(requireContext())
+            val builder = requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
                 .setTitle(requireArguments().getString(TITLE))
                 .setMessage(requireArguments().getString(MESSAGE))
 
@@ -531,7 +531,7 @@ object NativeLibrary {
                 }
             }
 
-            val alert = MaterialAlertDialogBuilder(requireContext())
+            val alert = requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
                 .setTitle(title)
                 .setMessage(
                     Html.fromHtml(
@@ -1002,7 +1002,7 @@ object NativeLibrary {
             val title = requireArguments().getString(TITLE)
             val message = requireArguments().getString(MESSAGE)
             val canContinue = requireArguments().getBoolean(CAN_CONTINUE)
-            val dialog = MaterialAlertDialogBuilder(requireContext())
+            val dialog = requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
                 .setTitle(title)
                 .setMessage(
                     Html.fromHtml(

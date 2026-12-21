@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.ui.romdetails.model.AchievementBucketUiModel
 import me.magnum.rcheevosapi.model.RAAchievement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 
 enum class AchievementTypeFilter(val displayOrder: Int) {
     All(0),
@@ -154,11 +156,11 @@ private fun <T> FilterGroup(
             text = title,
             style = MaterialTheme.typography.caption,
         )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 0.dp),
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            items(options) { option ->
+            options.forEach { option ->
                 val selectedOption = option == selected
                 Text(
                     text = optionLabel(option),

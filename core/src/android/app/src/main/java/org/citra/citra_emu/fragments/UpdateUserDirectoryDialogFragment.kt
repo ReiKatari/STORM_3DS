@@ -83,7 +83,7 @@ class UpdateUserDirectoryDialogFragment : DialogFragment() {
             }
         }
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.select_citra_user_folder)
             .setView(dialogView)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->

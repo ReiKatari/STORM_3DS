@@ -22,7 +22,7 @@ class ResetSettingsDialogFragment : DialogFragment() {
             title = R.string.reset_settings_to_global
             description = R.string.reset_settings_to_global_description
         }
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(title)
             .setMessage(description)
             .setPositiveButton(android.R.string.ok) { _, _ ->

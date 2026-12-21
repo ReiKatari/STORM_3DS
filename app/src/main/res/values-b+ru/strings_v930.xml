@@ -13,7 +13,7 @@
     <string name="video_shader_catalog_summary">Выбор встроенных шейдеров: портативные, CRT, пиксельные, апскейл и ретро</string>
     <string name="shader_cat_featured">Рекомендуемые</string>
     <string name="shader_cat_handheld">Портативные и LCD</string>
-    <string name="shader_cat_crt">ЭЛТ (CRT) экраны</string>
+    <string name="shader_cat_crt">ЭЛТ-экраны</string>
     <string name="shader_cat_pixel">Пиксели и сглаживание</string>
     <string name="shader_cat_upscale_aa">Масштабирование и сглаживание</string>
     <string name="shader_cat_analog_fx">Аналоговые и ретро-эффекты</string>

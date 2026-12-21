@@ -1,3 +1,10 @@
+## 1.25.6 (Block 24 E309-E315 Unification & Performance Wave)
+- E309: Canonical 12-locale terminology cleanup (removed RU abbreviations, clutter, and `(TIT)`/`(CRT)` labels in Android XML and Qt6 `ru.ts`).
+- E310: Unified Compose `StormModalDialog` wrapper and `WatermelonAlertDialog` styling across all XML/Material/AppCompat dialog builders with Back/ESC dismissal.
+- E311: Replaced non-exempt horizontal scroll strips with `FlowRow` / non-scrolling layouts, fixed Qt6 horizontal scrollbar and crammed `Row` text constraints.
+- E312: Resized Qt6 windows to `<= 1140x680`, renamed `leftW` -> `leftPanelWidth`, wired `bezelInvariantRail` check and deterministic viewport overlap test.
+- E313/E314/E315: Added MSVC Release/GC flags + `/MP2` + Android `max-page-size=16384`, cached `std::exp()` coefficients in both `StormAudioStereoPanorama.hpp` copies, wired SIMD `diff_segment_64` in `storm3ds_rewind.cpp`, and added stable `key=` to `SingleChoicePreference.kt`.
+
 ## 1.25.5 (Block 23 E301-E308 Hardening Wave)
 - E301: Post-frame dismissible 12-locale All Files Access dialog, committed flag, FLAG_ACTIVITY_NO_HISTORY, ActivityNotFoundException handling, READ_EXTERNAL_STORAGE maxSdk 32, and deferred immersive mode.
 - E302/E307: Authentic broadcast TV calibration cards (incl. RCA Indian Head WebP and TIT-0249), transparent Browser/Settings wrappers for live TV background, immediate switch sync on dismiss.

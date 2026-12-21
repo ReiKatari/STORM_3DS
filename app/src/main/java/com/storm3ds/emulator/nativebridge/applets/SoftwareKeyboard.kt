@@ -41,7 +41,7 @@ object SoftwareKeyboard {
         val okLabel = btns.lastOrNull()?.takeIf { it.isNotBlank() } ?: activity.getString(android.R.string.ok)
         val cancelLabel = btns.firstOrNull()?.takeIf { it.isNotBlank() } ?: activity.getString(android.R.string.cancel)
 
-        val builder = MaterialAlertDialogBuilder(themedContext)
+        val builder = MaterialAlertDialogBuilder(themedContext, R.style.WatermelonAlertDialog)
             .setTitle(R.string.software_keyboard)
             .setView(editText)
             .setPositiveButton(okLabel, null)

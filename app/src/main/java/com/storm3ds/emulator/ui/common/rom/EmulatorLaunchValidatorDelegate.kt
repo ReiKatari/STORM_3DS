@@ -80,7 +80,7 @@ class EmulatorLaunchValidatorDelegate(
     }
 
     private fun showIncorrectConfigurationDirectoryDialogForFirmware(configurationDirResult: ConfigurationDirResult) {
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.home_menu_3ds_not_installed_title)
             .setMessage(R.string.home_menu_3ds_not_installed_message)
             .setPositiveButton(R.string.home_menu_3ds_open_setup) { _, _ ->
@@ -97,7 +97,7 @@ class EmulatorLaunchValidatorDelegate(
     }
 
     private fun showIncorrectConfigurationDirectoryDialogForRom(configurationDirResult: ConfigurationDirResult) {
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.rom_launch_failed)
             .setMessage(R.string.home_menu_3ds_not_installed_message)
             .setPositiveButton(R.string.home_menu_3ds_open_setup) { _, _ ->
@@ -116,7 +116,7 @@ class EmulatorLaunchValidatorDelegate(
             RomLaunchPreconditionCheckResult.DSiWareTitleValidationFailed.Reason.TitleNotInstalled -> context.getString(R.string.failed_launch_dsiware_title_not_installed)
         }
 
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.failed_launch_dsiware_title)
             .setMessage(message)
             .setPositiveButton(R.string.ok) { _, _ -> callback.onValidationAborted() }
@@ -127,7 +127,7 @@ class EmulatorLaunchValidatorDelegate(
     }
 
     private fun showInvalidDirectoryAccessDialog() {
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.error_invalid_directory)
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
@@ -143,7 +143,7 @@ class EmulatorLaunchValidatorDelegate(
             VideoRenderer.COMPUTE -> "Compute"
         }
 
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.renderer_unsupported_title)
             .setMessage(context.getString(R.string.renderer_unsupported_message, rendererLabel))
             .setPositiveButton(R.string.settings) { _, _ ->
@@ -163,7 +163,7 @@ class EmulatorLaunchValidatorDelegate(
             VideoRenderer.COMPUTE -> "Compute"
         }
 
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.renderer_init_failed_title)
             .setMessage(context.getString(R.string.renderer_init_failed_message, rendererLabel))
             .setPositiveButton(R.string.settings) { _, _ ->
@@ -180,7 +180,7 @@ class EmulatorLaunchValidatorDelegate(
             return
         }
 
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.decrypt_rom_title)
             .setMessage(R.string.decrypt_rom_replace_description)
             .setPositiveButton(R.string.decrypt_rom_replace_confirm) { _, _ ->
@@ -222,7 +222,7 @@ class EmulatorLaunchValidatorDelegate(
         container.addView(progressBar)
         container.addView(percentText)
 
-        val progressDialog = AlertDialog.Builder(context)
+        val progressDialog = AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.decrypt_rom_title)
             .setView(container)
             .setCancelable(false)
@@ -273,7 +273,7 @@ class EmulatorLaunchValidatorDelegate(
             result == com.storm3ds.emulator.MelonRomDecryptor.DecryptResult.SUCCESS ||
             result == com.storm3ds.emulator.MelonRomDecryptor.DecryptResult.ALREADY_DECRYPTED
         ) {
-            AlertDialog.Builder(context)
+            AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
                 .setTitle(R.string.decrypt_rom_result_success_title)
                 .setMessage(R.string.decrypt_rom_result_success_message)
                 .setCancelable(false)
@@ -299,7 +299,7 @@ class EmulatorLaunchValidatorDelegate(
                 com.storm3ds.emulator.MelonRomDecryptor.DecryptResult.ALREADY_DECRYPTED -> R.string.decrypt_rom_err_read
             }
             val reasonText = context.getString(reasonRes)
-            AlertDialog.Builder(context)
+            AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
                 .setTitle(R.string.decrypt_rom_result_error_title)
                 .setMessage(context.getString(R.string.decrypt_rom_result_error_message, reasonText))
                 .setCancelable(false)

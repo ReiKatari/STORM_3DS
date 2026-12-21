@@ -87,7 +87,7 @@ class CheatDetailsFragment : Fragment() {
 
     private fun onDeleteClicked() {
         val name = binding.editNameInput.text.toString()
-        MaterialAlertDialogBuilder(requireContext())
+        requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setMessage(getString(R.string.cheats_delete_confirmation, name))
             .setPositiveButton(
                 android.R.string.ok

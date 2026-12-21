@@ -680,6 +680,8 @@ private fun DrawScope.drawArtModePattern(style: ConsoleBezelStyle, alpha: Float)
     }
 }
 
+internal const val bezelInvariantRailMinPx = 0f
+
 private fun DrawScope.drawLandscapeSideArtBezel(
     style: ConsoleBezelStyle,
     system: BezelSystem,
@@ -689,13 +691,13 @@ private fun DrawScope.drawLandscapeSideArtBezel(
 ) {
     val w = size.width
     val h = size.height
-    val leftW = leftEdge.coerceAtLeast(0f)
+    val leftPanelWidth = leftEdge.coerceAtLeast(bezelInvariantRailMinPx)
     val rightW = (w - rightEdge).coerceAtLeast(0f)
 
     // Left panel: controller hardware art + inner vertical brand ribbon (Screenshot-1 layout)
-    if (leftW >= 18f) {
-        val ribbonW = (leftW * 0.34f).coerceIn(14f, min(58f, leftW * 0.55f))
-        val artW = (leftW - ribbonW).coerceAtLeast(0f)
+    if (leftPanelWidth >= 18f) {
+        val ribbonW = (leftPanelWidth * 0.34f).coerceIn(14f, min(58f, leftPanelWidth * 0.55f))
+        val artW = (leftPanelWidth - ribbonW).coerceAtLeast(0f)
 
         // Subtle panel sheen
         drawRect(
@@ -705,10 +707,10 @@ private fun DrawScope.drawLandscapeSideArtBezel(
                     style.bgBottom.copy(alpha = 0.85f * alpha),
                 ),
                 startX = 0f,
-                endX = leftW,
+                endX = leftPanelWidth,
             ),
             topLeft = Offset.Zero,
-            size = Size(leftW, h),
+            size = Size(leftPanelWidth, h),
         )
 
         if (artW >= 10f) {
@@ -716,7 +718,7 @@ private fun DrawScope.drawLandscapeSideArtBezel(
         }
 
         // Inner vertical brand ribbon (along right side of left bezel, touching screen edge)
-        val ribbonX = leftW - ribbonW
+        val ribbonX = leftPanelWidth - ribbonW
         drawVerticalBrandRibbon(
             style = style,
             system = system,

@@ -1,5 +1,6 @@
 package com.storm3ds.emulator.ui.romlist
 
+import com.storm3ds.emulator.StormUserStorage
 import android.app.Dialog
 import android.app.SearchManager
 import android.content.Intent
@@ -787,7 +788,7 @@ class RomListActivity : AppCompatActivity() {
     }
 
     private fun showInvalidDirectoryAccessDialog() {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.error_invalid_directory)
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
@@ -833,6 +834,7 @@ class RomListActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        runCatching { StormUserStorage.ensureAndMigrateAsync(this, force = true) }
         window.decorView.post {
             if (!isFinishing && !isDestroyed) {
                 applyImmersiveMode()
@@ -942,7 +944,7 @@ class RomListActivity : AppCompatActivity() {
 
     private fun showAllFilesAccessDialog() {
         if (isFinishing || isDestroyed || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
             .setTitle(R.string.storage_all_files_dialog_title)
             .setMessage(R.string.storage_all_files_dialog_message)
             .setCancelable(true)

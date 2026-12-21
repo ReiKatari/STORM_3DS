@@ -144,7 +144,7 @@ class GameAdapter(
         gameExists(holder)
 
         if (!holder.game.valid) {
-            MaterialAlertDialogBuilder(context)
+            MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.properties)
                 .setMessage(R.string.properties_not_loaded)
                 .setPositiveButton(android.R.string.ok, null)
@@ -589,7 +589,7 @@ class GameAdapter(
                 refreshShortcutDialogIcon()
             }
 
-            MaterialAlertDialogBuilder(context)
+            MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.create_shortcut)
                 .setView(dialogShortcutBinding!!.root)
                 .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -691,7 +691,7 @@ class GameAdapter(
             val options =
                 arrayOf(context.getString(R.string.vulkan), context.getString(R.string.opengles))
             var selectedIndex = -1
-            val dialog = MaterialAlertDialogBuilder(context)
+            val dialog = MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.delete_cache_select_backend)
                 .setSingleChoiceItems(options, -1) { dialog, which ->
                     selectedIndex = which

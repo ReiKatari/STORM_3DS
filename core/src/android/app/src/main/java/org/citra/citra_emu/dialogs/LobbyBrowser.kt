@@ -114,9 +114,7 @@ class LobbyBrowser(context: Context) : BottomSheetDialog(context) {
         val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_password_input, null)
         val passwordInput = dialogView.findViewById<TextInputEditText>(R.id.password_input)
 
-        MaterialAlertDialogBuilder(
-            context
-        ).setTitle(context.getString(R.string.multiplayer_password_required))
+        MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(context.getString(R.string.multiplayer_password_required))
             .setView(dialogView).setPositiveButton(R.string.multiplayer_join_room) { _, _ ->
                 joinRoom(room, passwordInput.text.toString())
             }.setNegativeButton(android.R.string.cancel, null).show()

@@ -218,7 +218,7 @@ void ConfigureDialog::UpdateVisibleTabs() {
                 wrapper = new QScrollArea(ui->tabWidget);
                 wrapper->setFrameShape(QFrame::NoFrame);
                 wrapper->setWidgetResizable(true);
-                wrapper->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+                wrapper->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
                 wrapper->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
                 wrapper->setWidget(tab);
                 tab->setProperty("_storm_scroll_wrapper", QVariant::fromValue(wrapper));

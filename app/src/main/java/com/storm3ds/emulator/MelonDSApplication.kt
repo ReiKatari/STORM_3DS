@@ -284,6 +284,7 @@ class MelonDSApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         appContext = this
         super.onCreate()
+        runCatching { StormUserStorage.ensureAndMigrateAsync(this) }
         runCatching { System.setProperty("http.agent", "STORM_3DS/${BuildConfig.VERSION_NAME}") }
         installCrashHandler()
         runCatching { ButtonThemeManager.init(this) }

@@ -4754,7 +4754,7 @@ Proceed?</source>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="1611" />
             <source>Before using this CIA, you must install it. Do you want to install it now?</source>
-            <translation>Перед использованием этого CIA-файла, необходимо его установить. Установить сейчас?</translation>
+            <translation>Перед использованием этого CIA-файла необходимо его установить. Установить?</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="1931" />
@@ -5506,7 +5506,7 @@ Use at your own risk!</source>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="4310" />
             <source>Would you like to exit now?</source>
-            <translation>Выйти сейчас?</translation>
+            <translation>Выйти?</translation>
         </message>
         <message>
             <location filename="../../src/citra_qt/citra_qt.cpp" line="4408" />
@@ -6649,7 +6649,7 @@ Debug Message: </source>
         <message>
             <location filename="../../src/citra_qt/debugger/lle_service_modules.cpp" line="13" />
             <source>Toggle LLE Service Modules</source>
-            <translation>Вкл./выкл. модули сервисов LLE</translation>
+            <translation>Включить или выключить модули сервисов LLE</translation>
         </message>
     </context>
     <context>
@@ -8397,7 +8397,7 @@ If you wish to clean up the files which were left in the old data location, you 
         </message>
         <message>
             <source>Update Now</source>
-            <translation>Обновить сейчас</translation>
+            <translation>Обновить</translation>
         </message>
         <message>
             <source>Download Update</source>

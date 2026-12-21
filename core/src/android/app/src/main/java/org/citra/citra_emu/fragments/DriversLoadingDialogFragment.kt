@@ -31,7 +31,7 @@ class DriversLoadingDialogFragment : DialogFragment() {
 
         isCancelable = false
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.loading)
             .setView(binding.root)
             .create()

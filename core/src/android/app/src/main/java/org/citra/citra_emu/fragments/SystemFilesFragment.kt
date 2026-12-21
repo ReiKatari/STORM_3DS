@@ -127,7 +127,7 @@ class SystemFilesFragment : Fragment() {
             addView(progressIndicator)
         }
 
-        return MaterialAlertDialogBuilder(context)
+        return MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(main_title)
             .setView(container)
             .setCancelable(false)
@@ -161,7 +161,7 @@ class SystemFilesFragment : Fragment() {
 
         binding.buttonUnlinkConsoleData.isEnabled = NativeLibrary.isFullConsoleLinked()
         binding.buttonUnlinkConsoleData.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
+            requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
                 .setTitle(R.string.delete_system_files)
                 .setMessage(
                     HtmlCompat.fromHtml(
@@ -274,7 +274,7 @@ class SystemFilesFragment : Fragment() {
                     }
 
                     val dialog = context?.let {
-                        MaterialAlertDialogBuilder(it)
+                        MaterialAlertDialogBuilder(it, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                             .setView(inputBinding.root)
                             .setTitle(getString(R.string.setup_system_files_enter_address))
                             .setPositiveButton(android.R.string.ok) { diag, _ ->

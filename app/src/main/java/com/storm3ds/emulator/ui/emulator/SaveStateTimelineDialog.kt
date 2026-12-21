@@ -39,6 +39,7 @@ import com.storm3ds.emulator.ui.theme.WatermelonMono
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.text.style.TextOverflow
 
 data class StateTimelineSlot(
     val slotNumber: Int,
@@ -131,13 +132,17 @@ fun SaveStateTimelineDialog(
                                 color = colors.text,
                                 fontFamily = SpaceGrotesk,
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = stringResource(R.string.ui_timeline_subtitle),
                                 color = colors.text2,
                                 fontFamily = WatermelonMono,
-                                fontSize = 9.sp
+                                fontSize = 9.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }

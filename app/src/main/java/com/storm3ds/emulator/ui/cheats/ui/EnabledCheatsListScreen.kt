@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.OutlinedButton
 import androidx.compose.material.Text
@@ -35,6 +34,7 @@ import com.storm3ds.emulator.domain.model.CheatInFolder
 import com.storm3ds.emulator.ui.cheats.model.CheatsScreenUiState
 import com.storm3ds.emulator.ui.cheats.ui.item.CheatInFolderItem
 import com.storm3ds.emulator.ui.theme.watermelon
+import com.storm3ds.emulator.ui.common.StormModalDialog
 
 @Composable
 fun EnabledCheatsListScreen(
@@ -123,7 +123,7 @@ private fun List(
         }
 
         if (showDisableAllConfirmDialog) {
-            AlertDialog(
+            StormModalDialog(
                 onDismissRequest = { showDisableAllConfirmDialog = false },
                 backgroundColor = watermelon.surface,
                 title = {

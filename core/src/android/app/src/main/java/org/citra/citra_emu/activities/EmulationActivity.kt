@@ -508,7 +508,7 @@ class EmulationActivity : AppCompatActivity() {
     }
 
     fun showAnime4kDialog() {
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(R.string.incompatible_texture_filter)
             .setMessage(R.string.incompatible_texture_filter_description)
             .setPositiveButton(android.R.string.ok, null)

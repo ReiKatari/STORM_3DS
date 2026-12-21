@@ -149,4 +149,36 @@ class SkinAndOverlayGeometryTest {
             assertZeroOverlapsAndWithinBounds(label, components, variant.uiSize.x, variant.uiSize.y)
         }
     }
+
+    @Test
+    fun `bezelInvariantRail keeps dpad and select separated on compact and tablet viewports`() {
+        val viewports = listOf(
+            Triple(915, 412, 2.5f),
+            Triple(800, 360, 2.0f),
+            Triple(1024, 768, 1.5f),
+        )
+        for ((wDp, hDp, scale) in viewports) {
+            val w = (wDp * scale).toInt()
+            val h = (hDp * scale).toInt()
+            val provider = DefaultLayoutProvider(dpScale = scale)
+            val variant = makeVariant(w, h, Orientation.LANDSCAPE)
+            val layout = provider.applyConsoleModelControlProfile(
+                layout = provider.buildDefaultLayout(variant, null),
+                consoleModel = 4,
+                isVirtualBoy = false,
+                variant = variant,
+            )
+            val components = layout.mainScreenLayout.components.orEmpty()
+            val dpad = components.firstOrNull { it.component == LayoutComponent.DPAD }
+            val select = components.firstOrNull { it.component == LayoutComponent.BUTTON_SELECT }
+            val bezelInvariantRail = dpad?.rect?.width ?: 0
+            assertTrue("bezelInvariantRail must stay positive on ${wDp}x$hDp", bezelInvariantRail > 0)
+            if (dpad != null && select != null) {
+                assertFalse(
+                    "dpad (${dpad.rect}) must not overlap btn_select (${select.rect}) on ${wDp}x$hDp",
+                    rectOverlaps(dpad.rect, select.rect),
+                )
+            }
+        }
+    }
 }

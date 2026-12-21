@@ -44,7 +44,7 @@ class GrantMissingFilesystemPermissionFragment : DialogFragment() {
                 { permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) }
             }
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.missing_permissions)
             .setMessage(R.string.filesystem_permission_lost)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->

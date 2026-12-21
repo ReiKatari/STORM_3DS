@@ -459,7 +459,7 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
     private fun requestMicrophonePermission(overrideRationaleRequest: Boolean) {
         if (!overrideRationaleRequest && shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
-            AlertDialog.Builder(requireContext())
+            requireContext().let { dialogCtx -> AlertDialog.Builder(dialogCtx, R.style.WatermelonAlertDialog) }
                 .setTitle(R.string.microphone_permission_required)
                 .setMessage(R.string.microphone_permission_required_info)
                 .setPositiveButton(R.string.ok) { _, _ -> requestMicrophonePermission(true) }

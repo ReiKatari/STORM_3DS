@@ -27,6 +27,7 @@ import com.storm3ds.emulator.translator.model.TranslatorOverlayStyle
 import com.storm3ds.emulator.translator.model.TranslatorTriggerMode
 import com.storm3ds.emulator.ui.theme.watermelon
 import com.storm3ds.emulator.translator.tts.GameTtsManager
+import com.storm3ds.emulator.ui.common.StormModalDialog
 
 @Composable
 fun TranslatorSettingsContent(
@@ -331,7 +332,7 @@ fun TranslatorSettingsContent(
                     "local_multi" to "🎙️ ${context.getString(R.string.translator_voice_engine_local_multi)}",
                     "single" to "🤖 ${context.getString(R.string.translator_voice_engine_system)}"
                 )
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showVoiceEngineDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -411,7 +412,7 @@ fun TranslatorSettingsContent(
                     "fr" to "🇫🇷 ${context.getString(R.string.lang_fr)}",
                     "es" to "🇪🇸 ${context.getString(R.string.lang_es)}"
                 )
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showTtsLangDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -484,7 +485,7 @@ fun TranslatorSettingsContent(
                 val engineOptions = TranslatorEngineType.entries.map {
                     it.preferenceValue to it.displayName.substringBefore(" (")
                 }
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showEngineDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -560,7 +561,7 @@ fun TranslatorSettingsContent(
                     "on_demand" to context.getString(R.string.translator_trigger_mode_on_demand),
                     "auto_screen_change" to context.getString(R.string.translator_trigger_mode_auto),
                 )
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showTriggerModeDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -638,7 +639,7 @@ fun TranslatorSettingsContent(
                     TranslatorOverlayStyle.TRANSLUCENT_BUBBLE.preferenceValue to context.getString(R.string.translator_style_neon_bubble),
                     TranslatorOverlayStyle.OUTLINE_ONLY.preferenceValue to context.getString(R.string.translator_style_outline_only),
                 )
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showOverlayStyleDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),
@@ -710,7 +711,7 @@ fun TranslatorSettingsContent(
             }
 
             if (showVoiceModelDialog) {
-                AlertDialog(
+                StormModalDialog(
                     onDismissRequest = { showVoiceModelDialog = false },
                     backgroundColor = watermelon.surface,
                     shape = RoundedCornerShape(16.dp),

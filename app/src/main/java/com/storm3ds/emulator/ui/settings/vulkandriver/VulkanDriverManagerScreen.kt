@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Card
@@ -108,6 +107,7 @@ import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import com.storm3ds.emulator.ui.theme.WatermelonColors
 import com.storm3ds.emulator.ui.theme.watermelon
 import java.util.Locale
+import com.storm3ds.emulator.ui.common.StormModalDialog
 
 @Composable
 fun VulkanDriverManagerScreen(
@@ -345,7 +345,7 @@ fun VulkanDriverManagerScreen(
     }
 
     state.pendingDeleteDriver?.let { target ->
-        AlertDialog(
+        StormModalDialog(
             onDismissRequest = { viewModel.dismissDeleteDriver() },
             backgroundColor = colors.surface,
             contentColor = colors.text,
@@ -379,7 +379,7 @@ fun VulkanDriverManagerScreen(
     }
 
     state.pendingAdreno8xxInstall?.let { pending ->
-        AlertDialog(
+        StormModalDialog(
             onDismissRequest = { viewModel.dismissAdreno8xxInstall() },
             backgroundColor = colors.surface,
             contentColor = colors.text,
@@ -1105,12 +1105,16 @@ private fun InstalledCustomDriverCard(
                         color = colors.text,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     if (!driver.description.isNullOrBlank()) {
                         Text(
                             text = driver.description,
                             color = colors.text2,
                             fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -1243,11 +1247,14 @@ private fun RepositoriesHubTab(
         }
 
         if (state.repoGroups.isNotEmpty()) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                items(categories, key = { it.first.name }) { (cat, label) ->
+                categories.forEach { (cat, label) ->
                     val selected = state.selectedCategory == cat
                     Surface(
                         shape = RoundedCornerShape(20.dp),

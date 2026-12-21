@@ -236,7 +236,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
     private fun onSingleChoiceClick(item: SingleChoiceSetting) {
         clickedItem = item
         val value = getSelectionForSingleChoiceValue(item)
-        dialog = MaterialAlertDialogBuilder(context)
+        dialog = MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(item.nameId)
             .setSingleChoiceItems(item.choicesId, value, this)
             .show()
@@ -251,7 +251,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
         clickedItem = item
 
         val value: BooleanArray = getSelectionForMultiChoiceValue(item)
-        dialog = MaterialAlertDialogBuilder(context)
+        dialog = MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(item.nameId)
             .setMultiChoiceItems(item.choicesId, value, this)
             .setOnDismissListener {
@@ -271,7 +271,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
     private fun onStringSingleChoiceClick(item: StringSingleChoiceSetting) {
         clickedItem = item
         dialog = context.let {
-            MaterialAlertDialogBuilder(it)
+            MaterialAlertDialogBuilder(it, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(item.nameId)
                 .setSingleChoiceItems(item.choices, item.selectValueIndex, this)
                 .show()
@@ -407,7 +407,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
             }
         }
 
-        dialog = MaterialAlertDialogBuilder(context)
+        dialog = MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(item.nameId)
             .setView(sliderBinding.root)
             .setPositiveButton(android.R.string.ok, this)
@@ -456,7 +456,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
                 arrayOf(InputFilter.LengthFilter(item.characterLimit))
         }
 
-        dialog = MaterialAlertDialogBuilder(context)
+        dialog = MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setView(inputBinding.root)
             .setTitle(item.nameId)
             .setPositiveButton(android.R.string.ok, this)
@@ -554,7 +554,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
     fun onLongClick(setting: AbstractSetting<*>, position: Int): Boolean {
         val settings = fragmentView.activityView?.editingSettings ?: return false
 
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setMessage(
                 if (settings.isPerApp()) {
                     R.string.reset_setting_global_confirmation
@@ -673,7 +673,7 @@ class SettingsAdapter(val fragmentView: SettingsFragmentView, val context: Conte
     }
 
     private fun showConfirmationDialog(titleId: Int, messageId: Int, onConfirm: () -> Unit) {
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle(titleId)
             .setMessage(messageId)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int -> onConfirm() }

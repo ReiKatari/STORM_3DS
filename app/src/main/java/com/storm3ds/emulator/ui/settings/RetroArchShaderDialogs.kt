@@ -187,7 +187,7 @@ object RetroArchShaderDialogs {
                 val cleanCurrent = currentSelection?.takeUnless { it.isBlank() }
                 val checkedIndex = values.indexOfFirst { it == cleanCurrent }.coerceAtLeast(0)
 
-                AlertDialog.Builder(context)
+                AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
                     .setTitle(R.string.video_retroarch_shader_preset_title)
                     .setSingleChoiceItems(labels.toTypedArray(), checkedIndex) { dialog, which ->
                         dialog.dismiss()
@@ -249,7 +249,7 @@ object RetroArchShaderDialogs {
         val currentValues = parseParameterMap(currentParamsText)
         var loadedParams: List<MelonEmulator.RetroArchShaderParam> = emptyList()
 
-        val dialog = AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(R.string.video_retroarch_shader_parameters_title)
             .setView(rootContainer)
             .setPositiveButton(R.string.ok) { _, _ ->
@@ -419,7 +419,7 @@ object RetroArchShaderDialogs {
         }
         container.addView(input)
 
-        AlertDialog.Builder(context)
+        AlertDialog.Builder(context, R.style.WatermelonAlertDialog)
             .setTitle(titleRes)
             .setView(container)
             .setPositiveButton(R.string.ok) { _, _ ->

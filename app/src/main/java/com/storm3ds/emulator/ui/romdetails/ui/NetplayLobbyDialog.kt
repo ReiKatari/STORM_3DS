@@ -449,15 +449,15 @@ fun NetplayLobbyDialog(
                     )
                     Spacer(Modifier.height(10.dp))
 
-                    // Horizontally scrollable full-word 4-Tab Bar (zero truncation)
-                    Row(
+                    // Adaptive wrapping full-word 4-Tab Bar (zero horizontal scroll / truncation)
+                    androidx.compose.foundation.layout.FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(colors.surface2)
-                            .horizontalScroll(rememberScrollState())
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         NetplayHubTab(
                             selected = selectedTab == 0,
@@ -861,9 +861,10 @@ fun NetplayLobbyDialog(
                                     fontFamily = WatermelonMono,
                                     fontSize = 9.5.sp,
                                 )
-                                Row(
-                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                androidx.compose.foundation.layout.FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     listOf(
                                         0 to R.string.netplay_3ds_host_mode_lan,

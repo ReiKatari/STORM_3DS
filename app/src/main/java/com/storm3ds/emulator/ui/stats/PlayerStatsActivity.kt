@@ -632,50 +632,41 @@ private fun OverviewTabContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    androidx.compose.foundation.lazy.LazyRow(
+                    androidx.compose.foundation.layout.FlowRow(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        item {
-                            StatsFilterPill(
-                                label = stringResource(R.string.v792_stats_filter_platform_all),
-                                isSelected = selectedPlatform == PlatformFilter.ALL,
-                                onClick = { selectedPlatform = PlatformFilter.ALL },
-                                accentColor = accentColor,
-                            )
-                        }
-                        item {
-                            StatsFilterPill(
-                                label = stringResource(R.string.v792_stats_filter_platform_nds),
-                                isSelected = selectedPlatform == PlatformFilter.THREEDS,
-                                onClick = { selectedPlatform = PlatformFilter.THREEDS },
-                                accentColor = accentColor,
-                            )
-                        }
-                        item {
-                            StatsFilterPill(
-                                label = stringResource(R.string.v792_stats_filter_platform_new_3ds),
-                                isSelected = selectedPlatform == PlatformFilter.NEW_THREEDS,
-                                onClick = { selectedPlatform = PlatformFilter.NEW_THREEDS },
-                                accentColor = accentColor,
-                            )
-                        }
-                        item {
-                            StatsFilterPill(
-                                label = stringResource(R.string.v792_stats_filter_platform_vb),
-                                isSelected = selectedPlatform == PlatformFilter.VIRTUAL_BOY,
-                                onClick = { selectedPlatform = PlatformFilter.VIRTUAL_BOY },
-                                accentColor = colors.red,
-                            )
-                        }
-                        item {
-                            StatsFilterPill(
-                                label = stringResource(R.string.v792_stats_filter_platform_dsi),
-                                isSelected = selectedPlatform == PlatformFilter.HOMEBREW,
-                                onClick = { selectedPlatform = PlatformFilter.HOMEBREW },
-                                accentColor = accentColor,
-                            )
-                        }
+                        StatsFilterPill(
+                            label = stringResource(R.string.v792_stats_filter_platform_all),
+                            isSelected = selectedPlatform == PlatformFilter.ALL,
+                            onClick = { selectedPlatform = PlatformFilter.ALL },
+                            accentColor = accentColor,
+                        )
+                        StatsFilterPill(
+                            label = stringResource(R.string.v792_stats_filter_platform_nds),
+                            isSelected = selectedPlatform == PlatformFilter.THREEDS,
+                            onClick = { selectedPlatform = PlatformFilter.THREEDS },
+                            accentColor = accentColor,
+                        )
+                        StatsFilterPill(
+                            label = stringResource(R.string.v792_stats_filter_platform_new_3ds),
+                            isSelected = selectedPlatform == PlatformFilter.NEW_THREEDS,
+                            onClick = { selectedPlatform = PlatformFilter.NEW_THREEDS },
+                            accentColor = accentColor,
+                        )
+                        StatsFilterPill(
+                            label = stringResource(R.string.v792_stats_filter_platform_vb),
+                            isSelected = selectedPlatform == PlatformFilter.VIRTUAL_BOY,
+                            onClick = { selectedPlatform = PlatformFilter.VIRTUAL_BOY },
+                            accentColor = colors.red,
+                        )
+                        StatsFilterPill(
+                            label = stringResource(R.string.v792_stats_filter_platform_dsi),
+                            isSelected = selectedPlatform == PlatformFilter.HOMEBREW,
+                            onClick = { selectedPlatform = PlatformFilter.HOMEBREW },
+                            accentColor = accentColor,
+                        )
                     }
 
                     Text(

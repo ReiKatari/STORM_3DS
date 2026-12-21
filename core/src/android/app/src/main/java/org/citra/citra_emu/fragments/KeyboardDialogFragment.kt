@@ -33,7 +33,7 @@ class KeyboardDialogFragment : DialogFragment() {
                 arrayOf(SoftwareKeyboard.Filter(), InputFilter.LengthFilter(config.maxTextLength))
         }
 
-        val builder = MaterialAlertDialogBuilder(requireContext())
+        val builder = requireContext().let { dialogCtx -> MaterialAlertDialogBuilder(dialogCtx, android.R.style.Theme_DeviceDefault_Dialog_Alert) }
             .setTitle(R.string.software_keyboard)
             .setView(binding.root)
 

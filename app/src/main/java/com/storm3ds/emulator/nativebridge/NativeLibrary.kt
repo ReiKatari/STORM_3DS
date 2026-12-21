@@ -313,7 +313,7 @@ object NativeLibrary {
                 return@runOnUiThread
             }
             val themedContext = ContextThemeWrapper(activity, R.style.AppTheme)
-            val builder = MaterialAlertDialogBuilder(themedContext)
+            val builder = MaterialAlertDialogBuilder(themedContext, R.style.WatermelonAlertDialog)
                 .setTitle(activity.getString(error?.stringRes ?: R.string.fatal_error))
                 .setMessage(details.ifBlank { activity.getString(R.string.fatal_error_message) })
                 .setPositiveButton(R.string.continue_button) { _, _ ->

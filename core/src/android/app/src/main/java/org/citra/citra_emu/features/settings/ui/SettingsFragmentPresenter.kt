@@ -352,7 +352,7 @@ class SettingsFragmentPresenter(
                     if (message.isNotEmpty()) message += "\n\n"
                     message += settingsAdapter.context.getString(R.string.region_mismatch_console)
                 }
-                MaterialAlertDialogBuilder(settingsAdapter.context)
+                MaterialAlertDialogBuilder(settingsAdapter.context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle(R.string.region_mismatch)
                     .setMessage(message)
                     .setPositiveButton(android.R.string.ok, null)

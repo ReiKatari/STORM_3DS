@@ -971,12 +971,11 @@ fun RomDetailsTabRow(
 ) {
     val colors = watermelon
     Column(modifier = modifier.fillMaxWidth().background(colors.bg)) {
-        Row(
+        androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
             RomDetailsTab.entries.forEach { tab ->

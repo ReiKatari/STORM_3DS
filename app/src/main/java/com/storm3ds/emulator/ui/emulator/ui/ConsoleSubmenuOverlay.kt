@@ -305,13 +305,12 @@ fun ConsoleSubmenuOverlayDetailed(
                     }
 
                     // Quick Category Filter Bar
-                    Row(
+                    androidx.compose.foundation.layout.FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
                             .padding(horizontal = 14.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         ConsoleSubmenuCategory.values().forEach { cat ->
                             val catCount = if (cat == ConsoleSubmenuCategory.ALL) items.size else items.count { it.category == cat }
