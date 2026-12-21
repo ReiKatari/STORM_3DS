@@ -27,4 +27,13 @@
     <string name="gamepad_block_switch_hint">L1 / R1 या Tab - मेनू ब्लॉक के बीच बदलें</string>
     <string name="pause_landscape_panels_header">पैनल और कैलिब्रेशन</string>
     <string name="pause_landscape_actions_header">सत्र क्रियाएं</string>
+    <string name="storage_all_files_dialog_title">सभी फ़ाइलों की पहुँच</string>
+    <string name="storage_all_files_dialog_message">सभी फ़ाइलों की पहुँच देने पर STORM 3DS सीधे STORM 3DS फ़ोल्डर से ROM, सेव, शेडर और लॉग पढ़ सकता है। आप इसे छोड़कर फ़ोल्डर मैन्युअल रूप से भी चुन सकते हैं।</string>
+    <string name="storage_all_files_dialog_allow">सेटिंग्स खोलें</string>
+    <string name="storage_all_files_dialog_later">बाद में</string>
+    <string name="scanning_library_title">लाइब्रेरी स्कैन हो रही है</string>
+    <string name="scanning_library_subtitle">आपके फ़ोल्डर में गेम और मेटाडेटा खोजे जा रहे हैं</string>
+    <string name="empty_folder_status_hint">कॉन्फ़िगर किए गए फ़ोल्डरों में अभी कोई गेम नहीं मिला।</string>
+    <string name="empty_library_title">आपकी लाइब्रेरी खाली है</string>
+    <string name="empty_library_subtitle">Nintendo 3DS या Virtual Boy गेम वाला फ़ोल्डर चुनें, या कोई एक ROM फ़ाइल खोलें।</string>
 </resources>

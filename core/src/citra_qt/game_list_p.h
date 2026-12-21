@@ -549,6 +549,8 @@ public:
     void clear();
     void setFocus();
 
+    QComboBox* platform_filter_combo = nullptr;
+
 private:
     void changeEvent(QEvent*) override;
     void RetranslateUI();
@@ -570,7 +572,6 @@ private:
 
     QHBoxLayout* layout_filter = nullptr;
     QTreeView* tree_view = nullptr;
-    QComboBox* platform_filter_combo = nullptr;
     QLabel* label_filter = nullptr;
     QLineEdit* edit_filter = nullptr;
     QLabel* label_filter_result = nullptr;

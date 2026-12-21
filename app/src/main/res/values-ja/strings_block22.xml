@@ -27,4 +27,13 @@
     <string name="gamepad_block_switch_hint">L1 / R1 または Tab - メニューブロック切替</string>
     <string name="pause_landscape_panels_header">パネルと調整</string>
     <string name="pause_landscape_actions_header">セッション操作</string>
+    <string name="storage_all_files_dialog_title">全ファイルへのアクセス</string>
+    <string name="storage_all_files_dialog_message">全ファイルへのアクセスを許可すると、STORM 3DS フォルダ内の ROM、セーブ、シェーダー、ログを直接読み取れます。スキップしてフォルダを手動選択することもできます。</string>
+    <string name="storage_all_files_dialog_allow">設定を開く</string>
+    <string name="storage_all_files_dialog_later">後で</string>
+    <string name="scanning_library_title">ライブラリをスキャン中</string>
+    <string name="scanning_library_subtitle">フォルダ内のゲームとメタデータを検索しています</string>
+    <string name="empty_folder_status_hint">設定されたフォルダにゲームが見つかりませんでした。</string>
+    <string name="empty_library_title">ライブラリは空です</string>
+    <string name="empty_library_subtitle">Nintendo 3DS または Virtual Boy のゲームフォルダを選択するか、単一の ROM ファイルを開いてください。</string>
 </resources>

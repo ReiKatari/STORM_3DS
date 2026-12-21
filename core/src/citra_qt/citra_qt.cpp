@@ -290,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.25.2";
+    return "1.25.5";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {
@@ -2939,7 +2939,7 @@ void GMainWindow::SetRewindHoldActive(bool held) {
         return;
     }
     rewind_hold_active = held;
-    Settings::values.audio_rewind_muted.store(held, std::memory_order_relaxed);
+    Settings::audio_rewind_muted.store(held, std::memory_order_relaxed);
     if (held) {
         const double speed = std::clamp(UISettings::values.rewind_speed_multiplier.GetValue(), 0.5, 4.0);
         const int interval_ms = std::clamp(static_cast<int>(std::lround(250.0 / speed)), 60, 600);

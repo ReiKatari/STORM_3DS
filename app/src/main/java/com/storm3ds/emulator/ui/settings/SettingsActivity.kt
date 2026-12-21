@@ -152,9 +152,6 @@ class SettingsActivity :
             val lineInt = colors.line.toArgb()
             val density = resources.displayMetrics.density
 
-            binding.root.setBackgroundColor(bgInt)
-            binding.viewStatusBarBackground.setBackgroundColor(bgInt)
-            binding.toolbar.setBackgroundColor(bgInt)
             refreshTvCalibrationBackground()
             binding.toolbarDivider.setBackgroundColor(lineInt)
             binding.textSettingsTitle.setTextColor(textInt)
@@ -241,7 +238,11 @@ class SettingsActivity :
     }
 
     private fun applyImmersiveMode() {
-        window.applyImmersiveFullscreen()
+        window.decorView.post {
+            if (!isFinishing && !isDestroyed) {
+                window.applyImmersiveFullscreen()
+            }
+        }
     }
 
     override fun onResume() {
@@ -353,11 +354,15 @@ class SettingsActivity :
             overlay.mode = mode
             overlay.overlayEnabled = active
             overlay.isDarkTheme = com.storm3ds.emulator.ui.theme.AppThemeManager.isDarkTheme(this)
+            overlay.overlayOpacity = if (overlay.isDarkTheme) 0.52f else 0.38f
             overlay.visibility = if (active) View.VISIBLE else View.GONE
         }
         val barBg = if (active) android.graphics.Color.TRANSPARENT else currentThemeBgInt
+        binding.root.setBackgroundColor(barBg)
         binding.viewStatusBarBackground.setBackgroundColor(barBg)
         binding.toolbar.setBackgroundColor(barBg)
+        binding.settingsContainer.setBackgroundColor(barBg)
+        binding.settingsFooter.root.setBackgroundColor(android.graphics.Color.TRANSPARENT)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

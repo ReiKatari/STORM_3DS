@@ -40,7 +40,10 @@ void DspInterface::SetSink(AudioCore::SinkType sink_type, std::string_view audio
     sink = AudioCore::GetSinkDetails(sink_type).create_sink(audio_device);
     sink->SetCallback(
         [this](s16* buffer, std::size_t num_frames) { OutputCallback(buffer, num_frames); });
-    time_stretcher.SetOutputSampleRate(sink->GetNativeSampleRate());
+    const auto out_sr = sink->GetNativeSampleRate();
+    time_stretcher.SetOutputSampleRate(out_sr);
+    stereo_panorama_state.set_sample_rate(static_cast<float>(out_sr));
+    stereo_panorama_state.reset();
 }
 
 Sink& DspInterface::GetSink() {
@@ -304,14 +307,18 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
     }
 
     const int pano_level = Settings::audio_stereo_panorama_level.load(std::memory_order_relaxed);
+    const float active_sr = sink ? static_cast<float>(sink->GetNativeSampleRate()) : static_cast<float>(native_sample_rate);
+    stereo_panorama_state.set_sample_rate(active_sr);
     if (pano_level > 0 && frames_written > 0) {
         storm::audio::storm_apply_stereo_panorama_s16(
             buffer,
             num_frames,
             pano_level,
             stereo_panorama_state,
-            static_cast<float>(native_sample_rate),
+            active_sr,
             true);
+    } else if (pano_level <= 0) {
+        stereo_panorama_state.reset();
     }
 
     if (frames_written == 0) {

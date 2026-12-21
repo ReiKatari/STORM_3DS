@@ -800,6 +800,8 @@ void GameList::AddGamePopup(QMenu& context_menu, const QString& path, const QStr
 
     context_menu.addSeparator();
     const bool is_cloud_sgw = path.startsWith(QStringLiteral("sgw://"));
+    const auto is_installed =
+        media_type == Service::FS::MediaType::NAND || media_type == Service::FS::MediaType::SDMC;
     QAction* delete_rom_action = nullptr;
     if (!is_cloud_sgw && !is_installed && QFileInfo(path).isFile()) {
         delete_rom_action = context_menu.addAction(tr("Delete ROM File..."));
@@ -846,8 +848,6 @@ void GameList::AddGamePopup(QMenu& context_menu, const QString& path, const QStr
     const auto update_program_id = program_id | 0xE00000000;
     const auto dlc_program_id = program_id | 0x8C00000000;
 
-    const auto is_installed =
-        media_type == Service::FS::MediaType::NAND || media_type == Service::FS::MediaType::SDMC;
     const auto has_update =
         is_application && FileUtil::Exists(Service::AM::GetTitlePath(Service::FS::MediaType::SDMC,
                                                                      update_program_id) +

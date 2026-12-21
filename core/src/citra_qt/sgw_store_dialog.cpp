@@ -1176,7 +1176,7 @@ bool WinHttpDownloadToFile(const std::string& full_url, const std::filesystem::p
         return false;
     }
 
-    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Client/1.25.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
+    HINTERNET hSession = WinHttpOpen(L"STORM-3DS-Client/1.25.5", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
                                      WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!hSession) {
         out_error_detail = "WinHttpOpen failed";
@@ -1201,7 +1201,7 @@ bool WinHttpDownloadToFile(const std::string& full_url, const std::filesystem::p
     DWORD redir = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
     WinHttpSetOption(hRequest, WINHTTP_OPTION_REDIRECT_POLICY, &redir, sizeof(redir));
 
-    const wchar_t* hdr = L"User-Agent: STORM-3DS-Client/1.25.0\r\nAccept: */*\r\n";
+    const wchar_t* hdr = L"User-Agent: STORM-3DS-Client/1.25.5\r\nAccept: */*\r\n";
     BOOL sent = WinHttpSendRequest(hRequest, hdr, static_cast<DWORD>(-1L), WINHTTP_NO_REQUEST_DATA, 0, 0, 0);
     if (!sent || !WinHttpReceiveResponse(hRequest, nullptr)) {
         WinHttpCloseHandle(hRequest);
@@ -1335,7 +1335,7 @@ std::optional<std::string> FetchFirstHost(const std::string& path) {
 #ifdef _WIN32
     for (const char* host : SGW_HOSTS) {
         const std::string full_url = std::string("https://") + host + path;
-        if (auto res = WinHttpFetchUrl(full_url, L"application/json", L"STORM-3DS-Client/1.25.0")) {
+        if (auto res = WinHttpFetchUrl(full_url, L"application/json", L"STORM-3DS-Client/1.25.5")) {
             return res;
         }
     }
@@ -1700,7 +1700,7 @@ struct LibretroIndexStore {
             const auto json_opt = WinHttpFetchUrl(
                 api_url,
                 L"application/vnd.github+json,*/*",
-                L"Mozilla/5.0 STORM_3DS/1.25.0",
+                L"Mozilla/5.0 STORM_3DS/1.25.5",
                 30000);
             if (!json_opt) {
                 return out;
@@ -2052,7 +2052,7 @@ QImage LoadCoverImageForItem(const SgwQtStoreItem& item) {
         const auto bytes_opt = WinHttpFetchUrl(
             url,
             L"image/*,*/*",
-            L"Mozilla/5.0 STORM_3DS/1.25.0",
+            L"Mozilla/5.0 STORM_3DS/1.25.5",
             20000);
         if (!bytes_opt || bytes_opt->size() < 32) {
             return std::nullopt;
@@ -2785,12 +2785,11 @@ void SgwStoreDialog::StartCatalogLoad() {
                     ingest_translation_games(arr, pname_def);
                 }
             }
-            if (!any_tr_ok || best_tr_by_game.empty()) {
-                if (const auto ov_raw = FetchFirstHost("/api/translations?mode=overview")) {
-                    const auto ov_json = nlohmann::json::parse(*ov_raw, nullptr, false);
-                    ingest_translation_games(ExtractJsonArray(ov_json, {"translatedGames", "games", "items", "data"}), nullptr);
-                }
+            if (const auto ov_raw = FetchFirstHost("/api/translations?mode=overview")) {
+                const auto ov_json = nlohmann::json::parse(*ov_raw, nullptr, false);
+                ingest_translation_games(ExtractJsonArray(ov_json, {"translatedGames", "games", "items", "data"}), nullptr);
             }
+            (void)any_tr_ok;
 
             bool any_catalog_ok = false;
             std::set<int> seen_game_ids;
@@ -3841,11 +3840,11 @@ void SgwStoreDialog::OnActionClicked() {
             }
 
             if (use_translation) {
-                if (!item.translation_url.empty()) {
-                    raw_urls.push_back(item.translation_url);
-                }
                 if (item.translation_release_id > 0) {
                     raw_urls.push_back("/dl/" + std::to_string(item.translation_release_id));
+                }
+                if (!item.translation_url.empty()) {
+                    raw_urls.push_back(item.translation_url);
                 }
                 if (item.game_id > 0) {
                     raw_urls.push_back("/dl/game/" + std::to_string(item.game_id));

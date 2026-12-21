@@ -417,6 +417,10 @@ object SgwGameUpdateChecker {
                 return true
             }
         }
+        val chdSha1 = remote.chdSha1?.trim()
+        if (!chdSha1.isNullOrBlank() && clean.equals(chdSha1, ignoreCase = true)) {
+            return true
+        }
         return false
     }
 

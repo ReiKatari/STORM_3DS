@@ -106,8 +106,19 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         findPreference<ListPreference>("audio_stereo_panorama")?.let { panoPref ->
             updateStereoPanoramaSummary(panoPref, panoPref.value)
+            runCatching {
+                com.storm3ds.emulator.nativebridge.NativeLibrary.setAudioStereoPanorama(
+                    panoPref.value?.toIntOrNull()?.coerceIn(0, 12) ?: 0
+                )
+            }
             panoPref.setOnPreferenceChangeListener { _, newValue ->
-                updateStereoPanoramaSummary(panoPref, newValue as? String)
+                val valStr = newValue as? String
+                updateStereoPanoramaSummary(panoPref, valStr)
+                runCatching {
+                    com.storm3ds.emulator.nativebridge.NativeLibrary.setAudioStereoPanorama(
+                        valStr?.toIntOrNull()?.coerceIn(0, 12) ?: 0
+                    )
+                }
                 true
             }
         }

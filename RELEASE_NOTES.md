@@ -1,3 +1,10 @@
+## 1.25.5 (Block 23 E301-E308 Hardening Wave)
+- E301: Post-frame dismissible 12-locale All Files Access dialog, committed flag, FLAG_ACTIVITY_NO_HISTORY, ActivityNotFoundException handling, READ_EXTERNAL_STORAGE maxSdk 32, and deferred immersive mode.
+- E302/E307: Authentic broadcast TV calibration cards (incl. RCA Indian Head WebP and TIT-0249), transparent Browser/Settings wrappers for live TV background, immediate switch sync on dismiss.
+- E303/E304/E306: Cleaned false credits in LICENSES.md/README.md, added ScanningLibraryCard + balanced empty onboarding, removed duplicate `[MOD]` dropdown entry.
+- E305: Merged SGW per-platform + overview translations preserving hashes/sizes/release IDs, added CHD v5 SHA-1 reader, prioritized `/dl/<releaseId>`, cleared stale `.part`, verified download byte size.
+- E308: Upgraded Dual-Stage StormAudioStereoPanorama DSP with live sample-rate reset and UI update, fixed Russian `Выключено` labels.
+
 ## 1.25.3 (EQ8 UX & Core Polish Wave)
 - Fixed SGW HTTP 404 catalog entries/updates with /dl/game & release fallbacks and proper URI bracket encoding.
 - Replaced chaotic Pause Menu toggle labels with sleek uniform colored hotkey icon tiles and StormPauseTileIcon squircles.

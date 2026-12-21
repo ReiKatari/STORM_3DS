@@ -6,12 +6,12 @@
 
 <p align="center">
   <strong>Продвинутый гибридный эмулятор Nintendo 3DS для Android и Windows x64 (Vulkan + OpenGL ES 3.2 + интерфейс STORM)</strong><br />
-  Версия <code>1.25.3</code> | Платформы: <code>Android (arm64-v8a, x86_64)</code> и <code>Windows x64</code> | Лицензия: <code>GPL-3.0-or-later</code>
+  Версия <code>1.25.5</code> | Платформы: <code>Android (arm64-v8a, x86_64)</code> и <code>Windows x64</code> | Лицензия: <code>GPL-3.0-or-later</code>
 </p>
 
 <p align="center">
   <a href="https://github.com/ReiKatari/STORM_3DS">GitHub Repository</a> -
-  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.25.3">Релиз STORM 3DS 1.25.3</a> -
+  <a href="https://github.com/ReiKatari/STORM_3DS/releases/tag/1.25.5">Релиз STORM 3DS 1.25.5</a> -
   <a href="https://stormgamesworld.ru/programs?repo=STORM_3DS">Страница на STORM GAMES WORLD</a>
 </p>
 
@@ -45,7 +45,7 @@
 - **Живой аппаратный слайдер 3D глубины (`0..100`)**: с тактильным щелчком в позиции `OFF` и светящимся изумрудным светодиодом `3D`.
 - **Оптимизация рендера правого глаза**: опция `Disable Right Eye Render` для прироста производительности.
 
-### 4. Интерфейс STORM на базе WatermelonDS, 3DS-управление и 30 скинов
+### 4. Фирменный интерфейс STORM, 3DS-управление и 30 скинов
 - **Оригинальная геометрия экранов 3DS**: верхний экран строго `5:3` (`400x240`), нижний сенсорный экран строго `4:3` (`320x240`), редактор макетов с прямой синхронизацией в C++ (`setCustomScreenLayout`) и поддержкой второго внешнего дисплея (`SecondaryDisplay`).
 - **Нативные 3DS-элементы управления**: аналоговый `Circle Pad`, мини-стик `C-Stick` (включая маппинг правого стика геймпада), кнопки `ZL`, `ZR`, `HOME`, слайдер 3D глубины и программируемые макро-кнопки **`Combo 1` / `Combo 2`**.
 - **10 новых 3DS-стилей кнопок** (34 стиля всего) и **30 консольных скинов Nintendo 3DS / 2DS / STORM** плюс **3D-анимация раскрытия раскладушки 3DS** при запуске игры (`Console3DBootScreen`).
@@ -100,14 +100,13 @@ cd STORM_3DS
 ## Благодарности и открытые проекты (Credits)
 
 - **master1274 (4PDA)** ([профиль 4PDA](https://4pda.to/forum/index.php?showuser=5042804)) - ценный вклад в тестирование, подробные отчёты об ошибках и предложения по улучшению STORM 3DS.
-Проект **STORM 3DS** создан благодаря труду разработчиков и сообществ следующих проектов, связанных с **Nintendo 3DS** и графическим интерфейсом **WatermelonDS**:
+Проект **STORM 3DS** создан благодаря труду разработчиков и сообществ следующих проектов, связанных с **Nintendo 3DS** и открытыми библиотеками:
 
 - **[Azahar Emulator](https://github.com/azahar-emu/azahar)** (команда Azahar и авторы объединения PabloMK7 + Lime3DS) - основное C++20 ядро эмуляции Nintendo 3DS, поддержка Z3DS, Artic Base, Bundle и современный Android Vulkan/GLES бэкенд.
 - **[Citra Emulator](https://citra-emu.org/)** - оригинальный открытый эмулятор Nintendo 3DS, на чьем фундаменте выросла вся экосистема эмуляции 3DS.
 - **[Citra MMJ](https://github.com/weihuoya/citra)** (**weihuoya**) - спидхаки мобильной производительности (`FMV Hack`, `Skip Slow Draw`, `Skip Texture Copy`), алгоритм сканирования виртуальной памяти для поиска читов и база читов/игровых ID (`cheats`, `3dstdb`).
 - **[Borked3DS](https://github.com/Borked3DS/Borked3DS)** (релиз `v2025.01.23` и команда Borked3DS) - интеграция оптимизатора шейдеров `SPIRV-Tools-opt` (`OptimizeSPIRV`) с валидацией и легализацией SPIR-V.
 - **[AzaharPlus](https://github.com/AzaharPlus/AzaharPlus)**, **Lime3DS** и **Mandarine** - улучшения совместимости расшифровки зашифрованных образов ROM/NCCH/CIA (`boot9`, `aes_keys`, `seeddb`), поддержка старых форматов без лишних ограничений и сетевые улучшения.
-- **[WatermelonDS](https://github.com/SapphireRhodonite/WatermelonDS)** (**SapphireRhodonite** и участники) - основа пользовательского Android-интерфейса (визуальная архитектура на Jetpack Compose + Material, темы, Live OCR+TTS переводчик, менеджер Vulkan-драйверов, редактор макетов и элементы управления).
 - **[librashader](https://github.com/SnowflakePowered/librashader)** (**SnowflakePowered**) - движок постобработки RetroArch `.slangp` шейдеров для Vulkan и OpenGL ES.
 - **[SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools)** и **Khronos Vulkan SDK / Glslang / VMA** - компиляция, оптимизация и управление памятью Vulkan-шейдеров.
 - **[libadrenotools](https://github.com/bylaws/libadrenotools)** (**Bylaws / Bystander**) - безопасная загрузка пользовательских Turnip/Vulkan-драйверов на устройствах Qualcomm Adreno.

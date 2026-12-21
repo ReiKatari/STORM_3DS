@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 #include <QDialog>
@@ -128,12 +129,6 @@ private:
 
     std::vector<SgwQtStoreItem> all_items;
     std::vector<int> visible_indices;
-};
-
-namespace SgwDirectPlay {
-std::optional<std::string> StreamGameToCache(int game_id, const std::string& title_hint,
-                                             bool is_vb, std::string& out_error);
-} // namespace SgwDirectPlay
     std::map<std::string, QPixmap> cover_pixmap_cache;
 
     bool user_selected_tab = false;
@@ -144,3 +139,8 @@ std::optional<std::string> StreamGameToCache(int game_id, const std::string& tit
     std::shared_ptr<std::atomic<std::uint64_t>> cover_generation = std::make_shared<std::atomic<std::uint64_t>>(0);
     std::atomic<bool> is_downloading{false};
 };
+
+namespace SgwDirectPlay {
+std::optional<std::string> StreamGameToCache(int game_id, const std::string& title_hint,
+                                             bool is_vb, std::string& out_error);
+} // namespace SgwDirectPlay

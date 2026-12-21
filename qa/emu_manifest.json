@@ -2,25 +2,25 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.4",
-  "version_code": 12504,
-  "artifact_path": "releases/STORM_3DS_1.25.4.apk",
-  "artifact_sha256": "e9a9410c576e995f5b6b71ac19f90cb90a616d16900e01c4d9c8e986a066dc15",
+  "version": "1.25.5",
+  "version_code": 12505,
+  "artifact_path": "releases/STORM_3DS_1.25.5.apk",
+  "artifact_sha256": "d98417375dba24a0a3c7e7f16204bb6d71ef107d722d8d88498dc76e8b0adbc2",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_3DS_1.25.4.apk",
-      "sha256": "e9a9410c576e995f5b6b71ac19f90cb90a616d16900e01c4d9c8e986a066dc15",
-      "size_bytes": 87506615
+      "path": "releases/STORM_3DS_1.25.5.apk",
+      "sha256": "d98417375dba24a0a3c7e7f16204bb6d71ef107d722d8d88498dc76e8b0adbc2",
+      "size_bytes": 87662595
     },
     "windows_setup": {
-      "path": "releases/STORM_3DS_1.25.4_Setup.exe",
-      "sha256": "a652036b904e897b42759eabb526df530400f11eb81cff2f0874629bfcdb7bf8",
-      "size_bytes": 116023360
+      "path": "releases/STORM_3DS_1.25.5_Setup.exe",
+      "sha256": "d507b9613a8f001c00a13d80a1030218a95bee75ab053ce1c740943b6e57dec4",
+      "size_bytes": 117121600
     },
     "windows_zip": {
-      "path": "releases/STORM_3DS_1.25.4_Windows_x64.zip",
-      "sha256": "cd5d56a8801a970b52e752afad937bb9b5fdac540d17fbabed403772bb66e94f",
-      "size_bytes": 44007327
+      "path": "releases/STORM_3DS_1.25.5_Windows_x64.zip",
+      "sha256": "ddb9401c12b379603893f4daf12d6be9c00ae00eb0afd314d95c75fcdd31ba10",
+      "size_bytes": 45105349
     }
   },
   "device": {
@@ -32,7 +32,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 300,
+  "rules_version_audited": 308,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -62,8 +62,8 @@
     "New Nintendo 3DS": 60.0
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-20T19:27:29Z",
-  "previous_version": "1.25.3",
+  "verified_at_utc": "2026-12-21T07:19:35Z",
+  "previous_version": "1.25.4",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",

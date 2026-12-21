@@ -136,16 +136,21 @@ class AppLogFileRecorder @Inject constructor(
 
                     writeHeader(writer, target.logsDir)
 
-                    val logcatProcess = ProcessBuilder(
-                        "logcat",
-                        "-v",
-                        "threadtime",
-                        "--pid=${Process.myPid()}",
-                        "-T",
-                        "1",
-                    )
-                        .redirectErrorStream(true)
-                        .start()
+                    val logcatProcess = runCatching {
+                        ProcessBuilder(
+                            "logcat",
+                            "-v",
+                            "threadtime",
+                            "--pid=${Process.myPid()}",
+                            "-T",
+                            "1",
+                        )
+                            .redirectErrorStream(true)
+                            .start()
+                    }.getOrElse { err ->
+                        Log.w(TAG, "logcat subprocess unavailable on this device", err)
+                        return
+                    }
 
                     val cancellationHandle = coroutineContext.job.invokeOnCompletion {
                         logcatProcess.destroy()
@@ -183,7 +188,9 @@ class AppLogFileRecorder @Inject constructor(
                         runCatching { if (currentFileStream !== stream) currentFileStream.close() }
                         logcatProcess.destroy()
                         runCatching {
-                            logcatProcess.waitFor()
+                            if (!logcatProcess.waitFor(2L, java.util.concurrent.TimeUnit.SECONDS)) {
+                                logcatProcess.destroyForcibly()
+                            }
                         }
                         cancellationHandle.dispose()
                     }

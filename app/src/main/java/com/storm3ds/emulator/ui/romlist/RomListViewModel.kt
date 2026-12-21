@@ -644,6 +644,7 @@ class RomListViewModel @Inject constructor(
                 quickResumeHasSaveState = quickResumeHasSave,
                 quickResumeSaveTimestamp = quickResumeTimestamp,
                 alphabetIndex = emptyMap(),
+                hasConfiguredFolders = roots.isNotEmpty(),
             )
         }
 
@@ -671,6 +672,7 @@ class RomListViewModel @Inject constructor(
                 quickResumeHasSaveState = quickResumeHasSave,
                 quickResumeSaveTimestamp = quickResumeTimestamp,
                 alphabetIndex = computeAlphabetIndex(romEntries, sortingMode),
+                hasConfiguredFolders = roots.isNotEmpty(),
             )
         }
 
@@ -702,6 +704,7 @@ class RomListViewModel @Inject constructor(
             quickResumeHasSaveState = quickResumeHasSave,
             quickResumeSaveTimestamp = quickResumeTimestamp,
             alphabetIndex = computeAlphabetIndex(entries, sortingMode),
+            hasConfiguredFolders = roots.isNotEmpty(),
         )
     }
 

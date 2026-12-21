@@ -225,12 +225,16 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
     private val accentListener: (String) -> Unit = {
         view?.post { applyAccentColorToViews() }
     }
-
-
+    private val tvCalibrationBgListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "tv_calibration_background" || key == "tv_calibration_mode") {
+            view?.post { applyAccentColorToViews() }
+        }
+    }
 
     override fun onResume() {
         super.onResume()
         com.storm3ds.emulator.ui.theme.AppThemeManager.addAccentChangeListener(accentListener)
+        preferenceManager.sharedPreferences?.registerOnSharedPreferenceChangeListener(tvCalibrationBgListener)
         wrapPreferenceClickListeners(preferenceScreen)
         view?.post { applyAccentColorToViews() }
         // REQ-F4_INITIAL_FOCUS: always focus first preference on gamepad/TV when entering any settings page
@@ -255,6 +259,7 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onPause() {
         super.onPause()
+        preferenceManager.sharedPreferences?.unregisterOnSharedPreferenceChangeListener(tvCalibrationBgListener)
         com.storm3ds.emulator.ui.theme.AppThemeManager.removeAccentChangeListener(accentListener)
     }
 
@@ -322,7 +327,11 @@ abstract class BasePreferenceFragment : PreferenceFragmentCompat() {
     protected fun applyAccentColorToViews() {
         val ctx = context ?: return
         val colors = com.storm3ds.emulator.ui.theme.AppThemeManager.getCurrentWatermelonColors(ctx)
-        val bgInt = colors.bg.toArgb()
+        val sp = preferenceManager.sharedPreferences
+        val tvBgActive = sp?.getBoolean("tv_calibration_background", false) == true &&
+            com.storm3ds.emulator.ui.common.TvCalibrationMode.fromId(sp.getString("tv_calibration_mode", "off")) !=
+            com.storm3ds.emulator.ui.common.TvCalibrationMode.OFF
+        val bgInt = if (tvBgActive) android.graphics.Color.TRANSPARENT else colors.bg.toArgb()
         view?.setBackgroundColor(bgInt)
 
         val rv = listView ?: return

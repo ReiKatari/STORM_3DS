@@ -27,4 +27,13 @@
     <string name="gamepad_block_switch_hint">L1 / R1 또는 Tab - 메뉴 블록 간 이동</string>
     <string name="pause_landscape_panels_header">패널 및 보정</string>
     <string name="pause_landscape_actions_header">세션 작업</string>
+    <string name="storage_all_files_dialog_title">모든 파일 접근</string>
+    <string name="storage_all_files_dialog_message">모든 파일 접근 권한을 허용하면 STORM 3DS 폴더의 ROM, 저장 파일, 셰이더, 로그를 직접 읽을 수 있습니다. 건너뛰고 폴더를 직접 선택할 수도 있습니다.</string>
+    <string name="storage_all_files_dialog_allow">설정 열기</string>
+    <string name="storage_all_files_dialog_later">나중에</string>
+    <string name="scanning_library_title">라이브러리 스캔 중</string>
+    <string name="scanning_library_subtitle">폴더에서 게임과 메타데이터를 검색하고 있습니다</string>
+    <string name="empty_folder_status_hint">설정한 폴더에서 아직 게임을 찾지 못했습니다.</string>
+    <string name="empty_library_title">라이브러리가 비어 있습니다</string>
+    <string name="empty_library_subtitle">Nintendo 3DS 또는 Virtual Boy 게임 폴더를 선택하거나 단일 ROM 파일을 여세요.</string>
 </resources>

@@ -1289,14 +1289,34 @@ fun showTvCalibrationDialog(context: Context, onDismiss: (() -> Unit)? = null): 
         val prefs = remember(context) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(context) }
         val initMode = remember { TvCalibrationMode.fromId(prefs.getString("tv_calibration_mode", TvCalibrationMode.WHITE_SNOW.id)) }
         val initBg = remember { prefs.getBoolean("tv_calibration_background", false) }
+        var currentMode by remember { mutableStateOf(initMode) }
+        var currentBg by remember { mutableStateOf(initBg) }
         StormTvCalibrationFullscreenDialog(
             initialMode = initMode,
             backgroundEnabled = initBg,
             onSelectMode = { mode ->
-                prefs.edit().putString("tv_calibration_mode", mode.id).apply()
+                currentMode = mode
+                val editor = prefs.edit().putString("tv_calibration_mode", mode.id)
+                if (mode == TvCalibrationMode.OFF) {
+                    currentBg = false
+                    editor.putBoolean("tv_calibration_background", false)
+                } else if (currentBg) {
+                    editor.putBoolean("tv_calibration_background", true)
+                }
+                editor.commit()
             },
             onToggleBackground = { bg ->
-                prefs.edit().putBoolean("tv_calibration_background", bg).apply()
+                currentBg = bg
+                val editor = prefs.edit()
+                if (bg) {
+                    val effectiveMode = if (currentMode == TvCalibrationMode.OFF) TvCalibrationMode.WHITE_SNOW else currentMode
+                    currentMode = effectiveMode
+                    editor.putBoolean("tv_calibration_background", true)
+                        .putString("tv_calibration_mode", effectiveMode.id)
+                } else {
+                    editor.putBoolean("tv_calibration_background", false)
+                }
+                editor.commit()
             },
             onDismiss = dismiss,
             titleText = stringResource(R.string.tv_calibration_title),

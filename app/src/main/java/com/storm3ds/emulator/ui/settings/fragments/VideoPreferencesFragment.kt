@@ -720,17 +720,27 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 true
             }
             findPreference<Preference>("tv_calibration_mode")?.setOnPreferenceClickListener {
-                showTvCalibrationDialog(requireContext())
+                showTvCalibrationDialog(requireContext()) {
+                    val sp = preferenceManager.sharedPreferences
+                    val mode = com.storm3ds.emulator.ui.common.TvCalibrationMode.fromId(sp?.getString("tv_calibration_mode", "off"))
+                    val bgOn = sp?.getBoolean("tv_calibration_background", false) == true &&
+                        mode != com.storm3ds.emulator.ui.common.TvCalibrationMode.OFF
+                    findPreference<SwitchPreference>("tv_calibration_background")?.isChecked = bgOn
+                }
                 true
             }
             findPreference<SwitchPreference>("tv_calibration_background")?.setOnPreferenceChangeListener { _, newValue ->
                 val enabled = newValue as? Boolean ?: false
+                val sp = preferenceManager.sharedPreferences
                 if (enabled) {
-                    val sp = preferenceManager.sharedPreferences
                     val curMode = sp?.getString("tv_calibration_mode", "off")
-                    if (curMode.isNullOrBlank() || curMode == "off") {
-                        sp?.edit()?.putString("tv_calibration_mode", "white_snow")?.apply()
-                    }
+                    val effectiveMode = if (curMode.isNullOrBlank() || curMode == "off") "white_snow" else curMode
+                    sp?.edit()
+                        ?.putBoolean("tv_calibration_background", true)
+                        ?.putString("tv_calibration_mode", effectiveMode)
+                        ?.commit()
+                } else {
+                    sp?.edit()?.putBoolean("tv_calibration_background", false)?.commit()
                 }
                 true
             }

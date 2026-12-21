@@ -27,4 +27,13 @@
     <string name="gamepad_block_switch_hint">L1 / R1 o Tab - passa tra i blocchi del menu</string>
     <string name="pause_landscape_panels_header">Pannelli e calibrazione</string>
     <string name="pause_landscape_actions_header">Azioni sessione</string>
+    <string name="storage_all_files_dialog_title">Accesso a tutti i file</string>
+    <string name="storage_all_files_dialog_message">STORM 3DS puo leggere ROM, salvataggi, shader e log dalla cartella STORM 3DS se concedi l\'accesso a tutti i file. Puoi anche saltare e scegliere le cartelle manualmente.</string>
+    <string name="storage_all_files_dialog_allow">Apri impostazioni</string>
+    <string name="storage_all_files_dialog_later">Piu tardi</string>
+    <string name="scanning_library_title">Scansione libreria</string>
+    <string name="scanning_library_subtitle">Ricerca di giochi e metadati nelle cartelle</string>
+    <string name="empty_folder_status_hint">Nessun gioco trovato nelle cartelle configurate.</string>
+    <string name="empty_library_title">La libreria e vuota</string>
+    <string name="empty_library_subtitle">Seleziona una cartella con giochi Nintendo 3DS o Virtual Boy, oppure apri una singola ROM.</string>
 </resources>

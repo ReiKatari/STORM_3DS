@@ -90,6 +90,13 @@ class RomListFragment : Fragment() {
     }
     private var romSelectedListener: ((Rom) -> Unit)? = null
     private var pendingSaveImportRom: Rom? = null
+    private val romFolderPickerLauncher = registerForActivityResult(
+        com.storm3ds.emulator.common.contracts.DirectoryPickerContract(com.storm3ds.emulator.common.Permission.READ_WRITE)
+    ) { uri ->
+        if (uri != null) {
+            romListViewModel.addRomSearchDirectory(uri)
+        }
+    }
 
     private val saveFileImportLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val rom = pendingSaveImportRom
@@ -214,6 +221,7 @@ class RomListFragment : Fragment() {
                         onToggleViewMode = { romListViewModel.toggleViewMode() },
                         onBootFirmwareDs = { (activity as? RomListActivity)?.bootFirmware(com.storm3ds.emulator.domain.model.ConsoleType.DS) },
                         onBootFirmwareDsi = { (activity as? RomListActivity)?.bootFirmware(com.storm3ds.emulator.domain.model.ConsoleType.DSi) },
+                        onSetRomDirectory = { romFolderPickerLauncher.launch(null) },
                         onOpenSingleRom = { (activity as? RomListActivity)?.openSingleRom() },
                         onInstallCia = { (activity as? RomListActivity)?.openCiaInstaller() },
                         onRandomRom = { (activity as? RomListActivity)?.launchRandomRom() },

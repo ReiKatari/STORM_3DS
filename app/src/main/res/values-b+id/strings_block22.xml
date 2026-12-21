@@ -27,4 +27,13 @@
     <string name="gamepad_block_switch_hint">L1 / R1 atau Tab - pindah antar blok menu</string>
     <string name="pause_landscape_panels_header">Panel &amp; Kalibrasi</string>
     <string name="pause_landscape_actions_header">Tindakan Sesi</string>
+    <string name="storage_all_files_dialog_title">Akses semua file</string>
+    <string name="storage_all_files_dialog_message">STORM 3DS dapat membaca ROM, simpanan, shader, dan log langsung dari folder STORM 3DS jika izin akses semua file diberikan. Anda juga dapat melewati langkah ini dan memilih folder secara manual.</string>
+    <string name="storage_all_files_dialog_allow">Buka pengaturan</string>
+    <string name="storage_all_files_dialog_later">Nanti</string>
+    <string name="scanning_library_title">Memindai pustaka</string>
+    <string name="scanning_library_subtitle">Mencari game dan metadata di folder Anda</string>
+    <string name="empty_folder_status_hint">Belum ada game yang ditemukan di folder yang dikonfigurasi.</string>
+    <string name="empty_library_title">Pustaka Anda kosong</string>
+    <string name="empty_library_subtitle">Pilih folder berisi game Nintendo 3DS atau Virtual Boy, atau buka satu file ROM.</string>
 </resources>

@@ -240,7 +240,11 @@ class RomListActivity : AppCompatActivity() {
         setupTvCalibrationOverlay()
         setSupportActionBar(binding.toolbar)
         supportActionBar?.hide()
-        applyImmersiveMode()
+        window.decorView.post {
+            if (!isFinishing && !isDestroyed) {
+                applyImmersiveMode()
+            }
+        }
         refreshTvCalibrationBackground()
         // Materialize ViewModelLazy on Main before any Dispatchers.IO intent worker touches it.
         viewModel.hashCode()
@@ -443,6 +447,7 @@ class RomListActivity : AppCompatActivity() {
             overlay.mode = mode
             overlay.overlayEnabled = active
             overlay.isDarkTheme = com.storm3ds.emulator.ui.theme.AppThemeManager.isDarkTheme(this)
+            overlay.overlayOpacity = if (overlay.isDarkTheme) 0.52f else 0.38f
             overlay.visibility = if (active) View.VISIBLE else View.GONE
         }
         binding.root.setBackgroundColor(
@@ -828,9 +833,13 @@ class RomListActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        applyImmersiveMode()
+        window.decorView.post {
+            if (!isFinishing && !isDestroyed) {
+                applyImmersiveMode()
+                checkAndRequestStoragePermission()
+            }
+        }
         enablePhoneGameBoosterIntegration()
-        checkAndRequestStoragePermission()
         com.storm3ds.emulator.MelonDSApplication.migrateStorageToRoot(this)
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             settingsBackupManager.syncExternalSettingsIfModified(force = false)
@@ -878,23 +887,19 @@ class RomListActivity : AppCompatActivity() {
         hasPromptedStoragePermissionThisSession = true
 
         val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        if (isFinishing || isDestroyed) {
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (!android.os.Environment.isExternalStorageManager()) {
                 val alreadyPromptedAllFiles = prefs.getBoolean("storage_all_files_prompted", false)
                 if (!alreadyPromptedAllFiles) {
-                    prefs.edit().putBoolean("storage_all_files_prompted", true).apply()
-                    val intent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                        data = android.net.Uri.parse("package:$packageName")
-                    }
-                    if (runCatching { startActivity(intent) }.isFailure) {
-                        runCatching {
-                            startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-                        }
-                    }
+                    prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+                    showAllFilesAccessDialog()
                     return
                 }
             }
-        } else {
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             val writeGranted = androidx.core.content.ContextCompat.checkSelfPermission(
                 this,
                 android.Manifest.permission.WRITE_EXTERNAL_STORAGE
@@ -902,7 +907,7 @@ class RomListActivity : AppCompatActivity() {
             if (!writeGranted) {
                 val alreadyPromptedLegacy = prefs.getBoolean("storage_legacy_prompted", false)
                 if (!alreadyPromptedLegacy) {
-                    prefs.edit().putBoolean("storage_legacy_prompted", true).apply()
+                    prefs.edit().putBoolean("storage_legacy_prompted", true).commit()
                     androidx.core.app.ActivityCompat.requestPermissions(
                         this,
                         arrayOf(
@@ -924,7 +929,7 @@ class RomListActivity : AppCompatActivity() {
             if (!notifGranted) {
                 val alreadyPromptedNotif = prefs.getBoolean("notifications_permission_prompted", false)
                 if (!alreadyPromptedNotif) {
-                    prefs.edit().putBoolean("notifications_permission_prompted", true).apply()
+                    prefs.edit().putBoolean("notifications_permission_prompted", true).commit()
                     androidx.core.app.ActivityCompat.requestPermissions(
                         this,
                         arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
@@ -932,6 +937,41 @@ class RomListActivity : AppCompatActivity() {
                     )
                 }
             }
+        }
+    }
+
+    private fun showAllFilesAccessDialog() {
+        if (isFinishing || isDestroyed || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.storage_all_files_dialog_title)
+            .setMessage(R.string.storage_all_files_dialog_message)
+            .setCancelable(true)
+            .setNegativeButton(R.string.storage_all_files_dialog_later, null)
+            .setPositiveButton(R.string.storage_all_files_dialog_allow) { _, _ ->
+                launchAllFilesAccessSettingsSafely()
+            }
+            .show()
+    }
+
+    private fun launchAllFilesAccessSettingsSafely() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val appIntent = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+            data = android.net.Uri.parse("package:$packageName")
+            addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+        }
+        try {
+            startActivity(appIntent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            val fallbackIntent = Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+            }
+            try {
+                startActivity(fallbackIntent)
+            } catch (_: android.content.ActivityNotFoundException) {
+                Toast.makeText(this, R.string.rom_search_dir_saf_fallback_hint, Toast.LENGTH_LONG).show()
+            }
+        } catch (_: Throwable) {
+            Toast.makeText(this, R.string.rom_search_dir_saf_fallback_hint, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -952,7 +992,11 @@ class RomListActivity : AppCompatActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
-            applyImmersiveMode()
+            window.decorView.post {
+                if (!isFinishing && !isDestroyed) {
+                    applyImmersiveMode()
+                }
+            }
         }
     }
 }

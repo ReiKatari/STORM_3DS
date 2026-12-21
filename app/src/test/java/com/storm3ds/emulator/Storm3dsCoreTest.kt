@@ -2208,8 +2208,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.25.4", BuildConfig.VERSION_NAME)
-        assertEquals(12504, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.5", BuildConfig.VERSION_NAME)
+        assertEquals(12505, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2327,8 +2327,8 @@ class Storm3dsCoreTest {
         val projRoot = if (File("core").exists()) File(".") else File("..")
 
         // Rule 15 & Rule 24: Version bump + bezels/icons deployed
-        assertEquals("1.25.4", BuildConfig.VERSION_NAME)
-        assertEquals(12504, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.5", BuildConfig.VERSION_NAME)
+        assertEquals(12505, BuildConfig.VERSION_CODE)
         val bezelStyles = listOf(
             "hardware_art.webp", "hardware_art_portrait.webp",
             "classic_cartridge.webp", "classic_cartridge_portrait.webp",

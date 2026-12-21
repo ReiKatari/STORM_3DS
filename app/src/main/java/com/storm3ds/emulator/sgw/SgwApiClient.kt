@@ -36,7 +36,7 @@ object SgwApiClient {
         "https://storm-games.world",
     )
 
-    private const val USER_AGENT = "STORM-3DS/1.25.3 (Android)"
+    private const val USER_AGENT = "STORM-3DS/1.25.5 (Android)"
     private val TRANSIENT_IMAGE_HTTP_CODES = setOf(408, 429, 500, 502, 503, 504)
     private val LIBRETRO_HOST_PREFIXES = listOf(
         "https://cdn.jsdelivr.net/gh/libretro-thumbnails/",
@@ -388,11 +388,13 @@ object SgwApiClient {
         forceRefresh: Boolean = false,
     ): List<SgwStoreItem> = withContext(Dispatchers.IO) {
         val catalogGames = mutableListOf<SgwCatalogGame>()
-        val translations = mutableListOf<SgwTranslationRelease>()
+        val perPlatformTranslations = mutableListOf<SgwTranslationRelease>()
+        val overviewTranslations = mutableListOf<SgwTranslationRelease>()
         var anyPlatformSuccess = false
         var lastError: Throwable? = null
 
         val platformIds = resolveDynamicPlatformIds(context, forceRefresh)
+        val allowedPlatformIds = platformIds.values.filter { it > 0 }.toSet()
 
         for ((platform, pid) in platformIds) {
             if (pid <= 0) continue
@@ -414,22 +416,23 @@ object SgwApiClient {
                     path = "/api/translations?mode=games&platformId=$pid&onlyTranslated=true",
                     forceRefresh = forceRefresh,
                 )
-                val parsed = parseTranslations(trJson, platform)
-                if (parsed.isNotEmpty()) {
-                    translations.addAll(parsed)
-                } else {
-                    val overviewJson = fetchWithCache(
-                        cacheFile = File(context.cacheDir, "sgw_3ds_tr_overview.json"),
-                        path = "/api/translations?mode=overview",
-                        forceRefresh = forceRefresh,
-                    )
-                    translations.addAll(
-                        parseTranslations(overviewJson, forcedPlatform = null)
-                            .filter { it.platformId == pid },
-                    )
-                }
+                perPlatformTranslations.addAll(parseTranslations(trJson, platform))
             }
         }
+
+        runCatching {
+            val overviewJson = fetchWithCache(
+                cacheFile = File(context.cacheDir, "sgw_3ds_tr_overview.json"),
+                path = "/api/translations?mode=overview",
+                forceRefresh = forceRefresh,
+            )
+            overviewTranslations.addAll(
+                parseTranslations(overviewJson, forcedPlatform = null)
+                    .filter { it.platformId in allowedPlatformIds },
+            )
+        }
+
+        val translations = mergeTranslationReleases(perPlatformTranslations, overviewTranslations)
 
         if (!anyPlatformSuccess && catalogGames.isEmpty() && translations.isEmpty()) {
             throw (lastError ?: IOException("STORM GAMES WORLD unavailable"))
@@ -706,6 +709,11 @@ object SgwApiClient {
                                 lastError = "Incomplete download ($finalLen / $totalBytes bytes)"
                                 return@use
                             }
+                            if (expectedSizeBytes > 0L && finalLen != expectedSizeBytes) {
+                                runCatching { partFile.delete() }
+                                lastError = "Size mismatch ($finalLen != $expectedSizeBytes bytes)"
+                                return@use
+                            }
 
                             return@withContext DownloadOutcome(
                                 success = true,
@@ -914,6 +922,9 @@ object SgwApiClient {
                         isStormTeam = modsInfo.isStormTeam || translator.contains("STORM", ignoreCase = true),
                         md5 = obj.optCleanString("md5").ifBlank { obj.optCleanString("romMd5") }.takeIf { it.isNotBlank() },
                         crc = obj.optCleanString("crc").ifBlank { obj.optCleanString("crc32") }.takeIf { it.isNotBlank() },
+                        chdSha1 = obj.optCleanString("chdSha1").ifBlank { obj.optCleanString("chd_sha1") }.ifBlank { obj.optCleanString("sha1") }.ifBlank { obj.optCleanString("romSha1") }.takeIf { it.isNotBlank() },
+                        latestVersion = stripVersionPrefix(obj.optCleanString("latestVersion")).takeIf { it.isNotBlank() },
+                        latestReleaseId = obj.optInt("latestReleaseId", 0).takeIf { it > 0 },
                         fileName = fileName,
                         variants = inlineVariants,
                         variantsExplicitlyEmpty = variantsExplicitlyEmpty,
@@ -1040,8 +1051,11 @@ object SgwApiClient {
                             fileName = relFileName,
                             fileSize = r.optCleanString("fileSize").ifBlank { g.optCleanString("size") },
                             fileSizeBytes = sizeBytes,
-                            md5 = r.optCleanString("md5").ifBlank { r.optCleanString("romMd5") }.takeIf { it.isNotBlank() },
-                            crc = r.optCleanString("crc").ifBlank { r.optCleanString("crc32") }.takeIf { it.isNotBlank() },
+                            md5 = r.optCleanString("md5").ifBlank { r.optCleanString("romMd5") }.ifBlank { g.optCleanString("md5") }.takeIf { it.isNotBlank() },
+                            crc = r.optCleanString("crc").ifBlank { r.optCleanString("crc32") }.ifBlank { g.optCleanString("crc") }.takeIf { it.isNotBlank() },
+                            chdSha1 = r.optCleanString("chdSha1").ifBlank { r.optCleanString("chd_sha1") }.ifBlank { r.optCleanString("sha1") }.ifBlank { g.optCleanString("chdSha1") }.takeIf { it.isNotBlank() },
+                            latestVersion = stripVersionPrefix(r.optCleanString("latestVersion").ifBlank { g.optCleanString("latestVersion") }).takeIf { it.isNotBlank() },
+                            latestReleaseId = (r.optInt("latestReleaseId", 0).takeIf { it > 0 } ?: g.optInt("latestReleaseId", 0).takeIf { it > 0 }),
                             downloads = r.optInt("downloads", 0),
                             isCurrent = r.optBoolean("isCurrent", true),
                             isDeleted = false,
@@ -1096,7 +1110,10 @@ object SgwApiClient {
                 bestTr?.author?.contains("STORM", ignoreCase = true) == true
             val resolvedTranslator = if (translator.isBlank() && isStormTeam) "STORM TEAM" else translator
             val translationVersion = stripVersionPrefix(
-                bestTr?.version?.takeIf { it.isNotBlank() } ?: game.translationVersion.orEmpty(),
+                bestTr?.latestVersion?.takeIf { it.isNotBlank() }
+                    ?: bestTr?.version?.takeIf { it.isNotBlank() }
+                    ?: game.latestVersion?.takeIf { it.isNotBlank() }
+                    ?: game.translationVersion.orEmpty(),
             )
             val hasTrans = game.textLangs.any { it.contains("RUS", ignoreCase = true) || it.contains("РУС", ignoreCase = true) } ||
                 matchedTranslations.isNotEmpty() ||
@@ -1122,6 +1139,7 @@ object SgwApiClient {
             val resolvedFileName = bestTr?.fileName?.takeIf { it.isNotBlank() } ?: game.fileName
             val resolvedMd5 = bestTr?.md5 ?: game.md5
             val resolvedCrc = bestTr?.crc ?: game.crc
+            val resolvedChdSha1 = bestTr?.chdSha1 ?: game.chdSha1
 
             items.add(
                 SgwStoreItem(
@@ -1162,7 +1180,7 @@ object SgwApiClient {
                     hasTranslation = hasTrans,
                     isTranslationRus = hasTrans,
                     translator = resolvedTranslator,
-                    translationReleaseId = bestTr?.id?.takeIf { it > 0 },
+                    translationReleaseId = bestTr?.latestReleaseId?.takeIf { it > 0 } ?: bestTr?.id?.takeIf { it > 0 } ?: game.latestReleaseId?.takeIf { it > 0 },
                     translationVersion = translationVersion,
                     translationType = bestTr?.translationType.orEmpty(),
                     translationProgress = bestTr?.progressPercent,
@@ -1171,6 +1189,7 @@ object SgwApiClient {
                     downloadUrls = dlUrls,
                     md5 = resolvedMd5,
                     crc = resolvedCrc,
+                    chdSha1 = resolvedChdSha1,
                     fileName = resolvedFileName,
                 ),
             )
@@ -1252,6 +1271,7 @@ object SgwApiClient {
                     downloadUrls = dlUrls,
                     md5 = best.md5,
                     crc = best.crc,
+                    chdSha1 = best.chdSha1,
                     fileName = best.fileName.takeIf { it.isNotBlank() },
                 ),
             )
@@ -1265,6 +1285,78 @@ object SgwApiClient {
         )
     }
 
+    internal fun readChdV5Sha1(file: File): String? {
+        if (!file.isFile || file.length() < 124L) return null
+        return runCatching {
+            val header = ByteArray(124)
+            file.inputStream().use { input ->
+                var total = 0
+                while (total < header.size) {
+                    val r = input.read(header, total, header.size - total)
+                    if (r <= 0) break
+                    total += r
+                }
+                if (total < 124) return@runCatching null
+            }
+            val magic = String(header, 0, 8, Charsets.US_ASCII)
+            if (magic != "MComprHD") return@runCatching null
+            fun u32be(off: Int): Long =
+                ((header[off].toLong() and 0xFFL) shl 24) or
+                    ((header[off + 1].toLong() and 0xFFL) shl 16) or
+                    ((header[off + 2].toLong() and 0xFFL) shl 8) or
+                    (header[off + 3].toLong() and 0xFFL)
+            val headerLen = u32be(8)
+            val version = u32be(12)
+            if (headerLen < 124L || version != 5L) return@runCatching null
+            val shaBytes = header.copyOfRange(84, 104)
+            if (shaBytes.all { it.toInt() == 0 }) return@runCatching null
+            shaBytes.joinToString("") { "%02x".format(it) }
+        }.getOrNull()
+    }
+
+    internal fun mergeTranslationReleases(
+        perPlatform: List<SgwTranslationRelease>,
+        overview: List<SgwTranslationRelease>,
+    ): List<SgwTranslationRelease> {
+        val merged = LinkedHashMap<String, SgwTranslationRelease>()
+        fun keyOf(r: SgwTranslationRelease): String = if (r.id > 0) {
+            "id:${r.platformId}:${r.gameId}:${r.id}"
+        } else {
+            "meta:${r.platformId}:${r.gameId}:${r.author.lowercase(Locale.ROOT)}:${r.version.lowercase(Locale.ROOT)}"
+        }
+        fun mergePair(primary: SgwTranslationRelease, secondary: SgwTranslationRelease): SgwTranslationRelease {
+            return primary.copy(
+                version = primary.version.ifBlank { secondary.version },
+                latestVersion = primary.latestVersion?.takeIf { it.isNotBlank() } ?: secondary.latestVersion,
+                latestReleaseId = primary.latestReleaseId?.takeIf { it > 0 } ?: secondary.latestReleaseId,
+                internalBuild = if (primary.internalBuild > 0) primary.internalBuild else secondary.internalBuild,
+                gameVersion = primary.gameVersion.ifBlank { secondary.gameVersion },
+                translationType = primary.translationType.ifBlank { secondary.translationType },
+                progress = primary.progress.ifBlank { secondary.progress },
+                progressPercent = primary.progressPercent ?: secondary.progressPercent,
+                author = primary.author.ifBlank { secondary.author },
+                title = primary.title.ifBlank { secondary.title },
+                changelog = primary.changelog.ifBlank { secondary.changelog },
+                fileUrl = primary.fileUrl.ifBlank { secondary.fileUrl },
+                fileName = primary.fileName.ifBlank { secondary.fileName },
+                fileSize = primary.fileSize.ifBlank { secondary.fileSize },
+                fileSizeBytes = if (primary.fileSizeBytes > 0L) primary.fileSizeBytes else secondary.fileSizeBytes,
+                md5 = primary.md5?.takeIf { it.isNotBlank() } ?: secondary.md5,
+                crc = primary.crc?.takeIf { it.isNotBlank() } ?: secondary.crc,
+                chdSha1 = primary.chdSha1?.takeIf { it.isNotBlank() } ?: secondary.chdSha1,
+                downloads = maxOf(primary.downloads, secondary.downloads),
+                updatedAt = primary.updatedAt.ifBlank { secondary.updatedAt },
+                game = primary.game ?: secondary.game,
+            )
+        }
+        for (rel in perPlatform + overview) {
+            val k = keyOf(rel)
+            val existing = merged[k]
+            merged[k] = if (existing == null) rel else mergePair(existing, rel)
+        }
+        return merged.values.toList()
+    }
+
     fun buildDownloadUrlList(
         gameId: Int,
         translationRelease: SgwTranslationRelease?,
@@ -1275,8 +1367,9 @@ object SgwApiClient {
     ): List<String> {
         val urls = LinkedHashSet<String>()
         if (translationRelease != null) {
+            val relId = translationRelease.latestReleaseId?.takeIf { it > 0 } ?: translationRelease.id
+            if (relId > 0) urls.add("/dl/$relId")
             if (translationRelease.fileUrl.isNotBlank()) urls.add(translationRelease.fileUrl)
-            if (translationRelease.id > 0) urls.add("/dl/${translationRelease.id}")
         }
         if (gameId > 0) {
             urls.add("/dl/game/$gameId")
@@ -1291,11 +1384,7 @@ object SgwApiClient {
             if (!preferredFormat.isNullOrBlank()) {
                 urls.add("/api/games/$gameId/download?format=$preferredFormat")
             }
-            if (hasCatalogFile || translationRelease == null) {
-                urls.add("/api/games/$gameId/download")
-            } else {
-                urls.add("/api/games/$gameId/download")
-            }
+            urls.add("/api/games/$gameId/download")
         }
         return urls.toList()
     }

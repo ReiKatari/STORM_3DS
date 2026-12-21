@@ -162,7 +162,12 @@ private fun NoDirectoriesScreen(
 ) {
     val colors = watermelon
 
-    Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
+    val tvCtx = androidx.compose.ui.platform.LocalContext.current
+    val tvSp = androidx.compose.runtime.remember(tvCtx) { androidx.preference.PreferenceManager.getDefaultSharedPreferences(tvCtx) }
+    val tvBgActive = tvSp.getBoolean("tv_calibration_background", false) &&
+        com.storm3ds.emulator.ui.common.TvCalibrationMode.fromId(tvSp.getString("tv_calibration_mode", "off")) !=
+        com.storm3ds.emulator.ui.common.TvCalibrationMode.OFF
+    Surface(color = if (tvBgActive) Color.Transparent else colors.bg, modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
             val isCompactWidth = LocalConfiguration.current.screenWidthDp < 360
             // Unified Top Header identical to RomBrowserScreen
@@ -236,78 +241,87 @@ private fun NoDirectoriesScreen(
                 if (!pickerNotFound) {
                     Spacer(Modifier.height(28.dp))
 
-                    Button(
-                        onClick = onActionClick,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            backgroundColor = Color(0xFF00E5FF),
-                            contentColor = Color.Black,
-                        ),
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(
-                            Icons.Filled.FolderOpen,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = Color.Black,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (isPickerDisabled) {
-                                stringResource(R.string.file_picker_settings)
-                            } else {
-                                stringResource(R.string.set_rom_directory)
-                            },
-                            fontFamily = SpaceGrotesk,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.5.sp,
-                        )
-                    }
-
-                    
-                if (!pickerNotFound && storageVolumes.isNotEmpty()) {
-                    Spacer(Modifier.height(14.dp))
-                    androidx.compose.foundation.layout.FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        storageVolumes.forEach { vol ->
+                        Button(
+                            onClick = onActionClick,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                backgroundColor = Color(0xFF00E5FF),
+                                contentColor = Color.Black,
+                            ),
+                            modifier = Modifier.weight(1f).height(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Filled.FolderOpen,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = Color.Black,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (isPickerDisabled) {
+                                    stringResource(R.string.file_picker_settings)
+                                } else {
+                                    stringResource(R.string.set_rom_directory)
+                                },
+                                fontFamily = SpaceGrotesk,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (!isShortcutPickerMode) {
                             androidx.compose.material.OutlinedButton(
-                                onClick = { onVolumeClick(vol) },
-                                shape = RoundedCornerShape(10.dp),
+                                onClick = onOpenSingleRom,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    backgroundColor = colors.surface.copy(alpha = 0.72f),
+                                    contentColor = colors.text,
+                                ),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
+                                modifier = Modifier.weight(1f).height(48.dp),
                             ) {
                                 Text(
-                                    text = vol.label,
-                                    color = colors.text,
+                                    text = stringResource(R.string.action_open_single_rom),
                                     fontFamily = SpaceGrotesk,
-                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 13.sp,
+                                    color = colors.text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
                     }
-                }
 
-                    if (!isShortcutPickerMode) {
-                        Spacer(Modifier.height(12.dp))
-
-                        androidx.compose.material.OutlinedButton(
-                            onClick = onOpenSingleRom,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                backgroundColor = Color.Transparent,
-                                contentColor = colors.text,
-                            ),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                    if (!pickerNotFound && storageVolumes.isNotEmpty()) {
+                        Spacer(Modifier.height(14.dp))
+                        androidx.compose.foundation.layout.FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(
-                                text = stringResource(R.string.action_open_single_rom),
-                                fontFamily = SpaceGrotesk,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp,
-                                color = colors.text,
-                            )
+                            storageVolumes.forEach { vol ->
+                                androidx.compose.material.OutlinedButton(
+                                    onClick = { onVolumeClick(vol) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        backgroundColor = colors.surface.copy(alpha = 0.72f),
+                                        contentColor = colors.text,
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
+                                ) {
+                                    Text(
+                                        text = vol.label,
+                                        color = colors.text,
+                                        fontFamily = SpaceGrotesk,
+                                        fontSize = 12.sp,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

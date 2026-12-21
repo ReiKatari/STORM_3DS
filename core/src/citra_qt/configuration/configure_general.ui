@@ -111,6 +111,13 @@
          </widget>
         </item>
         <item>
+         <widget class="QCheckBox" name="toggle_sgw_direct_play">
+          <property name="text">
+           <string>Enable STORM GAMES WORLD Direct Play</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QCheckBox" name="toggle_gamemode">
           <property name="text">
            <string>Enable Gamemode</string>

@@ -46,8 +46,8 @@ Full source code is published at:
 |---|---|---|
 | Qt 6 (Widgets, Gui, Multimedia, Network, Svg) | LGPLv3 / GPLv3 | https://www.qt.io/ |
 | SDL2 | zlib | https://www.libsdl.org/ |
-| WatermelonDS Android UI Architecture | GPLv3 | https://github.com/SapphireRhodonite/WatermelonDS |
-| melonDS Android rcheevos-api HTTP Client | GPLv3 | https://github.com/rafaelvcaetano/melonDS-android |
+| STORM 3DS Android UI (Jetpack Compose) | GPLv3+ | https://github.com/ReiKatari/STORM_3DS |
+| RetroAchievements HTTP Client (rcheevos-api) | GPLv3+ | https://retroachievements.org/ |
 | AndroidX / Jetpack Compose / Room / Hilt | Apache-2.0 | https://developer.android.com/jetpack |
 | OkHttp / Coil / Markwon | Apache-2.0 | Square / Coil / Noties open-source projects |
 | Apache Commons Compress / XZ for Java | Apache-2.0 / Public Domain | https://commons.apache.org/proper/commons-compress/ |

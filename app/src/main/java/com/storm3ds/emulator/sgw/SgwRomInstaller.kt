@@ -66,6 +66,16 @@ object SgwRomInstaller {
         val workDir = File(context.cacheDir, "sgw_downloads").apply { mkdirs() }
         val safeKeyName = item.key.replace(Regex("[^A-Za-z0-9_-]"), "_")
         val partFile = File(workDir, "${safeKeyName}.part")
+        val partMetaFile = File(workDir, "${safeKeyName}.part.meta")
+        val expectedReleaseToken = "gid=${item.gameId}|rel=${choice.translationRelease?.id ?: item.translationReleaseId ?: 0}|ver=${choice.version.ifBlank { item.effectiveVersion }}"
+        if (partFile.exists()) {
+            val savedToken = runCatching { if (partMetaFile.isFile) partMetaFile.readText().trim() else "" }.getOrDefault("")
+            if (savedToken != expectedReleaseToken) {
+                runCatching { partFile.delete() }
+            }
+        }
+        runCatching { partMetaFile.writeText(expectedReleaseToken) }
+        val expectedBytes = choice.translationRelease?.fileSizeBytes?.takeIf { it > 0L } ?: item.fileSizeBytes
         var extractedTempFile: File? = null
 
         try {
@@ -89,7 +99,7 @@ object SgwRomInstaller {
             val outcome = SgwApiClient.downloadWithResume(
                 candidateUrls = candidateUrls,
                 partFile = partFile,
-                expectedSizeBytes = item.fileSizeBytes,
+                expectedSizeBytes = expectedBytes,
                 fallbackFileName = fallbackFileName,
                 onProgress = { cur, total ->
                     onProgress(
@@ -237,6 +247,7 @@ object SgwRomInstaller {
             )
         } finally {
             runCatching { partFile.delete() }
+            runCatching { partMetaFile.delete() }
             runCatching { extractedTempFile?.takeIf { it.exists() }?.delete() }
         }
     }

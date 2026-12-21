@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
@@ -144,6 +145,7 @@ fun RomBrowserScreen(
     onToggleViewMode: () -> Unit,
     onBootFirmwareDs: () -> Unit,
     onBootFirmwareDsi: () -> Unit,
+    onSetRomDirectory: () -> Unit = {},
     onOpenSingleRom: () -> Unit = {},
     onInstallCia: () -> Unit = {},
     onRandomRom: () -> Unit = {},
@@ -470,15 +472,17 @@ fun RomBrowserScreen(
         }
     }
 
-    Surface(color = colors.bg, modifier = Modifier.fillMaxSize()) {
+    val tvCalActive = tvCalBgEnabled && tvCalMode != TvCalibrationMode.OFF
+    Surface(color = Color.Transparent, modifier = Modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .let { if (tvCalActive) it else it.background(colors.bg) }
                 .stormBlockFocusCycle(blockFocusCycle),
         ) {
             StormTvCalibrationBackgroundLayer(
                 mode = tvCalMode,
-                enabled = tvCalBgEnabled,
+                enabled = tvCalActive,
                 isDarkTheme = colors.isDark,
             )
             Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))) {
@@ -504,6 +508,7 @@ fun RomBrowserScreen(
                     showTopBarMultiplayerButton = showTopBarMultiplayerButton,
                     onOpenMultiplayer = onOpenMultiplayer,
                     hasNearbyMultiplayerRooms = nearbyRooms.isNotEmpty(),
+                    hasTvCalibrationBg = tvCalActive,
                 )
 
 
@@ -637,7 +642,20 @@ fun RomBrowserScreen(
                             ) {
                                 if (state.entries.isEmpty()) {
                                     Column(modifier = Modifier.fillMaxSize()) {
-                                        EmptyState(filter = state.filter, modFilter = state.modFilter, isScanning = isEffectivelyRefreshing)
+                                        when {
+                                            isEffectivelyRefreshing -> ScanningLibraryCard()
+                                            !state.hasConfiguredFolders && !state.isSearchActive && state.filter == RomFilter.ALL && state.modFilter == com.storm3ds.emulator.domain.model.RomModFilter.NONE ->
+                                                EmptyLibraryOnboarding(
+                                                    onSetRomDirectory = onSetRomDirectory,
+                                                    onOpenSingleRom = onOpenSingleRom,
+                                                )
+                                            else -> EmptyState(
+                                                filter = state.filter,
+                                                modFilter = state.modFilter,
+                                                isScanning = false,
+                                                hasConfiguredFolders = state.hasConfiguredFolders,
+                                            )
+                                        }
                                     }
                                 } else {
                                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -784,7 +802,20 @@ fun RomBrowserScreen(
                     ) {
                         if (state.entries.isEmpty() && !showContinueShelf) {
                             Column(modifier = Modifier.fillMaxSize()) {
-                                EmptyState(filter = state.filter, modFilter = state.modFilter, isScanning = isEffectivelyRefreshing)
+                                when {
+                                    isEffectivelyRefreshing -> ScanningLibraryCard()
+                                    !state.hasConfiguredFolders && !state.isSearchActive && state.filter == RomFilter.ALL && state.modFilter == com.storm3ds.emulator.domain.model.RomModFilter.NONE ->
+                                        EmptyLibraryOnboarding(
+                                            onSetRomDirectory = onSetRomDirectory,
+                                            onOpenSingleRom = onOpenSingleRom,
+                                        )
+                                    else -> EmptyState(
+                                        filter = state.filter,
+                                        modFilter = state.modFilter,
+                                        isScanning = false,
+                                        hasConfiguredFolders = state.hasConfiguredFolders,
+                                    )
+                                }
                             }
                         } else {
                             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -1285,23 +1316,140 @@ private fun letterForIndex(alphabetIndex: Map<Char, Int>, currentIndex: Int): Ch
 }
 
 @Composable
+private fun ScanningLibraryCard() {
+    val colors = watermelon
+    Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(18.dp))
+                .background(colors.surface.copy(alpha = 0.88f))
+                .border(1.dp, colors.line, RoundedCornerShape(18.dp))
+                .padding(horizontal = 28.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularProgressIndicator(
+                color = colors.green,
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(36.dp),
+            )
+            Text(
+                text = stringResource(R.string.scanning_library_title),
+                color = colors.text,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.scanning_library_subtitle),
+                color = colors.text2,
+                fontSize = 12.5.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyLibraryOnboarding(
+    onSetRomDirectory: () -> Unit,
+    onOpenSingleRom: () -> Unit,
+) {
+    val colors = watermelon
+    Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(colors.surface.copy(alpha = 0.86f))
+                .border(1.dp, colors.line, RoundedCornerShape(20.dp))
+                .padding(horizontal = 22.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.empty_library_title),
+                color = colors.text,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.empty_library_subtitle),
+                color = colors.text2,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.green.copy(alpha = 0.92f))
+                        .clickable(onClick = onSetRomDirectory)
+                        .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.set_rom_directory),
+                        color = Color.Black,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surface2.copy(alpha = 0.85f))
+                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                        .clickable(onClick = onOpenSingleRom)
+                        .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_open_single_rom),
+                        color = colors.text,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun EmptyState(
     filter: RomFilter,
     modFilter: com.storm3ds.emulator.domain.model.RomModFilter = com.storm3ds.emulator.domain.model.RomModFilter.NONE,
     isScanning: Boolean = false,
+    hasConfiguredFolders: Boolean = false,
 ) {
     val colors = watermelon
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         if (isScanning) {
-            CircularProgressIndicator(
-                color = colors.red,
-            )
+            ScanningLibraryCard()
         } else {
             val msg = if (modFilter != com.storm3ds.emulator.domain.model.RomModFilter.NONE) {
                 stringResource(R.string.rom_filter_mod_empty)
             } else {
                 when (filter) {
-                    RomFilter.ALL -> stringResource(R.string.no_roms_found)
+                    RomFilter.ALL -> if (hasConfiguredFolders) {
+                        stringResource(R.string.empty_folder_status_hint)
+                    } else {
+                        stringResource(R.string.no_roms_found)
+                    }
                     RomFilter.FAVORITES -> stringResource(R.string.rom_no_favorites)
                     RomFilter.THREEDS_ONLY,
                     RomFilter.TWO_DS_ONLY -> stringResource(R.string.rom_filter_3ds_empty)
@@ -1315,11 +1463,19 @@ private fun EmptyState(
                     RomFilter.HAS_SAVES -> stringResource(R.string.no_roms_found)
                 }
             }
-            Text(
-                text = msg,
-                color = colors.text2,
-                textAlign = TextAlign.Center,
-            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.surface.copy(alpha = 0.80f))
+                    .border(1.dp, colors.line, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+            ) {
+                Text(
+                    text = msg,
+                    color = colors.text2,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

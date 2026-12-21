@@ -39,4 +39,5 @@ data class RomBrowserUiState(
     val quickResumeHasSaveState: Boolean = false,
     val quickResumeSaveTimestamp: Long? = null,
     val alphabetIndex: Map<Char, Int> = emptyMap(),
+    val hasConfiguredFolders: Boolean = false,
 )
