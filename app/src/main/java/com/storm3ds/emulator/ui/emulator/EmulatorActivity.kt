@@ -1122,6 +1122,7 @@ class EmulatorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.storm3ds.emulator.ui.theme.AppThemeManager.init(this)
+        runCatching { com.storm3ds.emulator.StormUserStorage.resolveSubdir(this, "bios") }
         handler = Handler(mainLooper)
         externalDisplayMode = settingsRepository.getExternalDisplayMode()
         lifecycleOwnerProvider.setCurrentLifecycleOwner(this)

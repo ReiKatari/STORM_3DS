@@ -97,8 +97,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.storm3ds.emulator.ui.common.StormColorPill
 import com.storm3ds.emulator.ui.common.StormDropdownOption
-import com.storm3ds.emulator.ui.common.StormPlatformDropdown
+import com.storm3ds.emulator.ui.common.StormIconDropdown
 import com.storm3ds.emulator.ui.common.StormPillPalette
+import com.storm3ds.emulator.ui.common.StormBottomBackBar
 import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import com.storm3ds.emulator.ui.common.WatermelonRowSeparator
 import com.storm3ds.emulator.ui.common.bouncingClickable
@@ -517,15 +518,14 @@ fun SgwStoreScreen(
 
             // Platform & Section Dropdown with bespoke Nano Banana 3 platform icon on the LEFT
             val tabs = listOf(
-                StormDropdownOption(SgwCatalogFilter.ALL, "${stringResource(R.string.sgw_filter_all)} ($totalCatalogCount)", R.drawable.ic_plat_all),
+                StormDropdownOption(SgwCatalogFilter.ALL, "${stringResource(R.string.sgw_all_platforms)} ($totalCatalogCount)", R.drawable.ic_plat_all),
                 StormDropdownOption(SgwCatalogFilter.THREEDS, "Nintendo 3DS (${state.threeDsCount})", R.drawable.ic_plat_3ds),
                 StormDropdownOption(SgwCatalogFilter.TWO_DS, "Nintendo 2DS (${state.threeDsCount})", R.drawable.ic_plat_2ds),
                 StormDropdownOption(SgwCatalogFilter.NEW_THREEDS, "New Nintendo 3DS (${state.newThreeDsCount})", R.drawable.ic_plat_new_3ds),
                 StormDropdownOption(SgwCatalogFilter.VIRTUAL_BOY, "Nintendo Virtual Boy (${state.virtualBoyCount})", R.drawable.ic_plat_virtual_boy),
-                StormDropdownOption(SgwCatalogFilter.TRANSLATIONS, stringResource(R.string.sgw_tab_translations_count, state.translationsCount), R.drawable.ic_cat_translations),
-                StormDropdownOption(SgwCatalogFilter.UPDATES, stringResource(R.string.sgw_tab_updates, state.updatesCount), R.drawable.ic_cat_saves),
+
             )
-            StormPlatformDropdown(
+            StormIconDropdown(
                 selected = state.filter,
                 options = tabs,
                 onSelected = { tab ->
@@ -618,7 +618,7 @@ fun SgwStoreScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StormPlatformDropdown(
+                StormIconDropdown(
                     selected = activeSourceOption,
                     options = sourceOptions,
                     onSelected = { option ->
@@ -636,7 +636,7 @@ fun SgwStoreScreen(
                     },
                     modifier = Modifier.weight(1f),
                 )
-                StormPlatformDropdown(
+                StormIconDropdown(
                     selected = regionFilter,
                     options = regionOptions,
                     onSelected = { reg ->
@@ -883,15 +883,7 @@ fun SgwStoreScreen(
                 )
             }
             WatermelonRowSeparator()
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.bg)
-                    .padding(top = 10.dp, bottom = 12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                UnifiedBackButton(onClick = onBack)
-            }
+            StormBottomBackBar(onBack = onBack)
         }
     }
 

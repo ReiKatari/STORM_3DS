@@ -290,7 +290,7 @@ static std::string GetCurrentAppVersion() {
             return Common::g_build_fullname;
         }
     }
-    return "1.25.6";
+    return "1.25.7";
 }
 
 static bool IsRemoteVersionNewer(const std::string& remote, const std::string& current) {

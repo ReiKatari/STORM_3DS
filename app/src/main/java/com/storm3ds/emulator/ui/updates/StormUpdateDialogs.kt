@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.runtime.Composable
+import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -1118,16 +1119,25 @@ private fun UpdateDialogCardShell(
                 .widthIn(max = 560.dp)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 20.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(colors.surface)
-                .border(1.2.dp, colors.line, RoundedCornerShape(20.dp))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) { },
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            content()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(colors.surface)
+                    .border(1.2.dp, colors.line, RoundedCornerShape(20.dp))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) { },
+            ) {
+                content()
+            }
+            Spacer(Modifier.height(10.dp))
+            UnifiedBackButton(onClick = onDismissBackdrop)
         }
     }
 }

@@ -1704,4 +1704,6 @@
     <string name="skin_3d_atomic_smoke">3D 烟熏半透明</string>
     <string name="auto_skin_bezel_title">自动切换: 竖屏3D皮肤 / 横屏边框</string>
     <string name="auto_skin_bezel_sub">竖屏自动启用3D机身皮肤，横屏自动切换工作室边框</string>
+    <string name="sgw_all_platforms">所有平台</string>
+    <string name="cheat_add_to_code">添加到代码</string>
 </resources>

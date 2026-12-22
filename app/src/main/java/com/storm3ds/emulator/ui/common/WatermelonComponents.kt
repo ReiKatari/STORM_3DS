@@ -510,3 +510,22 @@ fun StormSettingsIconBadge(
         )
     }
 }
+
+@Composable
+fun StormBottomBackBar(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = watermelon
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.bg)
+            .padding(vertical = if (isLandscape) 4.dp else 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        UnifiedBackButton(onClick = onBack)
+    }
+}

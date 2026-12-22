@@ -1,65 +1,37 @@
-## 1.25.6 (Block 24 E309-E315 Unification & Performance Wave)
-- E309: Canonical 12-locale terminology cleanup (removed RU abbreviations, clutter, and `(TIT)`/`(CRT)` labels in Android XML and Qt6 `ru.ts`).
-- E310: Unified Compose `StormModalDialog` wrapper and `WatermelonAlertDialog` styling across all XML/Material/AppCompat dialog builders with Back/ESC dismissal.
-- E311: Replaced non-exempt horizontal scroll strips with `FlowRow` / non-scrolling layouts, fixed Qt6 horizontal scrollbar and crammed `Row` text constraints.
-- E312: Resized Qt6 windows to `<= 1140x680`, renamed `leftW` -> `leftPanelWidth`, wired `bezelInvariantRail` check and deterministic viewport overlap test.
-- E313/E314/E315: Added MSVC Release/GC flags + `/MP2` + Android `max-page-size=16384`, cached `std::exp()` coefficients in both `StormAudioStereoPanorama.hpp` copies, wired SIMD `diff_segment_64` in `storm3ds_rewind.cpp`, and added stable `key=` to `SingleChoicePreference.kt`.
+# STORM 3DS 1.25.7
 
-## 1.25.5 (Block 23 E301-E308 Hardening Wave)
-- E301: Post-frame dismissible 12-locale All Files Access dialog, committed flag, FLAG_ACTIVITY_NO_HISTORY, ActivityNotFoundException handling, READ_EXTERNAL_STORAGE maxSdk 32, and deferred immersive mode.
-- E302/E307: Authentic broadcast TV calibration cards (incl. RCA Indian Head WebP and TIT-0249), transparent Browser/Settings wrappers for live TV background, immediate switch sync on dismiss.
-- E303/E304/E306: Cleaned false credits in LICENSES.md/README.md, added ScanningLibraryCard + balanced empty onboarding, removed duplicate `[MOD]` dropdown entry.
-- E305: Merged SGW per-platform + overview translations preserving hashes/sizes/release IDs, added CHD v5 SHA-1 reader, prioritized `/dl/<releaseId>`, cleared stale `.part`, verified download byte size.
-- E308: Upgraded Dual-Stage StormAudioStereoPanorama DSP with live sample-rate reset and UI update, fixed Russian `Выключено` labels.
+## Русский
+- **STORM 3DS 1.25.7 (блок 26-27, E323-E332, 332 правила):** Обновлен экран SGW («Все платформы» без вкладок Переводы/Обновления), диалог доступа к хранилищу StormModalDialog, окно обновлений и многострочные читы. Единый экран STORM GAMES WORLD (верхний список «Все платформы» со счетчиком справа, 3 выпадающих списка), единое меню паузы без лишнего баннера фильтра, многострочный ввод чит-кодов с кнопкой «Добавить к коду».
 
-## 1.25.3 (EQ8 UX & Core Polish Wave)
-- Fixed SGW HTTP 404 catalog entries/updates with /dl/game & release fallbacks and proper URI bracket encoding.
-- Replaced chaotic Pause Menu toggle labels with sleek uniform colored hotkey icon tiles and StormPauseTileIcon squircles.
-- Unified Home screen with MOD dropdown, 4-mode Sort bar with Platform sort, compact title, and TV-only Exit.
-- Unified STORM COMPILER branding across all locales and diagnostics.
+## English
+- **STORM 3DS 1.25.7 (Block 26-27, E323-E332, 332 rules):** Updated SGW screen ("All platforms" without Translations/Updates tabs), StormModalDialog storage prompt, update dialog, and multi-line cheats. Unified STORM GAMES WORLD screen (top "All platforms" dropdown with count badge on the right, 3 dropdowns total), unified Pause Menu without the filter banner, and multi-line cheat code input with "Add to code".
 
-# STORM 3DS 1.25.2
+## Español
+- **STORM 3DS 1.25.7 (bloques 26-27, E323-E332, 332 reglas):** Pantalla STORM GAMES WORLD unificada ("Todas las plataformas", 3 listas), menu de pausa unificado sin banner de filtro y editor de trucos multilinea con "Añadir al código".
 
-## Русский (RU)
-- **Кристально чистый звук и стабильность Android 13 / TV Box:** полностью устранены принудительные глухие low-pass фильтры звука и инверсия Oboe DRC (возвращено чистое звучание эталона 1.3.0), перенесены защита пересоздания Vulkan-семафоров, безопасный жизненный цикл пользовательских ICD-драйверов (`safe_close_vk_lib`), единственная активная видеоповерхность и троттленный ADPF, исключающие белый экран и вылеты на Android 13 и ТВ-приставках.
-- **Истинно замедленная перемотка Rewind:** скорость 0.5x откалибрована до плавного покадрового замедления (~6 кадров/сек назад с учетом интервала снимков) для миллисекундного контроля, сохранены единые 3 жеста (короткое нажатие, удержание, двойной клик для кругового меню скорости) для Ускорения и Перемотки.
-- **Крупные горячие клавиши и идеальные оверлеи:** горячие клавиши в горизонтальном режиме увеличены в 1.5+ раза (от 44dp) с гарантированным резервом пространства без наложения и обрезки кнопок платформ (MIC, COIN, L/R, ZL/ZR), во всех эмуляторах применена единая прямоугольная портретная панель горячих клавиш и аутентичная ровная геометрия реальных контроллеров без наклонов.
-- **Полная унификация главного экрана, Настроек и Windows x64:** внедрена единая строка сортировки в стиле STORM GCW (выпадающий список с иконками A-Z, Недавние, По времени, Платформа + счетчик игр + Сетка/Список), двойные выпадающие фильтры Категорий и Платформ с иконками, единый 12-раздельный хаб Настроек, 5 канонических профилей STORM COMPILER, 4 профиля производительности, очищенные рабочие шейдеры и уникальные безели.
-- **Платформенные улучшения STORM 3DS:** Калибрована настоящая замедленная перемотка 0.5x с шагом 60 Гц и чистым сбросом звука, унифицированы 12 страниц настроек, 5 режимов STORM COMPILER и 4 режима производительности, добавлена панель сортировки STORM GCW, увеличены ландшафтные горячие клавиши и выровнена прямоугольная портретная панель.
+## Français
+- **STORM 3DS 1.25.7 (blocs 26-27, E323-E332, 332 règles) :** Écran STORM GAMES WORLD unifié ("Toutes les plateformes", 3 listes), menu pause unifié sans bannière de filtre et saisie de codes de triche multiligne avec "Ajouter au code".
 
-## English (EN)
-- **Crystal-Clear Audio & Android 13 / TV Box Stability:** eliminated forced muffled audio low-pass filters and Oboe DRC issues (restoring crystal-clear 1.3.0-grade fidelity), deployed Vulkan acquire semaphore recreation, safe custom ICD lifecycle (`safe_close_vk_lib`), single active video surface allocation, and throttled ADPF to eliminate 2-3 minute white-screen exits on Android 13 TV boxes.
-- **True Slow-Motion Rewind Calibration:** calibrated 0.5x rewind to smooth millisecond-accurate slow motion (~6 game frames/sec backward, capture-interval compensated) with unified 3-gesture controls (tap toggle, hold momentary, double-tap radial speed wheel) for both Fast-Forward and Rewind.
-- **Larger Landscape Hotkeys & Authentic Overlays:** enlarged landscape wing hotkeys by 1.5x+ (>= 44dp) with dedicated clearance preventing MIC/COIN/shoulder overlap, unified edge-to-edge rectangular portrait hotkey bars, and authentic straight real-hardware controller geometry across all platforms.
-- **Full Home, Settings & Windows x64 Unification:** unified STORM GCW-style Sort Bar (icon dropdown + game counter + Grid/List toggle), dual Category + Platform icon dropdowns, 12-section Settings hub, 5 canonical STORM COMPILER modes, 4 Performance modes, deduplicated working shaders, and unique platform bezels.
-- **STORM 3DS Highlights:** Calibrated true 0.5x slow-motion rewind with 60Hz pacing and clean audio flush, unified 12 canonical settings pages, 5 STORM COMPILER modes and 4 Performance modes, added STORM GCW Sort Bar, enlarged landscape hotkeys and unified portrait rectangular dock bar.
+## Deutsch
+- **STORM 3DS 1.25.7 (Block 26-27, E323-E332, 332 Regeln):** Vereinheitlichter STORM GAMES WORLD-Bildschirm ("Alle Plattformen", 3 Listen), einheitliches Pausenmenü ohne Filterbanner und mehrzeilige Cheat-Eingabe mit "Zum Code hinzufügen".
 
-## Español (ES)
-- **STORM 3DS 1.25.2:** Audio cristalino sin filtro low-pass forzado, estabilidad total en Android 13 y TV Box (semaforos Vulkan y superficie unica), rebobinado 0.5x en camara lenta real, teclas rapidas horizontales 1.5x mas grandes sin solapamiento, barra de ordenacion unificada estilo STORM GCW, 12 secciones de Ajustes y paridad completa en Windows x64.
+## Italiano
+- **STORM 3DS 1.25.7 (blocchi 26-27, E323-E332, 332 regole):** Schermata STORM GAMES WORLD unificata ("Tutte le piattaforme", 3 menu), menu pausa unificato senza banner filtro e codici trucco multilinea con "Aggiungi al codice".
 
-## Français (FR)
-- **STORM 3DS 1.25.2:** Audio cristallin sans filtre passe-bas force, stabilite Android 13 / TV Box (semaphores Vulkan et surface unique), rembobinage 0.5x au ralenti precis, raccourcis paysage agrandis 1.5x sans chevauchement, barre de tri unifiee style STORM GCW, 12 sections de Parametres et parite Windows x64 complete.
+## Português (Brasil)
+- **STORM 3DS 1.25.7 (blocos 26-27, E323-E332, 332 regras):** Tela STORM GAMES WORLD unificada ("Todas as plataformas", 3 listas), menu de pausa unificado sem banner de filtro e entrada multilinha de cheats com "Adicionar ao código".
 
-## Deutsch (DE)
-- **STORM 3DS 1.25.2:** Kristallklarer Ton ohne erzwungenen Tiefpassfilter, volle Android 13 / TV-Box-Stabilitaet (Vulkan-Semaphoren und Einzelflaeche), echtes Zeitlupen-Rewind bei 0.5x, 1.5x groessere Querformat-Hotkeys ohne Ueberlappung, einheitliche STORM GCW-Sortierleiste, 12 Einstellungsbereiche und Windows x64 Paritaet.
+## Bahasa Indonesia
+- **STORM 3DS 1.25.7 (blok 26-27, E323-E332, 332 aturan):** Layar STORM GAMES WORLD terpadu ("Semua platform", 3 dropdown), menu jeda terpadu tanpa banner filter, dan input cheat multibaris dengan "Tambah ke kode".
 
-## Italiano (IT)
-- **STORM 3DS 1.25.2:** Audio cristallino senza filtro passa-basso forzato, stabilita completa su Android 13 e TV Box (semafori Vulkan e superficie singola), riavvolgimento 0.5x al rallentatore reale, tasti rapidi orizzontali 1.5x piu grandi senza sovrapposizioni, barra ordinamento stile STORM GCW, 12 sezioni Impostazioni e parita Windows x64.
+## 日本語
+- **STORM 3DS 1.25.7 (ブロック26-27、E323-E332、332ルール):** STORM GAMES WORLD画面（「すべてのプラットフォーム」、3つのドロップダウン）、フィルターバナーなしの統一ポーズメニュー、「コードに追加」付き複数行チート入力に対応しました。
 
-## Português (PT-BR)
-- **STORM 3DS 1.25.2:** Audio cristalino sem filtro passa-baixa forcado, estabilidade total no Android 13 e TV Box (semaforos Vulkan e superficie unica), retrocesso 0.5x em camera lenta real, atalhos horizontais 1.5x maiores sem sobreposicao, barra de ordenacao unificada estilo STORM GCW, 12 secoes de Configuracoes e paridade Windows x64.
+## 한국어
+- **STORM 3DS 1.25.7 (블록 26-27, E323-E332, 332규칙):** STORM GAMES WORLD 통합 화면("모든 플랫폼", 3개 드롭다운), 필터 배너 없는 통합 일시정지 메뉴 및 "코드에 추가" 다중 행 치트 입력을 지원합니다.
 
-## Bahasa Indonesia (ID)
-- **STORM 3DS 1.25.2:** Audio jernih tanpa filter low-pass paksa, stabilitas penuh Android 13 / TV Box (semafor Vulkan dan permukaan tunggal), rewind 0.5x gerak lambat presisi, tombol pintas lanskap 1.5x lebih besar tanpa tumpang tindih, bilah urut terpadu gaya STORM GCW, 12 halaman Pengaturan, dan paritas Windows x64.
+## 简体中文
+- **STORM 3DS 1.25.7 (第26-27批，E323-E332，332条规则)：** 统一 STORM GAMES WORLD 界面（顶部“所有平台”下拉框与右侧计数、共3个下拉框）、移除暂停菜单中的滤镜横幅，并支持带“添加到代码”按钮的多行金手指输入。
 
-## 日本語 (JA)
-- **STORM 3DS 1.25.2:** 強制ローパスフィルタを除去したクリアな音質、Android 13 / TV Box向けVulkanセマフォ再生成・単一サーフェスによる安定化、真のスローモーション0.5x巻き戻し、重なりのない1.5倍大型横画面ホットキー、STORM GCW形式の並び替えバー、12カテゴリ統一設定およびWindows x64完全統一を実現しました。
-
-## 한국어 (KO)
-- **STORM 3DS 1.25.2:** 강제 로우패스 필터를 제거한 선명한 오디오, Android 13 / TV 박스 안정화(Vulkan 세마포어 재생성 및 단일 서피스), 진정한 슬로우모션 0.5x 되감기, 겹침 없는 1.5배 대형 가로 핫키, STORM GCW 스타일 정렬 바, 12개 통합 설정 페이지 및 Windows x64 완전 통일을 적용했습니다.
-
-## 简体中文 (ZH-Hans)
-- **STORM 3DS 1.25.2:** 彻底移除强制闷音低通滤波并恢复清澈音质，全面加固 Android 13 与电视盒子稳定性（Vulkan 信号量重建与单一画面层），精准校准 0.5x 慢动作倒带，横屏快捷键放大 1.5 倍以上且零重叠，统一 STORM GCW 风格排序栏、12 大设置页面及 Windows x64 完整体验。
-
-## हिन्दी (HI)
-- **STORM 3DS 1.25.2:** जबरन मफल लो-पास ऑडियो हटाकर साफ ध्वनि, Android 13 और TV Box स्थिरता (Vulkan सेमाफोर और सिंगल सरफेस), सटीक स्लो-मोशन 0.5x रिवाइंड, बिना ओवरलैप 1.5x बड़े लैंडस्केप हॉटकी, STORM GCW शैली की सॉर्ट बार, 12 एकीकृत सेटिंग पेज और Windows x64 पूर्ण समानता जोड़ी गई है।
+## हिन्दी
+- **STORM 3DS 1.25.7 (ब्लॉक 26-27, E323-E332, 332 नियम):** एकीकृत STORM GAMES WORLD स्क्रीन ("सभी प्लेटफ़ॉर्म", 3 ड्रॉपडाउन), फ़िल्टर बैनर रहित एकीकृत पॉज़ मेनू और "कोड में जोड़ें" के साथ मल्टी-लाइन चीट इनपुट।

@@ -896,8 +896,7 @@ class RomListActivity : AppCompatActivity() {
             if (!android.os.Environment.isExternalStorageManager()) {
                 val alreadyPromptedAllFiles = prefs.getBoolean("storage_all_files_prompted", false)
                 if (!alreadyPromptedAllFiles) {
-                    prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
-                    showAllFilesAccessDialog()
+                    showAllFilesAccessDialog(prefs)
                     return
                 }
             }
@@ -942,17 +941,20 @@ class RomListActivity : AppCompatActivity() {
         }
     }
 
-    private fun showAllFilesAccessDialog() {
+    private fun showAllFilesAccessDialog(prefs: android.content.SharedPreferences) {
         if (isFinishing || isDestroyed || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        AlertDialog.Builder(this, R.style.WatermelonAlertDialog)
-            .setTitle(R.string.storage_all_files_dialog_title)
-            .setMessage(R.string.storage_all_files_dialog_message)
-            .setCancelable(true)
-            .setNegativeButton(R.string.storage_all_files_dialog_later, null)
-            .setPositiveButton(R.string.storage_all_files_dialog_allow) { _, _ ->
+        if (prefs.getBoolean("storage_all_files_prompted", false)) return
+        val markPrompted = {
+            prefs.edit().putBoolean("storage_all_files_prompted", true).commit()
+        }
+        showStoragePermissionPromptDialog(
+            activity = this,
+            onLater = { markPrompted() },
+            onGrant = {
+                markPrompted()
                 launchAllFilesAccessSettingsSafely()
-            }
-            .show()
+            },
+        )
     }
 
     private fun launchAllFilesAccessSettingsSafely() {

@@ -2,27 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.6",
-  "version_code": 12506,
-  "artifact_path": "releases/STORM_3DS_1.25.6.apk",
-  "artifact_sha256": "26fa32af57ba3c9e642499fc57444d80b00369bd028f0b504689e8d3529ec1cc",
-  "release_artifacts": {
-    "android_apk": {
-      "path": "releases/STORM_3DS_1.25.6.apk",
-      "sha256": "26fa32af57ba3c9e642499fc57444d80b00369bd028f0b504689e8d3529ec1cc",
-      "size_bytes": 87662047
-    },
-    "windows_setup": {
-      "path": "releases/STORM_3DS_1.25.6_Setup.exe",
-      "sha256": "8c58623a6c223b7512c8b8ea4b9a607c2876c92919243914fd148d179dd9c872",
-      "size_bytes": 118170176
-    },
-    "windows_zip": {
-      "path": "releases/STORM_3DS_1.25.6_Windows_x64.zip",
-      "sha256": "b7e978b3fc19becffddad336130f90a7c8140748ca3c63c3cfe5f3b5238d10c2",
-      "size_bytes": 46153792
-    }
-  },
+  "version": "1.25.7",
+  "version_code": 12507,
+  "artifact_path": "releases/STORM_3DS_1.25.7.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -32,7 +14,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 317,
+  "rules_version_audited": 332,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -60,15 +42,16 @@
     "zero_hscroll_and_overlap_verified": true,
     "compiler_simd_wx_verified": true,
     "hotpath_zero_alloc_verified": true,
-    "internal_storage_storm_root_verified": true
+    "internal_storage_storm_root_verified": true,
+    "live_game_boot_verified": true
   },
   "measured_fps_sm_s938b": {
     "Nintendo 3DS": 60.0,
     "New Nintendo 3DS": 60.0
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-21T19:00:44Z",
-  "previous_version": "1.25.5",
+  "verified_at_utc": "2026-12-22T18:40:54Z",
+  "previous_version": "1.25.6",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",
@@ -88,5 +71,24 @@
       "fps": 60.0,
       "device": "SM-S938B"
     }
-  ]
+  ],
+  "status": "READY_FOR_BUILD",
+  "artifact_sha256": "230326e4cc168b0cdf06a8d937f09293c25611aecef85bbd55096e25300ff112",
+  "release_artifacts": {
+    "android_apk": {
+      "path": "releases/STORM_3DS_1.25.7.apk",
+      "sha256": "230326e4cc168b0cdf06a8d937f09293c25611aecef85bbd55096e25300ff112",
+      "size_bytes": 87668693
+    },
+    "windows_setup": {
+      "path": "releases/STORM_3DS_1.25.7_Setup.exe",
+      "sha256": "983a61708abb11fe662799e6a69759593fd3c851b4ef76c4ca91da2cc223af6e",
+      "size_bytes": 119219776
+    },
+    "windows_zip": {
+      "path": "releases/STORM_3DS_1.25.7_Windows_x64.zip",
+      "sha256": "228053c8e613f0309bf99a11b8f259d4d2027c5bfad65697853a477546db05fb",
+      "size_bytes": 47203266
+    }
+  }
 }

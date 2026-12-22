@@ -3294,4 +3294,6 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="skin_3d_atomic_smoke">3D 스모크 반투명</string>
     <string name="auto_skin_bezel_title">자동 전환: 세로 3D 스킨 / 가로 베젤</string>
     <string name="auto_skin_bezel_sub">세로 모드에서는 3D 콘솔 스킨, 가로 모드에서는 스튜디오 베젤로 자동 전환합니다</string>
+    <string name="sgw_all_platforms">모든 플랫폼</string>
+    <string name="cheat_add_to_code">코드에 추가</string>
 </resources>

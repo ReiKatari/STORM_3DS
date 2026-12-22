@@ -1787,4 +1787,6 @@
     <string name="skin_3d_atomic_smoke">3D Atomic Translucent</string>
     <string name="auto_skin_bezel_title">Auto: 3D Skin (Portrait) / Bezel (Landscape)</string>
     <string name="auto_skin_bezel_sub">Automatically switches between 3D console shell in portrait and studio bezel in landscape</string>
+    <string name="sgw_all_platforms">All platforms</string>
+    <string name="cheat_add_to_code">Add to code</string>
 </resources>

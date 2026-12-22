@@ -48,6 +48,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.LinearProgressIndicator
@@ -1423,6 +1424,56 @@ private fun EmptyLibraryOnboarding(
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                     )
+                }
+            }
+            val onboardingCtx = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.material.OutlinedButton(
+                onClick = {
+                    onboardingCtx.startActivity(android.content.Intent(onboardingCtx, com.storm3ds.emulator.sgw.SgwStoreActivity::class.java))
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    backgroundColor = colors.green.copy(alpha = 0.14f),
+                    contentColor = colors.green,
+                ),
+                border = androidx.compose.foundation.BorderStroke(1.dp, colors.green.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.sgw_store_title),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                )
+            }
+            val storageVolumes = androidx.compose.runtime.remember(onboardingCtx) {
+                com.storm3ds.emulator.nativebridge.utils.RemovableStorageHelper.listStorageVolumes(onboardingCtx)
+            }
+            if (storageVolumes.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    storageVolumes.take(3).forEach { vol ->
+                        val volLabel = when (vol.kind) {
+                            com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind.INTERNAL -> stringResource(R.string.storage_volume_internal)
+                            com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind.MICRO_SD -> stringResource(R.string.storage_volume_microsd)
+                            com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind.USB_OTG -> stringResource(R.string.storage_volume_usb)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(colors.surface2)
+                                .border(1.dp, colors.line, RoundedCornerShape(10.dp))
+                                .clickable(onClick = onSetRomDirectory)
+                                .padding(horizontal = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(volLabel, color = colors.text2, fontSize = 11.sp, maxLines = 1)
+                        }
+                    }
                 }
             }
         }
