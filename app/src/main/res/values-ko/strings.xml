@@ -1848,7 +1848,7 @@ SDMC: %7$s</string>
     <string name="update_dialog_open_page">릴리스 페이지 열기</string>
     <string name="update_dialog_preparing">다운로드 준비 중...</string>
     <string name="update_dialog_speed_fmt">%1$.1f MB/초</string>
-    <string name="update_dialog_size_mb_fmt">%.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f MB</string>
     <string name="update_dialog_retry">다시 시도</string>
     <string name="pause_toggle_mute">사운드 토글</string>
     <string name="pause_audio_on">켜기</string>
@@ -1916,7 +1916,7 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_leave_room_btn">휴가</string>
     <string name="netplay_3ds_members_title">룸 구성원</string>
     <string name="netplay_3ds_kick_btn">킥</string>
-    <string name="netplay_3ds_ban_btn">Ban</string>
+    <string name="netplay_3ds_ban_btn">차단</string>
     <string name="netplay_3ds_ban_list_title">금지된 사용자</string>
     <string name="netplay_3ds_unban_btn">금지 해제</string>
     <string name="netplay_3ds_chat_hint">채팅 메시지를 입력하세요...</string>
@@ -3296,4 +3296,277 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="auto_skin_bezel_sub">세로 모드에서는 3D 콘솔 스킨, 가로 모드에서는 스튜디오 베젤로 자동 전환합니다</string>
     <string name="sgw_all_platforms">모든 플랫폼</string>
     <string name="cheat_add_to_code">코드에 추가</string>
+    <string-array name="fast_forward_speed_multiplier_options">
+        <item>무제한</item>
+        <item>1.5x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+        <item>8x</item>
+    </string-array>
+    <string-array name="frame_limit_speed_multiplier_options">
+        <item>1.0x</item>
+        <item>0.75x</item>
+        <item>0.5x</item>
+        <item>0.25x</item>
+    </string-array>
+    <string-array name="dldi_sd_card_image_size_options">
+        <item>Auto</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
+    <string-array name="rom_icon_filtering_options">
+        <item>없음 (픽셀화)</item>
+        <item>선형 (부드러움)</item>
+    </string-array>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="game_runtime_console_type_options">
+        <item>기본값</item>
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="firmware_settings_language_options">
+        <item>English</item>
+        <item>프랑스어</item>
+        <item>독일어</item>
+        <item>이탈리아어</item>
+        <item>스페인어</item>
+        <item>일본어</item>
+    </string-array>
+    <string-array name="game_runtime_mic_source_options">
+        <item>기본값</item>
+        <item>없음</item>
+        <item>바람 불기</item>
+        <item>기기 마이크</item>
+    </string-array>
+    <string-array name="rom_input_mode_options">
+        <item>@string/use_global_preference</item>
+        <item>사용자 지정</item>
+    </string-array>
+    <string-array name="gba_slot_options">
+        <item>없음</item>
+        <item>GBA ROM</item>
+        <item>진동 팩</item>
+        <item>메모리 확장팩</item>
+        <item>아날로그 입력</item>
+    </string-array>
+    <string-array name="console_type_options">
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="fps_counter_position_options">
+        <item>숨김</item>
+        <item>상단 왼쪽</item>
+        <item>상단 중앙</item>
+        <item>상단 오른쪽</item>
+        <item>하단 왼쪽</item>
+        <item>하단 중앙</item>
+        <item>하단 오른쪽</item>
+    </string-array>
+    <string-array name="video_renderer_options">
+        <item>소프트웨어</item>
+        <item>OpenGL</item>
+        <item>Vulkan</item>
+        <item>연산</item>
+    </string-array>
+    <string-array name="video_internal_resolution_options">
+        <item>@string/video_res_1x_native</item>
+        <item>2배 네이티브 (800x480)</item>
+        <item>3배 네이티브 (1200x720)</item>
+        <item>4배 네이티브 (1600x960)</item>
+        <item>5배 네이티브 (2000x1200)</item>
+        <item>6배 네이티브 (2400x1440)</item>
+        <item>7배 네이티브 (2800x1680)</item>
+        <item>8배 네이티브 (3200x1920)</item>
+        <item>9배 네이티브 (3600x2160)</item>
+        <item>10배 네이티브 (4000x2400)</item>
+    </string-array>
+    <string-array name="video_filtering_options">
+        <item>없음</item>
+        <item>선형</item>
+        <item>2xBR</item>
+        <item>HQ2X</item>
+        <item>HQ4X</item>
+        <item>Quilez</item>
+        <item>LCD</item>
+        <item>스캔라인</item>
+        <item>Scale2x</item>
+        <item>AI 업스케일 (Anime4K)</item>
+        <item>AMD FSR 1</item>
+        <item>AMD FSR 3.1</item>
+        <item>RetroArch (.slangp)</item>
+    </string-array>
+    <string-array name="video_vulkan_driver_mode_options">
+        <item>시스템</item>
+        <item>사용자 지정</item>
+    </string-array>
+    <string-array name="dsi_camera_source_options">
+        <item>검은 화면</item>
+        <item>실물 카메라</item>
+        <item>정지 이미지</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="external_display_mode_options">
+        <item>대칭</item>
+        <item>STORM 3DS</item>
+    </string-array>
+    <string-array name="audio_interpolation_options">
+        <item>없음</item>
+        <item>선형</item>
+        <item>코사인</item>
+        <item>큐빅</item>
+    </string-array>
+    <string-array name="audio_bitrate_options">
+        <item>Auto</item>
+        <item>10비트</item>
+        <item>16비트</item>
+    </string-array>
+    <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
+        <item>낮음 (느림)</item>
+        <item>보통</item>
+        <item>높음 (빠름)</item>
+    </string-array>
+    <string-array name="mic_source_options">
+        <item>없음</item>
+        <item>바람 불기</item>
+        <item>기기 마이크</item>
+    </string-array>
+    <string-array name="soft_input_behaviour_options">
+        <item>항상 표시</item>
+        <item>컨트롤러 연결 시 콘솔 버튼 숨기기</item>
+        <item>컨트롤러 연결 시 할당된 입력 숨기기</item>
+        <item>항상 숨김</item>
+    </string-array>
+    <string-array name="soft_input_behaviour_descriptions">
+        <item>현재 입력 레이아웃 설정에 따라 가상 입력이 항상 표시됩니다.</item>
+        <item>컨트롤러가 연결되면 콘솔 버튼(A B X Y, 십자 패드, L, R, Start, Select)이 숨겨집니다. 현재 입력 레이아웃의 다른 버튼은 계속 표시됩니다.</item>
+        <item>컨트롤러가 연결되면 해당 컨트롤러에 할당된 모든 입력이 숨겨집니다. 현재 입력 레이아웃에서 연결된 컨트롤러에 할당되지 않은 다른 입력은 계속 표시됩니다.</item>
+        <item>현재 입력 레이아웃의 버튼과 무관하게 가상 입력이 항상 숨겨집니다.</item>
+    </string-array>
+    <string-array name="save_state_locations">
+        <item>저장 파일 디렉터리</item>
+        <item>ROM 디렉터리</item>
+        <item>내부 디렉터리</item>
+        <item>사용자 지정</item>
+    </string-array>
+    <string-array name="layout_orientation_options">
+        <item>시스템 설정 따름</item>
+        <item>세로</item>
+        <item>가로</item>
+    </string-array>
+    <string-array name="background_portrait_mode_options">
+        <item>전체 화면</item>
+        <item>중앙 맞춤</item>
+        <item>상단 맞춤</item>
+        <item>왼쪽 맞춤</item>
+        <item>하단 맞춤</item>
+        <item>오른쪽 맞춤</item>
+    </string-array>
+    <string-array name="button_color_theme_options">
+        <item>Nintendo 3DS (코스모 아쿠아 블루)</item>
+        <item>Nintendo 3DS 클래식 (메탈릭 그레이)</item>
+        <item>Nintendo 3DS Lite (퓨어 화이트)</item>
+        <item>Nintendo Famicom / NES (골드 &amp; 마룬)</item>
+        <item>Nintendo Game Boy (DMG 레트로 그레이 &amp; 플럼)</item>
+        <item>Nintendo Game Boy Advance (글레이셔 인디고)</item>
+        <item>Nintendo GameCube (인디고 &amp; 그린/레드)</item>
+        <item>Nintendo Super Famicom / SNES (4색 컬러)</item>
+        <item>Nintendo Switch 네온 (레드 &amp; 블루)</item>
+        <item>Nintendo Switch OLED (매트 화이트)</item>
+        <item>Nintendo Virtual Boy (레이저 레드 &amp; 보이드)</item>
+        <item>Nintendo Wii (크리스탈 화이트 &amp; 블루)</item>
+        <item>Nintendo Wii U (다크 슬레이트 &amp; 시안)</item>
+        <item>STORM ARCADE RETRO (클래식 아케이드 기기 / 4색)</item>
+        <item>STORM AURORA SPECTRUM (4색 파스텔 / 라이트)</item>
+        <item>STORM CYBER NEON (시안 &amp; 다크)</item>
+        <item>STORM CYBERPUNK 2077 (네온 / 멀티컬러)</item>
+        <item>STORM FROST GLACIER (아이스 그라데이션 / 라이트)</item>
+        <item>STORM GOTHIC CRIMSON (루비 레드 &amp; 카본)</item>
+        <item>STORM MATRIX EMERALD (네온 그린)</item>
+        <item>STORM MIDNIGHT AMETHYST (딥 퍼플)</item>
+        <item>STORM ROYAL GOLD (골드 &amp; 옵시디언)</item>
+        <item>STORM SAKURA BLOSSOM (벚꽃 / 라이트)</item>
+        <item>STORM SOLAR FUSION (솔라 스펙트럼 / 라이트)</item>
+        <item>New Nintendo 3DS SFC (컬러 ABXY)</item>
+        <item>STORM CYBER 3D (홀로그래픽 시안-에메랄드)</item>
+        <item>젤다 하이랄 에디션 (로열 골드 &amp; 에메랄드)</item>
+        <item>메트로이드 사무스 바이저 (크림슨 &amp; 앰버 LED)</item>
+        <item>New 3DS XL 갤럭시 (딥 바이올렛 &amp; 마젠타)</item>
+        <item>동물의 숲 나뭇잎 (파스텔 민트 &amp; 크림)</item>
+        <item>몬스터 헌터 대장간 (옵시디언 &amp; 용암 불꽃)</item>
+        <item>포켓몬 몬스터볼 (글로시 크림슨 &amp; 화이트)</item>
+        <item>페르소나 벨벳 룸 (미드나잇 코발트 &amp; 실버)</item>
+        <item>크리스탈 프리즘 3D (스모크 쉘 &amp; 아이스 글로우)</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>n3ds_sfc_colored</item>
+        <item>storm_cyber_3d</item>
+        <item>hyrule_gold_3d</item>
+        <item>metroid_visor</item>
+        <item>galaxy_nebula</item>
+        <item>animal_leaf</item>
+        <item>mh_forge</item>
+        <item>pokemon_pokeball</item>
+        <item>persona_velvet</item>
+        <item>crystal_prism_3d</item>
+    </string-array>
+    <plurals name="video_retroarch_shader_browser_passes">
+        <item quantity="one">%1$d패스</item>
+        <item quantity="other">%1$d패스</item>
+    </plurals>
+    <plurals name="offline_ra_ledger_expires_days">
+        <item quantity="one">%1$d일</item>
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <plurals name="retroachievements_pending_achievement_unlocks">
+        <item quantity="one">대기 중인 업적 %d개</item>
+        <item quantity="other">대기 중인 업적 %d개</item>
+    </plurals>
+    <plurals name="retroachievements_pending_leaderboard_entries">
+        <item quantity="one">대기 중인 리더보드 기록 %d개</item>
+        <item quantity="other">대기 중인 리더보드 기록 %d개</item>
+    </plurals>
+    <plurals name="ir_pedometer_steps">
+        <item quantity="one">%1$d걸음</item>
+        <item quantity="other">%1$d걸음</item>
+    </plurals>
 </resources>

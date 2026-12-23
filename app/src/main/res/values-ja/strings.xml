@@ -26,10 +26,10 @@
     <string name="version_alpha">不透明度</string>
     <string name="version_beta">ベータ版</string>
     <string name="version_nightly">Nightly</string>
-    <string name="console_ds">Nintendo 3DS</string>
-    <string name="console_dsi">Nintendo 3DS</string>
-    <string name="console_ds_full">Nintendo 3DS</string>
-    <string name="console_dsi_full">Nintendo 3DS</string>
+    <string name="console_ds">ニンテンドー3DS</string>
+    <string name="console_dsi">ニンテンドー3DS</string>
+    <string name="console_ds_full">ニンテンドー3DS</string>
+    <string name="console_dsi_full">ニンテンドー3DS</string>
     <string name="size_bytes">B</string>
     <string name="size_kb">KB</string>
     <string name="size_mb">MB (メガバイト)</string>
@@ -314,7 +314,7 @@
     <string name="rom_filter_all">すべて</string>
     <string name="rom_filter_favorites">お気に入り</string>
     <string name="rom_filter_ds">Nintendo DS</string>
-    <string name="rom_filter_dsiware">Nintendo 3DS (Digital)</string>
+    <string name="rom_filter_dsiware">Nintendo 3DS (デジタル)</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">DSゲームが見つかりません</string>
     <string name="rom_filter_dsiware_empty">Nintendo 3DS (Digital)ゲームが見つかりません</string>
@@ -1025,7 +1025,7 @@
     <string name="translator_engine_lingva">Lingva Neural (無料 / レート制限なし)</string>
     <string name="translator_engine_deepl">DeepL Neural API</string>
     <string name="translator_engine_libre">LibreTranslate (オープンソース)</string>
-    <string name="translator_engine_mymemory">MyMemory Translated</string>
+    <string name="translator_engine_mymemory">MyMemory 翻訳</string>
     <string name="translator_engine_custom_ai">カスタムAI (Gemini / OpenAI / Claude)</string>
     <string name="translator_source_lang">翻訳元の言語</string>
     <string name="translator_target_lang">翻訳先の言語</string>
@@ -1316,7 +1316,7 @@
         <item>ソフトウェア</item>
         <item>OpenGL</item>
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>コンピュート</item>
     </string-array>
     <string-array name="video_internal_resolution_options">
         <item>@string/video_res_1x_native</item>
@@ -1340,7 +1340,7 @@
         <item>LCD</item>
         <item>スキャンライン</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>AIアップスケール (Anime4K)</item>
         <item>AMD FSR 1</item>
         <item>AMD FSR 3.1</item>
         <item>RetroArch (.slangp)</item>
@@ -1417,40 +1417,40 @@
         <item>右に合わせる</item>
     </string-array>
     <string-array name="button_color_theme_options">
-        <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
-        <item>Nintendo 3DS Classic (Metallic Grey)</item>
+        <item>Nintendo 3DS (コスモアクアブルー)</item>
+        <item>Nintendo 3DS クラシック (メタリックグレー)</item>
         <item>Nintendo 33DS TN (Pure White)</item>
-        <item>Nintendo Famicom / NES (Gold and Maroon)</item>
-        <item>Nintendo Game Boy (DMG Retro Grey and Plum)</item>
-        <item>Nintendo Game Boy Advance (Glacier Indigo)</item>
-        <item>Nintendo GameCube (Indigo and Green/Red)</item>
-        <item>Nintendo Super Famicom / SNES (Four Colors)</item>
-        <item>Nintendo Switch Neon (Red and Blue)</item>
-        <item>Nintendo Switch OLED (Matte White)</item>
-        <item>Nintendo Virtual Boy (Laser Red and Void)</item>
-        <item>Nintendo Wii (Crystal White and Blue)</item>
-        <item>Nintendo Wii U (Dark Slate and Cyan)</item>
-        <item>STORM ARCADE RETRO (Classic Arcade Machine / 4 Colors)</item>
-        <item>STORM AURORA SPECTRUM (Four Pastel Colors / Light)</item>
-        <item>STORM CYBER NEON (Cyan and Dark)</item>
-        <item>STORM CYBERPUNK 2077 (Neon / Multi-Color)</item>
-        <item>STORM FROST GLACIER (Ice Gradient / Light)</item>
-        <item>STORM GOTHIC CRIMSON (Ruby Red and Carbon)</item>
-        <item>STORM MATRIX EMERALD (Neon Green)</item>
-        <item>STORM MIDNIGHT AMETHYST (Deep Purple)</item>
-        <item>STORM ROYAL GOLD (Gold and Obsidian)</item>
-        <item>STORM SAKURA BLOSSOM (Cherry Blossom / Light)</item>
-        <item>STORM SOLAR FUSION (Solar Spectrum / Light)</item>
-        <item>New Nintendo 3DS SFC (Colored ABXY)</item>
-        <item>STORM CYBER 3D (Holographic Cyan-Emerald)</item>
-        <item>Zelda Hyrule Edition (Royal Gold and Emerald)</item>
-        <item>Metroid Samus Visor (Crimson and Amber LED)</item>
-        <item>New 3DS XL Galaxy (Deep Violet and Magenta)</item>
-        <item>Animal Crossing Leaf (Pastel Mint and Cream)</item>
-        <item>Monster Hunter Forge (Obsidian and Molten Ember)</item>
-        <item>Pokemon PokeBall (Glossy Crimson and White)</item>
-        <item>Persona Velvet Room (Midnight Cobalt and Silver)</item>
-        <item>Crystal Prism 3D (Smoked Shell and Ice Glow)</item>
+        <item>任天堂ファミコン / NES (ゴールド &amp; マルーン)</item>
+        <item>Nintendo Game Boy (DMG レトログレー &amp; プラム)</item>
+        <item>Nintendo Game Boy Advance (グレイシャーインディゴ)</item>
+        <item>Nintendo GameCube (インディゴ &amp; グリーン/レッド)</item>
+        <item>任天堂スーパーファミコン / SNES (4色カラー)</item>
+        <item>Nintendo Switch ネオン (レッド &amp; ブルー)</item>
+        <item>Nintendo Switch OLED (マットホワイト)</item>
+        <item>Nintendo Virtual Boy (レーザーレッド &amp; ヴォイド)</item>
+        <item>Nintendo Wii (クリスタルホワイト &amp; ブルー)</item>
+        <item>Nintendo Wii U (ダークスレート &amp; シアン)</item>
+        <item>STORM ARCADE RETRO (クラシックアーケード筐体 / 4色)</item>
+        <item>STORM AURORA SPECTRUM (4色パステル / ライト)</item>
+        <item>STORM CYBER NEON (シアン &amp; ダーク)</item>
+        <item>STORM CYBERPUNK 2077 (ネオン / マルチカラー)</item>
+        <item>STORM FROST GLACIER (アイスグラデーション / ライト)</item>
+        <item>STORM GOTHIC CRIMSON (ルビーレッド &amp; カーボン)</item>
+        <item>STORM MATRIX EMERALD (ネオングリーン)</item>
+        <item>STORM MIDNIGHT AMETHYST (ディープパープル)</item>
+        <item>STORM ROYAL GOLD (ゴールド &amp; オブシディアン)</item>
+        <item>STORM SAKURA BLOSSOM (桜 / ライト)</item>
+        <item>STORM SOLAR FUSION (ソーラースペクトラム / ライト)</item>
+        <item>New Nintendo 3DS SFC (カラー ABXY)</item>
+        <item>STORM CYBER 3D (ホログラフィックシアン・エメラルド)</item>
+        <item>ゼルダ ハイラルエディション (ロイヤルゴールド &amp; エメラルド)</item>
+        <item>メトロイド サムスバイザー (クリムゾン &amp; アンバー LED)</item>
+        <item>New 3DS XL ギャラクシー (ディープバイオレット &amp; マゼンタ)</item>
+        <item>どうぶつの森 リーフ (パステルミント &amp; クリーム)</item>
+        <item>モンスターハンター フォージ (オブシディアン &amp; モルテンエンバー)</item>
+        <item>ポケモン モンスターボール (グロッシー・クリムゾン &amp; ホワイト)</item>
+        <item>ペルソナ ベルベットルーム (ミッドナイトコバルト &amp; シルバー)</item>
+        <item>クリスタルプリズム 3D (スモークシェル &amp; アイスグロー)</item>
     </string-array>
     <string-array name="button_color_theme_values">
         <item>3ds_aqua</item>
@@ -1642,18 +1642,18 @@
     <string name="about_fork_info_summary">STORM CORE と STORM COMPILER を基盤に、Vulkan / OpenGL レンダラ、立体視 3D、マルチプラットフォームに対応。</string>
     <string name="about_credits_master1274_title">master1274 (4PDA)</string>
     <string name="about_credits_master1274_summary">テストへの貴重な貢献、詳細なバグ報告、UIおよびパフォーマンス改善への協力</string>
-    <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
-    <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
-    <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>
-    <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
-    <string name="about_credits_borked3ds_title">SPIRV-Tools-opt Shader Pipeline</string>
-    <string name="about_credits_borked3ds_summary">Upstream SPIRV-Tools validation, legalization and shader optimization pipeline for Vulkan</string>
-    <string name="about_credits_azaharplus_title">Mandarine &amp; 3DS Extensions</string>
-    <string name="about_credits_azaharplus_summary">Encrypted ROM/NCCH/CIA decryption helpers, legacy format compatibility, speed improvements and online extensions</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Android UI Interface)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI architecture, themes, layout editor, Live OCR translator and touch controls</string>
-    <string name="about_credits_libraries_title">Open source libraries and tools</string>
-    <string name="about_credits_libraries_summary">librashader (RetroArch Slang shaders), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
+    <string name="about_credits_azahar_title">Nintendo 3DS オープンソースコア</string>
+    <string name="about_credits_azahar_summary">上流 3DS コア貢献者 (PabloMK7、オープンソース貢献者) - C++20 Nintendo 3DS エミュレーションコア、Z3DS、Artic Base、Bundle および Vulkan/GLES バックエンド</string>
+    <string name="about_credits_citra_mmj_title">モバイルスピードハック (weihuoya)</string>
+    <string name="about_credits_citra_mmj_summary">weihuoya - モバイル高速化スピードハック (FMV ハック、スロードロー省略、テクスチャコピー省略)、仮想メモリスキャナー、Gateway チート DB</string>
+    <string name="about_credits_borked3ds_title">SPIRV-Tools-opt シェーダーパイプライン</string>
+    <string name="about_credits_borked3ds_summary">Vulkan 向け上流 SPIRV-Tools 検証・リーガライゼーション・シェーダー最適化パイプライン</string>
+    <string name="about_credits_azaharplus_title">Mandarine &amp; 3DS 拡張機能</string>
+    <string name="about_credits_azaharplus_summary">暗号化 ROM/NCCH/CIA 復号ヘルパー、レガシー形式の互換性、高速化およびオンライン拡張</string>
+    <string name="about_credits_watermelonds_title">STORM 3DS (Android UI インターフェース)</string>
+    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI アーキテクチャ、テーマ、レイアウトエディター、ライブ OCR 翻訳、タッチ操作</string>
+    <string name="about_credits_libraries_title">オープンソースライブラリとツール</string>
+    <string name="about_credits_libraries_summary">librashader (RetroArch Slang シェーダー)、SPIRV-Tools、Glslang、VMA、libadrenotools、Dynarmic、Teakra、SoundTouch、Cubeb、Zstd、Crypto++、ML Kit</string>
     <string name="freedreno_settings">Freedreno 設定</string>
     <string name="freedreno_summary">Turnip/Freedreno の詳細オプション。空欄にするとドライバーのデフォルトを使用します。変更の反映にはアプリの再起動が必要です。未対応のオプションはドライバー側で無視される場合があります。</string>
     <string name="freedreno_default">ドライバーのデフォルト</string>
@@ -1691,7 +1691,7 @@
     <string name="vb_anaglyph_red_blue">赤 / 青</string>
     <string name="vb_anaglyph_green_magenta">緑 / マゼンタ</string>
     <string name="vb_anaglyph_yellow_blue">アンバー / ブルー</string>
-    <string name="rom_filter_vb">Nintendo Virtual Boy</string>
+    <string name="rom_filter_vb">バーチャルボーイ</string>
     <string name="rom_filter_vb_empty">Virtual Boy の ROM が見つかりません (.vb / .vboy / .zip)</string>
     <string name="input_right_dpad">右十字ボタン (Nintendo Virtual Boy)</string>
     <string name="label_rom_config_dual_screen_keep_aspect">外部ディスプレイの縦横比を維持</string>
@@ -1702,8 +1702,8 @@
     <string name="about_privacy_policy_summary">データ保存、外部サービス、GDPR に関するお知らせ</string>
     <string name="about_foss_licenses_title">オープンソースコアとライセンス</string>
     <string name="about_foss_licenses_summary">GPL-3.0 / GPL-2.0 表記、OSS コンポーネントおよびソースリンク</string>
-    <string name="about_credits_mednafen_vb_title">Beetle VB (Nintendo Virtual Boy core)</string>
-    <string name="about_credits_mednafen_vb_summary">Precision V810 CPU, VIP stereoscopic PPU and VSU audio core (GPLv2)</string>
+    <string name="about_credits_mednafen_vb_title">Beetle VB (Nintendo Virtual Boy コア)</string>
+    <string name="about_credits_mednafen_vb_summary">高精度 V810 CPU、VIP 立体視 PPU、VSU オーディオコア (GPLv2)</string>
     <string name="hint_search_cheats">チートを検索</string>
     <string name="input_combo">コンボ</string>
     <string name="input_combo_conflict">この組み合わせは既に %1$s に割り当てられています。先にその割り当てを解除するか、別の組み合わせを選択してください。</string>

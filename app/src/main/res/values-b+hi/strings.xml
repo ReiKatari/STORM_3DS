@@ -1848,7 +1848,7 @@ aes_keys.txt / key.txt: %3$s
     <string name="update_dialog_open_page">रिलीज़ पृष्ठ खोलें</string>
     <string name="update_dialog_preparing">डाउनलोड की तैयारी...</string>
     <string name="update_dialog_speed_fmt">%1$.1f एमबी/सेकंड</string>
-    <string name="update_dialog_size_mb_fmt">%.1f MB</string>
+    <string name="update_dialog_size_mb_fmt">%1$.1f MB</string>
     <string name="update_dialog_retry">पुनः प्रयास</string>
     <string name="pause_toggle_mute">ध्वनि टॉगल</string>
     <string name="pause_audio_on">चालू</string>
@@ -1916,7 +1916,7 @@ aes_keys.txt / key.txt: %3$s
     <string name="netplay_3ds_leave_room_btn">छुट्टी</string>
     <string name="netplay_3ds_members_title">कक्ष सदस्य</string>
     <string name="netplay_3ds_kick_btn">लात मारना</string>
-    <string name="netplay_3ds_ban_btn">Ban</string>
+    <string name="netplay_3ds_ban_btn">प्रतिबंधित करें</string>
     <string name="netplay_3ds_ban_list_title">प्रतिबंधित उपयोगकर्ता</string>
     <string name="netplay_3ds_unban_btn">अप्रतिबंधित करें</string>
     <string name="netplay_3ds_chat_hint">चैट संदेश टाइप करें...</string>
@@ -2629,7 +2629,7 @@ aes_keys.txt / key.txt: %3$s
     <string name="v790_ram_enter_value">मान दर्ज करें...</string>
     <string name="v790_ram_cheat_name">रैम 0x%1$08X</string>
     <string name="v790_ram_hex_input">HEX</string>
-    <string name="v790_ram_dec_input">DEC</string>
+    <string name="v790_ram_dec_input">दिसंबर</string>
     <string name="v790_ram_not_ready">एमुलेटर RAM स्नैपशॉट उपलब्ध नहीं है</string>
     <string name="v790_ram_searching">मेमोरी स्कैन कर रहा है...</string>
     <string name="mic_agc_noise_gate_title">अनुकूली शोर गेट और माइक एजीसी</string>
@@ -3296,4 +3296,277 @@ aes_keys.txt / key.txt: %3$s
     <string name="auto_skin_bezel_sub">पोर्ट्रेट में 3D कंसोल स्किन और लैंडस्केप में स्टूडियो बेजल अपने आप बदलता है</string>
     <string name="sgw_all_platforms">सभी प्लेटफ़ॉर्म</string>
     <string name="cheat_add_to_code">कोड में जोड़ें</string>
+    <string-array name="fast_forward_speed_multiplier_options">
+        <item>असीमित</item>
+        <item>1.5x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+        <item>8x</item>
+    </string-array>
+    <string-array name="frame_limit_speed_multiplier_options">
+        <item>1.0x</item>
+        <item>0.75x</item>
+        <item>0.5x</item>
+        <item>0.25x</item>
+    </string-array>
+    <string-array name="dldi_sd_card_image_size_options">
+        <item>Auto</item>
+        <item>256 MB</item>
+        <item>512 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
+    <string-array name="rom_icon_filtering_options">
+        <item>कोई नहीं (पिक्सेलेटेड)</item>
+        <item>लीनियर (स्मूथ)</item>
+    </string-array>
+    <string-array name="rom_view_mode_options">
+        <item>@string/rom_view_mode_grid</item>
+        <item>@string/rom_view_mode_list</item>
+    </string-array>
+    <string-array name="rom_view_mode_values">
+        <item>grid</item>
+        <item>list</item>
+    </string-array>
+    <string-array name="game_runtime_console_type_options">
+        <item>डिफ़ॉल्ट</item>
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="firmware_settings_language_options">
+        <item>English</item>
+        <item>फ़्रेंच</item>
+        <item>जर्मन</item>
+        <item>इतालवी</item>
+        <item>स्पेनिश</item>
+        <item>जापानी</item>
+    </string-array>
+    <string-array name="game_runtime_mic_source_options">
+        <item>डिफ़ॉल्ट</item>
+        <item>कोई नहीं</item>
+        <item>फूँक मारें</item>
+        <item>डिवाइस माइक्रोफ़ोन</item>
+    </string-array>
+    <string-array name="rom_input_mode_options">
+        <item>@string/use_global_preference</item>
+        <item>कस्टम</item>
+    </string-array>
+    <string-array name="gba_slot_options">
+        <item>कोई नहीं</item>
+        <item>GBA ROM</item>
+        <item>रंबल पैक</item>
+        <item>मेमोरी विस्तार</item>
+        <item>एनालॉग इनपुट</item>
+    </string-array>
+    <string-array name="console_type_options">
+        <item>@string/console_ds</item>
+        <item>@string/console_dsi</item>
+    </string-array>
+    <string-array name="fps_counter_position_options">
+        <item>छिपा हुआ</item>
+        <item>ऊपर बाएँ</item>
+        <item>ऊपर केंद्र</item>
+        <item>ऊपर दाएँ</item>
+        <item>नीचे बाएँ</item>
+        <item>निचला मध्य</item>
+        <item>नीचे दाएँ</item>
+    </string-array>
+    <string-array name="video_renderer_options">
+        <item>सॉफ्टवेयर</item>
+        <item>OpenGL</item>
+        <item>Vulkan</item>
+        <item>कंप्यूट</item>
+    </string-array>
+    <string-array name="video_internal_resolution_options">
+        <item>@string/video_res_1x_native</item>
+        <item>2x मूल (800x480)</item>
+        <item>3x मूल (1200x720)</item>
+        <item>4x मूल (1600x960)</item>
+        <item>5x मूल (2000x1200)</item>
+        <item>6x मूल (2400x1440)</item>
+        <item>7x मूल (2800x1680)</item>
+        <item>8x मूल (3200x1920)</item>
+        <item>9x मूल (3600x2160)</item>
+        <item>10x मूल (4000x2400)</item>
+    </string-array>
+    <string-array name="video_filtering_options">
+        <item>कोई नहीं</item>
+        <item>लीनियर</item>
+        <item>2xBR</item>
+        <item>HQ2X</item>
+        <item>HQ4X</item>
+        <item>Quilez</item>
+        <item>LCD</item>
+        <item>स्कैनलाइन्स</item>
+        <item>Scale2x</item>
+        <item>AI-अपस्केल (Anime4K)</item>
+        <item>AMD FSR 1</item>
+        <item>AMD FSR 3.1</item>
+        <item>RetroArch (.slangp)</item>
+    </string-array>
+    <string-array name="video_vulkan_driver_mode_options">
+        <item>सिस्टम</item>
+        <item>कस्टम</item>
+    </string-array>
+    <string-array name="dsi_camera_source_options">
+        <item>काली स्क्रीन</item>
+        <item>भौतिक कैमरे</item>
+        <item>स्थिर छवि</item>
+    </string-array>
+    <string-array name="external_display_screen_options">
+        <item>@string/top_screen</item>
+        <item>@string/bottom_screen</item>
+    </string-array>
+    <string-array name="external_display_mode_options">
+        <item>मिरर</item>
+        <item>STORM 3DS</item>
+    </string-array>
+    <string-array name="audio_interpolation_options">
+        <item>कोई नहीं</item>
+        <item>लीनियर</item>
+        <item>Cosine</item>
+        <item>Cubic</item>
+    </string-array>
+    <string-array name="audio_bitrate_options">
+        <item>Auto</item>
+        <item>10-बिट</item>
+        <item>16-बिट</item>
+    </string-array>
+    <string-array name="audio_latency_options">
+        <item>@string/audio_latency_6ms</item>
+        <item>@string/audio_latency_12ms</item>
+        <item>निम्न (धीमा)</item>
+        <item>मध्यम</item>
+        <item>उच्च (तेज़)</item>
+    </string-array>
+    <string-array name="mic_source_options">
+        <item>कोई नहीं</item>
+        <item>फूँक मारें</item>
+        <item>डिवाइस माइक्रोफ़ोन</item>
+    </string-array>
+    <string-array name="soft_input_behaviour_options">
+        <item>हमेशा दृश्यमान</item>
+        <item>नियंत्रक कनेक्ट होने पर कंसोल बटन छुपाएँ</item>
+        <item>नियंत्रक कनेक्ट होने पर असाइन किया गया इनपुट छुपाएँ</item>
+        <item>हमेशा अदृश्य</item>
+    </string-array>
+    <string-array name="soft_input_behaviour_descriptions">
+        <item>वर्तमान इनपुट लेआउट में सेट किए गए अनुसार, सॉफ्ट इनपुट हमेशा दृश्यमान रहता है।</item>
+        <item>जब कोई कंट्रोलर कनेक्ट होता है, तो कंसोल बटन (A B X Y, D-Pad, L, R, Start, और Select) छिपा दिए जाते हैं। वर्तमान इनपुट लेआउट में अन्य बटन दृश्यमान रहते हैं।</item>
+        <item>जब कोई कंट्रोलर कनेक्ट होता है, तो उस कंट्रोलर को सौंपे गए सभी इनपुट छिपा दिए जाते हैं। वर्तमान इनपुट लेआउट में मौजूद अन्य इनपुट जो कनेक्ट किए गए कंट्रोलर को नहीं सौंपे गए हैं, वे दृश्यमान रहते हैं।</item>
+        <item>वर्तमान इनपुट लेआउट में मौजूद बटनों से स्वतंत्र, सॉफ्ट इनपुट हमेशा अदृश्य रहता है।</item>
+    </string-array>
+    <string-array name="save_state_locations">
+        <item>सेव फ़ाइल निर्देशिका</item>
+        <item>ROM डायरेक्टरी</item>
+        <item>आंतरिक निर्देशिका</item>
+        <item>कस्टम</item>
+    </string-array>
+    <string-array name="layout_orientation_options">
+        <item>सिस्टम का पालन करें</item>
+        <item>पोर्ट्रेट</item>
+        <item>लैंडस्केप</item>
+    </string-array>
+    <string-array name="background_portrait_mode_options">
+        <item>खींचकर फ़िट करें</item>
+        <item>मध्य में फ़िट करें</item>
+        <item>ऊपर फ़िट करें</item>
+        <item>बाएँ फ़िट करें</item>
+        <item>नीचे फ़िट करें</item>
+        <item>दाएँ फ़िट करें</item>
+    </string-array>
+    <string-array name="button_color_theme_options">
+        <item>Nintendo 3DS (कॉस्मो एक्वा नीला)</item>
+        <item>Nintendo 3DS क्लासिक (मेटैलिक ग्रे)</item>
+        <item>Nintendo 3DS Lite (शुद्ध सफ़ेद)</item>
+        <item>Nintendo Famicom / NES (गोल्ड और मैरून)</item>
+        <item>Nintendo Game Boy (DMG रेट्रो ग्रे और प्लम)</item>
+        <item>Nintendo Game Boy Advance (ग्लेशियर इंडिगो)</item>
+        <item>Nintendo GameCube (इंडिगो और हरा/लाल)</item>
+        <item>Nintendo Super Famicom / SNES (चार रंग)</item>
+        <item>Nintendo Switch नियॉन (लाल और नीला)</item>
+        <item>Nintendo Switch OLED (मैटे सफ़ेद)</item>
+        <item>Nintendo Virtual Boy (लेज़र लाल और वॉइड)</item>
+        <item>Nintendo Wii (क्रिस्टल सफ़ेद और नीला)</item>
+        <item>Nintendo Wii U (डार्क स्लेट और सियान)</item>
+        <item>STORM ARCADE RETRO (क्लासिक आर्केड मशीन / 4 रंग)</item>
+        <item>STORM AURORA SPECTRUM (चार पेस्टल रंग / लाइट)</item>
+        <item>STORM CYBER NEON (स्यान और डार्क)</item>
+        <item>STORM CYBERPUNK 2077 (नियॉन / बहुरंगी)</item>
+        <item>STORM FROST GLACIER (आइस ग्रेडिएंट / लाइट)</item>
+        <item>STORM GOTHIC CRIMSON (रूबी लाल और कार्बन)</item>
+        <item>STORM MATRIX EMERALD (नियॉन हरा)</item>
+        <item>STORM MIDNIGHT AMETHYST (गहरा जामुनी)</item>
+        <item>STORM ROYAL GOLD (सुनहरा और ओब्सीडियन)</item>
+        <item>STORM SAKURA BLOSSOM (चेरी ब्लॉसम / लाइट)</item>
+        <item>STORM SOLAR FUSION (सौर स्पेक्ट्रम / लाइट)</item>
+        <item>New Nintendo 3DS SFC (रंगीन ABXY)</item>
+        <item>STORM CYBER 3D (होलोग्राफिक स्यान-पन्ना)</item>
+        <item>Zelda Hyrule Edition (रॉयल गोल्ड और एमरल्ड)</item>
+        <item>Metroid Samus वाइज़र (क्रिमसन और एम्बर LED)</item>
+        <item>New 3DS XL गैलेक्सी (गहरा बैंगनी और मैजेंटा)</item>
+        <item>Animal Crossing लीफ़ (पेस्टल मिंट और क्रीम)</item>
+        <item>Monster Hunter फ़ोर्ज (ऑब्सीडियन और मोल्टन एम्बर)</item>
+        <item>Pokemon PokeBall (ग्लॉसी क्रिमसन और सफ़ेद)</item>
+        <item>Persona Velvet Room (मिडनाइट कोबाल्ट और सिल्वर)</item>
+        <item>Crystal Prism 3D (स्मोकड शेल और आइस ग्लो)</item>
+    </string-array>
+    <string-array name="button_color_theme_values">
+        <item>3ds_aqua</item>
+        <item>classic_grey</item>
+        <item>classic_white</item>
+        <item>famicom_retro</item>
+        <item>gameboy_dmg</item>
+        <item>gba_glacier</item>
+        <item>gamecube_indigo</item>
+        <item>snes_super</item>
+        <item>switch_neon</item>
+        <item>switch_oled</item>
+        <item>virtual_boy</item>
+        <item>wii_crystal</item>
+        <item>wii_u_dark</item>
+        <item>arcade_retro</item>
+        <item>aurora_spectrum</item>
+        <item>cyber_cyan</item>
+        <item>cyberpunk_neon</item>
+        <item>frost_glacier</item>
+        <item>crimson_ruby</item>
+        <item>emerald_matrix</item>
+        <item>midnight_purple</item>
+        <item>gold_luxury</item>
+        <item>sakura_blossom</item>
+        <item>solar_fusion</item>
+        <item>n3ds_sfc_colored</item>
+        <item>storm_cyber_3d</item>
+        <item>hyrule_gold_3d</item>
+        <item>metroid_visor</item>
+        <item>galaxy_nebula</item>
+        <item>animal_leaf</item>
+        <item>mh_forge</item>
+        <item>pokemon_pokeball</item>
+        <item>persona_velvet</item>
+        <item>crystal_prism_3d</item>
+    </string-array>
+    <plurals name="video_retroarch_shader_browser_passes">
+        <item quantity="one">%1$d पास</item>
+        <item quantity="other">%1$d पास</item>
+    </plurals>
+    <plurals name="offline_ra_ledger_expires_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <plurals name="retroachievements_pending_achievement_unlocks">
+        <item quantity="one">%d अनलॉक की गई उपलब्धि</item>
+        <item quantity="other">%d अनलॉक की गई उपलब्धियां</item>
+    </plurals>
+    <plurals name="retroachievements_pending_leaderboard_entries">
+        <item quantity="one">%d लीडरबोर्ड प्रविष्टि</item>
+        <item quantity="other">%d लीडरबोर्ड प्रविष्टियां</item>
+    </plurals>
+    <plurals name="ir_pedometer_steps">
+        <item quantity="one">%1$d कदम</item>
+        <item quantity="other">%1$d कदम</item>
+    </plurals>
 </resources>

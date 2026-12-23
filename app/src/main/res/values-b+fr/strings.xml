@@ -94,7 +94,7 @@
     <string name="no_roms_found">Aucune ROM trouvée</string>
     <string name="press_any_button">Appuyez sur n\'importe quel bouton…</string>
     <string name="choose_component">Choisissez le composant</string>
-    <string name="pause">Pause</string>
+    <string name="pause">Ouvrir le menu</string>
     <string name="achievements">Succès</string>
     <string name="reset">Redémarrer</string>
     <string name="exit">Quitter</string>
@@ -230,7 +230,7 @@
     <string name="input_start">START</string>
     <string name="input_select">SELECT</string>
     <string name="input_lid">Fermer/Ouvrir la console</string>
-    <string name="input_pause">Pause</string>
+    <string name="input_pause">Ouvrir le menu</string>
     <string name="input_fast_forward">Accélérer</string>
     <string name="input_toggle_soft_input">Entrée logicielle</string>
     <string name="input_reset">Réinitialiser</string>
@@ -350,7 +350,7 @@
         <item>LCD</item>
         <item>Lignes de balayage</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>Mise à l\'échelle IA (Anime4K)</item>
         <item>AMD FSR 1</item>
         <item>AMD FSR 3.1</item>
         <item>RetroArch (.slangp)</item>
@@ -391,7 +391,7 @@
     </string-array>
     <string-array name="layout_orientation_options">
         <item>Suivre le système</item>
-        <item>Portrait</item>
+        <item>Mode Portrait</item>
         <item>Paysage</item>
     </string-array>
     <string-array name="background_portrait_mode_options">
@@ -504,7 +504,7 @@
     <string name="info_retroarch_compiling_wait">Compilation des shaders RetroArch… l\'écran restera figé, les préréglages lourds prennent plusieurs minutes</string>
     <string name="video_retroarch_shader_browser_up">Retour</string>
     <string name="video_retroarch_shader_browser_empty">Aucun élément ici</string>
-    <string name="video_retroarch_shader_browser_slow">SLOW</string>
+    <string name="video_retroarch_shader_browser_slow">LENT</string>
     <plurals name="video_retroarch_shader_browser_passes">
         <item quantity="one">%1$d passe</item>
         <item quantity="other">%1$d passes</item>
@@ -526,7 +526,7 @@
     <string name="info_vulkan_compiling_stage_retroarch">Préparation du shader RetroArch</string>
     <string name="invalid_auto_load_state">La sauvegarde rapide automatique est invalide et a été ignorée</string>
     <string name="load_states_unavailable_ra_hardcore_enabled">Le chargement de sauvegardes rapides est indisponible lorsque le mode Hardcore est activé</string>
-    <string name="rewind_now">NOW</string>
+    <string name="rewind_now">MAINTENANT</string>
     <string name="cheats_unavailable_ra_hardcore_enabled">Les codes de triche sont indisponibles lorsque le mode Hardcore est activé</string>
     <string name="emulator_stop_gba_mode_unsupported">Le mode GBA n\'est pas pris en charge</string>
     <string name="emulator_stop_internal_error">Une erreur s\'est produite lors de l\'exécution de la ROM</string>
@@ -575,7 +575,7 @@
     <string name="rom_filter_all">Tous</string>
     <string name="rom_filter_favorites">Favoris</string>
     <string name="rom_filter_ds">Nintendo DS</string>
-    <string name="rom_filter_dsiware">Nintendo 3DS (Digital)</string>
+    <string name="rom_filter_dsiware">Nintendo 3DS (Numérique)</string>
     <string name="rom_filter_retro_achievements">RetroAchievements</string>
     <string name="rom_filter_ds_empty">Aucun jeu DS trouvé</string>
     <string name="rom_filter_dsiware_empty">Aucun jeu Nintendo 3DS (Digital) trouvé</string>
@@ -614,10 +614,10 @@
     <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">Ouvrir</string>
     <string name="external_hint_favorite">Favori</string>
-    <string name="save_state_slot_quick">QUICK</string>
-    <string name="save_state_slot_number">SLOT %1$d</string>
+    <string name="save_state_slot_quick">RAPIDE</string>
+    <string name="save_state_slot_number">EMPL. %1$d</string>
     <string name="save_state_empty_slot">Emplacement vide</string>
-    <string name="cheats_footer_note">CHEATS APPLY ON RESUME · NOT AVAILABLE IN HARDCORE MODE</string>
+    <string name="cheats_footer_note">LES CODES S\'APPLIQUENT À LA REPRISE · INDISPONIBLE EN MODE HARDCORE</string>
     <string name="external_choose_on_device">Choisir sur l\'appareil</string>
     <string name="rom_sort_recent_chip">Récents</string>
     <string name="rom_sort_most_played_chip">Les plus joués</string>
@@ -910,7 +910,7 @@
     <string name="retro_achievements_unsupported">Non pris en charge</string>
     <string name="retro_achievements_unofficial">Non officiel</string>
     <string name="retro_achievements_unlocked">Débloqués</string>
-    <string name="retro_achievements_filter_type">Type</string>
+    <string name="retro_achievements_filter_type">Saisir</string>
     <string name="retro_achievements_filter_state">État</string>
     <string name="retro_achievements_filter_all">Tous</string>
     <string name="retro_achievements_filter_missable">Manquables</string>
@@ -955,7 +955,7 @@
     <string name="offline_ra_in_ledger_badge">Dans le journal</string>
     <string name="offline_ra_ledger_integrity">Intégrité du journal : %1$s</string>
     <string name="offline_ra_ledger_integrity_ok">OK</string>
-    <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
+    <string name="offline_ra_ledger_integrity_tampered">ALTÉRÉ</string>
     <string name="offline_ra_ledger_expiration">Expiration du registre : %1$s</string>
     <string name="offline_ra_ledger_expired">Expiré</string>
     <plurals name="offline_ra_ledger_expires_days">
@@ -1007,11 +1007,11 @@ Rejets définitifs du serveur : %7$d.</string>
     <string name="ra_welcome_title">Bienvenue, %1$s !</string>
     <string name="ra_welcome_hardcore">Mode Hardcore</string>
     <string name="ra_welcome_softcore">Mode Softcore</string>
-    <string name="ra_now_playing">NOW PLAYING</string>
+    <string name="ra_now_playing">EN COURS</string>
     <string name="ra_achievements_progress">%1$d / %2$d succès</string>
     <string name="ra_no_achievements">Aucun succès pour ce jeu</string>
     <string name="ra_profile_hardcore_points">%1$s HARDCORE</string>
-    <string name="ra_profile_casual_points">%1$s CASUAL</string>
+    <string name="ra_profile_casual_points">%1$s NORMAL</string>
     <string name="game_has_no_achievements">Ce jeu n\'a aucun succès</string>
     <string name="achievements_login_expired">Session RetroAchievements expirée !</string>
     <string name="achievements_login_expired_tip">Reconnectez-vous pour activer RetroAchievements</string>
@@ -1525,18 +1525,18 @@ Les importer dans STORM 3DS ?</string>
     <string name="about_fork_info_summary">Basé sur STORM CORE et STORM COMPILER avec Vulkan et OpenGL, 3D stéréoscopique et support multiplateforme.</string>
     <string name="about_credits_master1274_title">master1274 (4PDA)</string>
     <string name="about_credits_master1274_summary">Contributions precieuses aux tests, rapports de bogues detailles et ameliorations UX et performances</string>
-    <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
-    <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
-    <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>
-    <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
-    <string name="about_credits_borked3ds_title">SPIRV-Tools-opt Shader Pipeline</string>
-    <string name="about_credits_borked3ds_summary">Upstream SPIRV-Tools validation, legalization and shader optimization pipeline for Vulkan</string>
-    <string name="about_credits_azaharplus_title">Mandarine &amp; 3DS Extensions</string>
-    <string name="about_credits_azaharplus_summary">Encrypted ROM/NCCH/CIA decryption helpers, legacy format compatibility, speed improvements and online extensions</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Android UI Interface)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI architecture, themes, layout editor, Live OCR translator and touch controls</string>
-    <string name="about_credits_libraries_title">Open source libraries and tools</string>
-    <string name="about_credits_libraries_summary">librashader (RetroArch Slang shaders), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
+    <string name="about_credits_azahar_title">Cœur open source Nintendo 3DS</string>
+    <string name="about_credits_azahar_summary">Contributeurs du cœur 3DS en amont (PabloMK7, contributeurs open source) - Cœur d\'émulation Nintendo 3DS C++20, Z3DS, Artic Base, Bundle et backends Vulkan/GLES</string>
+    <string name="about_credits_citra_mmj_title">Optimisations de vitesse mobiles (weihuoya)</string>
+    <string name="about_credits_citra_mmj_summary">weihuoya - optimisations de vitesse mobiles (FMV Hack, Skip Slow Draw, Skip Texture Copy), scanner de mémoire virtuelle et base de codes Gateway</string>
+    <string name="about_credits_borked3ds_title">Pipeline de shaders SPIRV-Tools-opt</string>
+    <string name="about_credits_borked3ds_summary">Pipeline amont SPIRV-Tools de validation, légalisation et optimisation des shaders pour Vulkan</string>
+    <string name="about_credits_azaharplus_title">Extensions Mandarine et 3DS</string>
+    <string name="about_credits_azaharplus_summary">Aides au déchiffrement ROM/NCCH/CIA, compatibilité avec les anciens formats, améliorations de vitesse et extensions en ligne</string>
+    <string name="about_credits_watermelonds_title">STORM 3DS (Interface utilisateur Android)</string>
+    <string name="about_credits_watermelonds_summary">STORM 3DS - Architecture UI Android Jetpack Compose, thèmes, éditeur de disposition, traducteur OCR en direct et contrôles tactiles</string>
+    <string name="about_credits_libraries_title">Open Source Libraries et Tools</string>
+    <string name="about_credits_libraries_summary">librashader (shaders Slang RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Paramètres Freedreno</string>
     <string name="freedreno_summary">Options avancées Turnip/Freedreno. Laissez vide pour les valeurs par défaut du pilote. Les modifications nécessitent un redémarrage de l\'application. Les options non prises en charge peuvent être ignorées par votre pilote.</string>
     <string name="freedreno_default">Valeur par défaut du pilote</string>
@@ -1585,8 +1585,8 @@ Les importer dans STORM 3DS ?</string>
     <string name="about_privacy_policy_summary">Stockage des données, services tiers et notice RGPD</string>
     <string name="about_foss_licenses_title">Coeurs open source et licences</string>
     <string name="about_foss_licenses_summary">Licences GPL-3.0 / GPL-2.0, composants libres et dépôts</string>
-    <string name="about_credits_mednafen_vb_title">Beetle VB (Nintendo Virtual Boy core)</string>
-    <string name="about_credits_mednafen_vb_summary">Precision V810 CPU, VIP stereoscopic PPU and VSU audio core (GPLv2)</string>
+    <string name="about_credits_mednafen_vb_title">Beetle VB (Cœur Nintendo Virtual Boy)</string>
+    <string name="about_credits_mednafen_vb_summary">Cœur de précision CPU V810, PPU stéréoscopique VIP et audio VSU (GPLv2)</string>
     <string name="hint_search_cheats">Rechercher des codes de triche</string>
     <string name="input_combo">Combo</string>
     <string name="input_combo_conflict">Cette combinaison est déjà attribuée à %1$s. Effacez d\'abord cette attribution ou choisissez une autre paire.</string>
@@ -1631,7 +1631,7 @@ Les importer dans STORM 3DS ?</string>
     <string name="radial_wheel_rewind_title">Roue de vitesse de rembobinage</string>
     <string name="radial_wheel_fast_forward_title">Roue d\'avance rapide</string>
     <string name="radial_wheel_open_timeline">Ouvrir la chronologie</string>
-    <string name="radial_wheel_max">MAX</string>
+    <string name="radial_wheel_max">MAXI</string>
     <string name="radial_wheel_enable_ff">Activer l\'avance rapide</string>
     <string name="radial_wheel_disable_ff">Désactiver l\'avance rapide</string>
     <string name="input_assigned_controller">Manette attribuée</string>
@@ -1641,7 +1641,7 @@ Les importer dans STORM 3DS ?</string>
     <string name="storm_compiler_mode_auto">Auto (Adaptatif)</string>
     <string name="storm_compiler_mode_compatibility">Compatibilite (Fiable)</string>
     <string name="storm_compiler_mode_balanced">Equilibre</string>
-    <string name="storm_compiler_mode_performance">Performance (Turbo)</string>
+    <string name="storm_compiler_mode_performance">Performances (Turbo)</string>
     <string name="storm_compiler_mode_ultra">Ultra (STORM COMPILER Max)</string>
     <string name="perf_mode_title">Mode de performance</string>
     <string name="opt_lite">Leger (Anciens appareils)</string>

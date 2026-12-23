@@ -362,7 +362,7 @@
     <string-array name="gba_slot_options">
         <item>Nessuno</item>
         <item>ROM GBA</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibrazione)</item>
         <item>Espansione di memoria</item>
         <item>Input analogico</item>
     </string-array>
@@ -407,7 +407,7 @@
         <item>LCD</item>
         <item>Linee di scansione</item>
         <item>Scale2x</item>
-        <item>AI-Upscale (Anime4K)</item>
+        <item>Upscaling IA (Anime4K)</item>
         <item>AMD FSR 1</item>
         <item>AMD FSR 3.1</item>
         <item>RetroArch (.slangp)</item>
@@ -425,8 +425,8 @@
     </string-array>
     <string-array name="audio_bitrate_options">
         <item>Automatico</item>
-        <item>10-bit</item>
-        <item>16-bit</item>
+        <item>10 bit</item>
+        <item>16 bit</item>
     </string-array>
     <string-array name="audio_latency_options">
         <item>@string/audio_latency_6ms</item>
@@ -568,7 +568,7 @@
     <string name="info_retroarch_compiling_wait">Compilazione degli shader RetroArch… lo schermo resterà fermo, i preset complessi richiedono alcuni minuti</string>
     <string name="video_retroarch_shader_browser_up">Indietro</string>
     <string name="video_retroarch_shader_browser_empty">Qui non c\'è nulla</string>
-    <string name="video_retroarch_shader_browser_slow">SLOW</string>
+    <string name="video_retroarch_shader_browser_slow">LENTO</string>
     <plurals name="video_retroarch_shader_browser_passes">
         <item quantity="one">%1$d passaggio</item>
         <item quantity="other">%1$d passaggi</item>
@@ -590,7 +590,7 @@
     <string name="info_vulkan_compiling_stage_retroarch">Preparazione dello shader RetroArch</string>
     <string name="invalid_auto_load_state">Lo stato di caricamento automatico non è valido ed è stato ignorato</string>
     <string name="load_states_unavailable_ra_hardcore_enabled">Il caricamento dei salvataggi rapidi non è disponibile mentre la modalità Hardcore è attiva</string>
-    <string name="rewind_now">NOW</string>
+    <string name="rewind_now">ORA</string>
     <string name="cheats_unavailable_ra_hardcore_enabled">I trucchi non sono disponibili mentre la modalità Hardcore è attiva</string>
     <string name="emulator_stop_gba_mode_unsupported">La modalità GBA non è supportata</string>
     <string name="emulator_stop_internal_error">Si è verificato un errore durante l\'esecuzione della ROM</string>
@@ -676,10 +676,10 @@
     <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">Apri</string>
     <string name="external_hint_favorite">Preferito</string>
-    <string name="save_state_slot_quick">QUICK</string>
+    <string name="save_state_slot_quick">RAPIDO</string>
     <string name="save_state_slot_number">SLOT %1$d</string>
     <string name="save_state_empty_slot">Slot vuoto</string>
-    <string name="cheats_footer_note">CHEATS APPLY ON RESUME · NOT AVAILABLE IN HARDCORE MODE</string>
+    <string name="cheats_footer_note">I TRUCCHI SI APPLICANO ALLA RIPRESA · NON DISPONIBILI IN MODALITÀ HARDCORE</string>
     <string name="external_choose_on_device">Scegli sul dispositivo</string>
     <string name="rom_sort_recent_chip">Recenti</string>
     <string name="rom_sort_most_played_chip">Più giocati</string>
@@ -1005,7 +1005,7 @@
     <string name="offline_ra_in_ledger_badge">Nel registro</string>
     <string name="offline_ra_ledger_integrity">Integrità del registro: %1$s</string>
     <string name="offline_ra_ledger_integrity_ok">Ok</string>
-    <string name="offline_ra_ledger_integrity_tampered">TAMPERED</string>
+    <string name="offline_ra_ledger_integrity_tampered">MANOMESSO</string>
     <string name="offline_ra_ledger_expiration">Scadenza registro: %1$s</string>
     <string name="offline_ra_ledger_expired">Scaduto</string>
     <plurals name="offline_ra_ledger_expires_days">
@@ -1057,7 +1057,7 @@ Rifiuti permanenti del server: %7$d.</string>
     <string name="ra_welcome_title">Benvenuto, %1$s!</string>
     <string name="ra_welcome_hardcore">Modalità Hardcore</string>
     <string name="ra_welcome_softcore">Modalità Softcore</string>
-    <string name="ra_now_playing">NOW PLAYING</string>
+    <string name="ra_now_playing">IN RIPRODUZIONE</string>
     <string name="ra_achievements_progress">%1$d / %2$d obiettivi</string>
     <string name="ra_no_achievements">Nessun obiettivo per questo gioco</string>
     <string name="ra_profile_hardcore_points">%1$s HARDCORE</string>
@@ -1466,57 +1466,57 @@ Importarli in STORM 3DS?</string>
     <string name="bios_download_ds_success_msg">I file BIOS DS (bios7.bin, bios9.bin, firmware.bin, sd_card.bin) sono stati scaricati e configurati.\n\nCartella: %1$s</string>
     <string name="bios_download_ds_error_msg">Impossibile scaricare i file BIOS DS: %1$s</string>
     <string name="video_console_skin_brightness_title">Luminosità skin 3D</string>
-    <string name="video_console_skin_brightness_summary">Dim bright console shells for comfortable night play (%1$d%%)</string>
+    <string name="video_console_skin_brightness_summary">Attenua le scocche chiare per giocare di notte (%1$d%%)</string>
     <string name="skin_picker_title">Seleziona skin 3D</string>
-    <string name="skin_picker_subtitle">Live preview of all 26 console shells</string>
-    <string name="bios_health_check_download_missing">Download missing</string>
+    <string name="skin_picker_subtitle">Anteprima dal vivo di tutte le 26 scocche console</string>
+    <string name="bios_health_check_download_missing">Scarica mancanti</string>
     <string name="wfc_test_connection_title">Testa server WFC</string>
-    <string name="wfc_test_connection_summary">Check DNS server reachability and latency</string>
-    <string name="wfc_test_running">Testing connection to %1$s...</string>
-    <string name="wfc_test_success">Server %1$s is reachable (%2$d ms)</string>
-    <string name="wfc_test_failed">Server %1$s is unreachable: %2$s</string>
+    <string name="wfc_test_connection_summary">Controlla raggiungibilità e latenza del server DNS</string>
+    <string name="wfc_test_running">Test di connessione a %1$s...</string>
+    <string name="wfc_test_success">Server %1$s raggiungibile (%2$d ms)</string>
+    <string name="wfc_test_failed">Server %1$s non raggiungibile: %2$s</string>
     <string name="system_share_log_title">Condividi registro di sistema</string>
-    <string name="system_share_log_summary">Export STORM_3DS.log / STORM_INFO.txt via Android Share</string>
-    <string name="system_share_log_empty">Log file was generated and prepared for sharing</string>
-    <string name="system_share_log_error">Unable to export log file</string>
-    <string name="video_ai_upscale_active_preset">Active preset: %1$s</string>
-    <string name="video_ai_upscale_no_library">Shader library is not installed - tap to download</string>
-    <string name="video_ai_upscale_install_prompt_title">Install shader library</string>
-    <string name="video_ai_upscale_install_prompt_msg">AI upscaling uses RetroArch xBRZ/ScaleFX shaders. Download the built-in shader library now?</string>
-    <string name="video_ai_upscale_install_action">Install now</string>
+    <string name="system_share_log_summary">Esporta STORM_3DS.log / STORM_INFO.txt tramite condivisione Android</string>
+    <string name="system_share_log_empty">File di log generato e pronto per la condivisione</string>
+    <string name="system_share_log_error">Impossibile esportare il file di log</string>
+    <string name="video_ai_upscale_active_preset">Preset attivo: %1$s</string>
+    <string name="video_ai_upscale_no_library">Libreria shader non installata - tocca per scaricare</string>
+    <string name="video_ai_upscale_install_prompt_title">Installa libreria shader</string>
+    <string name="video_ai_upscale_install_prompt_msg">L\'upscaling IA utilizza gli shader xBRZ/ScaleFX di RetroArch. Scaricare ora la libreria di shader integrata?</string>
+    <string name="video_ai_upscale_install_action">Installa ora</string>
     <string name="video_ds_lcd_grid_title">Griglia LCD DS</string>
     <string name="video_ds_lcd_grid_off">Disattivato</string>
     <string name="video_ds_lcd_grid_ds_lite">Nintendo 3DS TN pixel matrix</string>
     <string name="video_ds_lcd_grid_dsi_xl">New 3DS XL IPS RGB subpixel LCD</string>
     <string name="video_low_battery_saver_title" formatted="false">Risparmio automatico batteria scarica (&lt; 20%)</string>
     <string name="video_low_battery_saver_summary" formatted="false">Riduce automaticamente la risoluzione a 1x-2x e disattiva SSAO quando la batteria scende sotto il 20%</string>
-    <string name="video_low_battery_activated_toast" formatted="false">Low battery (&lt; 20%): resolution scaled down and SSAO paused</string>
-    <string name="video_low_battery_restored_toast">Power restored: graphics settings resumed</string>
+    <string name="video_low_battery_activated_toast" formatted="false">Batteria scarica (&lt; 20%%): risoluzione ridotta e SSAO in pausa</string>
+    <string name="video_low_battery_restored_toast">Alimentazione ripristinata: impostazioni grafiche riprese</string>
     <string name="mic_vu_meter_title">Test livello microfono</string>
-    <string name="mic_vu_meter_idle">Tap to test microphone input and noise gate threshold</string>
-    <string name="mic_vu_meter_active">Listening... Speak or blow into microphone (tap to stop)</string>
-    <string name="mic_vu_meter_no_permission">Microphone permission is required</string>
+    <string name="mic_vu_meter_idle">Tocca per testare ingresso microfono e soglia rumore</string>
+    <string name="mic_vu_meter_active">In ascolto... Parla o soffia nel microfono (tocca per fermare)</string>
+    <string name="mic_vu_meter_no_permission">Autorizzazione microfono richiesta</string>
     <string name="mic_noise_gate_threshold_title">Soglia noise gate</string>
-    <string name="mic_noise_gate_threshold_summary">Ambient noise cutoff level (%1$d%%)</string>
+    <string name="mic_noise_gate_threshold_summary">Livello di taglio rumore ambientale (%1$d%%)</string>
     <string name="audio_dsp_test_title">Test audio ed effetti DSP</string>
     <string name="audio_dsp_test_summary">Play a short DS chord with active volume, bass, limiter, spatial and reverb settings</string>
-    <string name="audio_dsp_test_playing">Playing DSP test chord...</string>
+    <string name="audio_dsp_test_playing">Riproduzione accordo test DSP...</string>
     <string name="input_gamepad_tester_title">Tester interattivo gamepad</string>
-    <string name="input_gamepad_tester_summary">Check buttons, analog stick drift, deadzone and L2/R2 triggers in real time</string>
-    <string name="gamepad_tester_no_device">Press any button or move a stick on your gamepad</string>
-    <string name="gamepad_tester_left_stick">Left stick</string>
-    <string name="gamepad_tester_right_stick">Right stick</string>
-    <string name="gamepad_tester_triggers">Triggers</string>
-    <string name="gamepad_tester_pressed_buttons">Active buttons</string>
-    <string name="gamepad_tester_deadzone_label">Deadzone: %1$d%%</string>
+    <string name="input_gamepad_tester_summary">Controlla pulsanti, deriva degli stick, zona morta e grilletti L2/R2 in tempo reale</string>
+    <string name="gamepad_tester_no_device">Premi un pulsante o muovi uno stick sul gamepad</string>
+    <string name="gamepad_tester_left_stick">Stick sinistro</string>
+    <string name="gamepad_tester_right_stick">Stick destro</string>
+    <string name="gamepad_tester_triggers">Grilletti</string>
+    <string name="gamepad_tester_pressed_buttons">Pulsanti attivi</string>
+    <string name="gamepad_tester_deadzone_label">Zona morta: %1$d%%</string>
     <string name="input_gamepad_analog_deadzone_title">Zona morta stick gamepad</string>
-    <string name="input_gamepad_analog_deadzone_summary">Ignore stick drift below %1$d%%</string>
+    <string name="input_gamepad_analog_deadzone_summary">Ignora deriva stick inferiore a %1$d%%</string>
     <string name="input_gyro_activation_mode_title">Attivazione giroscopio</string>
     <string name="input_gyro_activation_always">Sempre attivo</string>
     <string name="input_gyro_activation_hold_l">Tieni premuto L</string>
     <string name="input_gyro_activation_hold_r">Tieni premuto R</string>
     <string name="button_theme_picker_title">Tema colore pulsanti</string>
-    <string name="button_theme_picker_subtitle">Preview button surface, border and symbol colors</string>
+    <string name="button_theme_picker_subtitle">Anteprima colori di superficie, bordo e simbolo</string>
     <string name="translator_tts_speed_title" formatted="false">Velocità voce (%)</string>
     <string name="translator_tts_speed_summary">%1$d%% - velocità di lettura dei dialoghi tradotti (100%% normale)</string>
     <string name="translator_regions_reset_title">Ripristina aree OCR e posizione pulsante</string>
@@ -1541,18 +1541,18 @@ Importarli in STORM 3DS?</string>
     <string name="about_fork_info_summary">Basato su STORM CORE e STORM COMPILER con Vulkan e OpenGL, 3D stereoscopico e supporto multipiattaforma.</string>
     <string name="about_credits_master1274_title">master1274 (4PDA)</string>
     <string name="about_credits_master1274_summary">Prezioso contributo ai test, segnalazioni dettagliate di bug e miglioramenti di interfaccia e prestazioni</string>
-    <string name="about_credits_azahar_title">Nintendo 3DS Open-Source Core</string>
-    <string name="about_credits_azahar_summary">Upstream 3DS core contributors (PabloMK7, Open-Source Contributors) - C++20 Nintendo 3DS emulation core, Z3DS, Artic Base, Bundle &amp; Vulkan/GLES backends</string>
-    <string name="about_credits_citra_mmj_title">Mobile Speedhacks (weihuoya)</string>
-    <string name="about_credits_citra_mmj_summary">weihuoya - mobile performance speedhacks (FMV Hack, Skip Slow Draw, Skip Texture Copy), virtual memory scanner and Gateway cheat DB</string>
-    <string name="about_credits_borked3ds_title">SPIRV-Tools-opt Shader Pipeline</string>
-    <string name="about_credits_borked3ds_summary">Upstream SPIRV-Tools validation, legalization and shader optimization pipeline for Vulkan</string>
-    <string name="about_credits_azaharplus_title">Mandarine &amp; 3DS Extensions</string>
-    <string name="about_credits_azaharplus_summary">Encrypted ROM/NCCH/CIA decryption helpers, legacy format compatibility, speed improvements and online extensions</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Android UI Interface)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI architecture, themes, layout editor, Live OCR translator and touch controls</string>
-    <string name="about_credits_libraries_title">Open source libraries and tools</string>
-    <string name="about_credits_libraries_summary">librashader (RetroArch Slang shaders), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
+    <string name="about_credits_azahar_title">Core open-source Nintendo 3DS</string>
+    <string name="about_credits_azahar_summary">Collaboratori upstream del core 3DS (PabloMK7, collaboratori open-source) - Core di emulazione Nintendo 3DS in C++20, Z3DS, Artic Base, Bundle e backend Vulkan/GLES</string>
+    <string name="about_credits_citra_mmj_title">Speedhack mobile (weihuoya)</string>
+    <string name="about_credits_citra_mmj_summary">weihuoya - speedhack per prestazioni mobile (FMV Hack, Skip Slow Draw, Skip Texture Copy), scanner di memoria virtuale e DB trucchi Gateway</string>
+    <string name="about_credits_borked3ds_title">Pipeline shader SPIRV-Tools-opt</string>
+    <string name="about_credits_borked3ds_summary">Pipeline upstream SPIRV-Tools di validazione, legalizzazione e ottimizzazione shader per Vulkan</string>
+    <string name="about_credits_azaharplus_title">Estensioni Mandarine e 3DS</string>
+    <string name="about_credits_azaharplus_summary">Strumenti di decrittazione ROM/NCCH/CIA cifrate, compatibilità con formati legacy, miglioramenti di velocità ed estensioni online</string>
+    <string name="about_credits_watermelonds_title">STORM 3DS (Interfaccia UI Android)</string>
+    <string name="about_credits_watermelonds_summary">STORM 3DS - Architettura UI Android Jetpack Compose, temi, editor di layout, traduttore OCR in tempo reale e comandi touch</string>
+    <string name="about_credits_libraries_title">Librerie e strumenti open source</string>
+    <string name="about_credits_libraries_summary">librashader (shader Slang di RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Impostazioni Freedreno</string>
     <string name="freedreno_summary">Opzioni avanzate Turnip/Freedreno. Lascia vuoto per i valori predefiniti del driver. Le modifiche richiedono il riavvio dell\'app. Le opzioni non supportate potrebbero essere ignorate dal driver.</string>
     <string name="freedreno_default">Predefinito del driver</string>
@@ -1601,8 +1601,8 @@ Importarli in STORM 3DS?</string>
     <string name="about_privacy_policy_summary">Archiviazione dati, servizi di terze parti e avviso GDPR</string>
     <string name="about_foss_licenses_title">Core open source e licenze</string>
     <string name="about_foss_licenses_summary">Licenze GPL-3.0 / GPL-2.0, componenti open source e collegamenti</string>
-    <string name="about_credits_mednafen_vb_title">Beetle VB (Nintendo Virtual Boy core)</string>
-    <string name="about_credits_mednafen_vb_summary">Precision V810 CPU, VIP stereoscopic PPU and VSU audio core (GPLv2)</string>
+    <string name="about_credits_mednafen_vb_title">Beetle VB (core Nintendo Virtual Boy)</string>
+    <string name="about_credits_mednafen_vb_summary">CPU V810 di precisione, PPU stereoscopica VIP e core audio VSU (GPLv2)</string>
     <string name="hint_search_cheats">Cerca trucchi</string>
     <string name="input_combo">Combo</string>
     <string name="input_combo_conflict">Questa combinazione è già assegnata a %1$s. Cancella prima quell\'assegnazione oppure scegli una coppia diversa.</string>
@@ -1647,7 +1647,7 @@ Importarli in STORM 3DS?</string>
     <string name="radial_wheel_rewind_title">Selettore velocità riavvolgimento</string>
     <string name="radial_wheel_fast_forward_title">Selettore velocità avanzamento rapido</string>
     <string name="radial_wheel_open_timeline">Apri cronologia</string>
-    <string name="radial_wheel_max">MAX</string>
+    <string name="radial_wheel_max">MASSIMO</string>
     <string name="radial_wheel_enable_ff">Attiva avanzamento rapido</string>
     <string name="radial_wheel_disable_ff">Disattiva avanzamento rapido</string>
     <string name="input_assigned_controller">Controller assegnato</string>
