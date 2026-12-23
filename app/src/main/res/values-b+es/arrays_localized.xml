@@ -43,7 +43,7 @@
     <string-array name="gba_slot_options">
         <item>Ninguno</item>
         <item>ROM de GBA</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibración)</item>
         <item>Expansión de memoria</item>
         <item>Entrada analógica</item>
     </string-array>

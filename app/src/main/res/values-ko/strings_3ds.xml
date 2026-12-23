@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="console_model_descriptions">
+        <item>게임 헤더를 기준으로 Old 3DS 또는 New 3DS를 자동으로 선택합니다.</item>
+        <item>오리지널 Nintendo 3DS 하드웨어 프로필 (3D 슬라이더, 표준 클럭).</item>
+        <item>오리지널 Nintendo 3DS XL / LL 하드웨어 프로필 (대화면, 표준 클럭).</item>
+        <item>New Nintendo 3DS 프로필 (804 MHz CPU, 추가 RAM, C-스틱 및 ZL/ZR).</item>
+        <item>입체 3D가 없는 Nintendo 2DS 평면 하드웨어 프로필입니다.</item>
+        <item>New Nintendo 3DS XL / LL 프로필 (804 MHz CPU, 추가 RAM, C-스틱 및 ZL/ZR).</item>
+        <item>New Nintendo 2DS XL 프로필 (804 MHz CPU, 추가 RAM, 입체 3D 미지원).</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>강력한 언더클럭(25%); CPU 부하와 배터리 소모를 줄이지만 속도 저하가 발생할 수 있습니다.</item>
+        <item>강한 언더클럭(50%); 가벼운 게임이나 2D 타이틀에서 전력을 절약합니다.</item>
+        <item>약한 언더클럭(75%); 호스트 CPU 부하를 약간 낮춥니다.</item>
+        <item>네이티브 Nintendo 3DS CPU 타이밍(100%); 최적의 호환성과 정확도를 제공합니다.</item>
+        <item>약한 오버클럭(125%); 경미한 프레임 드롭을 완화합니다.</item>
+        <item>높은 오버클럭(150%); 고사양 3D 게임의 프레임 저하를 줄여줍니다.</item>
+        <item>최대 오버클럭(200%); 고사양 게임에서 최고 속도를 제공하지만 배터리 소모가 증가합니다.</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>AMD FidelityFX Super Resolution 업스케일링을 비활성화합니다.</item>
+        <item>공간 엣지 적응형 업스케일링(EASU) 및 샤프닝(RCAS); 낮은 GPU 비용.</item>
+        <item>모션 디테일 복구 및 RCAS를 결합한 시간적 재구성; 최상의 선명도.</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>업스케일링 필터가 없는 선명한 원본 3DS 텍스처입니다.</item>
+        <item>UI 및 애니메이션 아트를 위한 빠른 뉴럴 스타일 윤곽선 보정입니다 (OpenGL 전용).</item>
+        <item>부드러운 그라데이션을 적용한 매끄러운 바이큐빅 보간입니다.</item>
+        <item>날카로운 모서리와 윤곽을 유지하는 균형 잡힌 픽셀 아트 스케일링입니다.</item>
+        <item>스프라이트 및 2D 요소를 위한 고품질 픽셀 아트 보정입니다.</item>
+        <item>선명한 레트로 스프라이트에 최적화된 깔끔한 픽셀 아트 업스케일링입니다.</item>
+    </string-array>
+</resources>

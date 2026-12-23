@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="video_retroarch_shader_filter_options">
+        <item>自動 (プリセットから)</item>
+        <item>ニアレスト</item>
+        <item>リニア</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_filter_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_options">
+        <item>デフォルト (自動)</item>
+        <item>ネイティブ 1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>ビューポート (全体)</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_bezel_style_options">
+        <item>自動 (現在のシステム別)</item>
+        <item>Nintendo 3DS - クラシックサイドアート</item>
+        <item>Nintendo 3DS - レトロアーケード</item>
+        <item>Nintendo 3DS - ハードウェアブループリント</item>
+        <item>Nintendo 3DS - フレアレッドコレクター</item>
+        <item>New Nintendo 3DS - クラシックサイドアート (SFC)</item>
+        <item>New Nintendo 3DS - カーボンプロ</item>
+        <item>New Nintendo 3DS - ハードウェアブループリント</item>
+        <item>Nintendo Virtual Boy - クラシックサイドアート</item>
+        <item>Nintendo Virtual Boy - 1995 サイバーグリッド</item>
+        <item>Nintendo Virtual Boy - オプティカルブループリント</item>
+        <item>カスタム PNG ベゼル</item>
+    </string-array>
+    <string-array name="video_bezel_style_values">
+        <item>auto_system</item>
+        <item>bezel_3ds_classic</item>
+        <item>bezel_3ds_arcade</item>
+        <item>bezel_3ds_blueprint</item>
+        <item>bezel_3ds_crimson</item>
+        <item>bezel_n3ds_classic</item>
+        <item>bezel_n3ds_carbon</item>
+        <item>bezel_n3ds_blueprint</item>
+        <item>bezel_vb_classic</item>
+        <item>bezel_vb_cyber</item>
+        <item>bezel_vb_blueprint</item>
+        <item>bezel_custom_png</item>
+    </string-array>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="translator_tts_voices_entries_v792">
+        <item>자동 연출 (캐릭터 성별에 따른 남녀 음성)</item>
+        <item>Svetlana 뉴럴 HD (여성, 따뜻한 톤)</item>
+        <item>Dmitry 뉴럴 HD (남성, 중저음)</item>
+        <item>Ava 다국어 HD (여성, 풍부한 애니메이션/JRPG)</item>
+        <item>Andrew 다국어 HD (남성, 시네마틱)</item>
+        <item>Emma 다국어 HD (젊고 밝은 음색)</item>
+        <item>Brian 다국어 HD (차분한 내레이터)</item>
+        <item>Vivienne 다국어 HD (부드러운 여성 음색)</item>
+        <item>Florian 다국어 HD (카리스마 있는 바리톤)</item>
+        <item>JRPG 히로인 (Svetlana HD - 밝고 생기 있는 톤)</item>
+        <item>악역 / 기사 (Dmitry HD - 깊고 극적인 톤)</item>
+        <item>기기 오프라인 시스템 음성 (인터넷 불필요)</item>
+    </string-array>
+    <string-array name="translator_tts_voices_values_v792">
+        <item>auto_gender_neural</item>
+        <item>edge_ru_svetlana</item>
+        <item>edge_ru_dmitry</item>
+        <item>edge_multi_ava</item>
+        <item>edge_multi_andrew</item>
+        <item>edge_multi_emma</item>
+        <item>edge_multi_brian</item>
+        <item>edge_multi_vivienne</item>
+        <item>edge_multi_florian</item>
+        <item>edge_heroine_bright</item>
+        <item>edge_villain_deep</item>
+        <item>system_offline_best</item>
+    </string-array>
+</resources>

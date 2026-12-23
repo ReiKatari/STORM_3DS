@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="v780_rom_folders_count">
+        <item quantity="one">폴더 %1$d개</item>
+        <item quantity="other">폴더 %1$d개</item>
+    </plurals>
+    <plurals name="v780_rewind_snapshots_count">
+        <item quantity="one">스냅샷 %1$d개</item>
+        <item quantity="other">스냅샷 %1$d개</item>
+    </plurals>
+</resources>

@@ -141,7 +141,7 @@
     <string name="ui_ra_pending_short_fmt">Pendiente de subir: %1$d</string>
     <string name="ui_ra_protected_ledger">Diario protegido</string>
     <string name="ui_ra_queued_count_fmt">%1$d en cola</string>
-    <string name="ui_ra_softcore_caps">SOFTCORE</string>
+    <string name="ui_ra_softcore_caps">CASUAL</string>
     <string name="ui_ra_sync_now_caps">SINCRONIZAR CON EL SERVIDOR AHORA</string>
     <string name="ui_ra_syncing_caps">SINCRONIZANDO...</string>
     <string name="ui_rewind_jump_label">Salto:</string>

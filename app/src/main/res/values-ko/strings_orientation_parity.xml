@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="app_orientation_options">
+        <item>Auto</item>
+        <item>항상 세로</item>
+        <item>항상 가로</item>
+    </string-array>
+</resources>

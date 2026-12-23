@@ -141,7 +141,7 @@
     <string name="ui_ra_pending_short_fmt">Menunggu unggah: %1$d</string>
     <string name="ui_ra_protected_ledger">Jurnal terlindungi</string>
     <string name="ui_ra_queued_count_fmt">%1$d dalam antrean</string>
-    <string name="ui_ra_softcore_caps">SOFTCORE</string>
+    <string name="ui_ra_softcore_caps">MODE BIASA</string>
     <string name="ui_ra_sync_now_caps">SINKRONKAN DENGAN SERVER SEKARANG</string>
     <string name="ui_ra_syncing_caps">MENYINKRONKAN...</string>
     <string name="ui_rewind_jump_label">Lompat:</string>
@@ -178,8 +178,8 @@
     <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s disalin!</string>
     <string name="ui_rom_hdr_copy_code">Salin Title ID</string>
     <string name="ui_rom_hdr_cover_btn">Sampul</string>
-    <string name="ui_rom_hdr_format">FORMAT</string>
-    <string name="ui_rom_hdr_platform">PLATFORM</string>
+    <string name="ui_rom_hdr_format">FORMAT FILE</string>
+    <string name="ui_rom_hdr_platform">SISTEM PLATFORM</string>
     <string name="ui_rom_hdr_sav_found">DITEMUKAN</string>
     <string name="ui_rom_hdr_sav_none">TIDAK ADA</string>
     <string name="ui_rom_hdr_save_status">STATUS SIMPANAN</string>
@@ -240,7 +240,7 @@
     <string name="ui_submenu_cat_system">Sistem &amp; Konsol</string>
     <string name="ui_submenu_items_count_fmt">%1$d item</string>
     <string name="ui_tech_clipboard_header">STORM 3DS - SPESIFIKASI TEKNIS ROM</string>
-    <string name="ui_tech_format_caps">FORMAT</string>
+    <string name="ui_tech_format_caps">FORMAT FILE</string>
     <string name="ui_tech_hms_hm_fmt">%1$dj %2$dm</string>
     <string name="ui_tech_hms_ms_fmt">%1$dm %2$dd</string>
     <string name="ui_tech_hms_s_fmt">%1$dd</string>

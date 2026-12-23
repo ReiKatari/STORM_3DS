@@ -8,7 +8,7 @@
     <string name="sgw_meta_notes_show">显示翻译说明</string>
     <string name="sgw_meta_region">地区</string>
     <string name="sgw_meta_size">文件大小</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">游戏 ID</string>
     <string name="sgw_meta_translation_version">翻译版本</string>
     <string name="sgw_meta_translator">翻译团队</string>
     <string name="sgw_meta_version">版本</string>

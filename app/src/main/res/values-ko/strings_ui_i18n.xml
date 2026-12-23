@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="ui_points_count">
+        <item quantity="one">%1$d점</item>
+        <item quantity="other">%1$d점</item>
+    </plurals>
+    <plurals name="ui_ledger_entries_count">
+        <item quantity="one">항목 %1$d개</item>
+        <item quantity="other">항목 %1$d개</item>
+    </plurals>
+    <plurals name="ui_undo_steps_count">
+        <item quantity="one">%1$d단계</item>
+        <item quantity="other">%1$d단계</item>
+    </plurals>
+</resources>

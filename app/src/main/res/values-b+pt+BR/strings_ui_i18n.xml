@@ -141,7 +141,7 @@
     <string name="ui_ra_pending_short_fmt">Envio pendente: %1$d</string>
     <string name="ui_ra_protected_ledger">Diário protegido</string>
     <string name="ui_ra_queued_count_fmt">%1$d na fila</string>
-    <string name="ui_ra_softcore_caps">SOFTCORE</string>
+    <string name="ui_ra_softcore_caps">CASUAL</string>
     <string name="ui_ra_sync_now_caps">SINCRONIZAR COM O SERVIDOR AGORA</string>
     <string name="ui_ra_syncing_caps">SINCRONIZANDO...</string>
     <string name="ui_rewind_jump_label">Saltar:</string>
@@ -207,7 +207,7 @@
     <string name="ui_save_rename_cd">Renomear</string>
     <string name="ui_save_rename_title_fmt">Renomear Slot %1$s</string>
     <string name="ui_save_slot_caps_fmt">SLOT %1$d</string>
-    <string name="ui_save_slot_num_fmt">Slot %1$d</string>
+    <string name="ui_save_slot_num_fmt">Espaço %1$d</string>
     <string name="ui_save_tag_boss">Antes do Chefe</string>
     <string name="ui_save_tag_branch">Antes da Escolha</string>
     <string name="ui_save_tag_checkpoint">Ponto de Controle</string>
@@ -246,7 +246,7 @@
     <string name="ui_tech_hms_s_fmt">%1$ds</string>
     <string name="ui_tech_internal_title_fmt">Título Interno: %1$s</string>
     <string name="ui_tech_rom_size_caps">TAMANHO DA ROM</string>
-    <string name="ui_tech_title_id_caps">TITLE ID</string>
+    <string name="ui_tech_title_id_caps">ID DO TÍTULO</string>
     <string name="ui_tech_unit_code_caps">CÓDIGO DA UNIDADE</string>
     <string name="ui_timeline_autosave">Salvamento Automático</string>
     <string name="ui_timeline_btn_load">CARREGAR</string>
@@ -258,7 +258,7 @@
     <string name="ui_timeline_demo_slot5">Slot 5 (Livre)</string>
     <string name="ui_timeline_loaded_toast_fmt">%1$s carregado</string>
     <string name="ui_timeline_saved_toast_fmt">Salvo em %1$s</string>
-    <string name="ui_timeline_slot_fmt">Slot %1$d</string>
+    <string name="ui_timeline_slot_fmt">Espaço %1$d</string>
     <string name="ui_timeline_subtitle">Retrocesso instantâneo da história entre slots e capturas</string>
     <string name="ui_timeline_title">LINHA DO TEMPO DE SAVE STATES</string>
     <plurals name="ui_ledger_entries_count">
@@ -266,8 +266,8 @@
         <item quantity="other">%1$d registros</item>
     </plurals>
     <plurals name="ui_points_count">
-        <item quantity="one">%1$d pt</item>
-        <item quantity="other">%1$d pts</item>
+        <item quantity="one">%1$d ponto</item>
+        <item quantity="other">%1$d pontos</item>
     </plurals>
     <plurals name="ui_undo_steps_count">
         <item quantity="one">%1$d passo</item>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="video_retroarch_shader_filter_options">
+        <item>Auto (Aus Preset)</item>
+        <item>Nächster (Scharf)</item>
+        <item>Lineare Glättung</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_filter_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_options">
+        <item>Standard (Auto)</item>
+        <item>Nativ 1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>Viewport (Voll)</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_bezel_style_options">
+        <item>Auto (Nach aktivem System)</item>
+        <item>Nintendo 3DS - Klassisches Side-Art</item>
+        <item>Nintendo 3DS - Retro Arcade</item>
+        <item>Nintendo 3DS - Hardware-Blaupause</item>
+        <item>Nintendo 3DS - Flame-Rot Collector</item>
+        <item>New Nintendo 3DS - Klassisches Side-Art (SFC)</item>
+        <item>New Nintendo 3DS - Carbon Pro</item>
+        <item>New Nintendo 3DS - Hardware-Blaupause</item>
+        <item>Nintendo Virtual Boy - Klassisches Side-Art</item>
+        <item>Nintendo Virtual Boy - 1995 Cyber-Raster</item>
+        <item>Nintendo Virtual Boy - Optische Blaupause</item>
+        <item>Eigener PNG-Rahmen</item>
+    </string-array>
+    <string-array name="video_bezel_style_values">
+        <item>auto_system</item>
+        <item>bezel_3ds_classic</item>
+        <item>bezel_3ds_arcade</item>
+        <item>bezel_3ds_blueprint</item>
+        <item>bezel_3ds_crimson</item>
+        <item>bezel_n3ds_classic</item>
+        <item>bezel_n3ds_carbon</item>
+        <item>bezel_n3ds_blueprint</item>
+        <item>bezel_vb_classic</item>
+        <item>bezel_vb_cyber</item>
+        <item>bezel_vb_blueprint</item>
+        <item>bezel_custom_png</item>
+    </string-array>
+</resources>

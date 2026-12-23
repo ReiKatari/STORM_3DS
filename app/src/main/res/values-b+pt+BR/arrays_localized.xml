@@ -54,7 +54,7 @@
     <string-array name="gba_slot_options">
         <item>Nenhum</item>
         <item>ROM de GBA</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibração)</item>
         <item>Expansão de memória</item>
         <item>Entrada analógica</item>
     </string-array>
@@ -117,7 +117,7 @@
         <item>Software</item>
         <item>OpenGL</item>
         <item>Vulkan</item>
-        <item>Compute</item>
+        <item>Computação</item>
     </string-array>
     <string-array name="jit_perf_mode_options">
         <item>Automático (Adaptável)</item>

@@ -141,7 +141,7 @@
     <string name="ui_ra_pending_short_fmt">Invio in sospeso: %1$d</string>
     <string name="ui_ra_protected_ledger">Registro protetto</string>
     <string name="ui_ra_queued_count_fmt">%1$d in coda</string>
-    <string name="ui_ra_softcore_caps">SOFTCORE</string>
+    <string name="ui_ra_softcore_caps">CASUALE</string>
     <string name="ui_ra_sync_now_caps">SINCRONIZZA CON IL SERVER ORA</string>
     <string name="ui_ra_syncing_caps">SINCRONIZZAZIONE...</string>
     <string name="ui_rewind_jump_label">Salto:</string>
@@ -207,13 +207,13 @@
     <string name="ui_save_rename_cd">Rinomina</string>
     <string name="ui_save_rename_title_fmt">Rinomina slot %1$s</string>
     <string name="ui_save_slot_caps_fmt">SLOT %1$d</string>
-    <string name="ui_save_slot_num_fmt">Slot %1$d</string>
+    <string name="ui_save_slot_num_fmt">Slot di salvataggio %1$d</string>
     <string name="ui_save_tag_boss">Prima del boss</string>
     <string name="ui_save_tag_branch">Prima del bivio</string>
     <string name="ui_save_tag_checkpoint">Checkpoint</string>
     <string name="ui_save_tag_new_area">Nuova area</string>
     <string name="ui_save_tag_secret">Segreto</string>
-    <string name="ui_save_tag_test">Test</string>
+    <string name="ui_save_tag_test">Prova</string>
     <string name="ui_save_undo_fmt">Annulla: %1$s (%2$s)</string>
     <string name="ui_save_untitled">Senza titolo</string>
     <string name="ui_saved_games_count_fmt">Salvati (%1$d)</string>
@@ -258,7 +258,7 @@
     <string name="ui_timeline_demo_slot5">Slot 5 (Libero)</string>
     <string name="ui_timeline_loaded_toast_fmt">%1$s caricato</string>
     <string name="ui_timeline_saved_toast_fmt">Salvato in %1$s</string>
-    <string name="ui_timeline_slot_fmt">Slot %1$d</string>
+    <string name="ui_timeline_slot_fmt">Slot di salvataggio %1$d</string>
     <string name="ui_timeline_subtitle">Riavvolgimento istantaneo della storia tra slot e schermate</string>
     <string name="ui_timeline_title">CRONOLOGIA STATI DI SALVATAGGIO</string>
     <plurals name="ui_ledger_entries_count">

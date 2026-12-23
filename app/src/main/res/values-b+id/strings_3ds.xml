@@ -334,7 +334,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_texture_sampling_title">Pengambilan Sampel Tekstur</string>
     <string name="pref_3ds_tex_sampling_game">Dikontrol Game</string>
     <string name="pref_3ds_tex_sampling_nearest">Nearest Neighbor</string>
-    <string name="pref_3ds_tex_sampling_linear">Linear</string>
+    <string name="pref_3ds_tex_sampling_linear">Filter Linear</string>
     <string name="pref_3ds_antialiasing_title">Metode Anti-Aliasing</string>
     <string name="pref_hud_show_frame_time_title">Tampilkan Waktu Frame</string>
     <string name="pref_hud_show_speed_title">Tampilkan Kecepatan Emulasi</string>
@@ -461,7 +461,7 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_host_form_title">Buat Ruang Multipemain</string>
     <string name="netplay_3ds_room_name_label">Nama Ruang (3-20 karakter)</string>
     <string name="netplay_3ds_nickname_label">Nama Pemain</string>
-    <string name="netplay_3ds_port_label">Port</string>
+    <string name="netplay_3ds_port_label">Port jaringan</string>
     <string name="netplay_3ds_max_players_label">Pemain Maksimal</string>
     <string name="netplay_3ds_not_in_room">Belum terhubung ke ruang mana pun. Gabung atau buat ruang terlebih dahulu.</string>
     <string name="netplay_3ds_mod_role">Moderator - %1$d pemain</string>

@@ -141,7 +141,7 @@
     <string name="ui_ra_pending_short_fmt">En attente d\'envoi : %1$d</string>
     <string name="ui_ra_protected_ledger">Journal protégé</string>
     <string name="ui_ra_queued_count_fmt">%1$d en file</string>
-    <string name="ui_ra_softcore_caps">SOFTCORE</string>
+    <string name="ui_ra_softcore_caps">DÉTENTE</string>
     <string name="ui_ra_sync_now_caps">SYNCHRONISER AVEC LE SERVEUR</string>
     <string name="ui_ra_syncing_caps">SYNCHRONISATION...</string>
     <string name="ui_rewind_jump_label">Saut :</string>
@@ -178,7 +178,7 @@
     <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s copié !</string>
     <string name="ui_rom_hdr_copy_code">Copier Title ID</string>
     <string name="ui_rom_hdr_cover_btn">Jaquette</string>
-    <string name="ui_rom_hdr_format">FORMAT</string>
+    <string name="ui_rom_hdr_format">FORMAT ROM</string>
     <string name="ui_rom_hdr_platform">PLATEFORME</string>
     <string name="ui_rom_hdr_sav_found">TROUVÉE</string>
     <string name="ui_rom_hdr_sav_none">AUCUNE</string>
@@ -213,7 +213,7 @@
     <string name="ui_save_tag_checkpoint">Point de passage</string>
     <string name="ui_save_tag_new_area">Nouvelle zone</string>
     <string name="ui_save_tag_secret">Secret</string>
-    <string name="ui_save_tag_test">Test</string>
+    <string name="ui_save_tag_test">Tester</string>
     <string name="ui_save_undo_fmt">Annuler : %1$s (%2$s)</string>
     <string name="ui_save_untitled">Sans titre</string>
     <string name="ui_saved_games_count_fmt">Sauvegardés (%1$d)</string>
@@ -240,7 +240,7 @@
     <string name="ui_submenu_cat_system">Système et console</string>
     <string name="ui_submenu_items_count_fmt">%1$d éléments</string>
     <string name="ui_tech_clipboard_header">STORM 3DS - FICHE TECHNIQUE DE LA ROM</string>
-    <string name="ui_tech_format_caps">FORMAT</string>
+    <string name="ui_tech_format_caps">FORMAT ROM</string>
     <string name="ui_tech_hms_hm_fmt">%1$dh %2$dm</string>
     <string name="ui_tech_hms_ms_fmt">%1$dm %2$ds</string>
     <string name="ui_tech_hms_s_fmt">%1$ds</string>
@@ -266,8 +266,8 @@
         <item quantity="other">%1$d entrées</item>
     </plurals>
     <plurals name="ui_points_count">
-        <item quantity="one">%1$d pt</item>
-        <item quantity="other">%1$d pts</item>
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
     </plurals>
     <plurals name="ui_undo_steps_count">
         <item quantity="one">%1$d étape</item>

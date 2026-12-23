@@ -863,4 +863,77 @@
         <item>1</item>
         <item>2</item>
     </string-array>
+    <string-array name="video_fsr_mode_options">
+        <item>@string/pref_3ds_fsr_mode_off</item>
+        <item>@string/pref_3ds_fsr_mode_fsr1</item>
+        <item>@string/pref_3ds_fsr_mode_fsr3</item>
+    </string-array>
+    <string-array name="video_fsr_quality_options">
+        <item>@string/pref_3ds_fsr_quality_native_aa</item>
+        <item>@string/pref_3ds_fsr_quality_super</item>
+        <item>@string/pref_3ds_fsr_quality_quality</item>
+        <item>@string/pref_3ds_fsr_quality_balanced</item>
+        <item>@string/pref_3ds_fsr_quality_performance</item>
+        <item>@string/pref_3ds_fsr_quality_ultra_perf</item>
+    </string-array>
+    <string-array name="update_download_source_options">
+        <item>@string/update_download_source_ask</item>
+        <item>@string/update_download_source_github</item>
+        <item>@string/update_download_source_sgw</item>
+    </string-array>
+    <string-array name="console_model_options">
+        <item>@string/pref_3ds_console_model_auto</item>
+        <item>@string/pref_3ds_console_model_o3ds</item>
+        <item>@string/pref_3ds_console_model_o3ds_xl</item>
+        <item>@string/pref_3ds_console_model_n3ds</item>
+        <item>@string/pref_3ds_console_model_2ds</item>
+        <item>@string/pref_3ds_console_model_n3ds_xl</item>
+        <item>@string/pref_3ds_console_model_n2ds_xl</item>
+    </string-array>
+    <string-array name="vb_color_palette_options">
+        <item>@string/vb_palette_classic_red</item>
+        <item>@string/vb_palette_white</item>
+        <item>@string/vb_palette_amber</item>
+        <item>@string/vb_palette_green</item>
+        <item>@string/vb_palette_cyan</item>
+        <item>@string/vb_palette_blue</item>
+        <item>@string/vb_palette_sepia</item>
+    </string-array>
+    <string-array name="vb_anaglyph_preset_options">
+        <item>@string/vb_anaglyph_red_cyan</item>
+        <item>@string/vb_anaglyph_red_blue</item>
+        <item>@string/vb_anaglyph_green_magenta</item>
+        <item>@string/vb_anaglyph_yellow_blue</item>
+    </string-array>
+    <string-array name="input_fast_forward_mode_options">
+        <item>@string/input_fast_forward</item>
+        <item>@string/input_hold_fast_forward</item>
+    </string-array>
+    <string-array name="opt_profile_options">
+        <item>@string/opt_lite</item>
+        <item>@string/opt_balanced</item>
+        <item>@string/opt_performance</item>
+        <item>@string/opt_accuracy</item>
+    </string-array>
+    <string-array name="opt_profile_descriptions">
+        <item>@string/opt_lite_desc</item>
+        <item>@string/opt_balanced_desc</item>
+        <item>@string/opt_performance_desc</item>
+        <item>@string/opt_accuracy_desc</item>
+    </string-array>
+    <string-array name="audio_stereo_panorama_options">
+        <item>@string/audio_stereo_panorama_off</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+    </string-array>
 </resources>

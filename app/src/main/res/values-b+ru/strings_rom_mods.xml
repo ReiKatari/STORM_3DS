@@ -3,7 +3,7 @@
     <string name="rom_filter_mods_all">Все MOD</string>
     <string name="rom_filter_mod_empty">Игры с выбранным MOD не найдены.</string>
     <string name="rom_filter_3ds">Nintendo 3DS</string>
-    <string name="rom_filter_new_3ds">New Nintendo 3DS</string>
+    <string name="rom_filter_new_3ds">New Nintendo 3DS (Оригинал)</string>
     <string name="rom_filter_cia">Nintendo 3DS (CIA)</string>
     <string name="rom_filter_homebrew">Nintendo 3DS (Домашняя сборка)</string>
     <string name="rom_filter_3ds_empty">Игры Nintendo 3DS не найдены</string>

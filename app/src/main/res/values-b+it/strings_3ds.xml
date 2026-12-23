@@ -62,7 +62,7 @@
     <string name="fatal_error_message">Il core 3DS emulato ha riscontrato un errore irreversibile.</string>
     <string name="fixed_length_required">Il testo deve avere esattamente %1$d caratteri.</string>
     <string name="frame_advance_plus_1">+1 fotogramma</string>
-    <string name="input_c_stick">C-Stick</string>
+    <string name="input_c_stick">Levetta C</string>
     <string name="input_circle_pad">Pad scorrevole</string>
     <string name="input_combo_1">Macro Combo 1</string>
     <string name="input_combo_2">Macro Combo 2</string>
@@ -333,7 +333,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_delay_render_thread_title">Ritarda avvio thread di rendering</string>
     <string name="pref_3ds_texture_sampling_title">Campionamento texture</string>
     <string name="pref_3ds_tex_sampling_game">Controllato dal gioco</string>
-    <string name="pref_3ds_tex_sampling_nearest">Nearest Neighbor</string>
+    <string name="pref_3ds_tex_sampling_nearest">Nearest neighbor</string>
     <string name="pref_3ds_tex_sampling_linear">Lineare</string>
     <string name="pref_3ds_antialiasing_title">Metodo anti-aliasing</string>
     <string name="pref_hud_show_frame_time_title">Mostra tempo frame</string>
@@ -456,7 +456,7 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_tab_host">Ospita</string>
     <string name="netplay_3ds_tab_room">Stanza</string>
     <string name="netplay_3ds_connected_badge">ONLINE</string>
-    <string name="netplay_3ds_password_hint">Password</string>
+    <string name="netplay_3ds_password_hint">Chiave / Password</string>
     <string name="netplay_3ds_optional_hint">Opzionale</string>
     <string name="netplay_3ds_host_form_title">Crea stanza multigiocatore</string>
     <string name="netplay_3ds_room_name_label">Nome stanza (3-20 car.)</string>
@@ -500,7 +500,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_title">Upscaling AMD FSR</string>
     <string name="pref_3ds_fsr_mode_off">Disattivato</string>
     <string name="pref_3ds_fsr_mode_fsr1">AMD FSR 1 (EASU + RCAS)</string>
-    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
+    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporale + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">Preimpostazione qualità FSR</string>
     <string name="pref_3ds_fsr_quality_ultra">Ultra Qualità (25% nitidezza)</string>
     <string name="pref_3ds_fsr_quality_quality">Qualità (67%)</string>

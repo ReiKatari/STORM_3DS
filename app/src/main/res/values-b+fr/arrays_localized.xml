@@ -49,7 +49,7 @@
     <string-array name="gba_slot_options">
         <item>Aucun</item>
         <item>ROM GBA</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibration)</item>
         <item>Extension mémoire</item>
         <item>Entrée analogique</item>
     </string-array>
@@ -106,7 +106,7 @@
         <item>Automatique (Adaptatif)</item>
         <item>Compatibilité (Sûr)</item>
         <item>Équilibré</item>
-        <item>Performance (Turbo)</item>
+        <item>Performances (Turbo)</item>
         <item>Ultra (STORM COMPILER Max)</item>
     </string-array>
     <string-array name="audio_emulation_3ds_options">

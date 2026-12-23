@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="ui_points_count">
+        <item quantity="one">%1$d अंक</item>
+        <item quantity="other">%1$d अंक</item>
+    </plurals>
+    <plurals name="ui_ledger_entries_count">
+        <item quantity="one">%1$d प्रविष्टि</item>
+        <item quantity="other">%1$d प्रविष्टियां</item>
+    </plurals>
+    <plurals name="ui_undo_steps_count">
+        <item quantity="one">%1$d चरण</item>
+        <item quantity="other">%1$d चरण</item>
+    </plurals>
+</resources>

@@ -6,7 +6,7 @@
     <string name="ra_notification_position_bottom">En bas</string>
     <string name="ra_notification_style_title">Style des notifications</string>
     <string name="ra_notification_style_detailed">Détaillé</string>
-    <string name="ra_notification_style_compact">Compact</string>
+    <string name="ra_notification_style_compact">Style compact</string>
     <string name="ra_notification_sound_title">Son de notification</string>
     <string name="ra_notification_sound_chime">Carillon cristallin</string>
     <string name="ra_notification_sound_fanfare">Fanfare rétro</string>

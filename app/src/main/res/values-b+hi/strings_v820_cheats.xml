@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="cheats_download_mirror_options">
+        <item>@string/cheats_mirror_auto</item>
+        <item>@string/cheats_mirror_github_raw</item>
+        <item>@string/cheats_mirror_jsdelivr</item>
+        <item>@string/cheats_mirror_ghproxy</item>
+    </string-array>
+</resources>

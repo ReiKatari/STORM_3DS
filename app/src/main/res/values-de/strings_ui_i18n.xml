@@ -141,7 +141,7 @@
     <string name="ui_ra_pending_short_fmt">Ausstehender Upload: %1$d</string>
     <string name="ui_ra_protected_ledger">Geschütztes Journal</string>
     <string name="ui_ra_queued_count_fmt">%1$d in Warteschlange</string>
-    <string name="ui_ra_softcore_caps">SOFTCORE</string>
+    <string name="ui_ra_softcore_caps">CASUAL</string>
     <string name="ui_ra_sync_now_caps">JETZT MIT SERVER SYNCHRONISIEREN</string>
     <string name="ui_ra_syncing_caps">SYNCHRONISIERE...</string>
     <string name="ui_rewind_jump_label">Sprung:</string>
@@ -177,8 +177,8 @@
     <string name="ui_rom_cheats_updating">Aktualisiere...</string>
     <string name="ui_rom_hdr_code_copied_fmt">Title ID %1$s kopiert!</string>
     <string name="ui_rom_hdr_copy_code">Title ID kopieren</string>
-    <string name="ui_rom_hdr_cover_btn">Cover</string>
-    <string name="ui_rom_hdr_format">FORMAT</string>
+    <string name="ui_rom_hdr_cover_btn">Coverbild</string>
+    <string name="ui_rom_hdr_format">DATEIFORMAT</string>
     <string name="ui_rom_hdr_platform">PLATTFORM</string>
     <string name="ui_rom_hdr_sav_found">GEFUNDEN</string>
     <string name="ui_rom_hdr_sav_none">KEINER</string>
@@ -206,14 +206,14 @@
     <string name="ui_save_quick_templates">Schnellvorlagen:</string>
     <string name="ui_save_rename_cd">Umbenennen</string>
     <string name="ui_save_rename_title_fmt">Slot %1$s umbenennen</string>
-    <string name="ui_save_slot_caps_fmt">SLOT %1$d</string>
-    <string name="ui_save_slot_num_fmt">Slot %1$d</string>
+    <string name="ui_save_slot_caps_fmt">PLATZ %1$d</string>
+    <string name="ui_save_slot_num_fmt">Platz %1$d</string>
     <string name="ui_save_tag_boss">Vor Boss</string>
     <string name="ui_save_tag_branch">Vor Abzweigung</string>
     <string name="ui_save_tag_checkpoint">Kontrollpunkt</string>
     <string name="ui_save_tag_new_area">Neues Gebiet</string>
     <string name="ui_save_tag_secret">Geheimnis</string>
-    <string name="ui_save_tag_test">Test</string>
+    <string name="ui_save_tag_test">Testen</string>
     <string name="ui_save_undo_fmt">Rückgängig: %1$s (%2$s)</string>
     <string name="ui_save_untitled">Unbenannt</string>
     <string name="ui_saved_games_count_fmt">Gespeichert (%1$d)</string>
@@ -240,7 +240,7 @@
     <string name="ui_submenu_cat_system">System &amp; Konsole</string>
     <string name="ui_submenu_items_count_fmt">%1$d Einträge</string>
     <string name="ui_tech_clipboard_header">STORM 3DS - TECHNISCHE ROM-DATEN</string>
-    <string name="ui_tech_format_caps">FORMAT</string>
+    <string name="ui_tech_format_caps">DATEIFORMAT</string>
     <string name="ui_tech_hms_hm_fmt">%1$dh %2$dm</string>
     <string name="ui_tech_hms_ms_fmt">%1$dm %2$ds</string>
     <string name="ui_tech_hms_s_fmt">%1$ds</string>
@@ -248,7 +248,7 @@
     <string name="ui_tech_rom_size_caps">ROM-GRÖSSE</string>
     <string name="ui_tech_title_id_caps">TITLE-ID</string>
     <string name="ui_tech_unit_code_caps">GERÄTECODE</string>
-    <string name="ui_timeline_autosave">Autosave</string>
+    <string name="ui_timeline_autosave">Auto-Speichern</string>
     <string name="ui_timeline_btn_load">LADEN</string>
     <string name="ui_timeline_btn_save">SPEICHERN</string>
     <string name="ui_timeline_demo_slot1">Slot 1 (Boss)</string>
@@ -258,7 +258,7 @@
     <string name="ui_timeline_demo_slot5">Slot 5 (Frei)</string>
     <string name="ui_timeline_loaded_toast_fmt">%1$s geladen</string>
     <string name="ui_timeline_saved_toast_fmt">In %1$s gespeichert</string>
-    <string name="ui_timeline_slot_fmt">Slot %1$d</string>
+    <string name="ui_timeline_slot_fmt">Platz %1$d</string>
     <string name="ui_timeline_subtitle">Sofortiger Story-Rücklauf über Slots und Screenshots</string>
     <string name="ui_timeline_title">ZEITLEISTE DER SPEICHERSTÄNDE</string>
     <plurals name="ui_ledger_entries_count">

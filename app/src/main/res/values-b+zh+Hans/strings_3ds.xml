@@ -169,11 +169,11 @@
     <string name="pref_3ds_tex_filter_bicubic">双三次插值</string>
     <string name="pref_3ds_tex_filter_mmpx">MMPX</string>
     <string name="pref_3ds_tex_filter_none">无</string>
-    <string name="pref_3ds_tex_filter_scaleforce">ScaleForce</string>
+    <string name="pref_3ds_tex_filter_scaleforce">强制缩放</string>
     <string name="pref_3ds_tex_filter_xbrz">xBRZ 自由缩放</string>
     <string name="pref_3ds_texture_filter_title">纹理放大滤镜</string>
     <string name="pref_model_new_3ds">New Nintendo 3DS</string>
-    <string name="pref_model_old_3ds">Nintendo 3DS</string>
+    <string name="pref_model_old_3ds">任天堂 3DS</string>
     <string name="pref_ram_gb_format">%.1f GB</string>
     <string name="pref_summary_cpu_clock">CPU %1$s%%</string>
     <string name="pref_summary_jit">STORM COMPILER：%1$s</string>
@@ -247,7 +247,7 @@
     <string name="update_dialog_whats_new">更新内容：</string>
     <string name="video_ai_scale_2x">2x (512x384)</string>
     <string name="video_ai_scale_4x">4x (1024x768 - HD)</string>
-    <string name="video_ai_scale_8x">8x (2048x1536 - Ultra HD)</string>
+    <string name="video_ai_scale_8x">8x (2048x1536 - 超高清)</string>
     <string name="video_res_1x_native">1倍原生（400x240）</string>
     <string name="video_skin_type_aqua_blue">Nintendo 3DS（水波蓝）</string>
     <string name="video_skin_type_aurora">STORM AURORA (自动主题)</string>
@@ -500,7 +500,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_fsr_mode_title">AMD FSR 超分辨率</string>
     <string name="pref_3ds_fsr_mode_off">关闭</string>
     <string name="pref_3ds_fsr_mode_fsr1">AMD FSR 1 (EASU + RCAS)</string>
-    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
+    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (时域 + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">FSR 画质预设</string>
     <string name="pref_3ds_fsr_quality_ultra">超高画质 (锐度 25%)</string>
     <string name="pref_3ds_fsr_quality_quality">质量 (67%)</string>
@@ -516,7 +516,7 @@ SDMC: %7$s</string>
     <string name="update_dialog_choose_source">下载源</string>
     <string name="sgw_store_menu_title">STORM GAMES WORLD</string>
     <string name="sgw_store_search_hint">搜索 3DS 和 New 3DS 游戏...</string>
-    <string name="sgw_filter_3ds">Nintendo 3DS</string>
+    <string name="sgw_filter_3ds">任天堂 3DS</string>
     <string name="sgw_filter_new_3ds">New Nintendo 3DS</string>
     <string name="sgw_filter_rus">汉化版</string>
     <string name="sgw_filter_updates">更新</string>

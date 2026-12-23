@@ -3,7 +3,7 @@
     <string name="video_retroarch_shader_filter_title">Фильтр шейдера</string>
     <string name="video_retroarch_shader_scale_title">Масштаб шейдера</string>
     <string name="video_bezel_enabled_title">Безел (рамка системы)</string>
-    <string name="video_bezel_enabled_summary">Оформленные безелы под каждую систему с автоподстройкой под горизонтальный и вертикальный вид</string>
+    <string name="video_bezel_enabled_summary">Оформленные безели под каждую систему с автоподстройкой под горизонтальный и вертикальный вид</string>
     <string name="video_bezel_style_title">Вариант безела и система</string>
     <string name="video_bezel_opacity_title">Яркость безела</string>
     <string name="video_bezel_opacity_summary">Прозрачность и яркость рамки вокруг экрана (%1$d%%)</string>

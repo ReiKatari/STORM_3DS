@@ -7,7 +7,7 @@
     </string-array>
     <string-array name="audio_interpolation_options">
         <item>Keine</item>
-        <item>Linear</item>
+        <item>Lineare Glättung</item>
         <item>Kosinus</item>
         <item>Kubisch</item>
     </string-array>
@@ -27,12 +27,12 @@
         <item>Rechts einpassen</item>
     </string-array>
     <string-array name="button_color_theme_options">
-        <item>Nintendo 3DS (Cosmo Aqua Blue)</item>
+        <item>Nintendo 3DS (Cosmo Aquablau)</item>
         <item>Nintendo 3DS Classic (Metallgrau)</item>
         <item>Nintendo 33DS TN (Reinweiß)</item>
         <item>Nintendo Famicom / NES (Gold und Weinrot)</item>
         <item>Nintendo Game Boy (DMG Retro-Grau und Pflaume)</item>
-        <item>Nintendo Game Boy Advance (Glacier Indigo)</item>
+        <item>Nintendo Game Boy Advance (Gletscher-Indigo)</item>
         <item>Nintendo GameCube (Indigo und Grün/Rot)</item>
         <item>Nintendo Super Famicom / SNES (Vier Farben)</item>
         <item>Nintendo Switch Neon (Rot und Blau)</item>
@@ -116,7 +116,7 @@
     <string-array name="gba_slot_options">
         <item>Keine</item>
         <item>GBA-ROM</item>
-        <item>Rumble Pak</item>
+        <item>Rumble Pak (Vibration)</item>
         <item>Speichererweiterung</item>
         <item>Analoge Eingabe</item>
     </string-array>
@@ -185,13 +185,13 @@
     </string-array>
     <string-array name="video_filtering_options">
         <item>Keine</item>
-        <item>Linear</item>
+        <item>Lineare Glättung</item>
         <item>2xBR</item>
         <item>HQ2X</item>
         <item>HQ4X</item>
         <item>Quilez</item>
         <item>LCD</item>
-        <item>Scanlines</item>
+        <item>CRT-Scanlines</item>
         <item>Scale2x</item>
         <item>KI-Upscaling (Anime4K)</item>
         <item>AMD FSR 1</item>

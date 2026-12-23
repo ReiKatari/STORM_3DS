@@ -8,7 +8,7 @@
     <string name="shader_gallery_cat_featured">In evidenza</string>
     <string name="shader_gallery_cat_handheld">Portatile (LCD)</string>
     <string name="shader_gallery_cat_crt">CRT</string>
-    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_pixel">Pixel-Art</string>
     <string name="shader_gallery_cat_upscale">Upscaling</string>
     <string name="shader_gallery_cat_analog">Analogico FX</string>
     <string name="shader_gallery_cat_custom">Personalizzati</string>

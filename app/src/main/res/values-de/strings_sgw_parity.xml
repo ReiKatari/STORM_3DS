@@ -6,12 +6,12 @@
     <string name="sgw_meta_codename">Codename</string>
     <string name="sgw_meta_notes_hide">Hinweise zur Übersetzung ausblenden</string>
     <string name="sgw_meta_notes_show">Hinweise zur Übersetzung anzeigen</string>
-    <string name="sgw_meta_region">Region</string>
+    <string name="sgw_meta_region">Spielregion</string>
     <string name="sgw_meta_size">Dateigröße</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">Titel-ID</string>
     <string name="sgw_meta_translation_version">Übersetzungsversion</string>
     <string name="sgw_meta_translator">Übersetzer</string>
-    <string name="sgw_meta_version">Version</string>
+    <string name="sgw_meta_version">Spielversion</string>
     <string name="sgw_no_updates_found">Alle installierten Spiele sind aktuell</string>
     <string name="sgw_operation_failed">Download fehlgeschlagen: %1$s (Originaldatei erhalten)</string>
     <string name="sgw_operation_success">%1$s gespeichert (%2$d Spielstände, %3$d Zustände übertragen)</string>
@@ -24,7 +24,7 @@
     <string name="sgw_trans_type_subtitles">Untertitel</string>
     <string name="sgw_trans_type_text_and_textures">Text und Texturen</string>
     <string name="sgw_trans_type_text_and_voice">Text und Sprachausgabe</string>
-    <string name="sgw_trans_type_text_only">Text</string>
+    <string name="sgw_trans_type_text_only">Textübersetzung</string>
     <string name="sgw_trans_type_voice">Sprachausgabe</string>
     <string name="sgw_update_replace_action">Aktualisieren</string>
     <string name="sgw_updating_migrating_status">ROM wird aktualisiert und Spielstände übertragen</string>
@@ -58,8 +58,8 @@
     <string name="sgw_filter_all_regions">Alle Regionen</string>
     <string name="sgw_filter_reset">Zurücksetzen</string>
     <string name="sgw_sort_dialog_title">Katalog sortieren</string>
-    <string name="sgw_sort_title_asc">Name A-Z</string>
-    <string name="sgw_sort_title_desc">Name Z-A</string>
+    <string name="sgw_sort_title_asc">Titel (A-Z)</string>
+    <string name="sgw_sort_title_desc">Titel (Z-A)</string>
     <string name="sgw_sort_translations_first">Übersetzungen zuerst</string>
     <string name="sgw_sort_installed_first">Installierte zuerst</string>
     <string name="sgw_sort_size_desc">Größte zuerst</string>

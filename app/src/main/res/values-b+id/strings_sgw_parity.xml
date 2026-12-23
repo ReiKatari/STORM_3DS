@@ -8,7 +8,7 @@
     <string name="sgw_meta_notes_show">Tampilkan catatan terjemahan</string>
     <string name="sgw_meta_region">Wilayah</string>
     <string name="sgw_meta_size">Ukuran berkas</string>
-    <string name="sgw_meta_title_id">Title ID</string>
+    <string name="sgw_meta_title_id">ID Judul</string>
     <string name="sgw_meta_translation_version">Versi terjemahan</string>
     <string name="sgw_meta_translator">Penerjemah</string>
     <string name="sgw_meta_version">Versi</string>
@@ -56,7 +56,7 @@
     <string name="sgw_filter_translations">Terjemahan</string>
     <string name="sgw_filter_installed">Terpasang</string>
     <string name="sgw_filter_all_regions">Semua wilayah</string>
-    <string name="sgw_filter_reset">Reset</string>
+    <string name="sgw_filter_reset">Atur Ulang</string>
     <string name="sgw_sort_dialog_title">Urutkan katalog</string>
     <string name="sgw_sort_title_asc">Nama A-Z</string>
     <string name="sgw_sort_title_desc">Nama Z-A</string>

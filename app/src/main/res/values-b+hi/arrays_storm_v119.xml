@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="video_retroarch_shader_filter_options">
+        <item>स्वतः (प्रीसेट से)</item>
+        <item>निकटतम (स्पष्ट)</item>
+        <item>लीनियर</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_filter_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_options">
+        <item>डिफ़ॉल्ट (स्वतः)</item>
+        <item>मूल 1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>व्यूपोर्ट (पूर्ण)</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_bezel_style_options">
+        <item>स्वतः (सक्रिय सिस्टम के अनुसार)</item>
+        <item>Nintendo 3DS - क्लासिक साइड-आर्ट</item>
+        <item>Nintendo 3DS - रेट्रो आर्केड</item>
+        <item>Nintendo 3DS - हार्डवेयर ब्लूप्रिंट</item>
+        <item>Nintendo 3DS - फ़्लेम रेड कलेक्टर</item>
+        <item>New Nintendo 3DS - क्लासिक साइड-आर्ट (SFC)</item>
+        <item>New Nintendo 3DS - कार्बन प्रो</item>
+        <item>New Nintendo 3DS - हार्डवेयर ब्लूप्रिंट</item>
+        <item>Nintendo Virtual Boy - क्लासिक साइड-आर्ट</item>
+        <item>Nintendo Virtual Boy - 1995 साइबर ग्रिड</item>
+        <item>Nintendo Virtual Boy - ऑप्टिकल ब्लूप्रिंट</item>
+        <item>कस्टम PNG बेज़ल</item>
+    </string-array>
+    <string-array name="video_bezel_style_values">
+        <item>auto_system</item>
+        <item>bezel_3ds_classic</item>
+        <item>bezel_3ds_arcade</item>
+        <item>bezel_3ds_blueprint</item>
+        <item>bezel_3ds_crimson</item>
+        <item>bezel_n3ds_classic</item>
+        <item>bezel_n3ds_carbon</item>
+        <item>bezel_n3ds_blueprint</item>
+        <item>bezel_vb_classic</item>
+        <item>bezel_vb_cyber</item>
+        <item>bezel_vb_blueprint</item>
+        <item>bezel_custom_png</item>
+    </string-array>
+</resources>

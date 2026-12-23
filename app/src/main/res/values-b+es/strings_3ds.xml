@@ -534,7 +534,7 @@ SDMC: %7$s</string>
     <string name="sgw_field_region">Región: %1$s</string>
     <string name="sgw_field_version">Versión: %1$s</string>
     <string name="sgw_field_codename">Nombre clave: %1$s</string>
-    <string name="sgw_field_title_id">Title ID: %1$s</string>
+    <string name="sgw_field_title_id">ID del título: %1$s</string>
     <string name="sgw_field_translator">Traductor: %1$s</string>
     <string name="sgw_field_translation_version">Versión de traducción: %1$s</string>
     <string name="sgw_field_size">Tamaño: %1$s</string>

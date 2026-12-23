@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="console_model_descriptions">
+        <item>गेम हेडर के आधार पर स्वतः Old 3DS या New 3DS चुनता है।</item>
+        <item>मूल Nintendo 3DS हार्डवेयर प्रोफ़ाइल (3D स्लाइडर, मानक क्लॉक)।</item>
+        <item>मूल Nintendo 3DS XL / LL हार्डवेयर प्रोफ़ाइल (बड़ी स्क्रीन, मानक क्लॉक)।</item>
+        <item>New Nintendo 3DS प्रोफ़ाइल (804 MHz CPU, अतिरिक्त RAM, C-Stick और ZL/ZR)।</item>
+        <item>बिना स्टीरियोस्कोपिक 3D के Nintendo 2DS फ़्लैट हार्डवेयर प्रोफ़ाइल।</item>
+        <item>New Nintendo 3DS XL / LL प्रोफ़ाइल (804 MHz CPU, अतिरिक्त RAM, C-Stick और ZL/ZR)।</item>
+        <item>New Nintendo 2DS XL प्रोफ़ाइल (804 MHz CPU, अतिरिक्त RAM, कोई स्टीरियोस्कोपिक 3D नहीं)।</item>
+    </string-array>
+    <string-array name="cpu_clock_percentage_descriptions">
+        <item>गंभीर अंडरक्लॉक (25%); CPU लोड और बैटरी उपयोग कम करता है, धीमापन पैदा कर सकता है।</item>
+        <item>मज़बूत अंडरक्लॉक (50%); हल्के या 2D गेम्स पर ऊर्जा बचाता है।</item>
+        <item>हल्का अंडरक्लॉक (75%); होस्ट CPU की माँग को थोड़ा कम करता है।</item>
+        <item>मूल Nintendo 3DS CPU टाइमिंग (100%); सर्वोत्तम संगतता और सटीकता।</item>
+        <item>हल्का ओवरक्लॉक (125%); मामूली फ़्रेम ड्रॉप को सहज बनाने में मदद करता है।</item>
+        <item>उच्च ओवरक्लॉक (150%); भारी 3D गेम में धीमापन कम करता है।</item>
+        <item>अधिकतम ओवरक्लॉक (200%); भारी गेम के लिए उच्चतम गति, बैटरी की खपत बढ़ाता है।</item>
+    </string-array>
+    <string-array name="video_fsr_mode_descriptions">
+        <item>AMD FidelityFX Super Resolution अपस्केलिंग को अक्षम करता है।</item>
+        <item>स्थानिक एज-अनुकूली अपस्केलिंग (EASU) और शार्पनिंग (RCAS); कम GPU लागत।</item>
+        <item>मोशन विवरण रिकवरी और RCAS के साथ टेम्पोरल पुनर्निर्माण; सर्वश्रेष्ठ स्पष्टता।</item>
+    </string-array>
+    <string-array name="texture_filter_descriptions">
+        <item>बिना किसी अपस्केलिंग फ़िल्टर के मूल स्पष्ट 3DS टेक्सचर।</item>
+        <item>UI और एनीमे कला के लिए तेज़ न्यूरल-शैली एज स्मूदिंग (केवल OpenGL)।</item>
+        <item>नरम ग्रेडिएंट के साथ स्मूथ बायक्यूबिक इंटरपोलेशन।</item>
+        <item>तीक्ष्ण किनारों और आकृतियों को सुरक्षित रखने वाली संतुलित पिक्सेल-आर्ट स्केलिंग।</item>
+        <item>स्प्राइट्स और 2D तत्वों के लिए उच्च-गुणवत्ता वाली पिक्सेल-आर्ट स्मूदिंग।</item>
+        <item>स्पष्ट रेट्रो स्प्राइट्स के लिए ट्यून की गई स्वच्छ पिक्सेल-आर्ट अपस्केलिंग।</item>
+    </string-array>
+</resources>

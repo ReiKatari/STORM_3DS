@@ -23,7 +23,7 @@
     <string name="ra_sync_pending_result_success">Logros sincronizados: %1$d</string>
     <string name="ra_sync_pending_result_partial">Enviados: %1$d, fallidos: %2$d</string>
     <string name="ra_sync_pending_result_title">Resultado de sincronización</string>
-    <string name="ra_sync_pending_result_error_detail">Error: %1$s</string>
+    <string name="ra_sync_pending_result_error_detail">Fallo: %1$s</string>
     <string name="ra_test_connection_title">Probar conexión con RetroAchievements</string>
     <string name="ra_test_connection_summary">Comprobar cuenta, latencia HTTPS y modo proxy</string>
     <string name="ra_test_connection_dialog_title">Conexión a RetroAchievements</string>

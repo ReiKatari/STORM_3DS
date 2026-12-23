@@ -66,7 +66,7 @@
     <string name="input_circle_pad">Pad circulaire</string>
     <string name="input_combo_1">Macro Combo 1</string>
     <string name="input_combo_2">Macro Combo 2</string>
-    <string name="input_home">HOME</string>
+    <string name="input_home">ACCUEIL</string>
     <string name="input_slider_3d_depth">Curseur de profondeur 3D</string>
     <string name="input_zl">ZL</string>
     <string name="input_zr">ZR</string>
@@ -165,7 +165,7 @@
     <string name="pref_3ds_region_usa">USA</string>
     <string name="pref_3ds_setup_summary">Importer boot9/aes_keys/seeddb, speedhacks, SPIR-V, Artic Base et Pretendo</string>
     <string name="pref_3ds_setup_title">Clés Nintendo 3DS, speedhacks, SPIR-V et 3D</string>
-    <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultrafast</string>
+    <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultrarapide</string>
     <string name="pref_3ds_tex_filter_bicubic">Bicubique</string>
     <string name="pref_3ds_tex_filter_mmpx">MMPX</string>
     <string name="pref_3ds_tex_filter_none">Aucun</string>
@@ -234,7 +234,7 @@
     <string name="storm3ds_fgs_channel_name">Émulation STORM 3DS</string>
     <string name="storm3ds_fgs_paused">Session Nintendo 3DS en pause</string>
     <string name="storm3ds_fgs_running">Session Nintendo 3DS en cours</string>
-    <string name="storm3ds_pause">Pause</string>
+    <string name="storm3ds_pause">Ouvrir le menu</string>
     <string name="storm3ds_resume">Reprendre</string>
     <string name="storm3ds_stop">Arrêter</string>
     <string name="system_archive_general">archives système</string>
@@ -442,7 +442,7 @@ SDMC : %7$s</string>
     <string name="ra_filter_win">Victoire</string>
     <string name="ra_sort_title">Trier</string>
     <string name="ra_sort_default">Par défaut</string>
-    <string name="ra_sort_points">Points</string>
+    <string name="ra_sort_points">Points RA</string>
     <string name="ra_sort_unlocked">Débloqués d\'abord</string>
     <string name="ra_sort_locked">Verrouillés d\'abord</string>
     <string name="ra_game_hash_info_fmt">ID: %1$s | Empreinte: %2$s</string>
@@ -461,7 +461,7 @@ SDMC : %7$s</string>
     <string name="netplay_3ds_host_form_title">Créer un salon multijoueur</string>
     <string name="netplay_3ds_room_name_label">Nom du salon (3-20 car.)</string>
     <string name="netplay_3ds_nickname_label">Pseudo du joueur</string>
-    <string name="netplay_3ds_port_label">Port</string>
+    <string name="netplay_3ds_port_label">Port réseau</string>
     <string name="netplay_3ds_max_players_label">Joueurs maximum</string>
     <string name="netplay_3ds_not_in_room">Vous n\'êtes connecté à aucun salon. Rejoignez ou hébergez d\'abord.</string>
     <string name="netplay_3ds_mod_role">Modérateur - %1$d joueurs</string>
@@ -500,12 +500,12 @@ SDMC : %7$s</string>
     <string name="pref_3ds_fsr_mode_title">Mise à l\'échelle AMD FSR</string>
     <string name="pref_3ds_fsr_mode_off">Désactivé</string>
     <string name="pref_3ds_fsr_mode_fsr1">AMD FSR 1 (EASU + RCAS)</string>
-    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporal + RCAS)</string>
+    <string name="pref_3ds_fsr_mode_fsr3">AMD FSR 3 (Temporel + RCAS)</string>
     <string name="pref_3ds_fsr_quality_title">Préréglage de qualité FSR</string>
     <string name="pref_3ds_fsr_quality_ultra">Ultra Qualité (netteté 25%)</string>
     <string name="pref_3ds_fsr_quality_quality">Qualité (67%)</string>
     <string name="pref_3ds_fsr_quality_balanced">Équilibré (59%)</string>
-    <string name="pref_3ds_fsr_quality_performance">Performance (50%)</string>
+    <string name="pref_3ds_fsr_quality_performance">Performances (50%)</string>
     <string name="pref_3ds_fsr_quality_custom">Personnalisé</string>
     <string name="pref_3ds_fsr_sharpness_title">Netteté FSR RCAS (%)</string>
     <string name="pref_3ds_fsr_sharpness_summary">Netteté adaptative après mise à l\'échelle EASU/Temporal (0 à 100%)</string>
@@ -553,7 +553,7 @@ SDMC : %7$s</string>
     <string name="mp_join">Rejoindre</string>
     <string name="multiplayer_title">Multijoueur</string>
     <string name="video_gpu_api_info_title">API graphique et prérequis</string>
-    <string name="video_gpu_api_info_summary">Vulkan: %1$s (min %2$s) • OpenGL ES: %3$s (min %4$s)</string>
+    <string name="video_gpu_api_info_summary">Vulkan : %1$s (min %2$s) • OpenGL ES : %3$s (min %4$s)</string>
     <string name="video_gpu_api_not_supported">Non pris en charge</string>
     <string-array name="jit_perf_mode_descriptions">
         <item>Sélectionne automatiquement le profil STORM COMPILER, FastMem et le cache de shaders adaptés à votre appareil.</item>
@@ -595,5 +595,5 @@ SDMC : %7$s</string>
     </string-array>
     <string name="pref_3ds_fsr_quality_native_aa">AA Natif (100%)</string>
     <string name="pref_3ds_fsr_quality_super">Super Qualité (80%)</string>
-    <string name="pref_3ds_fsr_quality_ultra_perf">Ultra Performance (33%)</string>
+    <string name="pref_3ds_fsr_quality_ultra_perf">Ultra Performances (33%)</string>
 </resources>

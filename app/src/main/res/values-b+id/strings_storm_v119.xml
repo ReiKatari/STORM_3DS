@@ -11,7 +11,7 @@
     <string name="video_bezel_custom_image_summary">Muat gambar bezel PNG RetroArch dari penyimpanan</string>
     <string name="bezel_picker_title">Pilih bezel konsol</string>
     <string name="bezel_picker_subtitle">Menyesuaikan otomatis ke tampilan horizontal dan vertikal</string>
-    <string name="bezel_preview_landscape">Horizontal</string>
+    <string name="bezel_preview_landscape">Horisontal</string>
     <string name="bezel_preview_portrait">Vertikal</string>
     <string name="bezel_filter_all">Semua</string>
     <string name="bezel_filter_auto">Otomatis</string>

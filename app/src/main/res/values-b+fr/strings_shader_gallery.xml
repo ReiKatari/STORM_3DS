@@ -8,11 +8,11 @@
     <string name="shader_gallery_cat_featured">Selection</string>
     <string name="shader_gallery_cat_handheld">Portable (LCD)</string>
     <string name="shader_gallery_cat_crt">CRT</string>
-    <string name="shader_gallery_cat_pixel">Pixel Art</string>
+    <string name="shader_gallery_cat_pixel">Pixel-Art</string>
     <string name="shader_gallery_cat_upscale">Mise a l echelle</string>
     <string name="shader_gallery_cat_analog">Analogique FX</string>
     <string name="shader_gallery_cat_custom">Personnalises</string>
-    <string name="shader_gallery_before_label">Original</string>
+    <string name="shader_gallery_before_label">Ratio d\'origine</string>
     <string name="shader_gallery_after_label">Apercu</string>
     <string name="shader_gallery_mode_split">Divise</string>
     <string name="shader_gallery_mode_after">Apres</string>

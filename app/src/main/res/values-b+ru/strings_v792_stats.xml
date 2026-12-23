@@ -71,6 +71,6 @@
     <string name="v792_stats_ms_sessions_50_title">Опытный боец</string>
     <string name="v792_stats_ms_sessions_50_desc">Завершите 50 игровых сессий</string>
     <string name="v792_stats_export_tooltip">Экспорт расширенной статистики</string>
-    <string name="v792_stats_filter_platform_new_3ds">New Nintendo 3DS</string>
+    <string name="v792_stats_filter_platform_new_3ds">New Nintendo 3DS (Оригинал)</string>
     <string name="v792_stats_filter_platform_vb">Nintendo Virtual Boy</string>
 </resources>

@@ -165,7 +165,7 @@
     <string name="pref_3ds_region_usa">USA</string>
     <string name="pref_3ds_setup_summary">boot9/aes_keys/seeddb importieren, Speedhacks, SPIR-V, Artic Base &amp; Pretendo</string>
     <string name="pref_3ds_setup_title">3DS-Schlüssel, Speedhacks, SPIR-V &amp; 3D</string>
-    <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultrafast</string>
+    <string name="pref_3ds_tex_filter_anime4k">Anime4K Ultraschnell</string>
     <string name="pref_3ds_tex_filter_bicubic">Bikubisch</string>
     <string name="pref_3ds_tex_filter_mmpx">MMPX</string>
     <string name="pref_3ds_tex_filter_none">Keiner</string>
@@ -234,7 +234,7 @@
     <string name="storm3ds_fgs_channel_name">STORM 3DS Emulation</string>
     <string name="storm3ds_fgs_paused">Nintendo 3DS-Sitzung pausiert</string>
     <string name="storm3ds_fgs_running">Nintendo 3DS-Sitzung läuft</string>
-    <string name="storm3ds_pause">Pause</string>
+    <string name="storm3ds_pause">Menü öffnen</string>
     <string name="storm3ds_resume">Fortsetzen</string>
     <string name="storm3ds_stop">Stoppen</string>
     <string name="system_archive_general">Systemarchive</string>
@@ -249,10 +249,10 @@
     <string name="video_ai_scale_4x">4x (1024x768 - HD)</string>
     <string name="video_ai_scale_8x">8x (2048x1536 - Ultra HD)</string>
     <string name="video_res_1x_native">1x Nativ (400x240)</string>
-    <string name="video_skin_type_aqua_blue">Nintendo 3DS (Aqua Blue)</string>
+    <string name="video_skin_type_aqua_blue">Nintendo 3DS (Aquablau)</string>
     <string name="video_skin_type_aurora">STORM AURORA (Auto-Design)</string>
-    <string name="video_skin_type_cosmo_black">Nintendo 3DS (Cosmo Black)</string>
-    <string name="video_skin_type_flare_red">Nintendo 3DS (Flare Red)</string>
+    <string name="video_skin_type_cosmo_black">Nintendo 3DS (Kosmos-Schwarz)</string>
+    <string name="video_skin_type_flare_red">Nintendo 3DS (Flare-Rot)</string>
     <string name="video_skin_type_galaxy">New Nintendo 3DS XL (Galaxy Edition)</string>
     <string name="video_skin_type_hyrule_gold">New Nintendo 3DS XL (Hyrule Gold)</string>
     <string name="video_skin_type_obsidian_pro">STORM 3DS OBSIDIAN PRO</string>
@@ -334,7 +334,7 @@ SDMC: %7$s</string>
     <string name="pref_3ds_texture_sampling_title">Textur-Sampling</string>
     <string name="pref_3ds_tex_sampling_game">Vom Spiel gesteuert</string>
     <string name="pref_3ds_tex_sampling_nearest">Nächster Nachbar</string>
-    <string name="pref_3ds_tex_sampling_linear">Linear</string>
+    <string name="pref_3ds_tex_sampling_linear">Lineare Glättung</string>
     <string name="pref_3ds_antialiasing_title">Kantenglättung</string>
     <string name="pref_hud_show_frame_time_title">Frame-Zeit anzeigen</string>
     <string name="pref_hud_show_speed_title">Emulationsgeschwindigkeit anzeigen</string>
@@ -461,7 +461,7 @@ SDMC: %7$s</string>
     <string name="netplay_3ds_host_form_title">Mehrspielerraum erstellen</string>
     <string name="netplay_3ds_room_name_label">Raumname (3-20 Zeichen)</string>
     <string name="netplay_3ds_nickname_label">Spielername</string>
-    <string name="netplay_3ds_port_label">Port</string>
+    <string name="netplay_3ds_port_label">Anschluss</string>
     <string name="netplay_3ds_max_players_label">Maximale Spieler</string>
     <string name="netplay_3ds_not_in_room">Noch mit keinem Raum verbunden. Zuerst einem Raum beitreten oder einen erstellen.</string>
     <string name="netplay_3ds_mod_role">Moderator - %1$d Spieler</string>
@@ -532,9 +532,9 @@ SDMC: %7$s</string>
     <string name="sgw_update_action">Aktualisieren</string>
     <string name="sgw_retry_action">Wiederholen</string>
     <string name="sgw_field_region">Region: %1$s</string>
-    <string name="sgw_field_version">Version: %1$s</string>
+    <string name="sgw_field_version">Treiberversion: %1$s</string>
     <string name="sgw_field_codename">Codename: %1$s</string>
-    <string name="sgw_field_title_id">Title ID: %1$s</string>
+    <string name="sgw_field_title_id">Titel-ID: %1$s</string>
     <string name="sgw_field_translator">Übersetzer: %1$s</string>
     <string name="sgw_field_translation_version">Übersetzungsversion: %1$s</string>
     <string name="sgw_field_size">Größe: %1$s</string>

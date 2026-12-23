@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="video_retroarch_shader_filter_options">
+        <item>자동 (프리셋 기준)</item>
+        <item>니어리스트</item>
+        <item>선형</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_filter_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_options">
+        <item>기본값 (자동)</item>
+        <item>네이티브 1배</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>뷰포트 (전체)</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_bezel_style_options">
+        <item>자동 (활성 시스템 기준)</item>
+        <item>Nintendo 3DS - 클래식 사이드 아트</item>
+        <item>Nintendo 3DS - 레트로 아케이드</item>
+        <item>Nintendo 3DS - 하드웨어 청사진</item>
+        <item>Nintendo 3DS - 플레임 레드 콜렉터</item>
+        <item>New Nintendo 3DS - 클래식 사이드 아트 (SFC)</item>
+        <item>New Nintendo 3DS - 카본 프로</item>
+        <item>New Nintendo 3DS - 하드웨어 청사진</item>
+        <item>Nintendo Virtual Boy - 클래식 사이드 아트</item>
+        <item>Nintendo Virtual Boy - 1995 사이버 그리드</item>
+        <item>Nintendo Virtual Boy - 광학 청사진</item>
+        <item>사용자 지정 PNG 베젤</item>
+    </string-array>
+    <string-array name="video_bezel_style_values">
+        <item>auto_system</item>
+        <item>bezel_3ds_classic</item>
+        <item>bezel_3ds_arcade</item>
+        <item>bezel_3ds_blueprint</item>
+        <item>bezel_3ds_crimson</item>
+        <item>bezel_n3ds_classic</item>
+        <item>bezel_n3ds_carbon</item>
+        <item>bezel_n3ds_blueprint</item>
+        <item>bezel_vb_classic</item>
+        <item>bezel_vb_cyber</item>
+        <item>bezel_vb_blueprint</item>
+        <item>bezel_custom_png</item>
+    </string-array>
+</resources>

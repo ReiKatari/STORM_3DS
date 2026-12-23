@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="video_retroarch_shader_filter_options">
+        <item>自动 (按预设)</item>
+        <item>邻近 (清晰)</item>
+        <item>线性插值 (Linear)</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_filter_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_options">
+        <item>默认 (自动)</item>
+        <item>原生 1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>视口 (全屏)</item>
+    </string-array>
+    <string-array name="video_retroarch_shader_scale_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="video_bezel_style_options">
+        <item>自动 (按当前系统)</item>
+        <item>Nintendo 3DS - 经典侧绘</item>
+        <item>Nintendo 3DS - 复古街机</item>
+        <item>Nintendo 3DS - 硬件蓝图</item>
+        <item>Nintendo 3DS - 烈焰红典藏版</item>
+        <item>New Nintendo 3DS - 经典侧绘 (SFC)</item>
+        <item>New Nintendo 3DS - 碳纤专业版</item>
+        <item>New Nintendo 3DS - 硬件蓝图</item>
+        <item>Nintendo Virtual Boy - 经典侧绘</item>
+        <item>Nintendo Virtual Boy - 1995 赛博网格</item>
+        <item>Nintendo Virtual Boy - 光学蓝图</item>
+        <item>自定义 PNG 边框</item>
+    </string-array>
+    <string-array name="video_bezel_style_values">
+        <item>auto_system</item>
+        <item>bezel_3ds_classic</item>
+        <item>bezel_3ds_arcade</item>
+        <item>bezel_3ds_blueprint</item>
+        <item>bezel_3ds_crimson</item>
+        <item>bezel_n3ds_classic</item>
+        <item>bezel_n3ds_carbon</item>
+        <item>bezel_n3ds_blueprint</item>
+        <item>bezel_vb_classic</item>
+        <item>bezel_vb_cyber</item>
+        <item>bezel_vb_blueprint</item>
+        <item>bezel_custom_png</item>
+    </string-array>
+</resources>
