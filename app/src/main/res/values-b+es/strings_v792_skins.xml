@@ -2,8 +2,8 @@
 <resources>
     <string-array name="console_skin_entries_v792">
         <item>STORM AURORA FLUID (ADAPTABLE AL TEMA)</item>
-        <item>STORM AURORA FLUID (MIDNIGHT CYAN-VIOLET)</item>
-        <item>STORM AURORA FLUID (CYBER NEON)</item>
+        <item>STORM AURORA FLUID (CIAN-VIOLETA MEDIANOCHE)</item>
+        <item>STORM AURORA FLUID (NEÓN CIBERNÉTICO)</item>
         <item>STORM AURORA FLUID (ORO IMPERIAL)</item>
         <item>Nintendo 3DS (Azul Agua)</item>
         <item>Nintendo 3DS (Negro Cosmo)</item>
@@ -25,7 +25,7 @@
         <item>New Nintendo 3DS XL (Majora\'s Mask)</item>
         <item>New Nintendo 3DS XL (Samus Metroid)</item>
         <item>New Nintendo 3DS XL (Pikachu Amarillo)</item>
-        <item>STORM 3DS OBSIDIAN PRO (CARBON)</item>
+        <item>STORM 3DS OBSIDIAN PRO (CARBONO)</item>
         <item>Nintendo Virtual Boy (Rojo clásico)</item>
         <item>Nintendo Virtual Boy (Edición Carmesí)</item>
         <item>STORM NINTENDO VIRTUAL BOY (CARBONO VR)</item>
@@ -35,7 +35,7 @@
         <item>Nintendo Virtual Boy (CRT Ambar)</item>
         <item>Nintendo Virtual Boy (Rubi Neon)</item>
         <item>Nintendo Virtual Boy (Titanio Pro)</item>
-        <item>STORM VIRTUAL BOY (CYBER GRID)</item>
+        <item>STORM VIRTUAL BOY (CUADRÍCULA CIBERNÉTICA)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>

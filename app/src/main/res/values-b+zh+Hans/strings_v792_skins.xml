@@ -29,13 +29,13 @@
         <item>Nintendo Virtual Boy (经典红)</item>
         <item>Nintendo Virtual Boy (绯红典藏版)</item>
         <item>STORM NINTENDO VIRTUAL BOY (碳纤维 VR)</item>
-        <item>Nintendo Virtual Boy (Tokyo Night)</item>
-        <item>Nintendo Virtual Boy (Blood Moon)</item>
-        <item>Nintendo Virtual Boy (Solar Flare)</item>
-        <item>Nintendo Virtual Boy (Amber CRT)</item>
-        <item>Nintendo Virtual Boy (Neon Ruby)</item>
-        <item>Nintendo Virtual Boy (Gunmetal Pro)</item>
-        <item>STORM VIRTUAL BOY (CYBER GRID)</item>
+        <item>Nintendo Virtual Boy (东京之夜)</item>
+        <item>Nintendo Virtual Boy (血月)</item>
+        <item>Nintendo Virtual Boy (太阳耀斑)</item>
+        <item>Nintendo Virtual Boy (琥珀 CRT)</item>
+        <item>Nintendo Virtual Boy (霓虹红宝石)</item>
+        <item>Nintendo Virtual Boy (枪灰专业版)</item>
+        <item>STORM VIRTUAL BOY (赛博网格)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>

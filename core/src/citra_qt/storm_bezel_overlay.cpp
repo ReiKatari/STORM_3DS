@@ -5,12 +5,17 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <mutex>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QFont>
 #include <QFontMetricsF>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -181,6 +186,132 @@ QString ResolveNanoBananaBezelStem(const std::string& style_key) {
         return QStringLiteral("retro_magazine");
     }
     return QStringLiteral("hardware_art");
+}
+
+struct BezelCutoutSpec {
+    qreal left = 0.1719;
+    qreal top = 0.0622;
+    qreal right = 0.8281;
+    qreal bottom = 0.9378;
+    qreal portrait_left = 0.0597;
+    qreal portrait_top = 0.17;
+    qreal portrait_right = 0.9403;
+    qreal portrait_bottom = 0.4675;
+};
+
+BezelCutoutSpec ResolveManifestCutoutSpec(const std::string& style_key) {
+    static std::mutex manifest_mutex;
+    static bool loaded = false;
+    static std::map<std::string, BezelCutoutSpec> by_stem;
+
+    std::scoped_lock lock{manifest_mutex};
+    if (!loaded) {
+        loaded = true;
+        const QString exe_dir = QCoreApplication::applicationDirPath();
+        const QStringList candidates = {
+            QStringLiteral(":/storm_bezels/bezel_manifest.json"),
+            QStringLiteral("%1/assets/bezels/bezel_manifest.json").arg(exe_dir),
+            QStringLiteral("%1/bezels/bezel_manifest.json").arg(exe_dir),
+        };
+        for (const QString& path : candidates) {
+            QFile f(path);
+            if (!f.open(QIODevice::ReadOnly)) {
+                continue;
+            }
+            const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+            const QJsonArray arr = doc.object().value(QStringLiteral("bezels")).toArray();
+            for (const QJsonValue& v : arr) {
+                const QJsonObject obj = v.toObject();
+                BezelCutoutSpec spec;
+                spec.left = obj.value(QStringLiteral("cutoutLeft")).toDouble(0.1719);
+                spec.top = obj.value(QStringLiteral("cutoutTop")).toDouble(0.0622);
+                spec.right = obj.value(QStringLiteral("cutoutRight")).toDouble(0.8281);
+                spec.bottom = obj.value(QStringLiteral("cutoutBottom")).toDouble(0.9378);
+                spec.portrait_left = obj.value(QStringLiteral("portraitCutoutLeft")).toDouble(0.0597);
+                spec.portrait_top = obj.value(QStringLiteral("portraitCutoutTop")).toDouble(0.17);
+                spec.portrait_right = obj.value(QStringLiteral("portraitCutoutRight")).toDouble(0.9403);
+                spec.portrait_bottom = obj.value(QStringLiteral("portraitCutoutBottom")).toDouble(0.4675);
+                const std::string id = obj.value(QStringLiteral("id")).toString().toStdString();
+                const std::string style = obj.value(QStringLiteral("style")).toString().toStdString();
+                if (!id.empty()) by_stem[id] = spec;
+                if (!style.empty()) by_stem[style] = spec;
+            }
+            if (!by_stem.empty()) {
+                break;
+            }
+        }
+    }
+
+    const std::string stem = ResolveNanoBananaBezelStem(style_key).toStdString();
+    if (const auto it = by_stem.find(style_key); it != by_stem.end()) return it->second;
+    if (const auto it = by_stem.find(stem); it != by_stem.end()) return it->second;
+    return {};
+}
+
+void PaintAspectSafeBezelPixmap(QPainter& p, qreal w, qreal h, const std::vector<QRectF>& screens,
+                                const QPixmap& pm, const StylePalette& pal, qreal alpha,
+                                const BezelCutoutSpec* cutout_spec, bool is_portrait) {
+    if (pm.isNull() || pm.width() <= 2 || pm.height() <= 2) {
+        return;
+    }
+    p.setOpacity(alpha);
+    p.fillRect(QRectF(0, 0, w, h), pal.bg_bottom);
+
+    if (!screens.empty() && cutout_spec != nullptr) {
+        qreal u_left = screens[0].left();
+        qreal u_top = screens[0].top();
+        qreal u_right = screens[0].right();
+        qreal u_bottom = screens[0].bottom();
+        for (const auto& r : screens) {
+            u_left = std::min(u_left, r.left());
+            u_top = std::min(u_top, r.top());
+            u_right = std::max(u_right, r.right());
+            u_bottom = std::max(u_bottom, r.bottom());
+        }
+        u_left = std::clamp<qreal>(u_left, 0.0, w);
+        u_top = std::clamp<qreal>(u_top, 0.0, h);
+        u_right = std::clamp<qreal>(u_right, u_left, w);
+        u_bottom = std::clamp<qreal>(u_bottom, u_top, h);
+
+        const qreal c_l = is_portrait ? cutout_spec->portrait_left : cutout_spec->left;
+        const qreal c_t = is_portrait ? cutout_spec->portrait_top : cutout_spec->top;
+        const qreal c_r = is_portrait ? cutout_spec->portrait_right : cutout_spec->right;
+        const qreal c_b = is_portrait ? cutout_spec->portrait_bottom : cutout_spec->bottom;
+
+        const qreal bw = static_cast<qreal>(pm.width());
+        const qreal bh = static_cast<qreal>(pm.height());
+        const qreal sx1 = std::clamp<qreal>(bw * c_l, 1.0, bw - 2.0);
+        const qreal sx2 = std::clamp<qreal>(bw * c_r, sx1 + 1.0, bw - 1.0);
+        const qreal sy1 = std::clamp<qreal>(bh * c_t, 1.0, bh - 2.0);
+        const qreal sy2 = std::clamp<qreal>(bh * c_b, sy1 + 1.0, bh - 1.0);
+
+        const qreal sx_arr[4] = {0.0, sx1, sx2, bw};
+        const qreal sy_arr[4] = {0.0, sy1, sy2, bh};
+        const qreal dx_arr[4] = {0.0, u_left, u_right, w};
+        const qreal dy_arr[4] = {0.0, u_top, u_bottom, h};
+
+        for (int row = 0; row < 3; ++row) {
+            const qreal sh = sy_arr[row + 1] - sy_arr[row];
+            const qreal dh = dy_arr[row + 1] - dy_arr[row];
+            if (sh <= 0.5 || dh <= 0.5) continue;
+            for (int col = 0; col < 3; ++col) {
+                if (row == 1 && col == 1) continue;
+                const qreal sw = sx_arr[col + 1] - sx_arr[col];
+                const qreal dw = dx_arr[col + 1] - dx_arr[col];
+                if (sw <= 0.5 || dw <= 0.5) continue;
+                p.drawPixmap(QRectF(dx_arr[col], dy_arr[row], dw, dh), pm,
+                             QRectF(sx_arr[col], sy_arr[row], sw, sh));
+            }
+        }
+        return;
+    }
+
+    const qreal scale = std::max(w / static_cast<qreal>(pm.width()), h / static_cast<qreal>(pm.height()));
+    const qreal dst_w = static_cast<qreal>(pm.width()) * scale;
+    const qreal dst_h = static_cast<qreal>(pm.height()) * scale;
+    const qreal dst_x = (w - dst_w) * 0.5;
+    const qreal dst_y = (h - dst_h) * 0.5;
+    p.drawPixmap(QRectF(dst_x, dst_y, dst_w, dst_h), pm, QRectF(0, 0, pm.width(), pm.height()));
 }
 
 QPixmap LoadCachedNanoBananaBezel(const std::string& style_key, bool is_portrait) {
@@ -612,8 +743,8 @@ void PaintBezel(QPainter& painter, int w_int, int h_int, const std::vector<QRect
     if (style_key == "bezel_custom_png") {
         const QPixmap custom = LoadCachedCustomPixmap(custom_png_path);
         if (!custom.isNull()) {
-            painter.setOpacity(alpha);
-            painter.drawPixmap(QRect(0, 0, w_int, h_int), custom);
+            PaintAspectSafeBezelPixmap(painter, w, h, screens, custom, pal, alpha, nullptr,
+                                       h_int > w_int);
             painter.restore();
             return;
         }
@@ -623,8 +754,9 @@ void PaintBezel(QPainter& painter, int w_int, int h_int, const std::vector<QRect
     const bool is_portrait = (h_int > w_int);
     const QPixmap bundled_webp = LoadCachedNanoBananaBezel(style_key, is_portrait);
     if (!bundled_webp.isNull()) {
-        painter.setOpacity(alpha);
-        painter.drawPixmap(QRect(0, 0, w_int, h_int), bundled_webp);
+        const BezelCutoutSpec cutout = ResolveManifestCutoutSpec(style_key);
+        PaintAspectSafeBezelPixmap(painter, w, h, screens, bundled_webp, pal, alpha, &cutout,
+                                   is_portrait);
         painter.restore();
         return;
     }

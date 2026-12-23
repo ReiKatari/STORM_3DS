@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="console_skin_entries_v792">
+        <item>STORM AURORA FLUID (적응형 테마)</item>
+        <item>STORM AURORA FLUID (미드나잇 시안-바이올렛)</item>
+        <item>STORM AURORA FLUID (사이버 네온)</item>
+        <item>STORM AURORA FLUID (임페리얼 골드)</item>
+        <item>Nintendo 3DS (아쿠아 블루)</item>
+        <item>Nintendo 3DS (코스모 블랙)</item>
+        <item>Nintendo 3DS(플레어 레드)</item>
+        <item>Nintendo 3DS (펄 핑크)</item>
+        <item>Nintendo 3DS (아이스 화이트)</item>
+        <item>Nintendo 3DS (미드나잇 퍼플)</item>
+        <item>Nintendo 3DS XL (레드 &amp; 블랙)</item>
+        <item>Nintendo 3DS XL (블루 &amp; 블랙)</item>
+        <item>Nintendo 3DS XL (실버 마리오 에디션)</item>
+        <item>Nintendo 3DS XL (NES 레트로 에디션)</item>
+        <item>New Nintendo 3DS (매트 블랙)</item>
+        <item>New Nintendo 3DS (펄 화이트)</item>
+        <item>New Nintendo 3DS XL (메탈릭 블랙)</item>
+        <item>New Nintendo 3DS XL (메탈릭 블루)</item>
+        <item>New Nintendo 3DS XL (갤럭시 스타일)</item>
+        <item>새로운 Nintendo 3DS XL(SNES 에디션)</item>
+        <item>새로운 Nintendo 3DS XL(하이룰 골드)</item>
+        <item>New Nintendo 3DS XL (무쥬라의 가면)</item>
+        <item>New Nintendo 3DS XL (사무스 메트로이드)</item>
+        <item>New Nintendo 3DS XL (피카츄 옐로우)</item>
+        <item>STORM 3DS OBSIDIAN PRO (카본)</item>
+        <item>Nintendo Virtual Boy (클래식 레드)</item>
+        <item>Nintendo Virtual Boy (크림슨 에디션)</item>
+        <item>STORM NINTENDO VIRTUAL BOY (카본 VR)</item>
+        <item>Nintendo Virtual Boy (도쿄 나이트)</item>
+        <item>Nintendo Virtual Boy (블러드 문)</item>
+        <item>Nintendo Virtual Boy (솔라 플레어)</item>
+        <item>Nintendo Virtual Boy (앰버 CRT)</item>
+        <item>Nintendo Virtual Boy (네온 루비)</item>
+        <item>Nintendo Virtual Boy (건메탈 프로)</item>
+        <item>STORM VIRTUAL BOY (사이버 그리드)</item>
+    </string-array>
+    <string-array name="console_skin_values_v792">
+        <item>aurora_auto_theme</item>
+        <item>aurora_midnight</item>
+        <item>aurora_cyberpunk</item>
+        <item>aurora_imperial_gold</item>
+        <item>classic_3ds_aqua_blue</item>
+        <item>classic_3ds_cosmo_black</item>
+        <item>classic_3ds_flare_red</item>
+        <item>classic_3ds_pearl_pink</item>
+        <item>classic_3ds_ice_white</item>
+        <item>classic_3ds_midnight_purple</item>
+        <item>threeds_xl_red_black</item>
+        <item>threeds_xl_blue_black</item>
+        <item>threeds_xl_silver_mario</item>
+        <item>threeds_xl_nes_retro</item>
+        <item>new_3ds_matte_black</item>
+        <item>new_3ds_pearl_white</item>
+        <item>new_3ds_xl_metallic_black</item>
+        <item>new_3ds_xl_metallic_blue</item>
+        <item>new_3ds_xl_galaxy</item>
+        <item>new_3ds_xl_snes</item>
+        <item>new_3ds_xl_hyrule_gold</item>
+        <item>new_3ds_xl_majoras_mask</item>
+        <item>new_3ds_xl_samus_metroid</item>
+        <item>new_3ds_xl_pikachu</item>
+        <item>storm_3ds_obsidian_pro</item>
+        <item>virtual_boy_classic</item>
+        <item>virtual_boy_crimson_edition</item>
+        <item>virtual_boy_carbon_vr</item>
+        <item>virtual_boy_tokyo_night</item>
+        <item>virtual_boy_blood_moon</item>
+        <item>virtual_boy_solar_flare</item>
+        <item>virtual_boy_amber_phosphor</item>
+        <item>virtual_boy_neon_ruby</item>
+        <item>virtual_boy_gunmetal_pro</item>
+        <item>virtual_boy_storm_cyber</item>
+    </string-array>
+</resources>

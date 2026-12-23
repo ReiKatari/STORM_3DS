@@ -1,5 +1,6 @@
 package com.storm3ds.emulator.ui.emulator.bezel
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -31,12 +32,14 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.storm3ds.emulator.domain.model.Rect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -319,11 +322,39 @@ enum class ConsoleBezelStyle(
     }
 }
 
+data class BezelManifestCutout(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+)
+
+data class BezelManifestSpec(
+    val id: String,
+    val platform: String,
+    val style: String,
+    val assetFile: String,
+    val portraitAssetFile: String,
+    val landscapeCutout: BezelManifestCutout,
+    val portraitCutout: BezelManifestCutout,
+)
+
+data class LoadedStudioBezel(
+    val bitmap: ImageBitmap,
+    val cutout: BezelManifestCutout,
+)
+
 object BezelRepository {
-    private val bitmapCache = object : android.util.LruCache<String, ImageBitmap>(12 * 1024 * 1024) {
+    private val DEFAULT_LANDSCAPE_CUTOUT = BezelManifestCutout(0.1719f, 0.0622f, 0.8281f, 0.9378f)
+    private val DEFAULT_PORTRAIT_CUTOUT = BezelManifestCutout(0.0597f, 0.17f, 0.9403f, 0.4675f)
+
+    private val bitmapCache = object : android.util.LruCache<String, ImageBitmap>(16 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
             (value.width * value.height * 4).coerceAtLeast(1)
     }
+
+    @Volatile
+    private var manifestCache: List<BezelManifestSpec>? = null
 
     fun platformAssetDir(system: BezelSystem): String = when (system) {
         BezelSystem.NEW_THREEDS -> "new3ds"
@@ -331,9 +362,123 @@ object BezelRepository {
         BezelSystem.THREEDS -> "3ds"
     }
 
-    fun getCached(platformDir: String, assetKey: String, isPortrait: Boolean): ImageBitmap? {
-        val cKey = "${platformDir}_${assetKey}_${if (isPortrait) "p" else "l"}"
+    fun getManifest(context: android.content.Context): List<BezelManifestSpec> {
+        manifestCache?.let { return it }
+        synchronized(this) {
+            manifestCache?.let { return it }
+            val parsed = runCatching {
+                val jsonText = context.assets.open("bezels/bezel_manifest.json").bufferedReader().use { it.readText() }
+                val arr = JSONObject(jsonText).optJSONArray("bezels") ?: return@runCatching emptyList()
+                buildList {
+                    for (i in 0 until arr.length()) {
+                        val obj = arr.optJSONObject(i) ?: continue
+                        val id = obj.optString("id")
+                        val platform = obj.optString("platform", "")
+                        val style = obj.optString("style", id)
+                        val assetFile = obj.optString("assetFile")
+                        val portraitAssetFile = obj.optString("portraitAssetFile")
+                        val landCut = BezelManifestCutout(
+                            left = obj.optDouble("cutoutLeft", DEFAULT_LANDSCAPE_CUTOUT.left.toDouble()).toFloat(),
+                            top = obj.optDouble("cutoutTop", DEFAULT_LANDSCAPE_CUTOUT.top.toDouble()).toFloat(),
+                            right = obj.optDouble("cutoutRight", DEFAULT_LANDSCAPE_CUTOUT.right.toDouble()).toFloat(),
+                            bottom = obj.optDouble("cutoutBottom", DEFAULT_LANDSCAPE_CUTOUT.bottom.toDouble()).toFloat(),
+                        )
+                        val portCut = BezelManifestCutout(
+                            left = obj.optDouble("portraitCutoutLeft", DEFAULT_PORTRAIT_CUTOUT.left.toDouble()).toFloat(),
+                            top = obj.optDouble("portraitCutoutTop", DEFAULT_PORTRAIT_CUTOUT.top.toDouble()).toFloat(),
+                            right = obj.optDouble("portraitCutoutRight", DEFAULT_PORTRAIT_CUTOUT.right.toDouble()).toFloat(),
+                            bottom = obj.optDouble("portraitCutoutBottom", DEFAULT_PORTRAIT_CUTOUT.bottom.toDouble()).toFloat(),
+                        )
+                        if (assetFile.isNotBlank()) {
+                            add(BezelManifestSpec(id, platform, style, assetFile, portraitAssetFile, landCut, portCut))
+                        }
+                    }
+                }
+            }.getOrElse { emptyList() }
+            manifestCache = parsed
+            return parsed
+        }
+    }
+
+    fun resolveManifestSpec(context: android.content.Context, platformDir: String, assetKey: String): BezelManifestSpec? {
+        val manifest = getManifest(context)
+        return manifest.firstOrNull {
+            it.platform.equals(platformDir, ignoreCase = true) && it.style.equals(assetKey, ignoreCase = true)
+        } ?: manifest.firstOrNull {
+            it.id.equals(assetKey, ignoreCase = true) || it.style.equals(assetKey, ignoreCase = true)
+        }
+    }
+
+    fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int, reqHeight: Int): Int {
+        val height = options.outHeight
+        val width = options.outWidth
+        var inSampleSize = 1
+        if (height > reqHeight || width > reqWidth) {
+            val halfH = height / 2
+            val halfW = width / 2
+            while ((halfH / inSampleSize) >= reqHeight && (halfW / inSampleSize) >= reqWidth) {
+                inSampleSize *= 2
+            }
+        }
+        return inSampleSize.coerceAtLeast(1)
+    }
+
+    fun getCached(platformDir: String, assetKey: String, isPortrait: Boolean, reqWidth: Int = 1280, reqHeight: Int = 720): ImageBitmap? {
+        val cKey = "${platformDir}_${assetKey}_${if (isPortrait) "p" else "l"}_${reqWidth}x$reqHeight"
         return bitmapCache.get(cKey)
+    }
+
+    fun loadStudioBezelWithManifest(
+        context: android.content.Context,
+        system: BezelSystem,
+        assetKey: String,
+        isPortrait: Boolean,
+        reqWidth: Int = 1280,
+        reqHeight: Int = 720,
+    ): LoadedStudioBezel? {
+        val platformDir = platformAssetDir(system)
+        val safeW = reqWidth.coerceAtLeast(320)
+        val safeH = reqHeight.coerceAtLeast(320)
+        val spec = resolveManifestSpec(context, platformDir, assetKey)
+        val cutout = if (isPortrait) {
+            spec?.portraitCutout ?: DEFAULT_PORTRAIT_CUTOUT
+        } else {
+            spec?.landscapeCutout ?: DEFAULT_LANDSCAPE_CUTOUT
+        }
+
+        val cKey = "${platformDir}_${assetKey}_${if (isPortrait) "p" else "l"}_${safeW}x$safeH"
+        bitmapCache.get(cKey)?.let { cached ->
+            return LoadedStudioBezel(cached, cutout)
+        }
+
+        val manifestRel = if (isPortrait) spec?.portraitAssetFile?.takeIf { it.isNotBlank() } else spec?.assetFile?.takeIf { it.isNotBlank() }
+        val candidates = listOfNotNull(
+            manifestRel?.let { "bezels/$it" },
+            if (isPortrait) "bezels/$platformDir/${assetKey}_portrait.webp" else null,
+            "bezels/$platformDir/${assetKey}.webp",
+            if (isPortrait) "bezels/${assetKey}_portrait.webp" else null,
+            "bezels/${assetKey}.webp",
+        ).distinct()
+
+        val decoded = candidates.firstNotNullOfOrNull { rel ->
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                context.assets.open(rel).use { stream ->
+                    BitmapFactory.decodeStream(stream, null, bounds)
+                }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+                val opts = BitmapFactory.Options().apply {
+                    inSampleSize = calculateInSampleSize(bounds, safeW, safeH)
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                context.assets.open(rel).use { stream ->
+                    BitmapFactory.decodeStream(stream, null, opts)?.asImageBitmap()
+                }
+            }.getOrNull()
+        } ?: return null
+        decoded.prepareToDraw()
+        bitmapCache.put(cKey, decoded)
+        return LoadedStudioBezel(decoded, cutout)
     }
 
     fun loadStudioBezel(
@@ -341,34 +486,9 @@ object BezelRepository {
         system: BezelSystem,
         assetKey: String,
         isPortrait: Boolean,
-    ): ImageBitmap? {
-        val platformDir = platformAssetDir(system)
-        val cKey = "${platformDir}_${assetKey}_${if (isPortrait) "p" else "l"}"
-        bitmapCache.get(cKey)?.let { return it }
-        val candidates = if (isPortrait) {
-            listOf(
-                "bezels/$platformDir/${assetKey}_portrait.webp",
-                "bezels/$platformDir/${assetKey}.webp",
-                "bezels/${assetKey}_portrait.webp",
-                "bezels/${assetKey}.webp",
-            )
-        } else {
-            listOf(
-                "bezels/$platformDir/${assetKey}.webp",
-                "bezels/${assetKey}.webp",
-            )
-        }
-        val decoded = candidates.firstNotNullOfOrNull { rel ->
-            runCatching {
-                context.assets.open(rel).use { stream ->
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                }
-            }.getOrNull()
-        } ?: return null
-        decoded.prepareToDraw()
-        bitmapCache.put(cKey, decoded)
-        return decoded
-    }
+        reqWidth: Int = 1280,
+        reqHeight: Int = 720,
+    ): ImageBitmap? = loadStudioBezelWithManifest(context, system, assetKey, isPortrait, reqWidth, reqHeight)?.bitmap
 }
 
 @Composable
@@ -392,7 +512,11 @@ fun ConsoleBezelFullFrame(
     val alpha = (opacityPercent.coerceIn(30, 100) / 100f)
 
     val context = LocalContext.current
-    val isPortraitLayout = surfaceHeight > surfaceWidth
+    var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+    val dm = context.resources.displayMetrics
+    val targetW = (if (viewportSize.width > 0) viewportSize.width else if (surfaceWidth > 0) surfaceWidth else dm.widthPixels).coerceAtLeast(320)
+    val targetH = (if (viewportSize.height > 0) viewportSize.height else if (surfaceHeight > 0) surfaceHeight else dm.heightPixels).coerceAtLeast(320)
+    val isPortraitLayout = targetH > targetW
     val studioAssetKey = remember(resolvedStyle) {
         when {
             resolvedStyle == ConsoleBezelStyle.THREEDS_CLASSIC -> "classic_cartridge"
@@ -404,28 +528,48 @@ fun ConsoleBezelFullFrame(
         }
     }
     val platformAssetDir = remember(effectiveSystem) { BezelRepository.platformAssetDir(effectiveSystem) }
-    var studioBezelBmp by remember(platformAssetDir, studioAssetKey, isPortraitLayout) {
-        mutableStateOf(BezelRepository.getCached(platformAssetDir, studioAssetKey, isPortraitLayout))
+    var studioBezelAsset by remember(platformAssetDir, studioAssetKey, isPortraitLayout, targetW, targetH) {
+        mutableStateOf<LoadedStudioBezel?>(
+            BezelRepository.getCached(platformAssetDir, studioAssetKey, isPortraitLayout, targetW, targetH)?.let {
+                LoadedStudioBezel(
+                    it,
+                    BezelRepository.resolveManifestSpec(context, platformAssetDir, studioAssetKey)?.let { s ->
+                        if (isPortraitLayout) s.portraitCutout else s.landscapeCutout
+                    } ?: BezelManifestCutout(0.1719f, 0.0622f, 0.8281f, 0.9378f)
+                )
+            }
+        )
     }
-    LaunchedEffect(platformAssetDir, studioAssetKey, isPortraitLayout) {
-        studioBezelBmp = withContext(Dispatchers.IO) {
-            BezelRepository.loadStudioBezel(
+    LaunchedEffect(platformAssetDir, studioAssetKey, isPortraitLayout, targetW, targetH) {
+        studioBezelAsset = withContext(Dispatchers.IO) {
+            BezelRepository.loadStudioBezelWithManifest(
                 context = context,
                 system = effectiveSystem,
                 assetKey = studioAssetKey,
                 isPortrait = isPortraitLayout,
+                reqWidth = targetW,
+                reqHeight = targetH,
             )
         }
     }
-    var customBitmap by remember(resolvedStyle, customImageUri) { mutableStateOf<ImageBitmap?>(null) }
+    var customBitmap by remember(resolvedStyle, customImageUri, targetW, targetH) { mutableStateOf<ImageBitmap?>(null) }
 
-    LaunchedEffect(resolvedStyle, customImageUri) {
+    LaunchedEffect(resolvedStyle, customImageUri, targetW, targetH) {
         if (resolvedStyle == ConsoleBezelStyle.CUSTOM_PNG && !customImageUri.isNullOrBlank()) {
             customBitmap = withContext(Dispatchers.IO) {
                 runCatching {
                     val uri = Uri.parse(customImageUri)
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                     context.contentResolver.openInputStream(uri)?.use { stream ->
-                        BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        BitmapFactory.decodeStream(stream, null, bounds)
+                    }
+                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+                    val opts = BitmapFactory.Options().apply {
+                        inSampleSize = BezelRepository.calculateInSampleSize(bounds, targetW, targetH)
+                        inPreferredConfig = Bitmap.Config.ARGB_8888
+                    }
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        BitmapFactory.decodeStream(stream, null, opts)?.asImageBitmap()
                     }
                 }.getOrNull()
             }
@@ -439,7 +583,7 @@ fun ConsoleBezelFullFrame(
             .filter { it.width > 0 && it.height > 0 }
     }
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier.onSizeChanged { viewportSize = it }) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
@@ -473,14 +617,27 @@ fun ConsoleBezelFullFrame(
             }
 
             clipPath(path = cutoutPath, clipOp = ClipOp.Difference) {
-                val bmp = customBitmap ?: studioBezelBmp
+                val bmp = customBitmap ?: studioBezelAsset?.bitmap
                 if (bmp != null) {
-                    drawImage(
-                        image = bmp,
-                        dstOffset = IntOffset.Zero,
-                        dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
-                        alpha = alpha * 0.94f,
-                    )
+                    drawRect(color = resolvedStyle.bgBottom.copy(alpha = alpha), size = size)
+                    val studioCutout = if (customBitmap == null) studioBezelAsset?.cutout else null
+                    if (studioCutout != null && mappedScreens.isNotEmpty()) {
+                        drawNineSliceFittedBezel(
+                            image = bmp,
+                            cutout = studioCutout,
+                            mappedScreens = mappedScreens,
+                            canvasW = w,
+                            canvasH = h,
+                            alpha = alpha * 0.94f,
+                        )
+                    } else {
+                        drawAspectFittedBezel(
+                            image = bmp,
+                            canvasW = w,
+                            canvasH = h,
+                            alpha = alpha * 0.94f,
+                        )
+                    }
                 } else {
                     drawProceduralBezel(
                         style = resolvedStyle,
@@ -509,6 +666,75 @@ fun ConsoleBezelFullFrame(
                     style = Stroke(width = max(1f, rim * 0.55f)),
                 )
             }
+        }
+    }
+}
+
+private fun DrawScope.drawAspectFittedBezel(
+    image: ImageBitmap,
+    canvasW: Float,
+    canvasH: Float,
+    alpha: Float,
+) {
+    val imgW = image.width.toFloat().coerceAtLeast(1f)
+    val imgH = image.height.toFloat().coerceAtLeast(1f)
+    val scale = max(canvasW / imgW, canvasH / imgH)
+    val dstW = (imgW * scale).roundToInt().coerceAtLeast(1)
+    val dstH = (imgH * scale).roundToInt().coerceAtLeast(1)
+    val dstX = ((canvasW - dstW) * 0.5f).roundToInt()
+    val dstY = ((canvasH - dstH) * 0.5f).roundToInt()
+    drawImage(
+        image = image,
+        dstOffset = IntOffset(dstX, dstY),
+        dstSize = IntSize(dstW, dstH),
+        alpha = alpha,
+    )
+}
+
+private fun DrawScope.drawNineSliceFittedBezel(
+    image: ImageBitmap,
+    cutout: BezelManifestCutout,
+    mappedScreens: List<androidx.compose.ui.geometry.Rect>,
+    canvasW: Float,
+    canvasH: Float,
+    alpha: Float,
+) {
+    val imgW = image.width
+    val imgH = image.height
+    if (imgW <= 4 || imgH <= 4) return
+
+    val uLeft = (mappedScreens.minOf { it.left }).roundToInt().coerceIn(0, canvasW.roundToInt())
+    val uTop = (mappedScreens.minOf { it.top }).roundToInt().coerceIn(0, canvasH.roundToInt())
+    val uRight = (mappedScreens.maxOf { it.right }).roundToInt().coerceIn(uLeft, canvasW.roundToInt())
+    val uBottom = (mappedScreens.maxOf { it.bottom }).roundToInt().coerceIn(uTop, canvasH.roundToInt())
+
+    val sx1 = (imgW * cutout.left).roundToInt().coerceIn(1, imgW - 2)
+    val sx2 = (imgW * cutout.right).roundToInt().coerceIn(sx1 + 1, imgW - 1)
+    val sy1 = (imgH * cutout.top).roundToInt().coerceIn(1, imgH - 2)
+    val sy2 = (imgH * cutout.bottom).roundToInt().coerceIn(sy1 + 1, imgH - 1)
+
+    val srcX = intArrayOf(0, sx1, sx2, imgW)
+    val srcY = intArrayOf(0, sy1, sy2, imgH)
+    val dstX = intArrayOf(0, uLeft, uRight, canvasW.roundToInt().coerceAtLeast(uRight))
+    val dstY = intArrayOf(0, uTop, uBottom, canvasH.roundToInt().coerceAtLeast(uBottom))
+
+    for (row in 0 until 3) {
+        val sh = srcY[row + 1] - srcY[row]
+        val dh = dstY[row + 1] - dstY[row]
+        if (sh <= 0 || dh <= 0) continue
+        for (col in 0 until 3) {
+            if (row == 1 && col == 1) continue
+            val sw = srcX[col + 1] - srcX[col]
+            val dw = dstX[col + 1] - dstX[col]
+            if (sw <= 0 || dw <= 0) continue
+            drawImage(
+                image = image,
+                srcOffset = IntOffset(srcX[col], srcY[row]),
+                srcSize = IntSize(sw, sh),
+                dstOffset = IntOffset(dstX[col], dstY[row]),
+                dstSize = IntSize(dw, dh),
+                alpha = alpha,
+            )
         }
     }
 }

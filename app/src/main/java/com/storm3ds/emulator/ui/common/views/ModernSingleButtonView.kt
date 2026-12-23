@@ -402,6 +402,7 @@ class ModernSingleButtonView @JvmOverloads constructor(
         activeStrokePaint.color = activeStroke
 
         val compName = component?.name
+        val isFaceButton = component == LayoutComponent.BUTTON_A || component == LayoutComponent.BUTTON_B
         val isShoulder = component == LayoutComponent.BUTTON_L ||
             component == LayoutComponent.BUTTON_R ||
             compName == "BUTTON_ZL" ||
@@ -410,76 +411,315 @@ class ModernSingleButtonView @JvmOverloads constructor(
         val isStartSelect = component == LayoutComponent.BUTTON_START || component == LayoutComponent.BUTTON_SELECT
         val isHome = compName == "BUTTON_HOME"
 
-        if (isShoulder) {
-            val cornerRadius = min(w, h) * 0.45f
-            val shoulderPath = Path()
-            if (isLeftShoulder) {
-                val radii = floatArrayOf(
-                    cornerRadius, cornerRadius,
-                    cornerRadius * 0.25f, cornerRadius * 0.25f,
-                    cornerRadius * 0.25f, cornerRadius * 0.25f,
-                    cornerRadius * 0.75f, cornerRadius * 0.75f
+        fun lerpColor(startColor: Int, endColor: Int, fraction: Float): Int {
+            val f = fraction.coerceIn(0f, 1f)
+            val a = (Color.alpha(startColor) + (Color.alpha(endColor) - Color.alpha(startColor)) * f).toInt().coerceIn(0, 255)
+            val r = (Color.red(startColor) + (Color.red(endColor) - Color.red(startColor)) * f).toInt().coerceIn(0, 255)
+            val g = (Color.green(startColor) + (Color.green(endColor) - Color.green(startColor)) * f).toInt().coerceIn(0, 255)
+            val b = (Color.blue(startColor) + (Color.blue(endColor) - Color.blue(startColor)) * f).toInt().coerceIn(0, 255)
+            return Color.argb(a, r, g, b)
+        }
+
+        if (isFaceButton) {
+            canvas.restore()
+            canvas.save()
+
+            val density = resources.displayMetrics.density
+            val pressAnim = ((1f - buttonScale) / (1f - 0.86f)).coerceIn(0f, 1f).let { maxOf(it, pressDepth) }
+            val effGlow = maxOf(pressAnim, buttonGlow)
+            val r = min(w, h) * 0.41f
+            val skirtDepth = (3.8f * density).coerceAtMost(r * 0.20f)
+            val capY = cy + skirtDepth * 0.80f * pressAnim
+            val capScale = 1f - 0.032f * pressAnim
+            val capR = r * capScale
+
+            val sockCenterY = cy + skirtDepth * 0.45f
+            val sockR = r + 5f * density
+            val sockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.FILL
+                shader = RadialGradient(
+                    cx, sockCenterY, sockR,
+                    intArrayOf(0xCC030509.toInt(), 0x88070B12.toInt(), Color.TRANSPARENT),
+                    floatArrayOf(0f, 0.65f, 1f),
+                    Shader.TileMode.CLAMP,
                 )
-                shoulderPath.addRoundRect(rect, radii, Path.Direction.CW)
-            } else {
-                val radii = floatArrayOf(
-                    cornerRadius * 0.25f, cornerRadius * 0.25f,
-                    cornerRadius, cornerRadius,
-                    cornerRadius * 0.75f, cornerRadius * 0.75f,
-                    cornerRadius * 0.25f, cornerRadius * 0.25f
+            }
+            canvas.drawCircle(cx, sockCenterY, sockR, sockPaint)
+            val sockRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.5f * density).coerceAtLeast(1.5f)
+                color = lerpColor(Color.argb(36, 255, 255, 255), Color.argb(140, Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)), effGlow)
+            }
+            canvas.drawCircle(cx, cy + skirtDepth * 0.35f, r + 1.6f, sockRimPaint)
+
+            if (effGlow > 0.01f) {
+                val glowR = r * (1.16f + 0.14f * effGlow)
+                activeGlowPaint.shader = RadialGradient(
+                    cx, capY, glowR,
+                    Color.argb((effGlow * 112f).toInt().coerceIn(0, 255), Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)),
+                    Color.TRANSPARENT, Shader.TileMode.CLAMP,
                 )
-                shoulderPath.addRoundRect(rect, radii, Path.Direction.CW)
+                canvas.drawCircle(cx, capY, glowR, activeGlowPaint)
+                activeGlowPaint.shader = null
             }
 
-            // Drop shadow
-            canvas.drawRoundRect(RectF(rect.left + 2f, rect.top + 4f, rect.right + 2f, rect.bottom + 4f), cornerRadius * 0.5f, cornerRadius * 0.5f, shadowPaint)
-
-            if (buttonGlow > 0f) {
-                bgPaint.color = pressedBg
-                activeGlowPaint.alpha = (buttonGlow * 170).toInt()
-                canvas.drawPath(shoulderPath, activeGlowPaint)
-                canvas.drawPath(shoulderPath, bgPaint)
-                canvas.drawPath(shoulderPath, activeStrokePaint)
-            } else {
-                bgPaint.color = defaultBg
-                canvas.drawPath(shoulderPath, bgPaint)
-                canvas.drawPath(shoulderPath, strokePaint)
+            val baseSkirtY = cy + skirtDepth * (1f - 0.12f * pressAnim)
+            val skirtDark = lerpColor(pressedBg, Color.BLACK, 0.58f)
+            val skirtMid = lerpColor(pressedBg, Color.BLACK, 0.34f)
+            val skirtPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.FILL }
+            skirtPaint.color = Color.argb(143, 0, 0, 0)
+            canvas.drawCircle(cx, baseSkirtY + 2f, capR * 1.01f, skirtPaint)
+            for (step in 3 downTo 1) {
+                val t = step / 3f
+                skirtPaint.color = lerpColor(skirtMid, skirtDark, t)
+                canvas.drawCircle(cx, capY + (baseSkirtY - capY) * t, capR, skirtPaint)
             }
 
-            drawTextLabel(canvas, cx, cy, getLabel(), min(w, h) * 0.52f, w - padding * 2, style)
+            val outerTop = if (effGlow > 0.5f) pressedBg else lerpColor(defaultBg, Color.WHITE, 0.18f)
+            val outerBot = if (effGlow > 0.5f) lerpColor(pressedBg, defaultBg, 0.35f) else pressedBg
+            val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.FILL
+                shader = LinearGradient(cx, capY - capR, cx, capY + capR, outerTop, outerBot, Shader.TileMode.CLAMP)
+            }
+            canvas.drawCircle(cx, capY, capR, capPaint)
+
+            val dishR = capR * 0.78f
+            val dishPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.FILL
+                shader = LinearGradient(
+                    cx, capY - dishR, cx, capY + dishR,
+                    lerpColor(pressedBg, Color.BLACK, 0.24f),
+                    lerpColor(pressedBg, defaultBg, 0.65f),
+                    Shader.TileMode.CLAMP,
+                )
+            }
+            canvas.drawCircle(cx, capY, dishR, dishPaint)
+
+            val specInset = (2.4f * density).coerceAtMost(capR * 0.15f)
+            val specPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (2.0f * density).coerceAtLeast(2.0f)
+                strokeCap = Paint.Cap.ROUND
+                color = lerpColor(Color.argb(76, 255, 255, 255), Color.argb(192, Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)), effGlow)
+            }
+            canvas.drawArc(
+                RectF(cx - capR + specInset, capY - capR + specInset, cx + capR - specInset, capY + capR - specInset),
+                205f, 130f, false, specPaint,
+            )
+
+            val borderStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.4f + 1.1f * effGlow) * density.coerceAtLeast(1f)
+                color = lerpColor(normalStroke, activeStroke, effGlow)
+            }
+            canvas.drawCircle(cx, capY, (capR - 0.8f).coerceAtLeast(1f), borderStroke)
+            if (effGlow > 0.01f) {
+                val dishRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    this.style = Paint.Style.STROKE
+                    strokeWidth = (1.5f * density).coerceAtLeast(1.5f)
+                    color = Color.argb((effGlow * 108f).toInt().coerceIn(0, 255), Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke))
+                }
+                canvas.drawCircle(cx, capY, dishR, dishRim)
+            }
+
+            canvas.save()
+            canvas.translate(cx, capY)
+            canvas.scale(capScale, capScale)
+            drawTextLabel(canvas, 0f, 0f, getLabel(), r * 0.92f, r * 1.6f, style)
+            canvas.restore()
+        } else if (isShoulder) {
+            canvas.restore()
+            canvas.save()
+
+            val density = resources.displayMetrics.density
+            val pressAnim = ((1f - buttonScale) / (1f - 0.86f)).coerceIn(0f, 1f).let { maxOf(it, pressDepth) }
+            val effPressGlow = maxOf(pressAnim, buttonGlow)
+            val padX = (3.5f * density).coerceAtMost(w * 0.10f)
+            val skirtDepth = (3.5f * density).coerceAtMost(h * 0.22f)
+            val capRect = RectF(padX, 2f * density, w - padX, (h - skirtDepth - 2.5f * density).coerceAtLeast(8f))
+            val cornerRadius = min(capRect.width(), capRect.height()) * 0.45f
+
+            fun buildShoulderPath(r: RectF, cr: Float): Path {
+                val rArr = if (isLeftShoulder) {
+                    floatArrayOf(cr, cr, cr * 0.25f, cr * 0.25f, cr * 0.25f, cr * 0.25f, cr * 0.75f, cr * 0.75f)
+                } else {
+                    floatArrayOf(cr * 0.25f, cr * 0.25f, cr, cr, cr * 0.75f, cr * 0.75f, cr * 0.25f, cr * 0.25f)
+                }
+                return Path().apply { addRoundRect(r, rArr, Path.Direction.CW) }
+            }
+
+            val capShiftY = skirtDepth * 0.85f * pressAnim
+            val baseSkirtY = skirtDepth * (1f - 0.14f * pressAnim)
+
+            val socketRect = RectF(capRect.left - 1.5f, capRect.top + skirtDepth * 0.25f - 1f, capRect.right + 1.5f, capRect.bottom + skirtDepth + 1.5f)
+            shadowPaint.color = 0xCC05070C.toInt()
+            canvas.drawPath(buildShoulderPath(socketRect, cornerRadius + 1.5f), shadowPaint)
+            shadowPaint.color = Color.parseColor("#59000000")
+
+            val skirtDark = lerpColor(pressedBg, Color.BLACK, 0.62f)
+            val skirtMid = lerpColor(pressedBg, Color.BLACK, 0.36f)
+            for (step in 3 downTo 1) {
+                val t = step / 3f
+                val sy = capShiftY + (baseSkirtY - capShiftY) * t
+                val sRect = RectF(capRect.left, capRect.top + sy, capRect.right, capRect.bottom + sy)
+                bgPaint.color = lerpColor(skirtMid, skirtDark, t)
+                canvas.drawPath(buildShoulderPath(sRect, cornerRadius), bgPaint)
+            }
+
+            val capScale = 1f - 0.045f * pressAnim
+            canvas.save()
+            canvas.translate(0f, capShiftY)
+            canvas.scale(capScale, capScale, capRect.centerX(), capRect.centerY())
+
+            val shoulderPath = buildShoulderPath(capRect, cornerRadius)
+            if (effPressGlow > 0.01f) {
+                val glowR = capRect.width() * 0.58f
+                activeGlowPaint.shader = RadialGradient(
+                    capRect.centerX(), capRect.centerY(), glowR,
+                    Color.argb((effPressGlow * 100f).toInt().coerceIn(0, 255), Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)),
+                    Color.TRANSPARENT, Shader.TileMode.CLAMP,
+                )
+                canvas.drawCircle(capRect.centerX(), capRect.centerY(), glowR, activeGlowPaint)
+                activeGlowPaint.shader = null
+            }
+
+            bgPaint.shader = LinearGradient(
+                capRect.centerX(), capRect.top, capRect.centerX(), capRect.bottom,
+                lerpColor(lerpColor(defaultBg, Color.WHITE, 0.14f), pressedBg, effPressGlow * 0.65f),
+                lerpColor(pressedBg, Color.BLACK, 0.12f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawPath(shoulderPath, bgPaint)
+            bgPaint.shader = null
+
+            val inset = (2.4f * density).coerceAtMost(capRect.height() * 0.18f)
+            val innerRect = RectF(capRect.left + inset, capRect.top + inset, capRect.right - inset, capRect.bottom - inset)
+            bgPaint.shader = LinearGradient(
+                innerRect.centerX(), innerRect.top, innerRect.centerX(), innerRect.bottom,
+                lerpColor(pressedBg, Color.BLACK, 0.18f),
+                lerpColor(pressedBg, defaultBg, 0.55f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawPath(buildShoulderPath(innerRect, (cornerRadius - inset * 0.5f).coerceAtLeast(2f)), bgPaint)
+            bgPaint.shader = null
+
+            val specPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.6f * density).coerceAtLeast(1.5f)
+                strokeCap = Paint.Cap.ROUND
+                color = lerpColor(Color.argb(85, 255, 255, 255), activeStroke, effPressGlow * 0.65f)
+            }
+            canvas.drawLine(capRect.left + cornerRadius * 0.45f, capRect.top + 1.8f, capRect.right - cornerRadius * 0.45f, capRect.top + 1.8f, specPaint)
+
+            val borderPaint = Paint(strokePaint).apply {
+                strokeWidth = (1.4f + 1.0f * effPressGlow) * density.coerceAtLeast(1f)
+                color = lerpColor(normalStroke, activeStroke, effPressGlow)
+                strokeJoin = Paint.Join.ROUND
+            }
+            canvas.drawPath(shoulderPath, borderPaint)
+
+            drawTextLabel(canvas, capRect.centerX(), capRect.centerY(), getLabel(), min(capRect.width(), capRect.height()) * 0.52f, capRect.width() - padX, style)
+            canvas.restore()
         } else if (isStartSelect || isHome) {
-            val rx = min(w, h) * 0.44f
-            // Drop shadow
-            canvas.drawRoundRect(RectF(rect.left + 2f, rect.top + 3.5f, rect.right + 2f, rect.bottom + 3.5f), rx, rx, shadowPaint)
+            canvas.restore()
+            canvas.save()
 
-            if (buttonGlow > 0f) {
-                bgPaint.color = pressedBg
-                activeGlowPaint.alpha = (buttonGlow * 170).toInt()
-                val glowRect = RectF(rect.left - 3f, rect.top - 3f, rect.right + 3f, rect.bottom + 3f)
-                canvas.drawRoundRect(glowRect, rx + 3f, rx + 3f, activeGlowPaint)
-                canvas.drawRoundRect(rect, rx, rx, bgPaint)
-                canvas.drawRoundRect(rect, rx, rx, activeStrokePaint)
-            } else {
-                bgPaint.color = defaultBg
-                canvas.drawRoundRect(rect, rx, rx, bgPaint)
-                canvas.drawRoundRect(rect, rx, rx, strokePaint)
+            val density = resources.displayMetrics.density
+            val pressAnim = ((1f - buttonScale) / (1f - 0.86f)).coerceIn(0f, 1f).let { maxOf(it, pressDepth) }
+            val effPressGlow = maxOf(pressAnim, buttonGlow)
+            val padX = (3.0f * density).coerceAtMost(w * 0.08f)
+            val skirtDepth = (2.8f * density).coerceAtMost(h * 0.22f)
+            val capRect = RectF(padX, 2f * density, w - padX, (h - skirtDepth - 2.0f * density).coerceAtLeast(8f))
+            val rx = min(capRect.width(), capRect.height()) * 0.5f
+            val capShiftY = skirtDepth * 0.78f * pressAnim
+            val baseSkirtY = skirtDepth * (1f - 0.15f * pressAnim)
+
+            val socketRect = RectF(capRect.left - 1.5f, capRect.top + skirtDepth * 0.25f - 1f, capRect.right + 1.5f, capRect.bottom + skirtDepth + 1.5f)
+            shadowPaint.color = 0xCC05070C.toInt()
+            canvas.drawRoundRect(socketRect, rx + 1.5f, rx + 1.5f, shadowPaint)
+            shadowPaint.color = Color.parseColor("#59000000")
+
+            val skirtDark = lerpColor(pressedBg, Color.BLACK, 0.60f)
+            val skirtMid = lerpColor(pressedBg, Color.BLACK, 0.36f)
+            for (step in 3 downTo 1) {
+                val t = step / 3f
+                val sy = capShiftY + (baseSkirtY - capShiftY) * t
+                val sRect = RectF(capRect.left, capRect.top + sy, capRect.right, capRect.bottom + sy)
+                bgPaint.color = lerpColor(skirtMid, skirtDark, t)
+                canvas.drawRoundRect(sRect, rx, rx, bgPaint)
             }
+
+            val capScale = 1f - 0.045f * pressAnim
+            canvas.save()
+            canvas.translate(0f, capShiftY)
+            canvas.scale(capScale, capScale, capRect.centerX(), capRect.centerY())
+
+            if (effPressGlow > 0.01f) {
+                val glowR = capRect.width() * 0.60f
+                activeGlowPaint.shader = RadialGradient(
+                    capRect.centerX(), capRect.centerY(), glowR,
+                    Color.argb((effPressGlow * 96f).toInt().coerceIn(0, 255), Color.red(activeStroke), Color.green(activeStroke), Color.blue(activeStroke)),
+                    Color.TRANSPARENT, Shader.TileMode.CLAMP,
+                )
+                canvas.drawCircle(capRect.centerX(), capRect.centerY(), glowR, activeGlowPaint)
+                activeGlowPaint.shader = null
+            }
+
+            bgPaint.shader = LinearGradient(
+                capRect.centerX(), capRect.top, capRect.centerX(), capRect.bottom,
+                lerpColor(lerpColor(defaultBg, Color.WHITE, 0.14f * (1f - pressAnim)), pressedBg, effPressGlow * 0.65f),
+                lerpColor(pressedBg, Color.BLACK, 0.10f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(capRect, rx, rx, bgPaint)
+            bgPaint.shader = null
+
+            val inset = (2.0f * density).coerceAtMost(capRect.height() * 0.16f)
+            val innerRect = RectF(capRect.left + inset, capRect.top + inset, capRect.right - inset, capRect.bottom - inset)
+            val innerRx = (rx - inset).coerceAtLeast(2f)
+            bgPaint.shader = LinearGradient(
+                innerRect.centerX(), innerRect.top, innerRect.centerX(), innerRect.bottom,
+                lerpColor(pressedBg, Color.BLACK, 0.16f),
+                lerpColor(pressedBg, defaultBg, 0.55f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(innerRect, innerRx, innerRx, bgPaint)
+            bgPaint.shader = null
+
+            val specPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                strokeWidth = (1.5f * density).coerceAtLeast(1.4f)
+                strokeCap = Paint.Cap.ROUND
+                color = lerpColor(Color.argb(80, 255, 255, 255), activeStroke, effPressGlow * 0.65f)
+            }
+            canvas.drawLine(capRect.left + rx * 0.85f, capRect.top + 1.6f, capRect.right - rx * 0.85f, capRect.top + 1.6f, specPaint)
+
+            val borderPaint = Paint(strokePaint).apply {
+                strokeWidth = (1.2f + 0.9f * effPressGlow) * density.coerceAtLeast(1f)
+                color = lerpColor(normalStroke, activeStroke, effPressGlow)
+            }
+            canvas.drawRoundRect(capRect, rx, rx, borderPaint)
 
             if (isHome) {
                 val fgTint = resolveForegroundColor(style, buttonGlow > 0f)
                 iconPaint.color = fgTint
-                if (w >= h * 1.45f) {
-                    val iconSize = min(w, h) * 0.44f
-                    drawHomeIcon(canvas, cx - w * 0.25f, cy, iconSize)
-                    drawTextLabel(canvas, cx + w * 0.12f, cy, "HOME", min(w, h) * 0.34f, w * 0.56f, style)
+                val cw = capRect.width()
+                val ch = capRect.height()
+                val ccx = capRect.centerX()
+                val ccy = capRect.centerY()
+                if (cw >= ch * 1.45f) {
+                    val iconSize = min(cw, ch) * 0.44f
+                    drawHomeIcon(canvas, ccx - cw * 0.25f, ccy, iconSize)
+                    drawTextLabel(canvas, ccx + cw * 0.12f, ccy, "HOME", min(cw, ch) * 0.34f, cw * 0.56f, style)
                 } else {
-                    val iconSize = min(w, h) * 0.34f
-                    drawHomeIcon(canvas, cx, cy - h * 0.15f, iconSize)
-                    drawTextLabel(canvas, cx, cy + h * 0.23f, "HOME", min(w, h) * 0.22f, w - padding * 4, style)
+                    val iconSize = min(cw, ch) * 0.36f
+                    drawHomeIcon(canvas, ccx, ccy - ch * 0.15f, iconSize)
+                    drawTextLabel(canvas, ccx, ccy + ch * 0.23f, "HOME", min(cw, ch) * 0.22f, cw - padX * 2, style)
                 }
             } else {
-                drawTextLabel(canvas, cx, cy, getLabel(), min(w, h) * 0.31f, w - padding * 4, style)
+                drawTextLabel(canvas, capRect.centerX(), capRect.centerY(), getLabel(), min(capRect.width(), capRect.height()) * 0.34f, capRect.width() - padX * 2, style)
             }
+            canvas.restore()
         } else if (isNesCircularHotkey) {
             // E281: STORM NES Gold-Standard Circular Hotkey Bar
             val radius = (min(w, h) * 0.5f - padding).coerceAtLeast(4f)

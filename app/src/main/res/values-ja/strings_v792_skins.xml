@@ -29,13 +29,13 @@
         <item>Nintendo Virtual Boy (クラシックレッド)</item>
         <item>Nintendo Virtual Boy (クリムゾンエディション)</item>
         <item>STORM NINTENDO VIRTUAL BOY (カーボン VR)</item>
-        <item>Nintendo Virtual Boy (Tokyo Night)</item>
-        <item>Nintendo Virtual Boy (Blood Moon)</item>
-        <item>Nintendo Virtual Boy (Solar Flare)</item>
-        <item>Nintendo Virtual Boy (Amber CRT)</item>
-        <item>Nintendo Virtual Boy (Neon Ruby)</item>
-        <item>Nintendo Virtual Boy (Gunmetal Pro)</item>
-        <item>STORM VIRTUAL BOY (CYBER GRID)</item>
+        <item>Nintendo Virtual Boy (トーキョーナイト)</item>
+        <item>Nintendo Virtual Boy (ブラッドムーン)</item>
+        <item>Nintendo Virtual Boy (ソーラーフレア)</item>
+        <item>Nintendo Virtual Boy (アンバー CRT)</item>
+        <item>Nintendo Virtual Boy (ネオンルビー)</item>
+        <item>Nintendo Virtual Boy (ガンメタルプロ)</item>
+        <item>STORM VIRTUAL BOY (サイバーグリッド)</item>
     </string-array>
     <string-array name="console_skin_values_v792">
         <item>aurora_auto_theme</item>

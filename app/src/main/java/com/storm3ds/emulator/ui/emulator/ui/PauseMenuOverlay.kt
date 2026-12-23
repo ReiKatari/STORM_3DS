@@ -61,6 +61,7 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
@@ -322,6 +323,7 @@ fun PauseMenuOverlay(
     var confirmingOption by remember { mutableStateOf<PauseMenuOption?>(null) }
     var showStereo3dDialog by remember { mutableStateOf(false) }
     var showVbPaletteDialog by remember { mutableStateOf(false) }
+    var infoHintContent by remember { mutableStateOf<Pair<String, String>?>(null) }
     val resumeFocusRequester = remember { FocusRequester() }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
@@ -399,6 +401,7 @@ fun PauseMenuOverlay(
 
     BackHandler {
         when {
+            infoHintContent != null -> infoHintContent = null
             showVbPaletteDialog -> showVbPaletteDialog = false
             showStereo3dDialog -> showStereo3dDialog = false
             showCustomizer -> showCustomizer = false
@@ -420,6 +423,7 @@ fun PauseMenuOverlay(
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && (event.key == Key.ButtonB || event.key == Key.Back || event.key == Key.Escape)) {
                     when {
+                        infoHintContent != null -> infoHintContent = null
                         showVbPaletteDialog -> showVbPaletteDialog = false
                         showStereo3dDialog -> showStereo3dDialog = false
                         showCustomizer -> showCustomizer = false
@@ -617,6 +621,13 @@ fun PauseMenuOverlay(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             modifier = Modifier.weight(1f),
+                        )
+                        PauseInfoHintButton(
+                            tint = colors.text2,
+                            contentDesc = perfLabel,
+                            onClick = {
+                                infoHintContent = perfLabel to context.getString(R.string.pause_landscape_panels_header)
+                            },
                         )
                     }
                 },
@@ -1469,6 +1480,15 @@ fun PauseMenuOverlay(
             )
         }
 
+        val activeHint = infoHintContent
+        if (activeHint != null) {
+            PauseInfoHintDialog(
+                title = activeHint.first,
+                message = activeHint.second,
+                onDismiss = { infoHintContent = null },
+            )
+        }
+
         com.storm3ds.emulator.ui.common.RequestInitialFocus(resumeFocusRequester)
     }
 }
@@ -1807,6 +1827,19 @@ private fun PauseStereo3dModal(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
+                var showStereoInfo by remember { mutableStateOf(false) }
+                PauseInfoHintButton(
+                    tint = colors.text2,
+                    contentDesc = stringResource(R.string.pause_menu_stereo_3d),
+                    onClick = { showStereoInfo = true },
+                )
+                if (showStereoInfo) {
+                    PauseInfoHintDialog(
+                        title = stringResource(R.string.pause_menu_stereo_3d),
+                        message = stringResource(R.string.pause_3d_mode_depth),
+                        onDismiss = { showStereoInfo = false },
+                    )
+                }
                 Text(
                     text = if (activeMode == 0) stringResource(R.string.off) else "$sliderStrength%",
                     color = if (activeMode != 0) colors.green else colors.text2,
@@ -2162,6 +2195,99 @@ private fun PauseLandscapeTwoColumn(
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 rightPaneContent()
             }
+        }
+    }
+}
+
+@Composable
+private fun PauseInfoHintButton(
+    tint: Color,
+    contentDesc: String,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(26.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Info,
+            contentDescription = contentDesc,
+            tint = tint,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun PauseInfoHintDialog(
+    title: String,
+    message: String,
+    onDismiss: () -> Unit,
+) {
+    val colors = watermelon
+    BackHandler { onDismiss() }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.62f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { onDismiss() }
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 360.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(colors.surface)
+                .border(1.dp, colors.line, RoundedCornerShape(18.dp))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) { }
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = title,
+                    tint = colors.green,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = title,
+                    color = colors.text,
+                    fontFamily = Manrope,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                text = message,
+                color = colors.text2,
+                fontFamily = Manrope,
+                fontSize = 12.5.sp,
+                lineHeight = 18.sp,
+            )
+            ConfirmButton(
+                label = stringResource(R.string.ok),
+                background = colors.green,
+                textColor = Color.Black,
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

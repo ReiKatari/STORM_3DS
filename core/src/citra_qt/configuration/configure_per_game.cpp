@@ -71,9 +71,26 @@ ConfigurePerGame::ConfigurePerGame(QWidget* parent, u64 title_id_, const QString
 
     if (system.IsPoweredOn()) {
         QPushButton* apply_button = ui->buttonBox->addButton(QDialogButtonBox::Apply);
+        apply_button->setToolTip(tr("Apply per-game settings immediately to the running session."));
         connect(apply_button, &QAbstractButton::clicked, this,
                 &ConfigurePerGame::HandleApplyButtonClicked);
     }
+
+    if (QPushButton* ok_btn = ui->buttonBox->button(QDialogButtonBox::Ok)) {
+        ok_btn->setToolTip(tr("Save per-game settings and close this window."));
+    }
+    if (QPushButton* cancel_btn = ui->buttonBox->button(QDialogButtonBox::Cancel)) {
+        cancel_btn->setToolTip(tr("Discard unsaved changes and close this window."));
+    }
+    ui->icon_view->setToolTip(tr("Application icon loaded from the ROM SMDH header."));
+    ui->display_name->setToolTip(tr("Title of the selected Nintendo 3DS application."));
+    ui->display_title_id->setToolTip(tr("Unique 16-digit hexadecimal Title ID of the application."));
+    ui->display_format->setToolTip(tr("Detected container or ROM image format."));
+    ui->display_size->setToolTip(tr("Total file size on disk."));
+    ui->display_filepath->setToolTip(tr("Full filesystem path to the ROM or installed title."));
+    ui->button_reset_per_game->setToolTip(
+        tr("Delete custom overrides for this application and revert to global settings."));
+    ui->tabWidget->setToolTip(tr("Per-application configuration categories."));
 
     connect(ui->button_reset_per_game, &QPushButton::clicked, this,
             &ConfigurePerGame::ResetDefaults);
