@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.7",
-  "version_code": 12507,
-  "artifact_path": "releases/STORM_3DS_1.25.7.apk",
+  "version": "1.25.9",
+  "version_code": 12509,
+  "artifact_path": "F:\\STORM 3DS\\app\\build\\outputs\\apk\\gitHubProd\\release\\STORM_3DS_1.25.9.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -73,7 +73,7 @@
     }
   ],
   "status": "READY_FOR_BUILD",
-  "artifact_sha256": "230326e4cc168b0cdf06a8d937f09293c25611aecef85bbd55096e25300ff112",
+  "artifact_sha256": "835693222ebfc63a239b42348ea3cc3c8d756cfdd614e93eb14b69384534d082",
   "release_artifacts": {
     "android_apk": {
       "path": "releases/STORM_3DS_1.25.7.apk",

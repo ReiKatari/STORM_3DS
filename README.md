@@ -9,7 +9,7 @@
 
 > Гибридный эмулятор Nintendo 3DS и Virtual Boy для Android 10+ и Windows x64 (Qt6) с Vulkan, OpenGL ES 3.2, SPIRV-Tools, librashader, 7 режимами стереоскопического 3D, 30 скинами, драйверами Turnip/PanVK, RetroAchievements и экранным AI-переводчиком.
 
-**Версия:** `1.25.8` | **GitHub:** [ReiKatari/STORM_3DS](https://github.com/ReiKatari/STORM_3DS) | **Релизы:** [1.25.8](https://github.com/ReiKatari/STORM_3DS/releases/tag/1.25.8) | **STORM GAMES WORLD:** [STORM_3DS](https://stormgamesworld.ru/programs?repo=STORM_3DS) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [LICENSES.md](LICENSES.md)
+**Версия:** `1.25.9` | **GitHub:** [ReiKatari/STORM_3DS](https://github.com/ReiKatari/STORM_3DS) | **Релизы:** [1.25.9](https://github.com/ReiKatari/STORM_3DS/releases/tag/1.25.9) | **STORM GAMES WORLD:** [STORM_3DS](https://stormgamesworld.ru/programs?repo=STORM_3DS) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [LICENSES.md](LICENSES.md)
 
 ## О проекте
 
