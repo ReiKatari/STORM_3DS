@@ -1682,7 +1682,7 @@ Impor ke STORM 3DS?</string>
     <string name="opt_accuracy_desc">Sinkronisasi perangkat keras ketat, audio DSP akurat, dan buffer luas</string>
     <string name="library_sort_label">Urutkan</string>
     <string name="library_sort_platform_chip">Per platform</string>
-    <string name="platform_filter_all">Platform: Semua</string>
+    <string name="platform_filter_all">Semua platform</string>
     <string name="skin_3d_classic">3D Klasik Asli</string>
     <string name="skin_3d_pearl_white">3D Putih Mutiara</string>
     <string name="skin_3d_cobalt_matte">3D Kobalt Matte</string>

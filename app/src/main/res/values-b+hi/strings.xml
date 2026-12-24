@@ -2078,7 +2078,7 @@ aes_keys.txt / key.txt: %3$s
     <string name="sgw_badge_rus">रूसी</string>
     <string name="app_orientation_title">स्क्रीन ओरिएंटेशन</string>
     <string name="app_orientation_summary">ऐप और गेम में विश्व स्तर पर लॉक स्क्रीन ओरिएंटेशन</string>
-    <string name="rom_filter_mods_all">सभी MOD</string>
+    <string name="rom_filter_mods_all">सभी मॉड</string>
     <string name="rom_filter_mod_empty">चयनित MOD फ़िल्टर से कोई गेम मेल नहीं खाता।</string>
     <string name="rom_filter_3ds">Nintendo DS</string>
     <string name="rom_filter_new_3ds">नया Nintendo 3DS</string>
@@ -3286,7 +3286,7 @@ aes_keys.txt / key.txt: %3$s
     <string name="opt_accuracy_desc">सटीक हार्डवेयर टाइमिंग, स्पष्ट DSP ऑडियो और विस्तारित रिवाइंड बफर</string>
     <string name="library_sort_label">क्रमबद्ध</string>
     <string name="library_sort_platform_chip">प्लेटफॉर्म के अनुसार</string>
-    <string name="platform_filter_all">प्लेटफ़ॉर्म: सभी</string>
+    <string name="platform_filter_all">सभी प्लेटफ़ॉर्म</string>
     <string name="skin_3d_classic">3D क्लासिक मूल</string>
     <string name="skin_3d_pearl_white">3D पर्ल सिरेमिक सफेद</string>
     <string name="skin_3d_cobalt_matte">3D कोबाल्ट मैट</string>

@@ -2078,7 +2078,7 @@ SDMC: %7$s</string>
     <string name="sgw_badge_rus">러시아어</string>
     <string name="app_orientation_title">화면 방향</string>
     <string name="app_orientation_summary">앱과 게임 전반에 걸친 잠금 화면 방향</string>
-    <string name="rom_filter_mods_all">모든 MOD</string>
+    <string name="rom_filter_mods_all">모든 모드</string>
     <string name="rom_filter_mod_empty">선택한 MOD 필터와 일치하는 게임이 없습니다.</string>
     <string name="rom_filter_3ds">Nintendo DS</string>
     <string name="rom_filter_new_3ds">새로운 Nintendo 3DS</string>
@@ -3286,7 +3286,7 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="opt_accuracy_desc">정밀한 하드웨어 타이밍, 정확한 DSP 오디오 및 확장 되감기 버퍼</string>
     <string name="library_sort_label">정렬</string>
     <string name="library_sort_platform_chip">플랫폼별</string>
-    <string name="platform_filter_all">플랫폼: 전체</string>
+    <string name="platform_filter_all">모든 플랫폼</string>
     <string name="skin_3d_classic">3D 클래식 오리지널</string>
     <string name="skin_3d_pearl_white">3D 펄 화이트</string>
     <string name="skin_3d_cobalt_matte">3D 코발트 매트</string>
