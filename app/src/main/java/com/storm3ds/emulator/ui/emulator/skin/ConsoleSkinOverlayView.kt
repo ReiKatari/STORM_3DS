@@ -1344,19 +1344,8 @@ fun ConsoleSkinFullFrame(
             else -> null
         }
         val isDualScreen = primaryA != null && primaryB != null
-        val isVertical = if (isDualScreen) {
-            val a = primaryA!!
-            val b = primaryB!!
-            val stackedVertically = minOf(a.bottom, b.bottom) <= maxOf(a.y, b.y) + 24
-            val sideBySideHorizontally = minOf(a.right, b.right) <= maxOf(a.x, b.x) + 24
-            when {
-                sideBySideHorizontally && !stackedVertically -> false
-                stackedVertically && !sideBySideHorizontally -> true
-                else -> w <= h
-            }
-        } else {
-            w <= h
-        }
+        // Use container orientation so landscape stacked-vertical keeps landscape shell (never stretches portrait WebP sideways)
+        val isVertical = w <= h
 
         val outerBezelPx = 3.0f * density.density
 
@@ -1554,11 +1543,13 @@ private fun DrawScope.drawLandscapeLayout(
     outerBezelPx: Float,
     density: Float,
 ) {
-    val leftScreen = if (s1.x <= s2.x) s1 else s2
-    val rightScreen = if (s1.x <= s2.x) s2 else s1
+    val stackedVert = minOf(s1.bottom, s2.bottom) <= maxOf(s1.y, s2.y) + 24 &&
+        minOf(s1.right, s2.right) > maxOf(s1.x, s2.x) + 24
+    val leftScreen = if (stackedVert) (if (s1.y <= s2.y) s1 else s2) else (if (s1.x <= s2.x) s1 else s2)
+    val rightScreen = if (stackedVert) (if (s1.y <= s2.y) s2 else s1) else (if (s1.x <= s2.x) s2 else s1)
 
-    val minScreenLeft = leftScreen.x.toFloat()
-    val maxScreenRight = rightScreen.right.toFloat()
+    val minScreenLeft = minOf(leftScreen.x, rightScreen.x).toFloat()
+    val maxScreenRight = maxOf(leftScreen.right, rightScreen.right).toFloat()
     val minScreenTop = minOf(leftScreen.y, rightScreen.y).toFloat()
     val maxScreenBottom = maxOf(leftScreen.bottom, rightScreen.bottom).toFloat()
 
@@ -1610,17 +1601,14 @@ private fun DrawScope.drawLandscapeLayout(
         }
     }
 
-    // Bottom Band with SELECT | HOME | START pill bar (hidden when slim to avoid overlapping touch buttons)
+    // Bottom Band stays clean so real interactive SELECT | HOME | START controls never duplicate fake pills
     val safeBottomH = (h - maxScreenBottom - outerBezelPx).coerceAtLeast(0f)
-    if (maxScreenBottom < h && safeBottomH >= 52f * density) {
-        val barCenterY = maxScreenBottom + outerBezelPx + safeBottomH * 0.50f
-        drawSelectHomeStartBar(
-            centerX = w / 2f,
-            centerY = barCenterY,
-            maxWidth = (maxScreenRight - minScreenLeft).coerceAtLeast(110f * density),
-            maxHeight = safeBottomH * 0.72f,
-            palette = palette,
-            density = density,
+    if (maxScreenBottom < h && safeBottomH >= 12f * density) {
+        drawLine(
+            color = palette.hingeShadow.copy(alpha = 0.45f),
+            start = Offset(w * 0.16f, h - 2.0f * density),
+            end = Offset(w * 0.84f, h - 2.0f * density),
+            strokeWidth = 1.2f * density,
         )
     }
 
@@ -1676,8 +1664,31 @@ private fun DrawScope.drawLandscapeLayout(
         )
     }
 
-    // Central Clamshell Hinge Bridge Between 5:3 Top & 4:3 Touch Screens
-    val horizontalGap = rightScreen.x - leftScreen.right
+    // Central Clamshell Hinge Bridge Between 5:3 Top & 4:3 Touch Screens (stacked horizontal or side-by-side vertical)
+    if (stackedVert) {
+        val vGap = rightScreen.y - leftScreen.bottom
+        if (vGap >= 3f * density) {
+            val hTop = leftScreen.bottom.toFloat()
+            val hLeft = minScreenLeft
+            val hW = (maxScreenRight - minScreenLeft).coerceAtLeast(1f)
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(palette.secondaryBody, palette.primaryBody, palette.secondaryBody),
+                    startY = hTop,
+                    endY = hTop + vGap,
+                ),
+                topLeft = Offset(hLeft, hTop),
+                size = Size(hW, vGap.toFloat()),
+            )
+            drawLine(
+                color = palette.hingeShadow.copy(alpha = 0.65f),
+                start = Offset(hLeft, hTop + vGap * 0.5f),
+                end = Offset(hLeft + hW, hTop + vGap * 0.5f),
+                strokeWidth = 1.2f * density,
+            )
+        }
+    }
+    val horizontalGap = if (stackedVert) 0 else (rightScreen.x - leftScreen.right)
     if (horizontalGap >= 4f * density) {
         val bridgeX = leftScreen.right.toFloat()
         val bridgeW = horizontalGap.toFloat()
@@ -1817,43 +1828,43 @@ private fun DrawScope.drawLandscapeSideWing(
         )
     }
 
-    // Top speaker grilles on both wings
-    drawPerforatedSpeakerGrille(
-        centerX = centerX,
-        centerY = (24f * density).coerceAtMost(h * 0.13f),
-        density = density,
-        palette = palette,
-        scale = 0.85f,
-    )
-
-    if (!isLeft) {
-        // Right wing: 3D parallax indicator near top & status LEDs near bottom
-        draw3DIndicatorBadge(
-            rightEdgeX = wingX + wingW - 8f * density,
-            centerY = (44f * density).coerceAtMost(h * 0.24f),
-            maxHeightPx = 14f * density,
+    // Keep side-wing chrome clear of real 2x2 hotkey clusters, L/ZL/ZR/R shoulders, and D-pad/ABXY buttons
+    if (wingW >= 220f * density) {
+        val innerX = if (isLeft) wingX + wingW - 24f * density else wingX + 24f * density
+        drawPerforatedSpeakerGrille(
+            centerX = innerX,
+            centerY = h * 0.50f,
+            density = density,
             palette = palette,
-            alpha = threeDAlpha,
-            density = density,
+            scale = 0.78f,
         )
-
-        val ledY = h - (20f * density).coerceAtMost(h * 0.10f)
-        drawGlowingLed(
-            center = Offset(centerX - 6f * density, ledY),
-            baseColor = Color(0xFFFFB300),
-            alpha = wifiAlpha,
-            density = density,
-            radiusDp = 1.9f,
-            hasHalo = true,
-        )
-        drawGlowingLed(
-            center = Offset(centerX + 6f * density, ledY),
-            baseColor = palette.powerLedColor,
-            alpha = ledAlpha,
-            density = density,
-            radiusDp = 1.9f,
-            hasHalo = true,
-        )
+        if (!isLeft) {
+            draw3DIndicatorBadge(
+                rightEdgeX = innerX + 10f * density,
+                centerY = h * 0.40f,
+                maxHeightPx = 12f * density,
+                palette = palette,
+                alpha = threeDAlpha,
+                density = density,
+            )
+            val ledY = h * 0.62f
+            drawGlowingLed(
+                center = Offset(innerX - 5f * density, ledY),
+                baseColor = Color(0xFFFFB300),
+                alpha = wifiAlpha,
+                density = density,
+                radiusDp = 1.7f,
+                hasHalo = true,
+            )
+            drawGlowingLed(
+                center = Offset(innerX + 5f * density, ledY),
+                baseColor = palette.powerLedColor,
+                alpha = ledAlpha,
+                density = density,
+                radiusDp = 1.7f,
+                hasHalo = true,
+            )
+        }
     }
 }
 

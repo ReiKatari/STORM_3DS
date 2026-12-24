@@ -630,7 +630,7 @@ struct Values {
     SwitchableSetting<u32, true> fsr_sharpness{30, 0, 100, Keys::fsr_sharpness};
     SwitchableSetting<bool> frame_generation_enabled{false, Keys::frame_generation_enabled};
     Setting<bool> storm_custom_layout_enabled{false, Keys::storm_custom_layout_enabled};
-    SwitchableSetting<bool> async_shader_compilation{false, Keys::async_shader_compilation};
+    SwitchableSetting<bool> async_shader_compilation{true, Keys::async_shader_compilation};
     SwitchableSetting<bool> async_presentation{true, Keys::async_presentation};
     SwitchableSetting<bool> use_hw_shader{true, Keys::use_hw_shader};
     SwitchableSetting<bool> use_disk_shader_cache{true, Keys::use_disk_shader_cache};

@@ -181,4 +181,60 @@ class SkinAndOverlayGeometryTest {
             }
         }
     }
+
+    @Test
+    fun `default landscape stacks screens vertically with 12dp hotkey clearance above shoulders`() {
+        val viewports = listOf(
+            Triple(800, 360, 3.0f),
+            Triple(915, 412, 2.5f),
+            Triple(800, 360, 2.0f),
+            Triple(1024, 768, 1.5f),
+        )
+        for ((wDp, hDp, scale) in viewports) {
+            val w = (wDp * scale).toInt()
+            val h = (hDp * scale).toInt()
+            val provider = DefaultLayoutProvider(dpScale = scale)
+            val variant = makeVariant(w, h, Orientation.LANDSCAPE)
+            val layout = provider.applyConsoleModelControlProfile(
+                layout = provider.buildDefaultLayout(variant, null),
+                consoleModel = 4,
+                isVirtualBoy = false,
+                variant = variant,
+            )
+            val comps = layout.mainScreenLayout.components.orEmpty()
+            val top = comps.first { it.component == LayoutComponent.TOP_SCREEN }.rect
+            val bot = comps.first { it.component == LayoutComponent.BOTTOM_SCREEN }.rect
+            assertTrue("Screens must be vertically stacked on ${wDp}x$hDp (top=$top, bot=$bot)", top.bottom <= bot.y)
+            val lBtn = comps.first { it.component == LayoutComponent.BUTTON_L }.rect
+            val rBtn = comps.first { it.component == LayoutComponent.BUTTON_R }.rect
+            val leftHotkeys = comps.filter {
+                it.component in setOf(
+                    LayoutComponent.BUTTON_PAUSE,
+                    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
+                    LayoutComponent.BUTTON_SWAP_SCREENS,
+                    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
+                )
+            }
+            val rightHotkeys = comps.filter {
+                it.component in setOf(
+                    LayoutComponent.BUTTON_QUICK_SAVE,
+                    LayoutComponent.BUTTON_QUICK_LOAD,
+                    LayoutComponent.BUTTON_REWIND,
+                    LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
+                )
+            }
+            val minClearance = (12f * scale).toInt()
+            assertEquals("Left 2x2 cluster must have 4 buttons on ${wDp}x$hDp", 4, leftHotkeys.size)
+            assertEquals("Right 2x2 cluster must have 4 buttons on ${wDp}x$hDp", 4, rightHotkeys.size)
+            leftHotkeys.forEach {
+                assertTrue("No crushed hotkey (${it.rect.width}) on ${wDp}x$hDp", it.rect.width >= (28f * scale).toInt())
+                assertTrue("Left hotkey ${it.component} must sit >=12dp above L (${it.rect.bottom} vs ${lBtn.y}) on ${wDp}x$hDp", lBtn.y - it.rect.bottom >= minClearance)
+            }
+            rightHotkeys.forEach {
+                assertTrue("No crushed hotkey (${it.rect.width}) on ${wDp}x$hDp", it.rect.width >= (28f * scale).toInt())
+                assertTrue("Right hotkey ${it.component} must sit >=12dp above R (${it.rect.bottom} vs ${rBtn.y}) on ${wDp}x$hDp", rBtn.y - it.rect.bottom >= minClearance)
+            }
+            assertZeroOverlapsAndWithinBounds("Stacked ${wDp}x$hDp", comps, w, h)
+        }
+    }
 }

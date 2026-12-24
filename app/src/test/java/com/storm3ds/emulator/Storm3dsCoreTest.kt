@@ -1520,7 +1520,11 @@ class Storm3dsCoreTest {
 
         val skinTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/skin/ConsoleSkinOverlayView.kt").readText()
         assertTrue("ConsoleSkinOverlayView must auto-adjust light surface brand text contrast", "effectiveBrandColor" in skinTxt)
-        assertTrue("Landscape SELECT|HOME|START decorative bar must guard slim bottom bands", "safeBottomH >= 52f * density" in skinTxt)
+        assertFalse(
+            "Landscape drawLandscapeLayout must not paint duplicate decorative SELECT|HOME|START pills over real controls",
+            Regex("""private fun DrawScope\.drawLandscapeLayout\b.*?^private fun DrawScope\.drawLandscapeSideWing""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE))
+                .find(skinTxt)?.value?.contains("drawSelectHomeStartBar(") == true,
+        )
 
         // 4. Shared JNI declarations in android_utils.h must use extern, not header-static
         val androidUtilsH = File(coreDir, "src/common/android_utils.h").readText()
@@ -2209,8 +2213,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.25.8", BuildConfig.VERSION_NAME)
-        assertEquals(12508, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.9", BuildConfig.VERSION_NAME)
+        assertEquals(12509, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2328,8 +2332,8 @@ class Storm3dsCoreTest {
         val projRoot = if (File("core").exists()) File(".") else File("..")
 
         // Rule 15 & Rule 24: Version bump + bezels/icons deployed
-        assertEquals("1.25.8", BuildConfig.VERSION_NAME)
-        assertEquals(12508, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.9", BuildConfig.VERSION_NAME)
+        assertEquals(12509, BuildConfig.VERSION_CODE)
         val bezelStyles = listOf(
             "hardware_art.webp", "hardware_art_portrait.webp",
             "classic_cartridge.webp", "classic_cartridge_portrait.webp",

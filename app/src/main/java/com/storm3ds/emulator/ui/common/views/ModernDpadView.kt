@@ -153,6 +153,10 @@ class ModernDpadView @JvmOverloads constructor(
         strokeCap = Paint.Cap.ROUND
     }
     private val cradleBounds = RectF()
+    private val arrowPathCache = Path()
+    private var cachedArrowSize = -1f
+    private var cachedArrowX = -1f
+    private var cachedArrowY = -1f
     private var floatingStickActive = false
     private var floatingOriginX = 0f
     private var floatingOriginY = 0f
@@ -462,6 +466,11 @@ class ModernDpadView @JvmOverloads constructor(
         val sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         val dpadMode = sp.getString("pref_touch_dpad_mode", null)?.toIntOrNull()?.coerceIn(0, 2)
             ?: if (sp.getBoolean("pref_touch_dpad_stick_mode", false)) 1 else 0
+        val density = resources.displayMetrics.density
+        val upIn = dpadInputs.getOrNull(0)
+        val leftIn = dpadInputs.getOrNull(1)
+        val downIn = dpadInputs.getOrNull(2)
+        val rightIn = dpadInputs.getOrNull(3)
 
         if (dpadMode == 2) {
             if (!floatingStickActive) {
@@ -473,67 +482,77 @@ class ModernDpadView @JvmOverloads constructor(
             val dist = kotlin.math.hypot(dx, dy)
             val clampedX = if (dist > maxR && dist > 0f) floatingOriginX + dx / dist * maxR else floatingThumbX
             val clampedY = if (dist > maxR && dist > 0f) floatingOriginY + dy / dist * maxR else floatingThumbY
+            val trackAccent = (ButtonThemeManager.paletteFor(style).accentGlow and 0x00FFFFFF) or 0xFF000000.toInt()
+            stickTrackPaint.color = withAlpha(lerpColor(centerDishPaint.color, Color.BLACK, 0.52f), 0.72f)
+            stickTrackStrokePaint.strokeWidth = (1.5f * density).coerceAtLeast(1.5f)
+            stickTrackStrokePaint.color = withAlpha(bevelLightPaint.color, 0.52f)
             canvas.drawCircle(floatingOriginX, floatingOriginY, maxR, stickTrackPaint)
             canvas.drawCircle(floatingOriginX, floatingOriginY, maxR, stickTrackStrokePaint)
-            val knobR = armLength * 0.46f
-            canvas.drawCircle(clampedX + 2f, clampedY + 3f, knobR, shadowPaint)
-            canvas.drawCircle(clampedX, clampedY, knobR, bodyPaint)
-            canvas.drawCircle(clampedX, clampedY, knobR, bevelLightPaint)
-            canvas.drawCircle(clampedX, clampedY, knobR * 0.62f, centerDishPaint)
+            drawVolumetricStickKnob(
+                canvas = canvas,
+                cx = clampedX,
+                cy = clampedY,
+                knobR = armLength * 0.46f,
+                press = (dist / maxR).coerceIn(0f, 1f),
+                topCol = bodyPaint.color,
+                botCol = centerDishPaint.color,
+                rimCol = bevelLightPaint.color,
+                accentCol = trackAccent,
+                density = density,
+            )
             return
         }
 
         val isStickMode = dpadMode == 1
 
         if (isStickMode) {
-            // Draw outer circular track
-            canvas.drawCircle(cx, cy, armLength * 1.05f, stickTrackPaint)
-            canvas.drawCircle(cx, cy, armLength * 1.05f, stickTrackStrokePaint)
+            val trackR = armLength * 1.05f
+            val rightGlowStick = rightIn?.let { directionGlows[it] } ?: 0f
+            val leftGlowStick = leftIn?.let { directionGlows[it] } ?: 0f
+            val downGlowStick = downIn?.let { directionGlows[it] } ?: 0f
+            val upGlowStick = upIn?.let { directionGlows[it] } ?: 0f
+            val stickPress = maxOf(upGlowStick, downGlowStick, leftGlowStick, rightGlowStick).coerceIn(0f, 1f)
+            val stickAccent = (ButtonThemeManager.paletteFor(style).accentGlow and 0x00FFFFFF) or 0xFF000000.toInt()
 
-            // Draw directional tick marks on ring
+            // Recessed circular gate well + subtle rim + cardinal tick marks
+            stickTrackPaint.color = withAlpha(lerpColor(centerDishPaint.color, Color.BLACK, 0.55f), 0.78f)
+            stickTrackStrokePaint.strokeWidth = (1.6f * density).coerceAtLeast(1.5f)
+            stickTrackStrokePaint.color = lerpColor(
+                withAlpha(bevelLightPaint.color, 0.50f),
+                withAlpha(stickAccent, 0.75f),
+                stickPress * 0.45f,
+            )
+            canvas.drawCircle(cx, cy, trackR, stickTrackPaint)
+            canvas.drawCircle(cx, cy, trackR, stickTrackStrokePaint)
+
             val tickLen = armLength * 0.12f
-            canvas.drawLine(cx, cy - armLength * 1.05f, cx, cy - armLength * 1.05f + tickLen, stickTrackStrokePaint)
-            canvas.drawLine(cx, cy + armLength * 1.05f, cx, cy + armLength * 1.05f - tickLen, stickTrackStrokePaint)
-            canvas.drawLine(cx - armLength * 1.05f, cy, cx - armLength * 1.05f + tickLen, cy, stickTrackStrokePaint)
-            canvas.drawLine(cx + armLength * 1.05f, cy, cx + armLength * 1.05f - tickLen, cy, stickTrackStrokePaint)
+            canvas.drawLine(cx, cy - trackR, cx, cy - trackR + tickLen, stickTrackStrokePaint)
+            canvas.drawLine(cx, cy + trackR, cx, cy + trackR - tickLen, stickTrackStrokePaint)
+            canvas.drawLine(cx - trackR, cy, cx - trackR + tickLen, cy, stickTrackStrokePaint)
+            canvas.drawLine(cx + trackR, cy, cx + trackR - tickLen, cy, stickTrackStrokePaint)
 
-            val offsetX = ((directionGlows[Input.RIGHT] ?: 0f) - (directionGlows[Input.LEFT] ?: 0f)) * (armLength * 0.38f)
-            val offsetY = ((directionGlows[Input.DOWN] ?: 0f) - (directionGlows[Input.UP] ?: 0f)) * (armLength * 0.38f)
-            val stickCx = cx + offsetX
-            val stickCy = cy + offsetY
-            val stickRadius = armLength * 0.58f
-
-            // Shadow
-            canvas.drawCircle(stickCx + 2.5f, stickCy + 4.5f, stickRadius, shadowPaint)
-
-            // Active glow
-            val hasGlow = dpadInputs.any { (directionGlows[it] ?: 0f) > 0f }
-            if (hasGlow) {
-                activeGlowPaint.color = Color.parseColor("#6600E5FF")
-                canvas.drawCircle(stickCx, stickCy, stickRadius * 1.15f, activeGlowPaint)
-            }
-
-            // Cap body & bevel
-            canvas.drawCircle(stickCx, stickCy, stickRadius, bodyPaint)
-            canvas.drawCircle(stickCx, stickCy, stickRadius, bevelLightPaint)
-
-            // Concave thumb dish
-            canvas.drawCircle(stickCx, stickCy, stickRadius * 0.68f, centerDishPaint)
-            canvas.drawCircle(stickCx, stickCy, stickRadius * 0.68f, centerDishRimPaint)
-            canvas.drawCircle(stickCx, stickCy, stickRadius * 0.25f, bevelLightPaint)
+            val offsetX = (rightGlowStick - leftGlowStick) * (armLength * 0.38f)
+            val offsetY = (downGlowStick - upGlowStick) * (armLength * 0.38f)
+            drawVolumetricStickKnob(
+                canvas = canvas,
+                cx = cx + offsetX,
+                cy = cy + offsetY,
+                knobR = armLength * 0.58f,
+                press = stickPress,
+                topCol = bodyPaint.color,
+                botCol = centerDishPaint.color,
+                rimCol = bevelLightPaint.color,
+                accentCol = stickAccent,
+                density = density,
+            )
             return
         }
 
-        val density = resources.displayMetrics.density
         val hw = armWidth / 2f
-        val upIn = dpadInputs[0]
-        val leftIn = dpadInputs[1]
-        val downIn = dpadInputs[2]
-        val rightIn = dpadInputs[3]
-        val upGlow = directionGlows[upIn] ?: 0f
-        val downGlow = directionGlows[downIn] ?: 0f
-        val leftGlow = directionGlows[leftIn] ?: 0f
-        val rightGlow = directionGlows[rightIn] ?: 0f
+        val upGlow = upIn?.let { directionGlows[it] } ?: 0f
+        val downGlow = downIn?.let { directionGlows[it] } ?: 0f
+        val leftGlow = leftIn?.let { directionGlows[it] } ?: 0f
+        val rightGlow = rightIn?.let { directionGlows[it] } ?: 0f
         val smoothTiltX = (rightGlow - leftGlow).let { if (kotlin.math.abs(it) > 0.01f) it else tiltX }
         val smoothTiltY = (downGlow - upGlow).let { if (kotlin.math.abs(it) > 0.01f) it else tiltY }
         val press = maxOf(upGlow, downGlow, leftGlow, rightGlow).coerceIn(0f, 1f)
@@ -821,6 +840,98 @@ class ModernDpadView @JvmOverloads constructor(
         canvas.restore()
     }
 
+    private fun drawVolumetricStickKnob(
+        canvas: Canvas,
+        cx: Float,
+        cy: Float,
+        knobR: Float,
+        press: Float,
+        topCol: Int,
+        botCol: Int,
+        rimCol: Int,
+        accentCol: Int,
+        density: Float,
+    ) {
+        val skirtDepth = (4.8f * density).coerceAtMost(knobR * 0.20f)
+        val capY = cy + skirtDepth * 0.35f * press
+        val capR = knobR * (1f - 0.03f * press)
+
+        // 1. Contact shadow & 3-step extruded 3D dark skirt
+        val baseSkirtY = cy + skirtDepth * (1f - 0.16f * press)
+        val skirtDark = lerpColor(botCol, Color.BLACK, 0.62f)
+        val skirtMid = lerpColor(botCol, Color.BLACK, 0.36f)
+        skirtPaint.color = Color.argb(148, 0, 0, 0)
+        canvas.drawCircle(cx, baseSkirtY + 2f * density, capR * 1.02f, skirtPaint)
+        for (step in 3 downTo 1) {
+            val t = step / 3f
+            skirtPaint.color = lerpColor(skirtMid, skirtDark, t)
+            canvas.drawCircle(cx, capY + (baseSkirtY - capY) * t, capR, skirtPaint)
+        }
+
+        // 2. Active press glow halo
+        if (press > 0.01f) {
+            val glowR = knobR * (1.18f + 0.12f * press)
+            activeGlowPaint.shader = RadialGradient(
+                cx,
+                capY,
+                glowR,
+                withAlpha(accentCol, 0.45f * press),
+                Color.TRANSPARENT,
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawCircle(cx, capY, glowR, activeGlowPaint)
+            activeGlowPaint.shader = null
+        }
+
+        // 3. Sculpted radial cap body (high-contrast highlight so dark slate themes stay volumetric)
+        val capTop = lerpColor(topCol, Color.WHITE, 0.28f)
+        val capMid = lerpColor(topCol, Color.WHITE, 0.08f)
+        val capBot = lerpColor(botCol, Color.BLACK, 0.26f)
+        bodyPaint.shader = RadialGradient(
+            cx - capR * 0.28f,
+            capY - capR * 0.30f,
+            capR * 1.45f,
+            intArrayOf(capTop, capMid, capBot),
+            floatArrayOf(0f, 0.50f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, capY, capR, bodyPaint)
+        bodyPaint.shader = null
+
+        // 4. Machined concentric grip rings
+        innerBevelStrokePaint.strokeWidth = (1.1f * density).coerceAtLeast(1.1f)
+        innerBevelStrokePaint.color = Color.argb(56, 255, 255, 255)
+        canvas.drawCircle(cx, capY, capR * 0.80f, innerBevelStrokePaint)
+        innerBevelStrokePaint.color = Color.argb(80, 0, 0, 0)
+        canvas.drawCircle(cx, capY, capR * 0.58f, innerBevelStrokePaint)
+
+        // 5. Recessed concave thumb dish
+        val dishR = capR * 0.46f
+        centerDishPaint.shader = RadialGradient(
+            cx,
+            capY + 1.2f * density,
+            dishR,
+            lerpColor(botCol, Color.BLACK, 0.45f),
+            withAlpha(lerpColor(topCol, Color.WHITE, 0.10f), 0.88f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawCircle(cx, capY, dishR, centerDishPaint)
+        centerDishPaint.shader = null
+
+        // 6. Specular highlight crescent arc & crisp outer bevel rim
+        val specInset = (2.2f * density).coerceAtMost(capR * 0.14f)
+        cradleCrescentPaint.strokeWidth = (1.8f * density).coerceAtLeast(1.5f)
+        cradleCrescentPaint.color = lerpColor(Color.argb(96, 255, 255, 255), withAlpha(accentCol, 0.72f), press * 0.6f)
+        cradleBounds.set(cx - capR + specInset, capY - capR + specInset, cx + capR - specInset, capY + capR - specInset)
+        canvas.drawArc(cradleBounds, 205f, 130f, false, cradleCrescentPaint)
+
+        val normalStrokePx = (1.4f * density).coerceAtLeast(1.4f)
+        val pressedStrokePx = (2.3f * density).coerceAtLeast(2.3f)
+        activeStrokePaint.strokeWidth = normalStrokePx + (pressedStrokePx - normalStrokePx) * press
+        activeStrokePaint.color = lerpColor(withAlpha(rimCol, 0.78f), accentCol, press)
+        canvas.drawCircle(cx, capY, (capR - 0.7f).coerceAtLeast(1f), activeStrokePaint)
+    }
+
     private fun buildUnifiedCrossPath(
         cx: Float,
         cy: Float,
@@ -901,24 +1012,28 @@ class ModernDpadView @JvmOverloads constructor(
         canvas.save()
         canvas.rotate(angle, x, y)
 
-        val path = Path().apply {
-            moveTo(x, y - size * 1.05f)
-            lineTo(x + size * 0.88f, y + size * 0.65f)
-            lineTo(x - size * 0.88f, y + size * 0.65f)
-            close()
+        if (cachedArrowSize != size || cachedArrowX != x || cachedArrowY != y) {
+            arrowPathCache.reset()
+            arrowPathCache.moveTo(x, y - size * 1.05f)
+            arrowPathCache.lineTo(x + size * 0.88f, y + size * 0.65f)
+            arrowPathCache.lineTo(x - size * 0.88f, y + size * 0.65f)
+            arrowPathCache.close()
+            cachedArrowSize = size
+            cachedArrowX = x
+            cachedArrowY = y
         }
 
         canvas.save()
         canvas.translate(0f, 1.2f)
-        canvas.drawPath(path, arrowShadowPaint)
+        canvas.drawPath(arrowPathCache, arrowShadowPaint)
         canvas.restore()
 
         arrowPaint.color = lerpColor(idleColor, glowColor, glow)
-        canvas.drawPath(path, arrowPaint)
+        canvas.drawPath(arrowPathCache, arrowPaint)
         if (glow > 0.01f) {
             arrowActiveStrokePaint.strokeWidth = 1.6f
             arrowActiveStrokePaint.color = withAlpha(glowColor, 0.85f * glow)
-            canvas.drawPath(path, arrowActiveStrokePaint)
+            canvas.drawPath(arrowPathCache, arrowActiveStrokePaint)
         }
 
         canvas.restore()
