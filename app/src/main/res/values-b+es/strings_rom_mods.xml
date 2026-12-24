@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="rom_filter_mods_all">Todos los MOD</string>
+    <string name="rom_filter_mods_all">Todos los mods</string>
     <string name="rom_filter_mod_empty">No se encontraron juegos con el filtro MOD seleccionado.</string>
     <string name="rom_filter_3ds">Nintendo 3DS</string>
     <string name="rom_filter_new_3ds">New Nintendo 3DS</string>

@@ -53,6 +53,8 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
 
     private var backgroundVbo = 0
     private var backgroundVao = 0
+    private var cachedScreenVertexBuffer: java.nio.FloatBuffer? = null
+    private var cachedBgVertexBuffer: java.nio.FloatBuffer? = null
 
     // Lock used when manipulating background properties
     private val backgroundLock = Any()
@@ -300,13 +302,22 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
             return
         }
         val vertexBufferSize = screenVertexData.size * Float.SIZE_BYTES
-        val vertexBuffer = ByteBuffer.allocateDirect(vertexBufferSize)
-            .order(ByteOrder.nativeOrder())
-            .asFloatBuffer()
-            .apply {
-                put(screenVertexData)
-                position(0)
-            }
+        val existing = cachedScreenVertexBuffer
+        val vertexBuffer = if (existing != null && existing.capacity() >= screenVertexData.size) {
+            existing.clear()
+            existing.put(screenVertexData)
+            existing.flip()
+            existing
+        } else {
+            ByteBuffer.allocateDirect(vertexBufferSize)
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer()
+                .apply {
+                    put(screenVertexData)
+                    flip()
+                    cachedScreenVertexBuffer = this
+                }
+        }
 
         GLES30.glBindVertexArray(screensVao)
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, screensVbo)
@@ -474,11 +485,22 @@ class DSRenderer(private val context: Context) : EmulatorRenderer {
         )
 
         val vertexBufferSize = vertexData.size * Float.SIZE_BYTES
-        val vertexBuffer = ByteBuffer.allocateDirect(vertexBufferSize)
-            .order(ByteOrder.nativeOrder())
-            .asFloatBuffer()
-            .put(vertexData)
-            .position(0)
+        val existingBg = cachedBgVertexBuffer
+        val vertexBuffer = if (existingBg != null && existingBg.capacity() >= vertexData.size) {
+            existingBg.clear()
+            existingBg.put(vertexData)
+            existingBg.flip()
+            existingBg
+        } else {
+            ByteBuffer.allocateDirect(vertexBufferSize)
+                .order(ByteOrder.nativeOrder())
+                .asFloatBuffer()
+                .apply {
+                    put(vertexData)
+                    flip()
+                    cachedBgVertexBuffer = this
+                }
+        }
 
         GLES30.glBindVertexArray(backgroundVao)
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, backgroundVbo)

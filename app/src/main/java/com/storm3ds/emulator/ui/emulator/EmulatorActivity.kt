@@ -1122,6 +1122,24 @@ class EmulatorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.storm3ds.emulator.ui.theme.AppThemeManager.init(this)
+        runCatching {
+            val sp = defaultPrefs
+            if (!sp.getBoolean(com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.LANDSCAPE_VERTICAL_DEFAULT_MIGRATION_KEY, false)) {
+                sp.edit()
+                    .putBoolean(com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.LANDSCAPE_VERTICAL_DEFAULT_MIGRATION_KEY, true)
+                    .putInt("pref_layout_version", 2)
+                    .putBoolean("3ds_custom_touch_active_landscape", false)
+                    .putString("input_layout_id", com.storm3ds.emulator.domain.model.layout.LayoutConfiguration.DEFAULT_ID.toString())
+                    .apply()
+            }
+            if (!sp.getBoolean("pref_3ds_dpad_cross_default_v1", false)) {
+                sp.edit()
+                    .putBoolean("pref_3ds_dpad_cross_default_v1", true)
+                    .putString("pref_touch_dpad_mode", "0")
+                    .putBoolean("pref_touch_dpad_stick_mode", false)
+                    .apply()
+            }
+        }
         runCatching { com.storm3ds.emulator.StormUserStorage.resolveSubdir(this, "bios") }
         handler = Handler(mainLooper)
         externalDisplayMode = settingsRepository.getExternalDisplayMode()
@@ -4214,24 +4232,14 @@ class EmulatorActivity : AppCompatActivity() {
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.BOTTOM_SCREEN, clampedBot)
             }
             com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.EVEN_LANDSCAPE -> {
-                val availH = (surfaceH - topReservePx - bottomReservePx).coerceAtLeast((surfaceH * 0.68f).roundToInt())
-                val topAspect = com.storm3ds.emulator.domain.model.ThreeDS.TOP_SCREEN_ASPECT_RATIO
-                val botAspect = com.storm3ds.emulator.domain.model.ThreeDS.BOTTOM_SCREEN_ASPECT_RATIO
-                val firstRatio = if (areScreensSwapped) botAspect else topAspect
-                val secondRatio = if (areScreensSwapped) topAspect else botAspect
-                var sHeight = (centerAreaW / (firstRatio + secondRatio)).toInt().coerceAtMost(availH)
-                var w1 = (sHeight * firstRatio).toInt()
-                var w2 = (sHeight * secondRatio).toInt()
-                if (w1 + w2 > centerAreaW) {
-                    val scale = centerAreaW.toFloat() / (w1 + w2).coerceAtLeast(1)
-                    w1 = (w1 * scale).toInt()
-                    w2 = centerAreaW - w1
-                    sHeight = (w1 / firstRatio).toInt().coerceAtMost(availH)
-                }
-                val hMargin = leftRailPx + ((centerAreaW - (w1 + w2)) / 2).coerceAtLeast(0)
-                val vMargin = topReservePx + ((availH - sHeight) / 2).coerceAtLeast(0)
-                val first = Rect(hMargin, vMargin, w1, sHeight)
-                val second = Rect(hMargin + w1, vMargin, w2, sHeight)
+                val (first, second) = com.storm3ds.emulator.impl.layout.DefaultLayoutProvider.computeLandscapeStackedScreenRects(
+                    width = surfaceW,
+                    height = surfaceH,
+                    insets = com.storm3ds.emulator.domain.model.layout.Insets(0, 0, 0, 0),
+                    leftRail = leftRailPx,
+                    rightRail = rightRailPx,
+                    dpFn = { (it * densityPx).toInt() },
+                )
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.TOP_SCREEN, first)
                 binding.viewLayoutControls.updateComponentRect(LayoutComponent.BOTTOM_SCREEN, second)
                 topRect = if (areScreensSwapped) second else first

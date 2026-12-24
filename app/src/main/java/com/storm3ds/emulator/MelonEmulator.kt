@@ -242,7 +242,7 @@ object MelonEmulator {
 
         val useVulkan = cfg.rendererConfiguration.renderer == com.storm3ds.emulator.domain.model.VideoRenderer.VULKAN
         val resScale = cfg.rendererConfiguration.internalResolutionScaling.coerceIn(1, 10)
-        val userAsyncShaders = prefs.getBoolean("video_async_shader_compilation", false)
+        val userAsyncShaders = prefs.getBoolean("video_async_shader_compilation", true)
         val asyncShaders = resolvedCompiler.forceAsyncShaders ?: userAsyncShaders
         val skipDupFrames = cfg.skipDuplicateFramesOverride ?: prefs.getBoolean("3ds_skip_duplicate_frames", false)
         val limitFramesAhead = cfg.useLimitFramesAheadOfGpuOverride ?: prefs.getBoolean("3ds_limit_frames_ahead_of_gpu", false)
@@ -263,7 +263,7 @@ object MelonEmulator {
         NativeLibrary.addDefaultSetting(SettingKeys.use_hw_shader(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_shader_jit(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.spirv_shader_gen(), "1")
-        NativeLibrary.addDefaultSetting(SettingKeys.use_disk_shader_cache(), if (resolvedCompiler.forceDiskShaderCache) "1" else "0")
+        NativeLibrary.addDefaultSetting(SettingKeys.use_disk_shader_cache(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.async_presentation(), "1")
         NativeLibrary.addDefaultSetting(SettingKeys.use_skip_duplicate_frames(), if (skipDupFrames) "1" else "0")
         NativeLibrary.addDefaultSetting(SettingKeys.use_limit_frames_ahead_of_gpu(), if (limitFramesAhead) "1" else "0")
