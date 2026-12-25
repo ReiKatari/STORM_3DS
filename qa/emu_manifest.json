@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.9",
-  "version_code": 12509,
-  "artifact_path": "F:\\STORM 3DS\\app\\build\\outputs\\apk\\gitHubProd\\release\\STORM_3DS_1.25.9.apk",
+  "version": "1.25.10",
+  "version_code": 12510,
+  "artifact_path": "F:\\STORM 3DS\\Files\\STORM_3DS_1.25.10.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -50,8 +50,8 @@
     "New Nintendo 3DS": 60.0
   },
   "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-22T18:40:54Z",
-  "previous_version": "1.25.6",
+  "verified_at_utc": "2026-12-25T09:33:37Z",
+  "previous_version": "1.25.9",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",
@@ -73,22 +73,22 @@
     }
   ],
   "status": "READY_FOR_BUILD",
-  "artifact_sha256": "835693222ebfc63a239b42348ea3cc3c8d756cfdd614e93eb14b69384534d082",
+  "artifact_sha256": "cbd06effe0b332bdec9e43c1dc5ba2d368d6945d8a5977a60f7f4050796af7e5",
   "release_artifacts": {
     "android_apk": {
-      "path": "releases/STORM_3DS_1.25.7.apk",
-      "sha256": "230326e4cc168b0cdf06a8d937f09293c25611aecef85bbd55096e25300ff112",
-      "size_bytes": 87668693
+      "path": "Files/STORM_3DS_1.25.10.apk",
+      "sha256": "cbd06effe0b332bdec9e43c1dc5ba2d368d6945d8a5977a60f7f4050796af7e5",
+      "size_bytes": 88327776
     },
     "windows_setup": {
-      "path": "releases/STORM_3DS_1.25.7_Setup.exe",
-      "sha256": "983a61708abb11fe662799e6a69759593fd3c851b4ef76c4ca91da2cc223af6e",
-      "size_bytes": 119219776
+      "path": "Files/STORM_3DS_1.25.10_Setup.exe",
+      "sha256": "468a5cbe164e63fce03c6c0cdacc94a5cc39011fd349e27b64ad939ac1d83c33",
+      "size_bytes": 70479832
     },
     "windows_zip": {
-      "path": "releases/STORM_3DS_1.25.7_Windows_x64.zip",
-      "sha256": "228053c8e613f0309bf99a11b8f259d4d2027c5bfad65697853a477546db05fb",
-      "size_bytes": 47203266
+      "path": "Files/STORM_3DS_1.25.10_Portable.zip",
+      "sha256": "ab4cea87b0f7149502fc9f4a415e5e50237667090fd0106b2467e20fe5f078d3",
+      "size_bytes": 17367402
     }
   }
 }

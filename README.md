@@ -1,29 +1,63 @@
-<p align="center"><img src="logo.png" width="220" alt="STORM 3DS Logo" /></p>
+<p align="center"><img src="logo.png" alt="STORM 3DS" width="128" height="128" /></p>
+
 <h1 align="center">STORM 3DS</h1>
-<img src="https://img.shields.io/badge/Platform-Nintendo%203DS%20%2F%20Virtual%20Boy-00E5FF?style=flat-square" alt="Platform Nintendo 3DS / Virtual Boy" />
-<img src="https://img.shields.io/badge/Core-Azahar%20%2F%20Dynarmic%20JIT-7B2CBF?style=flat-square" alt="Core Azahar / Dynarmic JIT" />
-<img src="https://img.shields.io/badge/Android-10%2B%20(arm64--v8a%2C%20x86__64)-3DDC84?style=flat-square" alt="Android 10+" />
-<img src="https://img.shields.io/badge/Desktop-Windows%2010%2F11%20x64%20(Qt6)-0078D6?style=flat-square" alt="Windows 10/11 x64 Qt6" />
-<img src="https://img.shields.io/badge/Graphics-Vulkan%20%2F%20OpenGL%20ES%203.2-FF2E55?style=flat-square" alt="Graphics Vulkan / OpenGL ES 3.2" />
-<img src="https://img.shields.io/badge/License-GPL--3.0--or--later-22C55E?style=flat-square" alt="License GPL-3.0-or-later" />
 
-> Гибридный эмулятор Nintendo 3DS и Virtual Boy для Android 10+ и Windows x64 (Qt6) с Vulkan, OpenGL ES 3.2, SPIRV-Tools, librashader, 7 режимами стереоскопического 3D, 30 скинами, драйверами Turnip/PanVK, RetroAchievements и экранным AI-переводчиком.
+<p align="center">
+<img src="https://img.shields.io/badge/Rust-Native_Desktop-8b5cf6?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
+<img src="https://img.shields.io/badge/WebView2-Tao_%2F_Wry-06b6d4?style=for-the-badge" alt="WebView2" />
+<img src="https://img.shields.io/badge/Android-Jetpack_Compose-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Android Jetpack Compose" />
+<img src="https://img.shields.io/badge/Core-Native_C%2B%2B-3b82f6?style=for-the-badge" alt="Native C++ Core" />
+<img src="https://img.shields.io/badge/Graphics-Vulkan_%2F_GLES_%2F_WebGL2-f59e0b?style=for-the-badge" alt="Vulkan / GLES / WebGL2" />
+<img src="https://img.shields.io/badge/Languages-16-ec4899?style=for-the-badge" alt="16 Languages" />
+</p>
 
-**Версия:** `1.25.9` | **GitHub:** [ReiKatari/STORM_3DS](https://github.com/ReiKatari/STORM_3DS) | **Релизы:** [1.25.9](https://github.com/ReiKatari/STORM_3DS/releases/tag/1.25.9) | **STORM GAMES WORLD:** [STORM_3DS](https://stormgamesworld.ru/programs?repo=STORM_3DS) | **Конфиденциальность:** [PRIVACY_POLICY.md](PRIVACY_POLICY.md) | **Лицензии:** [LICENSES.md](LICENSES.md)
+## Описание
 
-## О проекте
+**STORM 3DS** - полностью бесплатный эмулятор без рекламы, без платных подписок и без телеметрии для систем **Nintendo 3DS, New 3DS, 2DS и Virtual Boy** на **Windows** и **Android**.
 
-**STORM 3DS** - это бесплатный гибридный эмулятор с открытым исходным кодом для семейства консолей **Nintendo 3DS / New 3DS / 2DS** и **Virtual Boy** на **Android 10+ (API 29+)** и **Windows 10/11 (x64, Qt6)**. В основе проекта лежат **Azahar / Citra / Borked3DS**, ARM11 JIT **Dynarmic**, оптимизатор шейдеров **SPIRV-Tools**, конвейер **librashader (`.slangp`)**, менеджер драйверов **libadrenotools** и единый интерфейс семейства **STORM** на базе Jetpack Compose (Android) и Qt6 (Windows).
+Новый настольный клиент Windows перенесен на единую высокопроизводительную архитектуру **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) в фирменной дизайн-системе **STORM AURORA FLUID**. Клиент Android построен на **Jetpack Compose** с хранением пользовательских данных в открытой папке `/storage/emulated/0/STORM 3DS/` и поддержкой полноэкранного режима без системных панелей.
+
+Полезные документы и ссылки: [Политика конфиденциальности](PRIVACY_POLICY.md) | [Сторонние компоненты](THIRD_PARTY_LICENSES.md) | [Страница на STORM GAMES WORLD](https://stormgamesworld.ru/programs?repo=STORM_3DS) | [Репозиторий GitHub](https://github.com/ReiKatari/STORM_3DS).
+
+<details>
+<summary><strong>Скриншоты интерфейса</strong></summary>
+
+<p align="center"><img src="assets/screenshots/01_library.png" alt="Библиотека игр STORM 3DS" width="900" /></p>
+<p align="center"><img src="assets/screenshots/02_settings.png" alt="Настройки STORM 3DS" width="900" /></p>
+<p align="center"><img src="assets/screenshots/03_gameplay.png" alt="Игровой процесс STORM 3DS" width="900" /></p>
+<p align="center"><img src="assets/screenshots/04_sgw.png" alt="Каталог STORM GAMES WORLD в STORM 3DS" width="900" /></p>
+<p align="center"><img src="assets/screenshots/05_guide.png" alt="Интерактивная инструкция STORM 3DS" width="900" /></p>
+
+</details>
+
+## Происхождение и форки
+
+Оригинальная кроссплатформенная оболочка **STORM TEAM** на базе открытых проектов **Azahar**, **Citra** и **Borked3DS** с ARM11 JIT **Dynarmic** и оптимизатором шейдеров **SPIRV-Tools**.
+
+В рамках экосистемы **STORM** проект STORM 3DS использует единую архитектуру настольной оболочки на Rust, общий установщик Windows, унифицированное окно обновлений с зеркалами **GitHub** и **STORM GAMES WORLD**, а также общий стандарт локализации на 16 языков.
 
 ## Технологический стек
 
-- **Языки**: Kotlin, C++20, C, Rust (librashader C-ABI)
-- **Эмуляционное ядро**: Azahar / Citra / Borked3DS Core, Dynarmic ARM11 JIT, Teakra DSP LLE
-- **Графика и шейдеры**: Vulkan 1.1+, OpenGL ES 3.2, SPIRV-Tools-opt, librashader (`.slangp`), Anime4K, Bicubic, ScaleForce, xBRZ, MMPX, 7 режимов стерео 3D
-- **Драйверы GPU**: libadrenotools, Mesa Turnip, Freedreno, Qualcomm Adreno, ARM Mali PanVK (`malisx2`)
-- **Аудио и сжатие**: Google Oboe (AAudio / OpenSL ES), Cubeb, SoundTouch, Dual-Stage Stereo Panorama DSP, Zstandard (zstd), Crypto++, xxHash, libyuv, FAAD2
-- **UI и платформа**: Jetpack Compose, Material, Qt6 (Widgets / Multimedia / Concurrent), SDL2, Coil, Markwon
-- **Сеть, читы и AI**: RetroAchievements (rcheevos), Pretendo / Nimbus, Artic Base, NetPlay, ENet, Google ML Kit OCR + TTS, RAM Cheat Finder, 3dstdb, Apache Commons Compress, junrar, XZ for Java
+- **Настольный клиент Windows (Rust)**: `Rust`, `Tao`, `Wry/WebView2`, `Axum`, `Tokio`, локальный loopback-сервер с сессионным токеном, кастомное окно без системных рамок, системный трей и дизайн-система **STORM AURORA FLUID**.
+- **Аудио и ввод Windows**: низколатентный вывод звука **WASAPI**, нативная поддержка геймпадов **XInput**, прямой проброс клавиатуры и мыши.
+- **Графика Windows**: аппаратный рендеринг **WebGL2**, многопроходная постобработка **librashader** и масштабирование **AMD FidelityFX FSR**.
+- **Клиент Android**: `Kotlin`, `Jetpack Compose`, `Material 3`, `Android NDK`, низколатентный звук **Google Oboe** (AAudio / OpenSL ES), `Coil` и загрузка пользовательских драйверов GPU через `libadrenotools`.
+- **Нативные ядра эмуляции (C/C++)**: Azahar / Citra / Borked3DS, Dynarmic, Teakra внутри оптимизированной среды **STORM COMPILER** (SIMD AVX2 / SSE2 / ARM64 NEON, выровненные структуры памяти и быстрые кэши).
+- **Онлайн, архивы и обложки**: `rcheevos` (RetroAchievements), поддержка архивов ZIP/7Z и сжатых образов, база обложек **Libretro Thumbnails**.
+- **Установщик Windows**: единый однофайловый установщик на **.NET Windows Forms** со сжатием, чистым путем `C:\Program Files\STORM 3DS`, тихим режимом `/S` и безопасным удалением.
+
+## Ключевые возможности
+
+- **Точная эмуляция и производительность**: нативные ядра C++ (Azahar / Citra / Borked3DS, Dynarmic, Teakra) с ускорителем **STORM COMPILER** (SIMD AVX2 / SSE2 / ARM64 NEON, выравнивание структур по кэш-линиям, быстрые неблокирующие счетчики).
+- **Профильные возможности платформ**: Два экрана с сенсорным нижним дисплеем, закрытие крышки, микрофон, NFC/amiibo, автоустановка пакетов CIA, спидхаки мобильной производительности и стереоскопическое 3D для Virtual Boy.
+- **Современный интерфейс STORM AURORA FLUID**: единая дизайн-система для Windows (`Rust` + `WebView2`) и Android (`Jetpack Compose`), 9 тем оформления, 13 акцентов, плавная анимация, кастомные выпадающие списки, переносимые вкладки и системный трей на Windows.
+- **Библиотека игр и быстрый поиск**: сетка обложек, компактный список, автоматическое сканирование каталогов и архивов (ZIP, 7Z и поддерживаемые форматы образов), фильтрация по платформам и моментальный поиск.
+- **Графика, шейдеры и безели**: аппаратный вывод **Vulkan**, **OpenGL ES** и **WebGL2**, многопроходной конвейер шейдеров **librashader** (`.slangp` / `.glslp`), пространственное масштабирование **AMD FidelityFX FSR**, библиотека аутентичных 3D-скинов и безелей.
+- **Низколатентный звук**: вывод звука через **WASAPI** на Windows и **Google Oboe** (AAudio / OpenSL ES) на Android со стереообработкой без щелчков и рассинхронизации.
+- **Управление и периферия**: полная поддержка геймпадов **XInput** и Android HID, гибкое переназначение клавиш, горячие клавиши, профили управления и экранный оверлей с настройкой прозрачности и масштаба.
+- **Удобство игры**: быстрые сохранения и загрузка, ускорение времени, перемотка назад, пауза с единым меню, скриншоты, локальные патчи и читы.
+- **Онлайн-функции**: интеграция **RetroAchievements (`rcheevos`)** (достижения, таблицы лидеров, Rich Presence, режим Hardcore), загрузка обложек **Libretro Thumbnails** и единое окно обновлений с выбором зеркал (`GitHub` / `STORM GAMES WORLD`).
+- **16 языков и интерактивная инструкция (`F1`)**: полная локализация интерфейса, установщика, трея и руководства с алфавитным списком языков на родном языке и поддержкой RTL (`ar` / `ur`).
 
 ## Поддерживаемые платформы и форматы
 
@@ -32,72 +66,286 @@
 | **Nintendo 3DS / New 3DS** | `.3ds`, `.z3ds`, `.cci`, `.cxi`, `.app`, `.cia`, `.3dsx`, `.elf`, `.axf`, `.zcci`, `.zcxi`, `.zcia`, `.zdsx`, `.bcci`, `.bcxi`, `.bcia`, `.artic`, `.zip`, `.7z`, `.rar` | Автоустановка `.cia`/`.zcia`/`.bcia` через `CiaInstallWorker`; расшифровка с помощью `boot9.bin`, `keys.txt`, `aes_keys.txt`, `seeddb.bin` в `sysdata/` |
 | **Virtual Boy** | `.vb`, `.vboy`, `.zip`, `.7z` | Поддержка стереоскопического 3D-вывода |
 
-| Пакет релиза | Платформа | Описание |
-| --- | --- | --- |
-| `STORM_3DS_1.25.6.apk` | Android 10+ (`arm64-v8a`, `x86_64`) | Подписанный универсальный APK с Dynarmic JIT, Vulkan/GLES, `librashader`, драйверами Turnip/PanVK, 30 скинами и AI OCR+TTS |
-| `STORM_3DS_1.25.6_Setup.exe` | Windows 10/11 (x64) | Подписанный установщик настольного клиента Qt6 |
-| `STORM_3DS_1.25.6_Windows_x64.zip` | Windows 10/11 (x64) | Портативная сборка Windows x64 (Qt6 + SDL2) без установки в систему |
+**Примечание по BIOS:** Незашифрованные образы запускаются сразу; для расшифровки CIA/CCI/CXI поддерживаются пользовательские `boot9.bin`, `keys.txt`, `aes_keys.txt` и `seeddb.bin` в каталоге `sysdata/`.
 
-## Ключевые возможности
+## Установка и запуск
 
-- **Полный набор форматов 3DS и шифрования**: 17 нативных и сжатых форматов (включая Z3DS, Bundle и Artic Base), фоновая распаковка `.zip`/`.7z`/`.rar` с LRU-очисткой, чтение SMDH-метаданных и загрузка обложек `Nintendo - Nintendo 3DS`.
-- **Vulkan / OpenGL ES 3.2, SPIRV-Tools и `librashader`**: внутреннее разрешение `1x-10x`, текстурные фильтры (`Anime4K`, `Bicubic`, `ScaleForce`, `xBRZ`, `MMPX`), HD-текстуры, спидхаки Citra MMJ, менеджер драйверов Adreno/Turnip/PanVK (`malisx2`).
-- **7 режимов стереоскопического 3D**: `Side-by-Side`, `Side-by-Side Full`, `Anaglyph (Dubois)`, `Interlaced`, `Reverse Interlaced`, `Cardboard VR` и гироскопический `Gyro Parallax` с живым слайдером глубины `0..100` и опцией `Disable Right Eye Render`.
-- **Аутентичная эргономика и 30 скинов**: экраны `5:3` (`400x240`) и `4:3` (`320x240`), поддержка внешнего дисплея, аналоговый `Circle Pad` и `C-Stick`, `ZL`/`ZR`/`HOME`, 34 стиля кнопок, 30 скинов Nintendo 3DS / 2DS, защита `bezelInvariantRail` и корректная геометрия окон Qt6 (`<=1140x680`).
-- **Быстрые сохранения, Rewind, читы и онлайн**: SIMD `diff_segment_64` + Zstd `Rewind`, нативный поиск читов `RAM Cheat Finder` + база MMJ/`3dstdb`, **Amiibo**, **Artic Base**, **Pretendo / Nimbus**, **NetPlay**, **RetroAchievements** (уникальный `User-Agent`, токены в Android Keystore `AES/GCM`) и живой AI-переводчик OCR + TTS.
-- **Единое хранилище и 12 языков**: `/storage/emulated/0/STORM 3DS/` со всеми 13 стандартными подпапками (`bios`, `saves`, `states`, `cheats`, `covers`, `screenshots`, `shaders`, `bezels`, `roms`, `logs`, `settings`, `drivers`, `cache`) и безопасным откатом Scoped Storage; единые диалоги `StormModalDialog`/`WatermelonAlertDialog`, кэш `std::exp` в `StormAudioStereoPanorama.hpp` и 12 языков интерфейса.
+- **Windows (Установщик)**: скачайте файл `Setup.exe` со страницы релизов [GitHub](https://github.com/ReiKatari/STORM_3DS/releases) или [STORM GAMES WORLD](https://stormgamesworld.ru/programs?repo=STORM_3DS) и запустите мастер установки. Путь по умолчанию: `C:\Program Files\STORM 3DS`. Поддерживается тихая установка с ключом `/S`.
+- **Windows (Портативный режим)**: скачайте архив `Portable.zip`, распакуйте в любую папку и запустите `STORM 3DS.exe`. Рядом создается маркер `.portable` и каталог `data/`, без записей в реестр.
+- **Android (APK)**: скачайте файл `.apk` со страницы релизов [GitHub](https://github.com/ReiKatari/STORM_3DS/releases) или [STORM GAMES WORLD](https://stormgamesworld.ru/programs?repo=STORM_3DS) и установите на смартфон или планшет (единая подпись позволяет обновлять поверх без удаления сохранений). Рабочий каталог: `/storage/emulated/0/STORM 3DS/`.
+- **Горячие клавиши и инструкция**: нажмите `F1` для открытия встроенной интерактивной инструкции на вашем языке, `Ctrl+O` для запуска образа, `F11` для полноэкранного режима и `Esc` для меню паузы.
+- **Обновления**: встроенное окно обновлений проверяет свежие релизы через зеркала **STORM GAMES WORLD** и **GitHub** и поддерживает установку прямо из приложения.
 
-## Инструкция по использованию и горячие клавиши
+## Благодарности
 
-### Быстрый старт (Android и Windows)
-1. Запустите **STORM 3DS** и выберите папку с ROM-образами (`.3ds`, `.cci`, `.cxi`, `.cia`, `.z3ds`, `.3dsx`) или поместите их в `/storage/emulated/0/STORM 3DS/roms/`.
-2. Для зашифрованных образов импортируйте `boot9.bin`, `aes_keys.txt` и `seeddb.bin` в `sysdata/` через меню настроек 3DS.
-3. Выберите графический бэкенд, драйвер Vulkan, пресет `.slangp`, режим стерео-3D и профиль ARM11 JIT Dynarmic в **Настройках** или меню паузы.
-4. Для обновлений и DLC формата `.cia`/`.zcia`/`.bcia` откройте файл напрямую - `CiaInstallWorker` установит пакет автоматически.
+### Ядра эмуляции и референсы
 
-### Горячие клавиши (Windows Qt6)
-- **Управление**: настраиваемая клавиатура и геймпады **SDL2 / XInput** (`Circle Pad`, `C-Stick`, `D-Pad`, `A/B/X/Y/L/R/ZL/ZR`)
-- **`F5` / `F8`** - Быстрое сохранение / Быстрая загрузка (Quick Save / Quick Load)
-- **`Esc`** - Открыть / закрыть меню паузы или полноэкранный режим
-- **`F11`** - Полноэкранный режим
-- **`F12`** - Сохранить скриншот
-
-## Сборка из исходного кода
-
-### Требования
-- **Android**: JDK 21, Android SDK 36 (`compileSdk = 36`, `minSdk = 29`), NDK `28.0.13004108`, CMake `3.22.1+`, Ninja, Rust (`aarch64-linux-android`, `x86_64-linux-android`)
-- **Windows x64**: Visual Studio / MSVC, CMake, Ninja, Windows SDK 10.0, Qt 6 (`Widgets`, `Multimedia`, `Concurrent`, `LinguistTools`), SDL2
-
-### Команды сборки
-```bash
-git clone --recursive https://github.com/ReiKatari/STORM_3DS.git
-cd STORM_3DS
-
-# 1. Низконагруженная релизная сборка Android APK
-./gradlew assembleGitHubProdRelease --max-workers=2 -Dorg.gradle.priority=low
-
-# 2. Настольный клиент Windows x64 (Qt6)
-cmake -S core -B core/build_win -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build core/build_win --parallel 4
-```
-
-## Благодарности и открытые проекты (Credits)
-
-- **master1274 (4PDA)** ([профиль 4PDA](https://4pda.to/forum/index.php?showuser=5042804)) - ценный вклад в тестирование, подробные отчеты об ошибках и предложения по улучшению.
-- **[Azahar Emulator](https://github.com/azahar-emu/azahar)** (команда Azahar и авторы объединения PabloMK7 + Lime3DS) - основное C++20 ядро эмуляции Nintendo 3DS, поддержка Z3DS, Artic Base, Bundle и современный Android Vulkan/GLES бэкенд.
 - **[Citra Emulator](https://citra-emu.org/)** - оригинальный открытый эмулятор Nintendo 3DS, на чьем фундаменте выросла вся экосистема эмуляции 3DS.
 - **[Citra MMJ](https://github.com/weihuoya/citra)** (**weihuoya**) - спидхаки мобильной производительности (`FMV Hack`, `Skip Slow Draw`, `Skip Texture Copy`), алгоритм сканирования виртуальной памяти для поиска читов и база читов/игровых ID (`cheats`, `3dstdb`).
-- **[Borked3DS](https://github.com/Borked3DS/Borked3DS)** (релиз `2025.01.23` и команда Borked3DS) - интеграция оптимизатора шейдеров `SPIRV-Tools-opt` (`OptimizeSPIRV`) с валидацией и легализацией SPIR-V.
 - **[AzaharPlus](https://github.com/AzaharPlus/AzaharPlus)**, **Lime3DS** и **Mandarine** - улучшения совместимости расшифровки зашифрованных образов ROM/NCCH/CIA (`boot9`, `aes_keys`, `seeddb`), поддержка старых форматов и сетевые улучшения.
+
+### Форматы, архивы, аудио и образы
+
+- **Эмуляторные библиотеки ядра и утилит 3DS**: **Dynarmic**, **Teakra**, **SoundTouch**, **Cubeb**, **Zstandard (`zstd`)**, **Crypto++**, **Boost**, **xxHash**, **libyuv**, **faad2**, **enet**, **Sirit**, **Google Oboe**, **Google ML Kit**, **Apache Commons Compress**, **junrar**, **XZ for Java**, **Coil** и **Markwon**.
+
+### Шейдеры, графика и масштабирование
+
+- **[Azahar Emulator](https://github.com/azahar-emu/azahar)** (команда Azahar и авторы объединения PabloMK7 + Lime3DS) - основное C++20 ядро эмуляции Nintendo 3DS, поддержка Z3DS, Artic Base, Bundle и современный Android Vulkan/GLES бэкенд.
+- **[Borked3DS](https://github.com/Borked3DS/Borked3DS)** - интеграция оптимизатора шейдеров `SPIRV-Tools-opt` (`OptimizeSPIRV`) с валидацией и легализацией SPIR-V.
 - **[librashader](https://github.com/SnowflakePowered/librashader)** (**SnowflakePowered**) - движок постобработки RetroArch `.slangp` шейдеров для Vulkan и OpenGL ES.
 - **[SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools)** и **Khronos Vulkan SDK / Glslang / VMA** - компиляция, оптимизация и управление памятью Vulkan-шейдеров.
+
+### Библиотеки, интерфейсные фреймворки и рантаймы
+
+- **Rust, Tao, Wry, Axum, Tokio, WebView2, WASAPI, XInput, WebGL2:** авторы и сообщества соответствующих открытых проектов - основа нового настольного клиента Windows.
+- **Jetpack Compose, AndroidX и Coil:** Google LLC и участники Coil - декларативный интерфейс Android и загрузка обложек.
+
+### Драйверы GPU
+
 - **[libadrenotools](https://github.com/bylaws/libadrenotools)** (**Bylaws / Bystander**) - безопасная загрузка пользовательских Turnip/Vulkan-драйверов на устройствах Qualcomm Adreno.
-- **Эмуляторные библиотеки ядра и утилит 3DS**: **Dynarmic**, **Teakra**, **SoundTouch**, **Cubeb**, **Zstandard (`zstd`)**, **Crypto++**, **Boost**, **xxHash**, **libyuv**, **faad2**, **enet**, **Sirit**, **Google Oboe**, **Google ML Kit**, **Apache Commons Compress**, **junrar**, **XZ for Java**, **Qt6**, **SDL2**, **Coil** и **Markwon**.
 
-## Лицензия, конфиденциальность и информация о бесплатности
+### Инструменты, сервисы и тестирование
 
-**STORM 3DS** - 100% бесплатный некоммерческий проект с открытым исходным кодом: реклама, платные подписки, скрытая монетизация и телеметрия полностью отсутствуют. Исходный код распространяется под лицензией **GPL-3.0-or-later** ([LICENSE](LICENSE)).
+- **master1274 (4PDA)** ([профиль 4PDA](https://4pda.to/forum/index.php?showuser=5042804)) - ценный вклад в тестирование, подробные отчеты об ошибках и предложения по улучшению.
 
-- Политика конфиденциальности: [PRIVACY_POLICY.md](PRIVACY_POLICY.md)
-- Сторонние лицензии и компоненты: [LICENSES.md](LICENSES.md)
-- Официальная страница проекта: [stormgamesworld.ru/programs?repo=STORM_3DS](https://stormgamesworld.ru/programs?repo=STORM_3DS)
+## Локализация и описание на 16 языках
+
+<details>
+<summary><strong>Deutsch</strong></summary>
+
+<div>
+
+**STORM 3DS** - Kostenloser Emulator ohne Werbung, Abonnements und Telemetrie für **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Neue Windows-Desktop-App auf **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) im Design **STORM AURORA FLUID**, Android-App mit **Jetpack Compose** und native C++-Kerne (**Kerne:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Bibliothek mit Covern, Shader-Pipeline (`librashader`), Rahmen- und Bezel-Bibliothek, Speicherstände, Zeitraffer, Rücklauf, RetroAchievements, Gamepad-Unterstützung und interaktive Anleitung (F1).
+- Windows: `Setup.exe` (`C:\Program Files\STORM 3DS`, silent `/S`) oder `Portable.zip` (`.portable` + `data/`). Android: `.apk`-Datei installieren (einheitliche Signatur für direkte Updates).
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>English</strong></summary>
+
+<div>
+
+**STORM 3DS** - Free emulator with no ads, no subscriptions, and no telemetry for **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Built on a new **Rust** Windows desktop shell (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) with **STORM AURORA FLUID**, **Android Jetpack Compose**, and native C++ emulation cores (**Cores:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Cover-art library, `librashader` shader pipeline, bezels and skins, save states, fast forward, rewind, RetroAchievements, full controller mapping, and an interactive built-in guide (F1).
+- Windows: run `Setup.exe` (`C:\Program Files\STORM 3DS`, silent `/S`) or extract `Portable.zip` (`.portable` + `data/`). Android: install the `.apk` package (unified signature supports in-place updates).
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Español</strong></summary>
+
+<div>
+
+**STORM 3DS** - Emulador gratuito, sin anuncios, sin suscripciones y sin telemetría para **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Nueva aplicación de escritorio en Windows con **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) y **STORM AURORA FLUID**, cliente **Android Jetpack Compose** y núcleos nativos en C++ (**Núcleos:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Biblioteca con carátulas, shaders (`librashader`), marcos y biseles, estados guardados, avance rápido, rebobinado, RetroAchievements, soporte completo de mandos y guía interactiva (F1).
+- Windows: ejecuta `Setup.exe` (`C:\Program Files\STORM 3DS`, silencioso `/S`) o descomprime `Portable.zip` (`.portable` + `data/`). Android: instala el archivo `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Français</strong></summary>
+
+<div>
+
+**STORM 3DS** - Émulateur gratuit, sans publicité, sans abonnement et sans télémétrie pour **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Nouvelle application Windows en **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) avec **STORM AURORA FLUID**, client **Android Jetpack Compose** et cœurs natifs C++ (**Cœurs:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Bibliothèque avec jaquettes, shaders (`librashader`), habillages et bordures, sauvegardes instantanées, avance rapide, rembobinage, RetroAchievements, prise en charge complète des manettes et guide interactif (F1).
+- Windows : lancez `Setup.exe` (`C:\Program Files\STORM 3DS`, silencieux `/S`) ou extrayez `Portable.zip` (`.portable` + `data/`). Android : installez le fichier `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Italiano</strong></summary>
+
+<div>
+
+**STORM 3DS** - Emulatore gratuito, senza pubblicità, senza abbonamenti e senza telemetria per **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Nuova app desktop Windows in **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) con **STORM AURORA FLUID**, client **Android Jetpack Compose** e core nativi C++ (**Core:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Libreria con copertine, pipeline shader (`librashader`), cornici e skin, salvataggi rapidi, avanzamento veloce, riavvolgimento, RetroAchievements, supporto controller completo e guida interattiva (F1).
+- Windows: avvia `Setup.exe` (`C:\Program Files\STORM 3DS`, silenzioso `/S`) o estrai `Portable.zip` (`.portable` + `data/`). Android: installa il pacchetto `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Português (Brasil)</strong></summary>
+
+<div>
+
+**STORM 3DS** - Emulador gratuito, sem anúncios, sem assinaturas e sem telemetria para **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Novo cliente desktop Windows em **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) com **STORM AURORA FLUID**, cliente **Android Jetpack Compose** e núcleos nativos em C++ (**Núcleos:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Biblioteca com capas, shaders (`librashader`), molduras e skins, estados salvos, avanço rápido, retrocesso, RetroAchievements, suporte completo a controles e guia interativo (F1).
+- Windows: execute `Setup.exe` (`C:\Program Files\STORM 3DS`, silencioso `/S`) ou extraia `Portable.zip` (`.portable` + `data/`). Android: instale o arquivo `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Tiếng Việt</strong></summary>
+
+<div>
+
+**STORM 3DS** - Trình giả lập miễn phí, không quảng cáo, không đăng ký trả phí và không thu thập dữ liệu cho **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Ứng dụng Windows mới viết bằng **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) với giao diện **STORM AURORA FLUID**, ứng dụng **Android Jetpack Compose** và lõi C++ gốc (**Lõi:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Thư viện ảnh bìa, bộ đổ bóng `librashader`, khung viền, lưu trạng thái tức thì, tua nhanh, tua lại, RetroAchievements, hỗ trợ tay cầm đầy đủ và hướng dẫn tương tác (F1).
+- Windows: chạy `Setup.exe` (`C:\Program Files\STORM 3DS`, cài đặt im lặng `/S`) hoặc giải nén `Portable.zip` (`.portable` + `data/`). Android: cài đặt tệp `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Беларуская</strong></summary>
+
+<div>
+
+**STORM 3DS** - Бясплатны эмулятар без рэкламы, падпісак і тэлеметрыі для **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Новае настольнае прыкладанне Windows на **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) у сістэме **STORM AURORA FLUID**, кліент **Android Jetpack Compose** і натыўныя ядры C++ (**Ядры:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Бібліятэка з вокладкамі, шэйдары `librashader`, безэлі і скіны, хуткія захаванні, паскарэнне, перамотка назад, RetroAchievements, поўная падтрымка геймпадаў і інтэрактыўная інструкцыя (F1).
+- Windows: запусціце `Setup.exe` (`C:\Program Files\STORM 3DS`, ціхі рэжым `/S`) або распакуйце `Portable.zip` (`.portable` + `data/`). Android: усталюйце файл `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Русский</strong></summary>
+
+<div>
+
+**STORM 3DS** - Бесплатный эмулятор без рекламы, подписок и телеметрии для **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Новый клиент Windows на **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) в дизайн-системе **STORM AURORA FLUID**, клиент **Android Jetpack Compose** и нативные ядра C++ (**Ядра:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Библиотека с обложками, шейдеры `librashader`, безели и скины, быстрые сохранения, ускорение, перемотка назад, RetroAchievements, полная поддержка геймпадов и интерактивная инструкция (F1).
+- Windows: запустите `Setup.exe` (`C:\Program Files\STORM 3DS`, тихий режим `/S`) или распакуйте `Portable.zip` (`.portable` + `data/`). Android: установите файл `.apk` (единая подпись для обновления поверх).
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>Українська</strong></summary>
+
+<div>
+
+**STORM 3DS** - Безкоштовний емулятор без реклами, підписок і телеметрії для **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- Новий клієнт Windows на **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) у системі **STORM AURORA FLUID**, клієнт **Android Jetpack Compose** та нативні ядра C++ (**Ядра:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- Бібліотека з обкладинками, шейдери `librashader`, безелі та скіни, швидкі збереження, прискорення, перемотування назад, RetroAchievements, повна підтримка геймпадів та інтерактивна інструкція (F1).
+- Windows: запустіть `Setup.exe` (`C:\Program Files\STORM 3DS`, тихий режим `/S`) або розпакуйте `Portable.zip` (`.portable` + `data/`). Android: встановіть файл `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>اردو</strong></summary>
+
+<div dir="rtl">
+
+**STORM 3DS** - اشتہارات، سبسکرپشن اور ٹیلی میٹری کے بغیر مفت ایمولیٹر: **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- **Rust** (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`) پر مبنی نیا Windows کلائنٹ اور **STORM AURORA FLUID** ڈیزائن، **Android Jetpack Compose** ایپ اور نیٹو C++ کورز (**کورز:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- کور آرٹ لائبریری، `librashader` شیڈرز، فریم اور اسکنز، فوری سیو اسٹیٹس، فاسٹ فارورڈ، ریوائنڈ، RetroAchievements، مکمل گیم پیڈ سپورٹ اور انٹرایکٹو گائیڈ (F1)۔
+- Windows: `Setup.exe` (`C:\Program Files\STORM 3DS`, خاموش انسٹال `/S`) چلائیں یا `Portable.zip` نکالیں۔ Android: `.apk` فائل انسٹال کریں۔
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>العربية</strong></summary>
+
+<div dir="rtl">
+
+**STORM 3DS** - محاكي مجاني بدون إعلانات وبدون اشتراكات وبدون تتبع لـ **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- تطبيق سطح مكتب جديد لنظام Windows بلغة **Rust** (`Tao` و`Wry/WebView2` و`Axum` و`Tokio` و`WASAPI` و`XInput` و`WebGL2`) بتصميم **STORM AURORA FLUID** وتطبيق **Android Jetpack Compose** وأنوية C++ أصلية (**الأنوية:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- مكتبة أغلفة ألعاب، مظللات `librashader`، إطارات ومظاهر، حفظ فوري، تسريع وإرجاع، RetroAchievements، دعم كامل لأذرع التحكم ودليل تفاعلي (F1).
+- Windows: شغّل `Setup.exe` (`C:\Program Files\STORM 3DS`، وضع صامت `/S`) أو فك ضغط `Portable.zip`. Android: ثبّت ملف `.apk`.
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>हिन्दी</strong></summary>
+
+<div>
+
+**STORM 3DS** - बिना विज्ञापन, बिना सदस्यता और बिना टेलीमेट्री के नि:शुल्क एमुलेटर: **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- **STORM AURORA FLUID** के साथ **Rust** Windows डेस्कटॉप क्लाइंट (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`), **Android Jetpack Compose** और नेटिव C++ कोर (**कोर:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- कवर आर्ट लाइब्रेरी, `librashader` शेडर पाइपलाइन, फ्रेम और स्किन, सेव स्टेट्स, फास्ट फॉरवर्ड, रिवाइंड, RetroAchievements, पूर्ण कंट्रोलर समर्थन और इंटरैक्टिव गाइड (F1)।
+- Windows: `Setup.exe` (`C:\Program Files\STORM 3DS`, साइलेंट `/S`) चलाएं या `Portable.zip` अनज़िप करें। Android: `.apk` पैकेज इंस्टॉल करें।
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>বাংলা</strong></summary>
+
+<div>
+
+**STORM 3DS** - বিজ্ঞাপন, সাবস্ক্রিপশন ও টেলিমেট্রি ছাড়া বিনামূল্যের এমুলেটর: **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- **STORM AURORA FLUID** ডিজাইনে **Rust** Windows ক্লায়েন্ট (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`), **Android Jetpack Compose** ও নেটিভ C++ কোর (**কোর:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- কভার আর্ট লাইব্রেরি, `librashader` শেডার পাইপলাইন, ফ্রেম ও স্কিন, সেভ স্টেট, ফাস্ট ফরোয়ার্ড, রিওয়াইন্ড, RetroAchievements, পূর্ণ কন্ট্রোলার সাপোর্ট ও ইন্টারঅ্যাকটিভ গাইড (F1)।
+- Windows: `Setup.exe` (`C:\Program Files\STORM 3DS`, সাইলেন্ট `/S`) চালান অথবা `Portable.zip` এক্সট্র্যাক্ট করুন। Android: `.apk` ফাইল ইনস্টল করুন।
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>日本語</strong></summary>
+
+<div>
+
+**STORM 3DS** - 広告・サブスクリプション・テレメトリなしの無料エミュレーター: **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- **STORM AURORA FLUID** デザインの **Rust** 製 Windows クライアント (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`)、**Android Jetpack Compose** アプリ、ネイティブ C++ コアを搭載 (**コア:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- カバーアート付きライブラリ、`librashader` シェーダー、ベゼルとスキン、ステートセーブ、早送り・巻き戻し、RetroAchievements、コントローラー対応、対話型ガイド (F1)。
+- Windows: `Setup.exe` (`C:\Program Files\STORM 3DS`、サイレント `/S`) を実行するか `Portable.zip` を展開。Android: `.apk` をインストール。
+
+</div>
+
+</details>
+
+<details>
+<summary><strong>简体中文</strong></summary>
+
+<div>
+
+**STORM 3DS** - 无广告、无订阅、无遥测的免费模拟器: **Nintendo 3DS, New 3DS, Virtual Boy**.
+
+- 采用 **STORM AURORA FLUID** 设计的全新 **Rust** Windows 桌面端 (`Tao`, `Wry/WebView2`, `Axum`, `Tokio`, `WASAPI`, `XInput`, `WebGL2`)、**Android Jetpack Compose** 客户端与原生 C++ 核心 (**核心:** Azahar / Citra / Borked3DS, Dynarmic, Teakra).
+- 封面库、`librashader` 着色器管线、边框与皮肤、即时存档、快进与倒带、RetroAchievements 成就、完整手柄映射和交互式指南 (F1)。
+- Windows: 运行 `Setup.exe` (`C:\Program Files\STORM 3DS`，静默参数 `/S`) 或解压 `Portable.zip`。Android: 安装 `.apk` 安装包。
+
+</div>
+
+</details>

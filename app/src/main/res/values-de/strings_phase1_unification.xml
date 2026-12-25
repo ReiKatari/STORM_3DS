@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">Tippe auf ein Info-Symbol fur Details. Alle Anderungen werden automatisch gespeichert.</string>
+    <string name="storm_hint_pause_menu">Wahle eine Aktion fur die Sitzung. Halte Schnellspeichern gedruckt fur das Slot-Karussell.</string>
+    <string name="storm_dpad_style_cross">Steuerkreuz</string>
+    <string name="storm_dpad_style_stick">Fester Stick</string>
+    <string name="storm_dpad_style_floating">Schwebender Stick</string>
+    <string name="settings_search_hint">Einstellungen suchen</string>
+    <string name="settings_page_gamepad_sub">Tastenbelegung und Controller-Profile</string>
+    <string name="settings_page_multiplayer_sub">NetPlay, Pretendo und lokales Netzwerk</string>
+    <string name="settings_multiplayer_pretendo_title">Pretendo-Netzwerk</string>
+    <string name="settings_multiplayer_pretendo_summary">Pretendo-Server fur unterstutzte Nintendo 3DS-Onlinefunktionen nutzen</string>
+    <string name="layout_editor_compose_hint">Ziehe Steuerelemente zum Verschieben, nutze die Regler fur die Grosse und speichere.</string>
+    <string name="layout_editor_compose_title">Layout-Editor</string>
+    <string name="layout_editor_compose_reset">Zurucksetzen</string>
+    <string name="layout_editor_compose_save">Speichern</string>
+    <string name="layout_editor_compose_grid">Raster</string>
+    <string name="settings_page_tools_cat">Weitere Werkzeuge</string>
+    <string name="settings_rewind_title">Ruckspulen</string>
+    <string name="settings_cheats_title">Cheats</string>
+    <string name="settings_translator_title">Ubersetzer</string>
+    <string name="settings_firmware_profile_title">3DS-Systemprofil</string>
+</resources>

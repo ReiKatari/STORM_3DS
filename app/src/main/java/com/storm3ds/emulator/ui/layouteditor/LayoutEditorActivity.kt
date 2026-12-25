@@ -179,8 +179,53 @@ class LayoutEditorActivity : AppCompatActivity() {
         val container = RelativeLayout(this).apply {
             setBackgroundColor(bgColor)
         }
+        val composeEditorView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(
+                androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+            setContent {
+                com.storm3ds.emulator.ui.theme.MelonTheme {
+                    com.storm3ds.emulator.ui.layouteditor.ui.StormComposeLayoutEditor(
+                        viewModel = viewModel,
+                        prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@LayoutEditorActivity),
+                        onOpenBackgroundPicker = { target, bgId ->
+                            val intent = Intent(this@LayoutEditorActivity, BackgroundsActivity::class.java).apply {
+                                putExtra(BackgroundsActivity.KEY_INITIAL_BACKGROUND_ID, bgId?.toString())
+                            }
+                            when (target) {
+                                LayoutTarget.MAIN_SCREEN -> mainScreenBackgroundPickerLauncher.launch(intent)
+                                LayoutTarget.SECONDARY_SCREEN -> secondaryScreenBackgroundPickerLauncher.launch(intent)
+                            }
+                        },
+                        onSaveAndExit = { comps ->
+                            viewModel.saveLayoutToCurrentConfiguration(comps, null)
+                            lifecycleScope.launch {
+                                viewModel.saveCurrentLayout()
+                                finish()
+                            }
+                        },
+                        onSaveAsNewAndExit = { comps ->
+                            viewModel.saveLayoutToCurrentConfiguration(comps, null)
+                            lifecycleScope.launch {
+                                viewModel.saveCurrentLayoutAsNew()
+                                finish()
+                            }
+                        },
+                        onExitWithoutSaving = { finish() },
+                        onEditorSizeChanged = { w, h ->
+                            viewModel.setCurrentUiSize(w, h)
+                        },
+                        onLayoutChanged = { comps ->
+                            viewModel.saveLayoutToCurrentConfiguration(comps, null)
+                        },
+                    )
+                }
+            }
+        }
+        container.addView(composeEditorView, RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT)
         layoutEditorManager = LayoutEditorManagerView(LayoutTarget.MAIN_SCREEN, picasso, null, this).apply {
             listener = layoutEditorManagerListener
+            visibility = android.view.View.GONE
         }
         container.addView(layoutEditorManager, RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.MATCH_PARENT)
         setContentView(container)

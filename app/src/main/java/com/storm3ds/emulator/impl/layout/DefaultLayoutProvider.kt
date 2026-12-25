@@ -110,8 +110,29 @@ class DefaultLayoutProvider(
         }
     }
 
+    private fun centeredRectStrip(
+        centerX: Int,
+        y: Int,
+        itemWidth: Int,
+        itemHeight: Int,
+        gap: Int,
+        components: List<LayoutComponent>,
+    ): List<PositionedLayoutComponent> {
+        if (components.isEmpty()) return emptyList()
+        val totalWidth = components.size * itemWidth + (components.size - 1) * gap
+        val startX = centerX - totalWidth / 2
+        return components.mapIndexed { index, component ->
+            PositionedLayoutComponent(
+                Rect(startX + index * (itemWidth + gap), y, itemWidth, itemHeight),
+                component,
+            )
+        }
+    }
+
     /**
      * Builds enlarged, symmetrically aligned New 3DS portrait controls below [deckTopY] down to [bottomAnchor].
+     * Places the sharp rectangular horizontal PortraitDockBar directly BELOW the bottom 3DS screen
+     * and ABOVE the virtual shoulders, sticks, D-Pad, and face buttons.
      */
     private fun buildPortraitControls(
         width: Int,
@@ -125,49 +146,40 @@ class DefaultLayoutProvider(
         val actualWidth = (width - safeLeft - safeRight).coerceAtLeast(120)
         val availableWidth = actualWidth.coerceAtLeast(dp(300f))
         val narrow = availableWidth < dp(380f)
-        val compact = availableHeight < dp(330f)
+        val compact = availableHeight < dp(360f)
 
-        val rawDpadSize = dp(if (narrow || compact) 128f else 136f)
+        val dockTopGap = dp(if (skinEnabled) 6f else 4f)
+        val dockRowGap = dp(4f)
+        val dockBottomGap = dp(6f)
+        val utilGap = dp(if (narrow) 5f else 6f)
+
+        val rawDpadSize = dp(if (narrow || compact) 120f else 132f)
         val maxDpadForCenterRow = ((actualWidth - dp(92f)) / 2).coerceAtLeast(dp(78f))
         val dpadSize = min(rawDpadSize, maxDpadForCenterRow)
         val faceButtonsSize = dpadSize
-        val circlePadSize = dp(if (compact) 96f else 108f)
-        val cStickSize = dp(if (compact) 54f else 62f)
+        val circlePadSize = dp(if (compact) 86f else 98f)
+        val cStickSize = dp(if (compact) 52f else 60f)
 
         val lrWidth = dp(if (narrow) 54f else 62f)
-        val lrHeight = dp(38f)
+        val lrHeight = dp(if (compact) 34f else 38f)
         val zlWidth = dp(if (narrow) 44f else 50f)
-        val zlHeight = dp(34f)
+        val zlHeight = dp(if (compact) 32f else 34f)
 
         val selectStartWidth = dp(if (narrow) 46f else 54f)
         val selectStartHeight = dp(34f)
         val homeW = dp(if (narrow) 44f else 48f)
         val homeH = dp(32f)
-        val utilSize = dp(if (narrow || compact) 34f else 38f)
-        val utilGap = dp(if (narrow) 5f else 6f)
         val centerX = safeLeft + actualWidth / 2
 
         val controls = mutableListOf<PositionedLayoutComponent>()
 
-        // 1. Bottom tier flush to bottomAnchor: symmetric DPAD & ABXY, SELECT / START + HOME centered
-        val dpadY = bottomAnchor - dpadSize
-        val faceButtonsY = bottomAnchor - faceButtonsSize
-        val selectStartY = bottomAnchor - selectStartHeight
-        val startStopGap = dp(6f)
-        val homeY = selectStartY - homeH - dp(8f)
-
-        // 2. Sticks cleanly above D-Pad / ABXY
-        val baseCirclePadY = dpadY - circlePadSize - dp(6f)
-
-        // 3. Utility strips and L/ZL + ZR/R shoulder row above sticks
-        val minSkinY = deckTopY + (if (skinEnabled) dp(30f) else dp(8f))
-        val desiredShoulderY = baseCirclePadY - lrHeight - dp(8f)
-        val desiredExtraBarY = desiredShoulderY - utilSize - dp(6f)
-        val desiredCoreBarY = desiredExtraBarY - utilSize - dp(5f)
-
-        val coreBarY = max(desiredCoreBarY, minSkinY)
-        val extraBarY = coreBarY + utilSize + (if (desiredCoreBarY >= minSkinY) dp(5f) else dp(4f))
-        val shoulderY = max(desiredShoulderY, extraBarY + utilSize + dp(5f))
+        // 1. PortraitDockBar anchored directly BELOW the bottom 3DS screen (base >= 44dp, min >= 36dp, symMin >= 34dp)
+        val lowerControlsReserve = lrHeight + dp(6f) + circlePadSize + dp(6f) + dpadSize
+        val dockBudget = (availableHeight - dockTopGap - dockBottomGap - lowerControlsReserve).coerceAtLeast(dp(PORTRAIT_DOCK_MIN_DP * 2f + 4f))
+        val coreH = min(dp(PORTRAIT_DOCK_BASE_DP), max(dp(PORTRAIT_DOCK_MIN_DP), dockBudget - dockRowGap - dp(PORTRAIT_DOCK_MIN_DP)))
+        val extraH = min(dp(40f), max(dp(PORTRAIT_DOCK_MIN_DP), dockBudget - coreH - dockRowGap))
+        val coreBarY = deckTopY + dockTopGap
+        val extraBarY = coreBarY + coreH + dockRowGap
 
         val coreStrip = listOf(
             LayoutComponent.BUTTON_PAUSE,
@@ -175,10 +187,10 @@ class DefaultLayoutProvider(
             LayoutComponent.BUTTON_SWAP_SCREENS,
             LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
         )
-        controls += centeredStrip(centerX, coreBarY, utilSize, utilGap, coreStrip)
+        val maxCoreW = ((actualWidth - (coreStrip.size - 1) * utilGap) / coreStrip.size).coerceAtLeast(dp(PORTRAIT_DOCK_SYM_MIN_DP))
+        val coreW = min(dp(56f), maxCoreW).coerceAtLeast(dp(PORTRAIT_DOCK_SYM_MIN_DP))
+        controls += centeredRectStrip(centerX, coreBarY, coreW, coreH, utilGap, coreStrip)
 
-        // PortraitDockBar: unified full-width edge-to-edge sharp rectangular hotkey dock bar
-        val dockBarRect = Rect(safeLeft, coreBarY, actualWidth, (extraBarY + utilSize) - coreBarY)
         val extraStrip = listOf(
             LayoutComponent.BUTTON_QUICK_SAVE,
             LayoutComponent.BUTTON_QUICK_LOAD,
@@ -187,7 +199,24 @@ class DefaultLayoutProvider(
             LayoutComponent.BUTTON_HINGE,
             LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
         )
-        controls += centeredStrip(centerX, extraBarY, utilSize, utilGap, extraStrip)
+        val maxExtraW = ((actualWidth - (extraStrip.size - 1) * utilGap) / extraStrip.size).coerceAtLeast(dp(PORTRAIT_DOCK_SYM_MIN_DP))
+        val extraW = min(dp(PORTRAIT_DOCK_BASE_DP), maxExtraW).coerceAtLeast(dp(PORTRAIT_DOCK_SYM_MIN_DP))
+        controls += centeredRectStrip(centerX, extraBarY, extraW, extraH, utilGap, extraStrip)
+
+        // 2. Bottom tier flush to bottomAnchor: symmetric DPAD & ABXY, SELECT / START + HOME centered
+        val dpadY = bottomAnchor - dpadSize
+        val faceButtonsY = bottomAnchor - faceButtonsSize
+        val selectStartY = bottomAnchor - selectStartHeight
+        val startStopGap = dp(6f)
+        val homeY = selectStartY - homeH - dp(8f)
+
+        // 3. Sticks cleanly above D-Pad / ABXY
+        val baseCirclePadY = dpadY - circlePadSize - dp(6f)
+
+        // 4. L/ZL + ZR/R shoulder row strictly BELOW PortraitDockBar and ABOVE sticks
+        val minShoulderY = extraBarY + extraH + dockBottomGap
+        val desiredShoulderY = baseCirclePadY - lrHeight - dp(6f)
+        val shoulderY = max(desiredShoulderY, minShoulderY)
 
         val triggerGap = dp(6f)
         controls += PositionedLayoutComponent(Rect(safeLeft, shoulderY, lrWidth, lrHeight), LayoutComponent.BUTTON_L)
@@ -907,17 +936,15 @@ class DefaultLayoutProvider(
 
             val lrWidth = dp(if (narrow) 54f else 62f)
             val lrHeight = dp(38f)
-            val utilSize = dp(if (narrow || compact) 34f else 38f)
             val utilGap = dp(if (narrow) 5f else 6f)
             val centerX = safeLeft + safeWidth / 2
 
-            val minSkinY = deckTopY + (if (skinEnabled) dp(24f) else dp(8f))
+            val vbDockH = dp(PORTRAIT_DOCK_BASE_DP)
+            val vbExtraH = dp(PORTRAIT_DOCK_MIN_DP)
+            val vbCoreBarY = deckTopY + dp(4f)
+            val vbExtraBarY = vbCoreBarY + vbDockH + dp(4f)
             val desiredShoulderY = abY - lrHeight - dp(8f)
-            val desiredExtraBarY = desiredShoulderY - utilSize - dp(6f)
-            val desiredCoreBarY = desiredExtraBarY - utilSize - dp(5f)
-            val vbCoreBarY = max(desiredCoreBarY, minSkinY)
-            val vbExtraBarY = vbCoreBarY + utilSize + (if (desiredCoreBarY >= minSkinY) dp(5f) else dp(4f))
-            val shoulderY = max(desiredShoulderY, vbExtraBarY + utilSize + dp(5f))
+            val shoulderY = max(desiredShoulderY, vbExtraBarY + vbExtraH + dp(6f))
 
             val selectStartW = dp(if (narrow) 44f else 52f)
             val selectStartH = dp(34f)
@@ -925,10 +952,12 @@ class DefaultLayoutProvider(
             val startGap = dp(6f)
 
             val controls = mutableListOf<PositionedLayoutComponent>()
-            controls += centeredStrip(
+            val vbCoreW = min(dp(56f), ((safeWidth - 2 * utilGap) / 3).coerceAtLeast(dp(PORTRAIT_DOCK_SYM_MIN_DP)))
+            controls += centeredRectStrip(
                 centerX,
                 vbCoreBarY,
-                utilSize,
+                vbCoreW,
+                vbDockH,
                 utilGap,
                 listOf(
                     LayoutComponent.BUTTON_PAUSE,
@@ -936,10 +965,12 @@ class DefaultLayoutProvider(
                     LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
                 ),
             )
-            controls += centeredStrip(
+            val vbExtraW = min(dp(PORTRAIT_DOCK_BASE_DP), ((safeWidth - 2 * utilGap) / 3).coerceAtLeast(dp(PORTRAIT_DOCK_SYM_MIN_DP)))
+            controls += centeredRectStrip(
                 centerX,
                 vbExtraBarY,
-                utilSize,
+                vbExtraW,
+                vbExtraH,
                 utilGap,
                 listOf(
                     LayoutComponent.BUTTON_QUICK_SAVE,
@@ -1121,6 +1152,9 @@ class DefaultLayoutProvider(
     }
 
     companion object {
+        const val PORTRAIT_DOCK_BASE_DP = 44f
+        const val PORTRAIT_DOCK_MIN_DP = 36f
+        const val PORTRAIT_DOCK_SYM_MIN_DP = 34f
         const val LANDSCAPE_HOTKEY_MIN_DP = 44f
         const val LANDSCAPE_HOTKEY_TOP_RESERVE_DP = 102f
         const val LANDSCAPE_VERTICAL_DEFAULT_MIGRATION_KEY = "pref_3ds_landscape_vertical_default_v1"

@@ -1169,13 +1169,16 @@ class EmulatorActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.mandatorySystemGestures()
             )
             val cutoutInsets = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val statusBarInsets = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars())
+            val isPortraitNow = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+            val topAnchorInset = if (isPortraitNow) maxOf(cutoutInsets.top, statusBarInsets.top) else cutoutInsets.top
             binding.listRewind.setPadding(safeInsets.left, 0, safeInsets.right, safeInsets.bottom)
 
-            // Match STORM DS: fullscreen hides navigation bars, so only reserve actual display cutouts for controls.
+            // Anchor Portrait top+bottom 3DS screens cleanly below statusBars() / displayCutout().
             val uiInsets = if (viewModel.shouldIgnoreDisplayCutoutInLayouts()) {
                 Insets.Zero
             } else {
-                Insets(cutoutInsets.left, cutoutInsets.top, cutoutInsets.right, cutoutInsets.bottom)
+                Insets(cutoutInsets.left, topAnchorInset, cutoutInsets.right, cutoutInsets.bottom)
             }
             viewModel.setUiInsets(uiInsets)
 
@@ -1264,6 +1267,9 @@ class EmulatorActivity : AppCompatActivity() {
             setRenderer(mainScreenRenderer)
         }
 
+        val hudTypeface = com.storm3ds.emulator.ui.theme.spaceGroteskExtraBoldTypeface(this)
+        binding.textFps.typeface = hudTypeface
+        binding.textResolution.typeface = hudTypeface
         binding.textFps.visibility = View.INVISIBLE
         binding.viewLayoutControls.setLayoutComponentViewBuilderFactory(RuntimeLayoutComponentViewBuilderFactory())
         binding.layoutRewind.setOnClickListener {
@@ -1281,6 +1287,22 @@ class EmulatorActivity : AppCompatActivity() {
             onQuickSlotCarouselRequested = { openQuickSlotCarousel() }
             onRewindSpeedWheelRequested = { openRewindRadialWheel() }
             onFastForwardSpeedWheelRequested = { openFastForwardRadialWheel() }
+        }
+        binding.layoutComposeGamepadOverlay.setViewCompositionStrategy(
+            androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        binding.layoutComposeGamepadOverlay.setContent {
+            val overlayState by binding.viewLayoutControls.composeOverlayState.collectAsState()
+            if (binding.viewLayoutControls.composeOverlayEnabled && overlayState.components.isNotEmpty()) {
+                com.storm3ds.emulator.ui.emulator.ui.StormComposeGamepadOverlay(
+                    state = overlayState,
+                    systemInputHandler = binding.viewLayoutControls.getSystemInputListener(),
+                    frontendInputHandler = binding.viewLayoutControls.getFrontendInputListener(),
+                    touchVibrator = binding.viewLayoutControls.touchVibrator,
+                    prefs = defaultPrefs,
+                    onQuickSlotCarouselRequested = { openQuickSlotCarousel() },
+                )
+            }
         }
         translatorManager.attachOverlay(binding.viewTranslationOverlay)
         translatorManager.requestMediaProjectionPermission = { captureIntent ->
@@ -3743,6 +3765,7 @@ class EmulatorActivity : AppCompatActivity() {
             isSoftInputLayoutInstantiated = false
             hasResolvedScreenAreasAfterSoftInput = false
             binding.viewLayoutControls.destroyLayout()
+            binding.viewLayoutControls.clearComposeOverlay()
             presentation?.layoutView?.destroyLayout()
             if (consoleSkinEnabledState.value || bezelEnabledState.value) {
                 binding.layoutConsoleSkin.visibility = View.INVISIBLE

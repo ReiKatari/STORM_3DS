@@ -24,3 +24,9 @@ installer/StormInstaller/obj/
 STORM_Certificate.cer
 *.pfx
 WORK/
+Files/
+windows/target/
+windows/installer/bin/
+windows/installer/obj/
+windows/installer/Payload/
+windows/installer/Output/

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">Touchez une icone d\'information pour voir les details. Tous les changements sont enregistres automatiquement.</string>
+    <string name="storm_hint_pause_menu">Touchez une action pour gerer la session. Maintenez la sauvegarde rapide pour ouvrir le carrousel.</string>
+    <string name="storm_dpad_style_cross">Croix directionnelle</string>
+    <string name="storm_dpad_style_stick">Stick fixe</string>
+    <string name="storm_dpad_style_floating">Stick flottant</string>
+    <string name="settings_search_hint">Rechercher des parametres</string>
+    <string name="settings_page_gamepad_sub">Attribution des touches et profils de manette</string>
+    <string name="settings_page_multiplayer_sub">NetPlay, Pretendo et reseau local</string>
+    <string name="settings_multiplayer_pretendo_title">Reseau Pretendo</string>
+    <string name="settings_multiplayer_pretendo_summary">Utiliser les serveurs Pretendo pour les fonctions en ligne Nintendo 3DS compatibles</string>
+    <string name="layout_editor_compose_hint">Glissez les controles pour les deplacer, utilisez les curseurs pour la taille puis enregistrez.</string>
+    <string name="layout_editor_compose_title">Editeur de disposition</string>
+    <string name="layout_editor_compose_reset">Reinitialiser</string>
+    <string name="layout_editor_compose_save">Enregistrer</string>
+    <string name="layout_editor_compose_grid">Grille</string>
+    <string name="settings_page_tools_cat">Outils supplementaires</string>
+    <string name="settings_rewind_title">Rembobinage</string>
+    <string name="settings_cheats_title">Codes de triche</string>
+    <string name="settings_translator_title">Traducteur</string>
+    <string name="settings_firmware_profile_title">Profil systeme 3DS</string>
+</resources>

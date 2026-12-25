@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">Tocca qualsiasi icona info per i dettagli. Tutte le modifiche vengono salvate automaticamente.</string>
+    <string name="storm_hint_pause_menu">Tocca un\'azione per controllare la sessione. Tieni premuto salvataggio rapido per aprire gli slot.</string>
+    <string name="storm_dpad_style_cross">Croce direzionale</string>
+    <string name="storm_dpad_style_stick">Stick fisso</string>
+    <string name="storm_dpad_style_floating">Stick mobile</string>
+    <string name="settings_search_hint">Cerca impostazioni</string>
+    <string name="settings_page_gamepad_sub">Mappatura tasti e profili controller</string>
+    <string name="settings_page_multiplayer_sub">NetPlay, Pretendo e rete locale</string>
+    <string name="settings_multiplayer_pretendo_title">Rete Pretendo</string>
+    <string name="settings_multiplayer_pretendo_summary">Usa i server Pretendo per le funzioni online Nintendo 3DS supportate</string>
+    <string name="layout_editor_compose_hint">Trascina i controlli per spostarli, usa i cursori per ridimensionarli e salva.</string>
+    <string name="layout_editor_compose_title">Editor layout</string>
+    <string name="layout_editor_compose_reset">Ripristina</string>
+    <string name="layout_editor_compose_save">Salva</string>
+    <string name="layout_editor_compose_grid">Griglia</string>
+    <string name="settings_page_tools_cat">Strumenti aggiuntivi</string>
+    <string name="settings_rewind_title">Riavvolgi</string>
+    <string name="settings_cheats_title">Trucchi</string>
+    <string name="settings_translator_title">Traduttore</string>
+    <string name="settings_firmware_profile_title">Profilo sistema 3DS</string>
+</resources>

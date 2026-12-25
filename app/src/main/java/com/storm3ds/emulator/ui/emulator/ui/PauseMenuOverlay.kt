@@ -2205,20 +2205,14 @@ private fun PauseInfoHintButton(
     contentDesc: String,
     onClick: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .size(26.dp)
-            .clip(CircleShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Info,
-            contentDescription = contentDesc,
-            tint = tint,
-            modifier = Modifier.size(16.dp),
-        )
-    }
+    com.storm3ds.emulator.ui.common.StormHintTrigger(
+        title = contentDesc,
+        message = "",
+        tint = tint,
+        iconSize = 16.dp,
+        modifier = Modifier.size(26.dp),
+        onCustomClick = onClick,
+    )
 }
 
 @Composable

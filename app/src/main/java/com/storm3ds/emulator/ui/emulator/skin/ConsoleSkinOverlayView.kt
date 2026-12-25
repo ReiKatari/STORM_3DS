@@ -2401,16 +2401,7 @@ private fun DrawScope.drawPortraitLayout(
                 strokeWidth = 1.0f * density,
             )
 
-            // SELECT | HOME | START hardware pill bar below 4:3 touch screen
-            val barCenterY = deckTop + (deckH * 0.45f).coerceAtMost(14f * density)
-            drawSelectHomeStartBar(
-                centerX = w / 2f,
-                centerY = barCenterY,
-                maxWidth = lowerScreen.width.toFloat().coerceAtLeast(120f * density),
-                maxHeight = (deckH * 0.52f).coerceAtMost(13f * density),
-                palette = palette,
-                density = density,
-            )
+            // Hardware deck stays clean: real interactive SELECT | HOME | START Compose controls render here without baked pills.
         }
 
         if (!centerLedsDrawn && deckH >= 18f * density) {

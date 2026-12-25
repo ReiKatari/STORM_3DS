@@ -1516,7 +1516,7 @@ class Storm3dsCoreTest {
         // 3. Skin-aware lower default portrait layout & skin contrast fixes
         val layoutTxt = File(srcJava, "com/storm3ds/emulator/impl/layout/DefaultLayoutProvider.kt").readText()
         assertTrue("DefaultLayoutProvider must check video_console_skin_enabled", "video_console_skin_enabled" in layoutTxt)
-        assertTrue("DefaultLayoutProvider must reserve skinHingeGap and minSkinY", "skinHingeGap" in layoutTxt && "minSkinY" in layoutTxt)
+        assertTrue("DefaultLayoutProvider must reserve skinHingeGap and minDeckHeight/minSkinY", "skinHingeGap" in layoutTxt && ("minSkinY" in layoutTxt || "minDeckHeight" in layoutTxt))
 
         val skinTxt = File(srcJava, "com/storm3ds/emulator/ui/emulator/skin/ConsoleSkinOverlayView.kt").readText()
         assertTrue("ConsoleSkinOverlayView must auto-adjust light surface brand text contrast", "effectiveBrandColor" in skinTxt)
@@ -2213,8 +2213,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.25.9", BuildConfig.VERSION_NAME)
-        assertEquals(12509, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.10", BuildConfig.VERSION_NAME)
+        assertEquals(12510, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2332,8 +2332,8 @@ class Storm3dsCoreTest {
         val projRoot = if (File("core").exists()) File(".") else File("..")
 
         // Rule 15 & Rule 24: Version bump + bezels/icons deployed
-        assertEquals("1.25.9", BuildConfig.VERSION_NAME)
-        assertEquals(12509, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.10", BuildConfig.VERSION_NAME)
+        assertEquals(12510, BuildConfig.VERSION_CODE)
         val bezelStyles = listOf(
             "hardware_art.webp", "hardware_art_portrait.webp",
             "classic_cartridge.webp", "classic_cartridge_portrait.webp",
@@ -2344,8 +2344,15 @@ class Storm3dsCoreTest {
         )
         for (b in bezelStyles) {
             assertTrue("Android bezel missing: $b", File(appRoot, "assets/bezels/$b").isFile)
-            assertTrue("Windows bezel missing: $b", File(projRoot, "core/dist/bezels/$b").isFile)
+            assertTrue("Core bezel missing: $b", File(projRoot, "core/dist/bezels/$b").isFile)
+            assertTrue("Windows Rust bezel missing: $b", File(projRoot, "windows/assets/bezels/$b").isFile)
         }
+        val cargoToml = File(projRoot, "windows/Cargo.toml").readText()
+        assertTrue("Windows Cargo.toml must match 1.25.10", cargoToml.contains("version = \"1.25.10\""))
+        val programCs = File(projRoot, "windows/installer/Program.cs").readText()
+        assertTrue("Windows Program.cs must match 1.25.10", programCs.contains("AppVersion = \"1.25.10\""))
+        val winI18n = File(projRoot, "windows/ui/i18n.js").readText()
+        assertTrue("Windows i18n.js must contain nav_sgw", winI18n.contains("nav_sgw"))
         val manifestTxt = File(appRoot, "assets/bezels/bezels_catalog.json").readText()
         assertFalse("RetroArch must not appear in built-in bezel catalog", "RetroArch" in manifestTxt)
         assertFalse("Bezel Project must not appear in built-in bezel catalog", "Bezel Project" in manifestTxt)

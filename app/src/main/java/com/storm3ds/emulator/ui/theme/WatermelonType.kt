@@ -1,8 +1,11 @@
 package com.storm3ds.emulator.ui.theme
 
+import android.content.Context
+import android.graphics.Typeface
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.core.content.res.ResourcesCompat
 import com.storm3ds.emulator.R
 
 val SpaceGrotesk = FontFamily(
@@ -12,6 +15,15 @@ val SpaceGrotesk = FontFamily(
     Font(R.font.space_grotesk, FontWeight.Bold),
     Font(R.font.space_grotesk, FontWeight.ExtraBold),
 )
+
+val SpaceGroteskExtraBold = FontFamily(
+    Font(R.font.space_grotesk, FontWeight.ExtraBold),
+)
+
+fun spaceGroteskExtraBoldTypeface(context: Context): Typeface {
+    val base = runCatching { ResourcesCompat.getFont(context, R.font.space_grotesk) }.getOrNull()
+    return if (base != null) Typeface.create(base, Typeface.BOLD) else Typeface.DEFAULT_BOLD
+}
 
 val Manrope = FontFamily(
     Font(R.font.manrope_regular, FontWeight.Normal),

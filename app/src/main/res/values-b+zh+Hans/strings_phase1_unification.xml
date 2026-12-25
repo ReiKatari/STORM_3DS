@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">点击任意信息图标即可查看说明。所有更改会自动保存。</string>
+    <string name="storm_hint_pause_menu">点击操作以控制当前会话。长按快速存档或读档可打开槽位列表。</string>
+    <string name="storm_dpad_style_cross">十字方向键</string>
+    <string name="storm_dpad_style_stick">固定摇杆</string>
+    <string name="storm_dpad_style_floating">浮动摇杆</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_page_gamepad_sub">按键映射与手柄配置</string>
+    <string name="settings_page_multiplayer_sub">NetPlay、Pretendo 与局域网</string>
+    <string name="settings_multiplayer_pretendo_title">Pretendo 网络</string>
+    <string name="settings_multiplayer_pretendo_summary">为受支持的 Nintendo 3DS 联机功能使用 Pretendo 服务器</string>
+    <string name="layout_editor_compose_hint">拖动控件移动位置，使用滑块调整大小，然后保存布局。</string>
+    <string name="layout_editor_compose_title">布局编辑器</string>
+    <string name="layout_editor_compose_reset">重置</string>
+    <string name="layout_editor_compose_save">保存</string>
+    <string name="layout_editor_compose_grid">网格</string>
+    <string name="settings_page_tools_cat">扩展工具</string>
+    <string name="settings_rewind_title">倒带</string>
+    <string name="settings_cheats_title">金手指</string>
+    <string name="settings_translator_title">翻译器</string>
+    <string name="settings_firmware_profile_title">3DS 系统配置</string>
+</resources>

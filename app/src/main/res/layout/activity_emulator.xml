@@ -38,6 +38,15 @@
             android:clipChildren="false"
             android:clipToPadding="false" />
 
+    <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/layout_compose_gamepad_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Classic 1.2.0 Loading Progress and Text -->
     <ProgressBar
             android:id="@+id/progressLoading"

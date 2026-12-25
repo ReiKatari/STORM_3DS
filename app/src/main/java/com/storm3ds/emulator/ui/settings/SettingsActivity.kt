@@ -43,6 +43,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,7 +61,61 @@ import androidx.core.os.bundleOf
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
+import android.Manifest
+import android.app.Dialog
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.storm3ds.emulator.common.Permission
+import com.storm3ds.emulator.common.contracts.FilePickerContract
+import com.storm3ds.emulator.extensions.isNotificationPermissionGranted
+import com.storm3ds.emulator.impl.SettingsBackupManager
+import com.storm3ds.emulator.nativebridge.utils.RemovableStorageHelper
+import com.storm3ds.emulator.nativebridge.utils.StorageVolumeKind
+import com.storm3ds.emulator.ui.common.LoadingDialog
+import com.storm3ds.emulator.ui.settings.dialogs.SettingsChoiceDialogContent
+import com.storm3ds.emulator.ui.settings.dialogs.SettingsConfirmDialogContent
+import com.storm3ds.emulator.ui.settings.dialogs.SettingsDialogScaffold
+import com.storm3ds.emulator.ui.settings.dialogs.SettingsRetroAchievementsLoginDialogContent
+import com.storm3ds.emulator.ui.settings.dialogs.showCheatDatabaseSearchDialog
+import com.storm3ds.emulator.ui.settings.dialogs.showSettingsComposeDialog
+import com.storm3ds.emulator.ui.settings.model.RetroAchievementsAccountState
+import com.storm3ds.emulator.ui.settings.viewmodel.CheatsPreferencesViewModel
+import com.storm3ds.emulator.ui.settings.viewmodel.OnlineCheatsDownloadResult
+import com.storm3ds.emulator.ui.settings.viewmodel.RetroAchievementsSettingsViewModel
+import com.storm3ds.emulator.ui.settings.viewmodel.RomPreferencesViewModel
+import com.storm3ds.emulator.ui.theme.AppThemeManager
+import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
+import com.storm3ds.emulator.ui.theme.SpaceGrotesk
+import com.storm3ds.emulator.ui.theme.WatermelonColors
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.databinding.ActivitySettingsBinding
 import com.storm3ds.emulator.ui.settings.fragments.MainPreferencesFragment
@@ -149,10 +204,141 @@ class SettingsActivity :
     }
 
     private lateinit var binding: ActivitySettingsBinding
+
+    @Inject lateinit var settingsBackupManager: SettingsBackupManager
+
+    private val cheatsViewModel by viewModels<CheatsPreferencesViewModel>()
+    private val raViewModel by viewModels<RetroAchievementsSettingsViewModel>()
+    private val romViewModel by viewModels<RomPreferencesViewModel>()
+
+    private var activeComposeDialog: Dialog? = null
+    private var loginProgressDialog: LoadingDialog? = null
+
+    private val romDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistTreePermission(uri)
+            val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+            val updated = prefs.getStringSet("rom_search_dirs", emptySet())?.toMutableSet() ?: mutableSetOf()
+            updated.add(uri.toString())
+            prefs.edit().putStringSet("rom_search_dirs", updated).apply()
+            Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val saveStateDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistTreePermission(uri)
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putStringSet("save_state_custom_dir", setOf(uri.toString()))
+                .apply()
+            Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val shaderRootDirLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistTreePermission(uri)
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putStringSet("video_retroarch_shader_root", setOf(uri.toString()))
+                .apply()
+            Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val cameraImageLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            PreferenceManager.getDefaultSharedPreferences(this).edit()
+                .putString("dsi_camera_static_image", uri.toString())
+                .apply()
+            Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val cheatFilePickerLauncher = registerForActivityResult(FilePickerContract(Permission.READ)) { uri ->
+        if (uri != null) {
+            cheatsViewModel.importCheatsDatabase(uri)
+            CheatsImportProgressDialog().show(supportFragmentManager, null)
+        }
+    }
+
+    private val cheatNotificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        launchCheatsImportPicker()
+    }
+
+    private val backupLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistTreePermission(uri)
+            lifecycleScope.launch(Dispatchers.IO) {
+                runCatching { settingsBackupManager.backup(uri) }
+                    .onSuccess {
+                        withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
+                            showSettingsDialog { dismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.v780_settings_maintenance_title),
+                                    message = getString(R.string.settings_backup_success),
+                                    confirmText = getString(android.R.string.ok),
+                                    icon = Icons.Filled.CheckCircle,
+                                    onConfirm = {},
+                                    onDismiss = dismiss,
+                                )
+                            }
+                        }
+                    }
+                    .onFailure {
+                        withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
+                            Toast.makeText(this@SettingsActivity, R.string.settings_backup_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+            }
+        }
+    }
+
+    private val restoreLauncher = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            persistTreePermission(uri)
+            lifecycleScope.launch(Dispatchers.IO) {
+                runCatching { settingsBackupManager.restore(uri) }
+                    .onSuccess {
+                        withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
+                            showSettingsDialog { dismiss ->
+                                SettingsConfirmDialogContent(
+                                    title = getString(R.string.v780_settings_maintenance_title),
+                                    message = getString(R.string.settings_restore_success),
+                                    confirmText = getString(android.R.string.ok),
+                                    icon = Icons.Filled.CheckCircle,
+                                    onConfirm = { recreate() },
+                                    onDismiss = dismiss,
+                                )
+                            }
+                        }
+                    }
+                    .onFailure {
+                        withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed) return@withContext
+                            Toast.makeText(this@SettingsActivity, R.string.settings_restore_error, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+            }
+        }
+    }
+
+    private val exportJsonLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) exportSettingsToJson(uri)
+    }
+
+    private val importJsonLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importSettingsFromJson(uri)
+    }
     private var accentChangeListener: ((String) -> Unit)? = null
     private var tvCalibrationOverlayView: StormTvCalibrationOverlayView? = null
     private var tvCalibrationPrefs: SharedPreferences? = null
     private var currentThemeBgInt: Int = android.graphics.Color.BLACK
+    private val activeSettingsPage = kotlinx.coroutines.flow.MutableStateFlow(SettingsPage.HOME)
+    private val isComposeSearchOpen = kotlinx.coroutines.flow.MutableStateFlow(false)
     private val tvCalibrationPrefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "tv_calibration_background" || key == "tv_calibration_mode") {
             refreshTvCalibrationBackground()
@@ -257,17 +443,58 @@ class SettingsActivity :
         }
 
         if (savedInstanceState == null) {
-            val entryPoint = when (intent.extras?.getString(KEY_ENTRY_POINT)) {
-                CUSTOM_FIRMWARE_ENTRY_POINT -> com.storm3ds.emulator.ui.settings.fragments.SystemPreferencesFragment::class
-                TRANSLATOR_ENTRY_POINT -> com.storm3ds.emulator.ui.settings.fragments.TranslatorPreferencesFragment::class
-                else -> MainPreferencesFragment::class
+            val initialPage = when (intent.extras?.getString(KEY_ENTRY_POINT)) {
+                CUSTOM_FIRMWARE_ENTRY_POINT -> SettingsPage.SYSTEM
+                TRANSLATOR_ENTRY_POINT -> SettingsPage.GENERAL
+                else -> SettingsPage.HOME
             }
+            activeSettingsPage.value = initialPage
+        }
 
-            supportFragmentManager.commitNow {
-                replace(binding.settingsContainer.id, entryPoint.java, null)
+        // Pure Compose 12-page StormSettingsScreen reading/writing the exact same SharedPreferences keys
+        val composeHost = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(
+                androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+            setContent {
+                val page by activeSettingsPage.collectAsState()
+                val searchOpen by isComposeSearchOpen.collectAsState()
+                com.storm3ds.emulator.ui.theme.MelonTheme {
+                    StormSettingsScreen(
+                        prefs = PreferenceManager.getDefaultSharedPreferences(this@SettingsActivity),
+                        currentPage = page,
+                        onNavigatePage = { next ->
+                            activeSettingsPage.value = next
+                            externalSettingsTitle.value = next.name
+                        },
+                        searchOpen = searchOpen,
+                        onSetSearchOpen = { isComposeSearchOpen.value = it },
+                        launchedInGame = intent.getBooleanExtra(KEY_IN_GAME, false),
+                        lockInputMapping = intent.getBooleanExtra(KEY_LOCK_INPUT_MAPPING, false),
+                        lockInputLayout = intent.getBooleanExtra(KEY_LOCK_INPUT_LAYOUT, false),
+                        lockVideoFiltering = intent.getBooleanExtra(KEY_LOCK_VIDEO_FILTERING, false),
+                        onReturnToGame = {
+                            val returnIntent = android.content.Intent().apply {
+                                putExtra(KEY_RETURN_DIRECT_TO_GAME, true)
+                            }
+                            setResult(RESULT_OK, returnIntent)
+                            finish()
+                        },
+                        onCloseActivity = { finish() },
+                        onActionRequested = { key -> handleSettingsAction(key) },
+                    )
+                }
             }
         }
-        updateTitle()
+        binding.toolbar.visibility = View.GONE
+        binding.toolbarDivider.visibility = View.GONE
+        binding.settingsFooter.root.visibility = View.GONE
+        binding.settingsContainer.removeAllViews()
+        binding.settingsContainer.addView(
+            composeHost,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+        )
+        observeRetroAchievementsState()
         applyImmersiveMode()
     }
 
@@ -293,6 +520,10 @@ class SettingsActivity :
     }
 
     override fun onDestroy() {
+        loginProgressDialog?.dismiss()
+        loginProgressDialog = null
+        activeComposeDialog?.dismiss()
+        activeComposeDialog = null
         tvCalibrationPrefs?.unregisterOnSharedPreferenceChangeListener(tvCalibrationPrefListener)
         tvCalibrationPrefs = null
         accentChangeListener?.let {
@@ -414,7 +645,7 @@ class SettingsActivity :
     }
 
     fun openSearchDialog() {
-        SettingsSearchDialog(this, this).show()
+        isComposeSearchOpen.value = true
     }
 
     fun showInfoHintDialog(title: String, message: String) {
@@ -668,30 +899,633 @@ class SettingsActivity :
         return true
     }
 
-    fun openSettingsPage(page: SettingsPage) {
-        if (page == SettingsPage.GAMEPAD) {
-            startActivity(android.content.Intent(this, com.storm3ds.emulator.ui.inputsetup.InputSetupActivity::class.java))
+
+    private fun persistTreePermission(uri: Uri) {
+        runCatching {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }
+    }
+
+    private fun showSettingsDialog(
+        onDismiss: (() -> Unit)? = null,
+        content: @androidx.compose.runtime.Composable (dismiss: () -> Unit) -> Unit,
+    ) {
+        activeComposeDialog?.dismiss()
+        val colors = AppThemeManager.getCurrentWatermelonColors(this)
+        activeComposeDialog = showSettingsComposeDialog(this, onDismiss = onDismiss) { dismiss ->
+            CompositionLocalProvider(LocalWatermelonColors provides colors) {
+                content(dismiss)
+            }
+        }
+    }
+
+    private fun observeRetroAchievementsState() {
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                raViewModel.accountState.collect { }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                raViewModel.loggingIn.collect { loggingIn ->
+                    loginProgressDialog?.dismiss()
+                    loginProgressDialog = null
+                    if (loggingIn && !isFinishing && !isDestroyed) {
+                        loginProgressDialog = LoadingDialog(this@SettingsActivity).apply { show() }
+                    }
+                }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                raViewModel.loginErrorEvent.collect {
+                    Toast.makeText(this@SettingsActivity, R.string.retro_achievements_login_error_short, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                raViewModel.syncPendingResultEvent.collect { summary ->
+                    when {
+                        summary.totalCount == 0 -> Toast.makeText(this@SettingsActivity, R.string.ra_sync_pending_all_synced_toast, Toast.LENGTH_SHORT).show()
+                        summary.failedCount == 0 -> Toast.makeText(this@SettingsActivity, getString(R.string.ra_sync_pending_result_success, summary.succeededCount), Toast.LENGTH_LONG).show()
+                        else -> Toast.makeText(this@SettingsActivity, getString(R.string.ra_sync_pending_result_partial, summary.succeededCount, summary.failedCount), Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleSettingsAction(key: String) {
+        val inGame = intent.getBooleanExtra(KEY_IN_GAME, false)
+        when (key) {
+            "rom_search_dirs" -> romDirLauncher.launch(null)
+            "rom_storage_volumes" -> openStorageVolumesPicker()
+            "rom_cache_clear" -> openClearRomCacheDialog()
+            "save_state_custom_dir" -> saveStateDirLauncher.launch(null)
+            "video_retroarch_shader_root" -> shaderRootDirLauncher.launch(null)
+            "dsi_camera_static_image" -> cameraImageLauncher.launch(arrayOf("image/*"))
+            "cheats_import" -> requestCheatsImport()
+            "cheats_download_online" -> downloadOnlineCheats()
+            "cheats_search_database" -> openCheatsSearchDialog()
+            "cheats_clear_database" -> openCheatsClearDialog()
+            "ra_login", "ra_profile" -> handleRaAccountClick()
+            "ra_sync_pending_submissions" -> handleRaSyncPending()
+            "ra_test_connection" -> showRaConnectionTestDialog()
+            "backup_settings" -> backupLauncher.launch(null)
+            "restore_settings" -> {
+                if (inGame) {
+                    Toast.makeText(this, R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                } else {
+                    restoreLauncher.launch(null)
+                }
+            }
+            "settings_export_json" -> {
+                val dateStr = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                exportJsonLauncher.launch("storm_3ds_settings_$dateStr.json")
+            }
+            "settings_import_json" -> {
+                if (inGame) {
+                    Toast.makeText(this, R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                } else {
+                    importJsonLauncher.launch(arrayOf("application/json", "text/*"))
+                }
+            }
+            "import_storm_folder_settings" -> {
+                if (inGame) {
+                    Toast.makeText(this, R.string.video_setting_cannot_change_ingame, Toast.LENGTH_SHORT).show()
+                } else {
+                    importStormFolderSettings()
+                }
+            }
+        }
+    }
+
+    private fun openStorageVolumesPicker() {
+        val volumes = RemovableStorageHelper.listStorageVolumes(this)
+        if (volumes.isEmpty()) {
+            romDirLauncher.launch(null)
             return
         }
-        val fragmentClassName = when (page) {
-            SettingsPage.HOME -> MainPreferencesFragment::class.java.name
-            SettingsPage.SYSTEM -> com.storm3ds.emulator.ui.settings.fragments.SystemPreferencesFragment::class.java.name
-            SettingsPage.VIDEO -> com.storm3ds.emulator.ui.settings.fragments.VideoPreferencesFragment::class.java.name
-            SettingsPage.AUDIO -> com.storm3ds.emulator.ui.settings.fragments.AudioPreferencesFragment::class.java.name
-            SettingsPage.CONTROLS -> com.storm3ds.emulator.ui.settings.fragments.InputPreferencesFragment::class.java.name
-            SettingsPage.SAVE_FILES -> com.storm3ds.emulator.ui.settings.fragments.SaveFilesPreferencesFragment::class.java.name
-            SettingsPage.MULTIPLAYER -> com.storm3ds.emulator.ui.settings.fragments.GeneralPreferencesFragment::class.java.name
-            SettingsPage.RETRO_ACHIEVEMENTS -> com.storm3ds.emulator.ui.settings.fragments.RetroAchievementsPreferencesFragment::class.java.name
-            SettingsPage.LIBRARY -> com.storm3ds.emulator.ui.settings.fragments.RomsPreferencesFragment::class.java.name
-            SettingsPage.GENERAL -> com.storm3ds.emulator.ui.settings.fragments.GeneralPreferencesFragment::class.java.name
-            SettingsPage.ABOUT -> com.storm3ds.emulator.ui.settings.fragments.AboutPreferencesFragment::class.java.name
-            SettingsPage.GAMEPAD -> return
+        val labels = volumes.map { vol ->
+            val kind = when (vol.kind) {
+                StorageVolumeKind.INTERNAL -> getString(R.string.storage_volume_internal)
+                StorageVolumeKind.MICRO_SD -> getString(R.string.storage_volume_microsd)
+                StorageVolumeKind.USB_OTG -> getString(R.string.storage_volume_usb)
+            }
+            val suffix = vol.path?.let { " ($it)" }.orEmpty()
+            "$kind$suffix"
         }
-        val fragment = supportFragmentManager.fragmentFactory.instantiate(classLoader, fragmentClassName)
-        supportFragmentManager.commit {
-            setCustomAnimations(R.anim.fragment_translate_enter_push, R.anim.fragment_translate_exit_push, R.anim.fragment_translate_enter_pop, R.anim.fragment_translate_exit_pop)
-            replace(binding.settingsContainer.id, fragment)
-            if (page != SettingsPage.HOME) addToBackStack(page.name)
+        val indices = volumes.indices.map { it.toString() }
+        showSettingsDialog { dismiss ->
+            SettingsChoiceDialogContent(
+                title = getString(R.string.storage_volumes_quick_title),
+                options = labels,
+                values = indices,
+                selectedValue = null,
+                onSelect = { idxStr ->
+                    val vol = idxStr.toIntOrNull()?.let { volumes.getOrNull(it) }
+                    romDirLauncher.launch(vol?.rootTreeUri)
+                },
+                onDismiss = dismiss,
+            )
         }
+    }
+
+    private fun openClearRomCacheDialog() {
+        showSettingsDialog { dismiss ->
+            SettingsConfirmDialogContent(
+                title = getString(R.string.v780_clear_rom_cache_confirm_title),
+                message = getString(R.string.v780_clear_rom_cache_confirm_message),
+                confirmText = getString(R.string.v780_clear_rom_cache_confirm_title),
+                cancelText = getString(R.string.cancel),
+                icon = Icons.Filled.DeleteSweep,
+                isDestructive = true,
+                onConfirm = {
+                    lifecycleScope.launch {
+                        val ok = romViewModel.clearRomCache()
+                        if (isFinishing || isDestroyed) return@launch
+                        val res = if (ok) R.string.v780_clear_rom_cache_success else R.string.error_clear_rom_cache
+                        Toast.makeText(this@SettingsActivity, res, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onDismiss = dismiss,
+            )
+        }
+    }
+
+    private fun requestCheatsImport() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !isNotificationPermissionGranted()) {
+            cheatNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            launchCheatsImportPicker()
+        }
+    }
+
+    private fun launchCheatsImportPicker() {
+        if (cheatsViewModel.areCheatsBeingImported()) {
+            CheatsImportProgressDialog().show(supportFragmentManager, null)
+        } else {
+            cheatFilePickerLauncher.launch(
+                Pair(null, arrayOf("text/xml", "application/xml", "application/zip", "application/octet-stream", "*/*")),
+            )
+        }
+    }
+
+    private fun downloadOnlineCheats() {
+        if (cheatsViewModel.areCheatsBeingImported()) {
+            CheatsImportProgressDialog().show(supportFragmentManager, null)
+            return
+        }
+        val mirror = PreferenceManager.getDefaultSharedPreferences(this)
+            .getString(CheatsPreferencesViewModel.PREF_CHEATS_DOWNLOAD_MIRROR, null)
+        lifecycleScope.launch {
+            val result = cheatsViewModel.downloadAndImportOnlineCheats(mirror)
+            if (isFinishing || isDestroyed) return@launch
+            when (result) {
+                is OnlineCheatsDownloadResult.OnlineUsrCheatImportStarted -> {
+                    CheatsImportProgressDialog().show(supportFragmentManager, null)
+                }
+                is OnlineCheatsDownloadResult.EmbeddedFallbackLoaded -> {
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        getString(R.string.cheats_download_fallback_embedded, result.gamesCount),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+                is OnlineCheatsDownloadResult.Failed -> {
+                    Toast.makeText(this@SettingsActivity, R.string.cheats_import_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun openCheatsSearchDialog() {
+        lifecycleScope.launch {
+            val (games, _) = cheatsViewModel.getDatabaseStats()
+            if (isFinishing || isDestroyed) return@launch
+            activeComposeDialog?.dismiss()
+            activeComposeDialog = showCheatDatabaseSearchDialog(
+                context = this@SettingsActivity,
+                totalGamesCount = games,
+                onSearch = { query -> cheatsViewModel.searchGames(query) },
+            )
+        }
+    }
+
+    private fun openCheatsClearDialog() {
+        showSettingsDialog { dismiss ->
+            SettingsConfirmDialogContent(
+                title = getString(R.string.cheats_clear_database_confirm_title),
+                message = getString(R.string.cheats_clear_database_confirm_message),
+                confirmText = getString(R.string.cheats_clear_database_confirm_action),
+                cancelText = getString(R.string.cancel),
+                icon = Icons.Filled.DeleteSweep,
+                isDestructive = true,
+                onConfirm = {
+                    lifecycleScope.launch {
+                        cheatsViewModel.clearCheatDatabase()
+                        if (isFinishing || isDestroyed) return@launch
+                        Toast.makeText(this@SettingsActivity, R.string.cheats_clear_database_success, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onDismiss = dismiss,
+            )
+        }
+    }
+
+    private fun handleRaAccountClick() {
+        val state = raViewModel.accountState.value
+        val locked = intent.getBooleanExtra(KEY_RA_RUNTIME_IDENTITY_LOCKED, false)
+        when (state) {
+            is RetroAchievementsAccountState.LoggedIn -> showRaLogoutConfirmationDialog()
+            is RetroAchievementsAccountState.LoginExpired -> {
+                if (locked) showRaInGameBlockedDialog() else showRaLoginDialog(state.existingUsername)
+            }
+            RetroAchievementsAccountState.LoggedOut,
+            RetroAchievementsAccountState.Unknown -> {
+                if (locked) showRaInGameBlockedDialog() else showRaLoginDialog(null)
+            }
+        }
+    }
+
+    private fun handleRaSyncPending() {
+        val state = raViewModel.accountState.value
+        val locked = intent.getBooleanExtra(KEY_RA_RUNTIME_IDENTITY_LOCKED, false)
+        when (state) {
+            is RetroAchievementsAccountState.LoggedIn -> {
+                if (raViewModel.pendingSubmissionsCount.value == 0) {
+                    Toast.makeText(this, R.string.ra_sync_pending_all_synced_toast, Toast.LENGTH_SHORT).show()
+                } else {
+                    raViewModel.syncPendingSubmissions()
+                }
+            }
+            is RetroAchievementsAccountState.LoginExpired -> {
+                if (locked) {
+                    showRaInGameBlockedDialog()
+                } else {
+                    Toast.makeText(this, R.string.ra_sync_pending_login_prompt, Toast.LENGTH_SHORT).show()
+                    showRaLoginDialog(state.existingUsername)
+                }
+            }
+            RetroAchievementsAccountState.LoggedOut,
+            RetroAchievementsAccountState.Unknown -> {
+                if (locked) {
+                    showRaInGameBlockedDialog()
+                } else {
+                    Toast.makeText(this, R.string.ra_sync_pending_login_prompt, Toast.LENGTH_SHORT).show()
+                    showRaLoginDialog(null)
+                }
+            }
+        }
+    }
+
+    private fun showRaLoginDialog(existingUsername: String?) {
+        showSettingsDialog { dismiss ->
+            SettingsRetroAchievementsLoginDialogContent(
+                existingUsername = existingUsername,
+                onLogin = { username, password -> raViewModel.login(username, password) },
+                onDismiss = dismiss,
+            )
+        }
+    }
+
+    private fun showRaLogoutConfirmationDialog() {
+        val inGameLocked =
+            intent.getBooleanExtra(KEY_IN_GAME, false) &&
+                intent.getBooleanExtra(KEY_RA_RUNTIME_IDENTITY_LOCKED, false)
+        val inGameLogoutSupported =
+            inGameLocked && intent.getBooleanExtra(KEY_RA_IN_GAME_LOGOUT_SUPPORTED, false)
+        if (inGameLocked && !inGameLogoutSupported) {
+            showRaInGameBlockedDialog()
+            return
+        }
+        val msgRes = if (inGameLogoutSupported) {
+            R.string.retroachievements_logout_confirmation_in_game
+        } else {
+            R.string.retroachievements_logout_confirmation
+        }
+        showSettingsDialog { dismiss ->
+            SettingsConfirmDialogContent(
+                title = getString(R.string.retroachievements_logout),
+                message = getString(msgRes),
+                confirmText = getString(R.string.retroachievements_logout),
+                cancelText = getString(R.string.cancel),
+                isDestructive = true,
+                onConfirm = {
+                    if (inGameLogoutSupported) {
+                        setResult(RESULT_OK, Intent().putExtra(KEY_RA_LOGOUT_REQUESTED, true))
+                        finish()
+                    } else {
+                        raViewModel.logoutFromRetroAchievements()
+                    }
+                },
+                onDismiss = dismiss,
+            )
+        }
+    }
+
+    private fun showRaInGameBlockedDialog() {
+        showSettingsDialog { dismiss ->
+            SettingsConfirmDialogContent(
+                title = getString(R.string.retroachievements),
+                message = getString(R.string.retroachievements_account_change_blocked_in_game),
+                confirmText = getString(android.R.string.ok),
+                onConfirm = {},
+                onDismiss = dismiss,
+            )
+        }
+    }
+
+    private fun showRaConnectionTestDialog() {
+        raViewModel.testConnection()
+        showSettingsDialog(onDismiss = { raViewModel.resetConnectionTestState() }) { dismiss ->
+            val colors = LocalWatermelonColors.current
+            val state by raViewModel.connectionTestState.collectAsState()
+            val closeDialog = {
+                raViewModel.resetConnectionTestState()
+                dismiss()
+            }
+            SettingsDialogScaffold(
+                title = stringResource(R.string.ra_test_connection_dialog_title),
+                icon = Icons.Filled.Wifi,
+                onDismiss = closeDialog,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    when (val current = state) {
+                        RetroAchievementsSettingsViewModel.RetroAchievementsConnectionTestState.Idle,
+                        RetroAchievementsSettingsViewModel.RetroAchievementsConnectionTestState.Testing -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                            ) {
+                                CircularProgressIndicator(color = colors.green, modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    text = stringResource(R.string.ra_test_connection_checking),
+                                    color = colors.text,
+                                    fontFamily = SpaceGrotesk,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
+                        }
+                        is RetroAchievementsSettingsViewModel.RetroAchievementsConnectionTestState.Result -> {
+                            val reachText = if (current.isReachable) {
+                                stringResource(R.string.ra_test_connection_reachable_fmt, current.latencyMs ?: 0L)
+                            } else {
+                                stringResource(R.string.ra_test_connection_unreachable_fmt, current.reachabilityError ?: "Error")
+                            }
+                            RaDiagRow(
+                                label = stringResource(R.string.ra_test_connection_label_reachability),
+                                value = "$reachText (${current.targetUrl})",
+                                icon = if (current.isReachable) Icons.Filled.CheckCircle else Icons.Filled.Error,
+                                tint = if (current.isReachable) colors.green else colors.red,
+                            )
+                            val (authText, authIcon, authColor) = when (val auth = current.authState) {
+                                is RetroAchievementsSettingsViewModel.AuthCheckState.Authenticated -> {
+                                    if (auth.hasToken) {
+                                        Triple(stringResource(R.string.ra_test_connection_auth_ok_fmt, auth.username), Icons.Filled.CheckCircle, colors.green)
+                                    } else {
+                                        Triple(stringResource(R.string.ra_test_connection_auth_expired_fmt, auth.username), Icons.Filled.Warning, WatermelonColors.gold)
+                                    }
+                                }
+                                is RetroAchievementsSettingsViewModel.AuthCheckState.Expired ->
+                                    Triple(stringResource(R.string.ra_test_connection_auth_expired_fmt, auth.username), Icons.Filled.Warning, WatermelonColors.gold)
+                                RetroAchievementsSettingsViewModel.AuthCheckState.NotSignedIn ->
+                                    Triple(stringResource(R.string.ra_test_connection_auth_none), Icons.Filled.Warning, WatermelonColors.gold)
+                            }
+                            RaDiagRow(
+                                label = stringResource(R.string.ra_test_connection_label_account),
+                                value = authText,
+                                icon = authIcon,
+                                tint = authColor,
+                            )
+                            val (proxyText, proxyIcon, proxyColor) = when (val proxy = current.proxyStatus) {
+                                RetroAchievementsSettingsViewModel.ProxyCheckState.Direct ->
+                                    Triple(stringResource(R.string.ra_test_connection_proxy_direct), Icons.Filled.CheckCircle, colors.green)
+                                is RetroAchievementsSettingsViewModel.ProxyCheckState.ProxyActive ->
+                                    Triple(stringResource(R.string.ra_test_connection_proxy_active_fmt, proxy.hostUrl), Icons.Filled.CheckCircle, colors.green)
+                                RetroAchievementsSettingsViewModel.ProxyCheckState.ProxyUnavailable ->
+                                    Triple(stringResource(R.string.ra_test_connection_proxy_unavailable), Icons.Filled.Warning, WatermelonColors.gold)
+                            }
+                            RaDiagRow(
+                                label = stringResource(R.string.ra_test_connection_label_proxy),
+                                value = proxyText,
+                                icon = proxyIcon,
+                                tint = proxyColor,
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(colors.surface2)
+                                        .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                                        .clickable { raViewModel.testConnection() }
+                                        .padding(vertical = 12.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(stringResource(R.string.ra_test_connection_retest), color = colors.text, fontFamily = SpaceGrotesk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(colors.green)
+                                        .clickable { closeDialog() }
+                                        .padding(vertical = 12.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(stringResource(R.string.ra_test_connection_close), color = colors.bg, fontFamily = SpaceGrotesk, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun RaDiagRow(label: String, value: String, icon: ImageVector, tint: Color) {
+        val colors = LocalWatermelonColors.current
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surface2)
+                .border(1.dp, colors.line, RoundedCornerShape(12.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, color = colors.text2, fontFamily = SpaceGrotesk, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                Text(value, color = colors.text, fontFamily = SpaceGrotesk, fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+
+    private fun importStormFolderSettings() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val ok = runCatching { settingsBackupManager.syncExternalSettingsIfModified(force = true) }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                if (ok) {
+                    showSettingsDialog { dismiss ->
+                        SettingsConfirmDialogContent(
+                            title = getString(R.string.v780_settings_maintenance_title),
+                            message = getString(R.string.settings_restore_success),
+                            confirmText = getString(android.R.string.ok),
+                            icon = Icons.Filled.CheckCircle,
+                            onConfirm = { recreate() },
+                            onDismiss = dismiss,
+                        )
+                    }
+                } else {
+                    Toast.makeText(this@SettingsActivity, R.string.settings_restore_error, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun exportSettingsToJson(uri: Uri) {
+        val appContext = applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = runCatching {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(appContext)
+                val sensitiveKeys = listOf("token", "ra_token", "password", "cookie", "secret", "auth", "_key", "api_key")
+                val rootJson = JSONObject()
+                rootJson.put("app", "STORM 3DS")
+                val vName = (runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "1.25.9")
+                    .removePrefix("v").removePrefix("V")
+                rootJson.put("version", vName)
+                rootJson.put("timestamp", System.currentTimeMillis())
+
+                val itemsJson = JSONObject()
+                for ((key, value) in prefs.all) {
+                    val lower = key.lowercase()
+                    if (sensitiveKeys.any { lower.contains(it) } || value == null) continue
+                    val entry = JSONObject()
+                    when (value) {
+                        is Boolean -> entry.put("type", "Boolean").put("value", value)
+                        is Int -> entry.put("type", "Int").put("value", value)
+                        is Long -> entry.put("type", "Long").put("value", value)
+                        is Float -> entry.put("type", "Float").put("value", value.toDouble())
+                        is String -> entry.put("type", "String").put("value", value)
+                        is Set<*> -> {
+                            val arr = JSONArray()
+                            value.filterIsInstance<String>().forEach { arr.put(it) }
+                            entry.put("type", "StringSet").put("value", arr)
+                        }
+                        else -> continue
+                    }
+                    itemsJson.put(key, entry)
+                }
+                rootJson.put("preferences", itemsJson)
+                appContext.contentResolver.openOutputStream(uri)?.use { os ->
+                    os.write(rootJson.toString(2).toByteArray(Charsets.UTF_8))
+                } ?: throw IOException("Cannot open output stream")
+                itemsJson.length()
+            }
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                result.onSuccess {
+                    Toast.makeText(this@SettingsActivity, getString(R.string.v780_settings_export_success), Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(this@SettingsActivity, getString(R.string.v780_settings_export_error), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun importSettingsFromJson(uri: Uri) {
+        val appContext = applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = runCatching {
+                val jsonText = appContext.contentResolver.openInputStream(uri)?.use { ins ->
+                    ins.bufferedReader(Charsets.UTF_8).readText()
+                } ?: throw IOException("Cannot open input stream")
+                val rootJson = JSONObject(jsonText)
+                val prefsJson = if (rootJson.has("preferences")) rootJson.getJSONObject("preferences") else rootJson
+                val prefs = PreferenceManager.getDefaultSharedPreferences(appContext)
+                val existingValues = prefs.all.toMap()
+                val editor = prefs.edit()
+                var appliedCount = 0
+                val sensitiveKeys = listOf("token", "ra_token", "password", "cookie", "secret", "auth", "_key", "api_key")
+                val keys = prefsJson.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    val lower = key.lowercase()
+                    if (sensitiveKeys.any { lower.contains(it) } || key == "app" || key == "version" || key == "timestamp") continue
+                    val objOrVal = prefsJson.get(key)
+                    if (objOrVal is JSONObject && objOrVal.has("type") && objOrVal.has("value")) {
+                        when (objOrVal.getString("type")) {
+                            "Boolean" -> {
+                                editor.putBoolean(key, objOrVal.getBoolean("value"))
+                                appliedCount++
+                            }
+                            "Int" -> if (SettingsBackupManager.putTypedPreference(editor, key, objOrVal.getInt("value"), existingValues[key])) appliedCount++
+                            "Long" -> if (SettingsBackupManager.putTypedPreference(editor, key, objOrVal.getLong("value"), existingValues[key])) appliedCount++
+                            "Float" -> {
+                                editor.putFloat(key, objOrVal.getDouble("value").toFloat())
+                                appliedCount++
+                            }
+                            "String" -> {
+                                editor.putString(key, objOrVal.getString("value"))
+                                appliedCount++
+                            }
+                            "StringSet" -> {
+                                val arr = objOrVal.getJSONArray("value")
+                                val set = mutableSetOf<String>()
+                                for (i in 0 until arr.length()) set.add(arr.getString(i))
+                                editor.putStringSet(key, set)
+                                appliedCount++
+                            }
+                        }
+                    } else if (SettingsBackupManager.putTypedPreference(editor, key, objOrVal, existingValues[key])) {
+                        appliedCount++
+                    }
+                }
+                editor.apply()
+                appliedCount
+            }
+            withContext(Dispatchers.Main) {
+                if (isFinishing || isDestroyed) return@withContext
+                result.onSuccess { count ->
+                    showSettingsDialog { dismiss ->
+                        SettingsConfirmDialogContent(
+                            title = getString(R.string.v780_settings_maintenance_title),
+                            message = getString(R.string.v780_settings_import_success, count),
+                            confirmText = getString(android.R.string.ok),
+                            icon = Icons.Filled.CheckCircle,
+                            onConfirm = { recreate() },
+                            onDismiss = dismiss,
+                        )
+                    }
+                }.onFailure {
+                    Toast.makeText(this@SettingsActivity, getString(R.string.v780_settings_import_error), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    fun openSettingsPage(page: SettingsPage) {
+        activeSettingsPage.value = page
     }
 }

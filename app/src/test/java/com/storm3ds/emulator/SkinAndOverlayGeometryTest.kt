@@ -237,4 +237,30 @@ class SkinAndOverlayGeometryTest {
             assertZeroOverlapsAndWithinBounds("Stacked ${wDp}x$hDp", comps, w, h)
         }
     }
+
+    @Test
+    fun `portrait dock bar sits directly below bottom screen with base 44dp min 36dp symMin 34dp`() {
+        val scale = 3.0f
+        val provider = DefaultLayoutProvider(dpScale = scale)
+        val portrait = makeVariant(1080, 2400, Orientation.PORTRAIT)
+        val layout = provider.applyConsoleModelControlProfile(
+            layout = provider.buildDefaultLayout(portrait, null),
+            consoleModel = 4,
+            isVirtualBoy = false,
+            variant = portrait,
+        )
+        val comps = layout.mainScreenLayout.components.orEmpty()
+        val bot = comps.first { it.component == LayoutComponent.BOTTOM_SCREEN }.rect
+        val pause = comps.first { it.component == LayoutComponent.BUTTON_PAUSE }.rect
+        val qsave = comps.first { it.component == LayoutComponent.BUTTON_QUICK_SAVE }.rect
+        val lBtn = comps.first { it.component == LayoutComponent.BUTTON_L }.rect
+
+        assertTrue("Portrait dock core row must sit BELOW bottom screen (${pause.y} vs ${bot.bottom})", pause.y >= bot.bottom)
+        assertTrue("Portrait dock extra row must sit BELOW core row (${qsave.y} vs ${pause.bottom})", qsave.y >= pause.bottom)
+        assertTrue("Portrait dock must sit ABOVE shoulders (${qsave.bottom} vs ${lBtn.y})", qsave.bottom <= lBtn.y)
+        assertTrue("Core dock height must be >= 44dp (got ${pause.height / scale}dp)", pause.height >= (DefaultLayoutProvider.PORTRAIT_DOCK_BASE_DP * scale).toInt())
+        assertTrue("Extra dock height must be >= 36dp (got ${qsave.height / scale}dp)", qsave.height >= (DefaultLayoutProvider.PORTRAIT_DOCK_MIN_DP * scale).toInt())
+        assertTrue("Dock button width must be >= 34dp (got ${qsave.width / scale}dp)", qsave.width >= (DefaultLayoutProvider.PORTRAIT_DOCK_SYM_MIN_DP * scale).toInt())
+        assertZeroOverlapsAndWithinBounds("PortraitDock 1080x2400", comps, 1080, 2400)
+    }
 }

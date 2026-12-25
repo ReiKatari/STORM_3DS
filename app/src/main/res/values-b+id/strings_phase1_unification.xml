@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">Ketuk ikon info untuk melihat detail pengaturan. Semua perubahan disimpan secara otomatis.</string>
+    <string name="storm_hint_pause_menu">Ketuk tindakan untuk mengontrol sesi. Tahan simpan cepat untuk membuka pilihan slot.</string>
+    <string name="storm_dpad_style_cross">D-Pad silang</string>
+    <string name="storm_dpad_style_stick">Stik tetap</string>
+    <string name="storm_dpad_style_floating">Stik mengambang</string>
+    <string name="settings_search_hint">Cari pengaturan</string>
+    <string name="settings_page_gamepad_sub">Pemetaan tombol dan profil kontroler</string>
+    <string name="settings_page_multiplayer_sub">NetPlay, Pretendo dan jaringan lokal</string>
+    <string name="settings_multiplayer_pretendo_title">Jaringan Pretendo</string>
+    <string name="settings_multiplayer_pretendo_summary">Gunakan server Pretendo untuk fitur daring Nintendo 3DS yang didukung</string>
+    <string name="layout_editor_compose_hint">Seret kontrol untuk memindahkan, atur ukuran dengan penggeser, lalu simpan tata letak.</string>
+    <string name="layout_editor_compose_title">Editor Tata Letak</string>
+    <string name="layout_editor_compose_reset">Atur Ulang</string>
+    <string name="layout_editor_compose_save">Simpan</string>
+    <string name="layout_editor_compose_grid">Kisi</string>
+    <string name="settings_page_tools_cat">Alat tambahan</string>
+    <string name="settings_rewind_title">Putar Ulang</string>
+    <string name="settings_cheats_title">Cheat</string>
+    <string name="settings_translator_title">Penerjemah</string>
+    <string name="settings_firmware_profile_title">Profil Sistem 3DS</string>
+</resources>

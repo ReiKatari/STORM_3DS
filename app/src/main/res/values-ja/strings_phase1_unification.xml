@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">情報アイコンをタップすると詳細を表示します。すべての変更は自動保存されます。</string>
+    <string name="storm_hint_pause_menu">操作を選択してセッションを管理します。クイックセーブ長押しでスロット一覧を開きます。</string>
+    <string name="storm_dpad_style_cross">十字キー</string>
+    <string name="storm_dpad_style_stick">固定スティック</string>
+    <string name="storm_dpad_style_floating">フローティングスティック</string>
+    <string name="settings_search_hint">設定を検索</string>
+    <string name="settings_page_gamepad_sub">ボタン割り当てとコントローラー設定</string>
+    <string name="settings_page_multiplayer_sub">NetPlay、Pretendo、ローカル通信</string>
+    <string name="settings_multiplayer_pretendo_title">Pretendoネットワーク</string>
+    <string name="settings_multiplayer_pretendo_summary">対応するNintendo 3DSのオンライン機能でPretendoサーバーを使用</string>
+    <string name="layout_editor_compose_hint">ドラッグで配置を移動し、スライダーでサイズを調整して保存します。</string>
+    <string name="layout_editor_compose_title">レイアウト編集</string>
+    <string name="layout_editor_compose_reset">リセット</string>
+    <string name="layout_editor_compose_save">保存</string>
+    <string name="layout_editor_compose_grid">グリッド</string>
+    <string name="settings_page_tools_cat">追加ツール</string>
+    <string name="settings_rewind_title">巻き戻し</string>
+    <string name="settings_cheats_title">チート</string>
+    <string name="settings_translator_title">翻訳</string>
+    <string name="settings_firmware_profile_title">3DSシステムプロフィール</string>
+</resources>

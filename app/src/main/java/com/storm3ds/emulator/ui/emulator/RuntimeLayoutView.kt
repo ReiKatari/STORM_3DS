@@ -28,6 +28,13 @@ import com.storm3ds.emulator.ui.common.views.IAnimatedInputView
 import com.storm3ds.emulator.ui.emulator.input.view.ToggleableImageView
 import com.storm3ds.emulator.ui.emulator.model.ConnectedControllersState
 import com.storm3ds.emulator.ui.emulator.model.RuntimeInputLayoutConfiguration
+import com.storm3ds.emulator.ui.emulator.ui.DpadStyle
+import com.storm3ds.emulator.ui.emulator.ui.StormComposeOverlayState
+import com.storm3ds.emulator.ui.common.views.ButtonThemeManager
+import com.storm3ds.emulator.utils.getFloatCompat
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.storm3ds.emulator.ui.layouteditor.model.LayoutTarget
 import javax.inject.Inject
 
@@ -37,6 +44,22 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
 
     @Inject
     lateinit var touchVibrator: TouchVibrator
+
+    /**
+     * When true, non-screen virtual gamepad controls render in Jetpack Compose
+     * (StormComposeGamepadOverlay) instead of legacy Modern*View Custom Views, while
+     * dual-screen 3DS touch/stylus passthrough remains wired inside this view.
+     */
+    var composeOverlayEnabled: Boolean = true
+    private val _composeOverlayState = MutableStateFlow(StormComposeOverlayState())
+    val composeOverlayState: StateFlow<StormComposeOverlayState> = _composeOverlayState.asStateFlow()
+    private val composeToggleStates = mutableMapOf<LayoutComponent, Boolean>()
+    private var composeHiddenComponents: Set<LayoutComponent> = emptySet()
+    private var composeRevision: Int = 0
+    private var currentIsLandscape: Boolean = false
+
+    fun getSystemInputListener(): IInputListener? = systemInputHandler
+    fun getFrontendInputListener(): IInputListener? = frontendInputHandler
 
     var onQuickSlotCarouselRequested: (() -> Unit)? = null
     var onRewindSpeedWheelRequested: (() -> Unit)? = null
@@ -66,6 +89,11 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             hideTouchOnGamepad = prefs.getBoolean("input_hide_touch_on_gamepad", true)
             keepHotkeysOnGamepad = prefs.getBoolean("input_keep_hotkeys_on_gamepad", false)
             updateVisibility()
+        } else if (key == "button_color_theme" || key == DpadStyle.PREF_KEY || key == DpadStyle.LEGACY_STICK_KEY ||
+            key == "pref_button_cluster_spread" || key == "pref_button_cluster_inner_scale" ||
+            key == "3ds_depth_factor" || key == "video_vulkan_3d_depth_strength"
+        ) {
+            emitComposeOverlayState()
         }
     }
 
@@ -135,18 +163,73 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     }
 
     fun setLayoutComponentToggleState(layoutComponent: LayoutComponent, isEnabled: Boolean) {
+        composeToggleStates[layoutComponent] = isEnabled
         val view = getLayoutComponentView(layoutComponent)?.view
         (view as? com.storm3ds.emulator.ui.common.views.ModernSingleButtonView)?.setToggleState(isEnabled)
         (view as? ToggleableImageView)?.setToggleState(isEnabled)
+        emitComposeOverlayState()
     }
 
     fun instantiateLayout(runtimeLayout: RuntimeInputLayoutConfiguration, layoutTarget: LayoutTarget) {
         currentRuntimeLayout = runtimeLayout
+        currentIsLandscape = when (runtimeLayout.layoutOrientation) {
+            com.storm3ds.emulator.domain.model.layout.LayoutConfiguration.LayoutOrientation.LANDSCAPE -> true
+            com.storm3ds.emulator.domain.model.layout.LayoutConfiguration.LayoutOrientation.PORTRAIT -> false
+            com.storm3ds.emulator.domain.model.layout.LayoutConfiguration.LayoutOrientation.FOLLOW_SYSTEM ->
+                resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        }
         instantiateLayout(runtimeLayout.layout, layoutTarget)
+        if (composeOverlayEnabled) {
+            getLayoutComponentViews().forEach { compView ->
+                if (!compView.component.isScreen()) {
+                    compView.view.isGone = true
+                    compView.view.setOnTouchListener(null)
+                }
+            }
+        }
         updateInputs()
         updateVisibility()
         setLayoutComponentToggleState(LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT, isSoftInputVisible)
         setLayoutComponentToggleState(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS, areExtraButtonsVisible)
+        emitComposeOverlayState()
+    }
+
+    private fun emitComposeOverlayState() {
+        val rl = currentRuntimeLayout
+        if (!composeOverlayEnabled || rl == null) {
+            _composeOverlayState.value = StormComposeOverlayState(revision = ++composeRevision)
+            return
+        }
+        val components = rl.layout.mainScreenLayout.components.orEmpty()
+        val hidden = mutableSetOf<LayoutComponent>()
+        hidden.addAll(composeHiddenComponents)
+        components.forEach { item ->
+            if (!item.component.isScreen()) {
+                val keepVisibleHotkey = !disableTouchControls && hideTouchOnGamepad &&
+                    hasPhysicalGamepadConnected && keepHotkeysOnGamepad && item.component.isHotkeyButton()
+                if (!keepVisibleHotkey && !areExtraButtonsVisible && isExtraOverlayComponent(item.component)) {
+                    hidden.add(item.component)
+                }
+            }
+        }
+        val depth = defaultPrefs.getString("video_vulkan_3d_depth_strength", null)?.toIntOrNull()
+            ?: defaultPrefs.getInt("3ds_depth_factor", 50)
+        ButtonThemeManager.init(context)
+        _composeOverlayState.value = StormComposeOverlayState(
+            components = components,
+            hiddenComponents = hidden,
+            toggleStates = composeToggleStates.toMap(),
+            baseAlpha = (rl.softInputOpacity.toFloat() / 100f).coerceIn(0.15f, 1.0f),
+            isLandscape = currentIsLandscape,
+            isHapticEnabled = rl.isHapticFeedbackEnabled,
+            buttonStyle = ButtonThemeManager.currentStyle,
+            dpadStyle = DpadStyle.fromPreferences(defaultPrefs),
+            buttonSpread = defaultPrefs.getFloatCompat("pref_button_cluster_spread", 1.0f),
+            buttonInnerScale = defaultPrefs.getFloatCompat("pref_button_cluster_inner_scale", 1.0f),
+            depth3dPercent = depth.coerceIn(0, 100),
+            areExtraButtonsVisible = areExtraButtonsVisible,
+            revision = ++composeRevision,
+        )
     }
 
     private fun updateInputs() {
@@ -378,7 +461,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         hiddenComponents.forEach { component ->
             if (!component.isScreen()) {
                 val componentView = getLayoutComponentView(component)
-                animateComponentVisibility(componentView?.view, false, 0f)
+                if (!composeOverlayEnabled) {
+                    animateComponentVisibility(componentView?.view, false, 0f)
+                }
                 (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
                 (componentView?.baseInputHandler as? SpeedHotkeyTouchHandler)?.release()
                 (componentView?.baseInputHandler as? MultiButtonInputHandler)?.release(componentView.view)
@@ -395,7 +480,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 } else {
                     baseAlpha
                 }
-                animateComponentVisibility(componentView?.view, show, targetAlpha)
+                if (!composeOverlayEnabled) {
+                    animateComponentVisibility(componentView?.view, show, targetAlpha)
+                }
                 if (!show) {
                     (componentView?.baseInputHandler as? SingleButtonInputHandler)?.release()
                     (componentView?.baseInputHandler as? SpeedHotkeyTouchHandler)?.release()
@@ -403,7 +490,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 }
             }
         }
+        composeHiddenComponents = hiddenComponents.filter { !it.isScreen() }.toSet()
         setLayoutComponentToggleState(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS, areExtraButtonsVisible)
+        emitComposeOverlayState()
     }
 
     fun applyConsoleSkinButtonShift(isConsoleSkinEnabled: Boolean, shiftPx: Int) {
@@ -441,7 +530,16 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         }
     }
 
+    fun clearComposeOverlay() {
+        composeHiddenComponents = emptySet()
+        _composeOverlayState.value = StormComposeOverlayState(revision = ++composeRevision)
+    }
+
     fun invalidateInputControlViews() {
+        if (composeOverlayEnabled) {
+            emitComposeOverlayState()
+            return
+        }
         getLayoutComponentViews().forEach { compView ->
             if (!compView.component.isScreen()) {
                 compView.view.invalidate()

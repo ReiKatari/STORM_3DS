@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">किसी भी जानकारी आइकन पर टैप करके विवरण देखें। सभी बदलाव अपने आप सहेजे जाते हैं।</string>
+    <string name="storm_hint_pause_menu">सत्र नियंत्रित करने के लिए कोई विकल्प चुनें। स्लॉट कैरोसेल खोलने के लिए त्वरित सेव दबाए रखें।</string>
+    <string name="storm_dpad_style_cross">क्रॉस डी-पैड</string>
+    <string name="storm_dpad_style_stick">स्थिर स्टिक</string>
+    <string name="storm_dpad_style_floating">फ्लोटिंग स्टिक</string>
+    <string name="settings_search_hint">सेटिंग्स खोजें</string>
+    <string name="settings_page_gamepad_sub">बटन मैपिंग और कंट्रोलर प्रोफाइल</string>
+    <string name="settings_page_multiplayer_sub">NetPlay, Pretendo और लोकल नेटवर्क</string>
+    <string name="settings_multiplayer_pretendo_title">Pretendo नेटवर्क</string>
+    <string name="settings_multiplayer_pretendo_summary">समर्थित Nintendo 3DS ऑनलाइन सुविधाओं के लिए Pretendo सर्वर उपयोग करें</string>
+    <string name="layout_editor_compose_hint">नियंत्रणों को खिसकाने के लिए ड्रैग करें, आकार बदलें और लेआउट सहेजें।</string>
+    <string name="layout_editor_compose_title">लेआउट संपादक</string>
+    <string name="layout_editor_compose_reset">रीसेट</string>
+    <string name="layout_editor_compose_save">सहेजें</string>
+    <string name="layout_editor_compose_grid">ग्रिड</string>
+    <string name="settings_page_tools_cat">अतिरिक्त उपकरण</string>
+    <string name="settings_rewind_title">रिवाइंड</string>
+    <string name="settings_cheats_title">चीट्स</string>
+    <string name="settings_translator_title">अनुवादक</string>
+    <string name="settings_firmware_profile_title">3DS सिस्टम प्रोफाइल</string>
+</resources>

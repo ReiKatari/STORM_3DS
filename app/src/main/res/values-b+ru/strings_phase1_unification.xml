@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="storm_hint_close">OK</string>
+    <string name="storm_hint_settings_controls">Нажмите на значок подсказки рядом с параметром, чтобы увидеть описание. Все настройки сохраняются автоматически.</string>
+    <string name="storm_hint_pause_menu">Выберите действие для управления сессией. Удерживайте быстрое сохранение или загрузку для открытия карусели слотов.</string>
+    <string name="storm_dpad_style_cross">Крестовина</string>
+    <string name="storm_dpad_style_stick">Фиксированный стик</string>
+    <string name="storm_dpad_style_floating">Плавающий стик</string>
+    <string name="settings_search_hint">Поиск настроек</string>
+    <string name="settings_page_gamepad_sub">Назначение кнопок и профили геймпадов</string>
+    <string name="settings_page_multiplayer_sub">NetPlay, Pretendo и локальная сеть</string>
+    <string name="settings_multiplayer_pretendo_title">Сеть Pretendo</string>
+    <string name="settings_multiplayer_pretendo_summary">Использовать серверы Pretendo для поддерживаемых сетевых функций Nintendo 3DS</string>
+    <string name="layout_editor_compose_hint">Перетаскивайте элементы, меняйте размер ползунками и сохраните раскладку. Без влияния на безели.</string>
+    <string name="layout_editor_compose_title">Редактор раскладки</string>
+    <string name="layout_editor_compose_reset">Сброс</string>
+    <string name="layout_editor_compose_save">Сохранить</string>
+    <string name="layout_editor_compose_grid">Сетка</string>
+    <string name="settings_page_tools_cat">Дополнительные инструменты</string>
+    <string name="settings_rewind_title">Перемотка</string>
+    <string name="settings_cheats_title">Читы</string>
+    <string name="settings_translator_title">Переводчик</string>
+    <string name="settings_firmware_profile_title">Профиль системы 3DS</string>
+</resources>
