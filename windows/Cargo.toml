@@ -1,6 +1,6 @@
 [package]
 name = "storm_3ds"
-version = "1.25.10"
+version = "1.25.11"
 edition = "2021"
 description = "STORM 3DS - Unified STORM Desktop Emulator"
 
@@ -11,7 +11,7 @@ path = "src/main.rs"
 [profile.release]
 opt-level = 3
 lto = "thin"
-codegen-units = 1
+codegen-units = 4
 strip = true
 panic = "abort"
 

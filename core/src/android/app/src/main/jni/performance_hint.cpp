@@ -7,6 +7,25 @@
 #include <unistd.h>
 #include "common/logging/log.h"
 #include "jni/performance_hint.h"
+#include <sys/system_properties.h>
+#include <android/api-level.h>
+#include <algorithm>
+#include <cstring>
+static bool is_adpf_safe_3ds() {
+    if (android_get_device_api_level() < 31) return false;
+    char prop[PROP_VALUE_MAX] = {};
+    const char* keys[] = {"ro.board.platform", "ro.hardware", "ro.soc.manufacturer"};
+    for (const char* k : keys) {
+        prop[0] = '\0';
+        if (__system_property_get(k, prop) > 0) {
+            std::string s(prop); for (auto& ch : s) ch = (char)tolower((unsigned char)ch);
+            if (s.find("rk3") != std::string::npos || s.find("rockchip") != std::string::npos ||
+                s.find("amlogic") != std::string::npos || s.find("allwinner") != std::string::npos) return false;
+        }
+    }
+    return true;
+}
+
 
 struct APerformanceHintManager;
 
@@ -22,6 +41,7 @@ struct HintApi {
 
     bool Load() {
         void* lib = dlopen("libandroid.so", RTLD_NOW);
+        if (!is_adpf_safe_3ds()) { return false; }
         if (!lib) {
             return false;
         }

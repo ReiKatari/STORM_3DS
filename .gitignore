@@ -30,3 +30,5 @@ windows/installer/bin/
 windows/installer/obj/
 windows/installer/Payload/
 windows/installer/Output/
+# STORM unified ignores
+dist/

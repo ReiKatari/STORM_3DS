@@ -242,7 +242,12 @@ void EmuWindow_Android_OpenGL::TryPresenting() {
     eglMakeCurrent(egl_display, egl_surface, egl_surface, egl_context);
     surface_current = true;
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-    eglSwapInterval(egl_display, Settings::values.use_vsync ? 1 : 0);
+    static thread_local int last_swap_interval = -1;
+    const int desired_swap_interval = Settings::values.use_vsync ? 1 : 0;
+    if (desired_swap_interval != last_swap_interval) {
+        eglSwapInterval(egl_display, desired_swap_interval);
+        last_swap_interval = desired_swap_interval;
+    }
     system.GPU().Renderer().TryPresent(0, is_secondary);
     eglSwapBuffers(egl_display, egl_surface);
 }

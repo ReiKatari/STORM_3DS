@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.10",
-  "version_code": 12510,
-  "artifact_path": "F:\\STORM 3DS\\Files\\STORM_3DS_1.25.10.apk",
+  "version": "1.25.11",
+  "version_code": 12511,
+  "artifact_path": "Files/STORM_3DS_1.25.11.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -14,7 +14,7 @@
     "resolution": "1440x3120",
     "gpu": "Adreno 830"
   },
-  "rules_version_audited": 332,
+  "rules_version_audited": 333,
   "screen_categories_verified": [
     "about_credits",
     "ingame_hud",
@@ -49,9 +49,9 @@
     "Nintendo 3DS": 60.0,
     "New Nintendo 3DS": 60.0
   },
-  "notes": "EQ8 Ultra 300-rule release (Block 22: GBCA audio sync & menu hotkey fix, Mali optimization, 6/12ms audio latency & Stereo Panorama 1-12, uniform red hotkey border, 2-block landscape Pause Menu + WINDOS full UI parity, unified Skin+Bezel dialog with cascade-off, bezel-invariant outer landscape controls, gamepad D-Pad Down + L1/R1/Tab block switching + IME safety + Settings cursor restore, TV Calibration Snow & 7 Test Cards)",
-  "verified_at_utc": "2026-12-25T09:33:37Z",
-  "previous_version": "1.25.9",
+  "notes": "EQ8 Ultra 333-rule release 1.25.11 (STORM 3DS): Rust Aurora Fluid desktop (close exits by default, E333), canonical STORM LIMITS installer, malisx2/Vulkan Driver Center persistence fixes, 3D/Neural shader fixes, and C++ core upgrades.",
+  "verified_at_utc": "2026-12-26T01:45:31Z",
+  "previous_version": "1.25.10",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",
@@ -72,23 +72,23 @@
       "device": "SM-S938B"
     }
   ],
-  "status": "READY_FOR_BUILD",
-  "artifact_sha256": "cbd06effe0b332bdec9e43c1dc5ba2d368d6945d8a5977a60f7f4050796af7e5",
+  "status": "release",
+  "artifact_sha256": "458c80003d82afda1017b13cc150378abf2e463d4d711f855bbf3826b54bf3f4",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_3DS_1.25.10.apk",
-      "sha256": "cbd06effe0b332bdec9e43c1dc5ba2d368d6945d8a5977a60f7f4050796af7e5",
-      "size_bytes": 88327776
+      "path": "Files/STORM_3DS_1.25.11.apk",
+      "sha256": "458c80003d82afda1017b13cc150378abf2e463d4d711f855bbf3826b54bf3f4",
+      "size_bytes": 88361821
     },
     "windows_setup": {
-      "path": "Files/STORM_3DS_1.25.10_Setup.exe",
-      "sha256": "468a5cbe164e63fce03c6c0cdacc94a5cc39011fd349e27b64ad939ac1d83c33",
-      "size_bytes": 70479832
+      "path": "Files/STORM_3DS_1.25.11_Setup.exe",
+      "sha256": "c4ff0b2e5b1b204daaccb09d5cbe163ea310d0b9d1257b648dd43ef35bdc4fd3",
+      "size_bytes": 137258576
     },
     "windows_zip": {
-      "path": "Files/STORM_3DS_1.25.10_Portable.zip",
-      "sha256": "ab4cea87b0f7149502fc9f4a415e5e50237667090fd0106b2467e20fe5f078d3",
-      "size_bytes": 17367402
+      "path": "Files/STORM_3DS_1.25.11_Portable.zip",
+      "sha256": "cca41ca3a84d15275ec48f618f93f72c6b8587d11a051f029451e7393fc095e7",
+      "size_bytes": 18575565
     }
   }
 }

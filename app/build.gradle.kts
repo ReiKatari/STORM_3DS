@@ -1,3 +1,4 @@
+import java.io.File
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
@@ -17,6 +18,25 @@ data class LibrashaderAbiTarget(
     val ndkLibTriple: String,
     val clangPrefix: String,
 )
+
+
+// Portable sccache detection for fast incremental C/C++ rebuilds
+val stormSccacheExe: String? = run {
+    val candidates = listOf(
+        "C:/Users/ReiKa/AppData/Local/Microsoft/WinGet/Packages/Mozilla.sccache_Microsoft.Winget.Source_8wekyb3d8bbwe/sccache-v0.21.0-x86_64-pc-windows-msvc/sccache.exe",
+        "C:/ProgramData/chocolatey/bin/sccache.exe",
+    )
+    candidates.firstOrNull { File(it).isFile } ?: run {
+        val bin = if (System.getProperty("os.name").lowercase().contains("win")) "sccache.exe" else "sccache"
+        val pathEnv = System.getenv("PATH") ?: ""
+        pathEnv.split(File.pathSeparatorChar)
+            .filter { it.isNotBlank() }
+            .map { File(it, bin) }
+            .firstOrNull { it.isFile }
+            ?.absolutePath
+            ?.replace("\\", "/")
+    }
+}
 
 android {
     testBuildType = "debug"
@@ -115,6 +135,12 @@ android {
                     "-DSTORM_JNI_SETTING_KEYS_IN=$settingKeysPath",
                     "-DCMAKE_BUILD_PARALLEL_LEVEL=4",
                 )
+                if (stormSccacheExe != null) {
+                    arguments(
+                        "-DCMAKE_C_COMPILER_LAUNCHER=$stormSccacheExe",
+                        "-DCMAKE_CXX_COMPILER_LAUNCHER=$stormSccacheExe",
+                    )
+                }
                 targets("storm3ds")
             }
         }

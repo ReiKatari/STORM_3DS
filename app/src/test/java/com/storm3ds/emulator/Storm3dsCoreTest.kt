@@ -2213,8 +2213,8 @@ class Storm3dsCoreTest {
 
     @Test
     fun `v1_21_5 platform auto discovery, sgw revision flow, branding and ru localization hold`() {
-        assertEquals("1.25.10", BuildConfig.VERSION_NAME)
-        assertEquals(12510, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.11", BuildConfig.VERSION_NAME)
+        assertEquals(12511, BuildConfig.VERSION_CODE)
 
         val tempRoot = java.nio.file.Files.createTempDirectory("storm3ds_platform_test").toFile()
         try {
@@ -2332,8 +2332,8 @@ class Storm3dsCoreTest {
         val projRoot = if (File("core").exists()) File(".") else File("..")
 
         // Rule 15 & Rule 24: Version bump + bezels/icons deployed
-        assertEquals("1.25.10", BuildConfig.VERSION_NAME)
-        assertEquals(12510, BuildConfig.VERSION_CODE)
+        assertEquals("1.25.11", BuildConfig.VERSION_NAME)
+        assertEquals(12511, BuildConfig.VERSION_CODE)
         val bezelStyles = listOf(
             "hardware_art.webp", "hardware_art_portrait.webp",
             "classic_cartridge.webp", "classic_cartridge_portrait.webp",
@@ -2348,9 +2348,9 @@ class Storm3dsCoreTest {
             assertTrue("Windows Rust bezel missing: $b", File(projRoot, "windows/assets/bezels/$b").isFile)
         }
         val cargoToml = File(projRoot, "windows/Cargo.toml").readText()
-        assertTrue("Windows Cargo.toml must match 1.25.10", cargoToml.contains("version = \"1.25.10\""))
+        assertTrue("Windows Cargo.toml must match 1.25.11", cargoToml.contains("version = \"1.25.11\""))
         val programCs = File(projRoot, "windows/installer/Program.cs").readText()
-        assertTrue("Windows Program.cs must match 1.25.10", programCs.contains("AppVersion = \"1.25.10\""))
+        assertTrue("Windows Program.cs must match 1.25.11", programCs.contains("AppVersion = \"1.25.11\""))
         val winI18n = File(projRoot, "windows/ui/i18n.js").readText()
         assertTrue("Windows i18n.js must contain nav_sgw", winI18n.contains("nav_sgw"))
         val manifestTxt = File(appRoot, "assets/bezels/bezels_catalog.json").readText()

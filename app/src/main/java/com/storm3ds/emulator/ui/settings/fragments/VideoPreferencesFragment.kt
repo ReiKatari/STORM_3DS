@@ -436,6 +436,12 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 updateListPreferenceSummary(this)
             } else {
                 updateListPreferenceSummary(this)
+                if (value == "vulkan") {
+                    val drvMode = settingsRepository.getVulkanDriverMode()
+                    val drvName = settingsRepository.getCustomVulkanDriverDisplayName()
+                    val activeDrv = if (drvMode == com.storm3ds.emulator.domain.model.VulkanDriverMode.CUSTOM && !drvName.isNullOrBlank()) drvName else getString(R.string.video_vulkan_driver_mode_system)
+                    summary = "${entry ?: value} - $activeDrv"
+                }
             }
 
             enforceAnime4kOpenGlOnly(
