@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.11",
-  "version_code": 12511,
-  "artifact_path": "Files/STORM_3DS_1.25.11.apk",
+  "version": "1.25.12",
+  "version_code": 12512,
+  "artifact_path": "Files/STORM_3DS_1.25.12.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -49,9 +49,9 @@
     "Nintendo 3DS": 60.0,
     "New Nintendo 3DS": 60.0
   },
-  "notes": "EQ8 Ultra 333-rule release 1.25.11 (STORM 3DS): Rust Aurora Fluid desktop (close exits by default, E333), canonical STORM LIMITS installer, malisx2/Vulkan Driver Center persistence fixes, 3D/Neural shader fixes, and C++ core upgrades.",
-  "verified_at_utc": "2026-12-26T01:45:31Z",
-  "previous_version": "1.25.10",
+  "notes": "EQ8 Ultra 333-rule Wave 2 release 1.25.12 (STORM 3DS): In-game SGW Walkthrough overlay (Windows & Android) with levels, bosses, secrets, 1-click cheats, mods & maps; guaranteed complete exit on [X] (E333, 1500ms watchdog, native WM_CLOSE verified); STORM CONNECT installer standard; STORM LIMITS UI (Laws 1-69, Law 66 About tab, 34 WOFF2 fonts).",
+  "verified_at_utc": "2026-12-27T20:27:55Z",
+  "previous_version": "1.25.11",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",
@@ -73,22 +73,22 @@
     }
   ],
   "status": "release",
-  "artifact_sha256": "458c80003d82afda1017b13cc150378abf2e463d4d711f855bbf3826b54bf3f4",
+  "artifact_sha256": "2c4dbac9b98be0c302d28210a453769536e3943ae0736fbeec57a85af2f2ae41",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_3DS_1.25.11.apk",
-      "sha256": "458c80003d82afda1017b13cc150378abf2e463d4d711f855bbf3826b54bf3f4",
-      "size_bytes": 88361821
+      "path": "Files/STORM_3DS_1.25.12.apk",
+      "sha256": "2c4dbac9b98be0c302d28210a453769536e3943ae0736fbeec57a85af2f2ae41",
+      "size_bytes": 88436399
     },
     "windows_setup": {
-      "path": "Files/STORM_3DS_1.25.11_Setup.exe",
-      "sha256": "c4ff0b2e5b1b204daaccb09d5cbe163ea310d0b9d1257b648dd43ef35bdc4fd3",
-      "size_bytes": 137258576
+      "path": "Files/STORM_3DS_1.25.12_Setup.exe",
+      "sha256": "c18a24329a2c9387f5920e3bb4abad37422111a2ff7fc618b62a4e5e2e05d409",
+      "size_bytes": 139232848
     },
     "windows_zip": {
-      "path": "Files/STORM_3DS_1.25.11_Portable.zip",
-      "sha256": "cca41ca3a84d15275ec48f618f93f72c6b8587d11a051f029451e7393fc095e7",
-      "size_bytes": 18575565
+      "path": "Files/STORM_3DS_1.25.12_Portable.zip",
+      "sha256": "970f41f18223411586b99a69fabe3f177c8902c4d3405aa4afadbcfb773cac82",
+      "size_bytes": 20684760
     }
   }
 }
