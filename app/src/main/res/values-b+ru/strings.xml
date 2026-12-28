@@ -42,7 +42,6 @@
     <string name="error_load_rom_report_issue">Сгенерирован лог об ошибке. Создать запрос на GitHub с содержимым лога? Требуется аккаунт GitHub.</string>
     <string name="title_emulator_running">Эмулятор запущен</string>
     <string name="message_stop_emulation">Остановить эмуляцию и загрузить новый файл?</string>
-    <string name="error_load_gba_rom">Не удалось загрузить ром GBA</string>
     <string name="action_search_roms">Поиск игр</string>
     <string name="search_roms_hint">Поиск по названию игры…</string>
     <string name="shortcut_rom_not_found">Игра для ярлыка не найдена в библиотеке</string>
@@ -172,9 +171,6 @@
     <string name="label_rom_config_hg_engine_fix">Использовать hg-engine исправление</string>
     <string name="label_rom_config_input_mode">Назначение управления</string>
     <string name="label_rom_config_custom_input_mapping">Своя раскладка клавиш</string>
-    <string name="label_rom_config_gba_slot">Слот GBA</string>
-    <string name="label_rom_config_gba_rom_path">Путь к ROM GBA</string>
-    <string name="label_rom_config_gba_save_path">Путь к сохранению GBA</string>
     <string name="rom_details_configuration_tab">Конфигурация</string>
     <string name="rom_details_audio_tab">Аудио</string>
     <string name="retro_achievements_tab">Достижения</string>
@@ -511,12 +507,14 @@
     <string name="retroachievements_unsynchronized_data_synchronized">Все данные синхронизированы!</string>
     <string name="retroachievements_unsynchronized_data_exiting">Эмулятор завершает работу.</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Без ограничений</item>
-        <item>1.5x</item>
+        <item>Максимум (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0x (Нормальная)</item>
@@ -837,8 +835,6 @@
     <string name="pause_hint_accept">Выбрать</string>
     <string name="pause_hint_resume">Продолжить</string>
     <string name="pause_hint_back">Назад</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">Запустить</string>
     <string name="external_hint_favorite">Избранное</string>
     <string name="save_state_slot_quick">Быстрое сохранение</string>
@@ -1120,7 +1116,6 @@
     <string name="dsiware_manager_import_title_error_title_already_imported">Игра DSiWare уже была импортирована ранее</string>
     <string name="video_retroarch_shader_browser_up">Вверх по директории</string>
     <string name="shader_duration_minutes">%1$d мин %2$d с</string>
-    <string name="emulator_stop_gba_mode_unsupported">Режим GBA не поддерживается данным процессором</string>
     <string name="nightly_update_available">Доступно обновление STORM 3DS</string>
     <string name="failed_save_state">Не удалось сохранить состояние</string>
     <string name="dsiware_manager_import_title_error_unknown">Неизвестная ошибка импорта DSiWare</string>
@@ -1563,7 +1558,6 @@
     <string name="video_ds_hinge_gap_64">Стандартный зазор 3DS (64 пикселя)</string>
     <string name="video_ds_hinge_gap_90">Широкий зазор (90 пикселей)</string>
     <string name="enhancement_active_notification">Активно: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Аксессуар Slot-2 (GBA)</string>
     <string name="rom_settings_solar_sensor_title">Датчик солнца (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">ИК-шагомер Pokéwalker</string>
     <plurals name="ir_pedometer_steps">
@@ -1667,8 +1661,8 @@
     <string name="about_credits_borked3ds_summary">Интеграция оптимизатора, валидации и легализации шейдеров SPIRV-Tools для Vulkan</string>
     <string name="about_credits_azaharplus_title">Расширения и форматы Mandarine</string>
     <string name="about_credits_azaharplus_summary">Улучшения расшифровки зашифрованных ROM/NCCH/CIA, совместимость старых форматов и сетевые доработки</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (пользовательский интерфейс)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - современный интерфейс Android (Jetpack Compose, темы, редактор экранов, OCR-переводчик, наэкранные кнопки)</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Современная архитектура интерфейса Android (Jetpack Compose, темы, редактор экранов, OCR-переводчик, наэкранные кнопки)</string>
     <string name="about_credits_libraries_title">Библиотеки с открытым исходным кодом</string>
     <string name="about_credits_libraries_summary">librashader (шейдеры RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Настройки Freedreno</string>
@@ -1818,4 +1812,26 @@
     <string name="storm_walkthrough_applied">Чит включен в игре</string>
     <string name="storm_walkthrough_open">Открыть</string>
     <string name="storm_walkthrough_opacity">Прозрачность</string>
+    <string name="v870_bios_ds_verify_failed">Не удалось проверить файлы BIOS DS после копирования.</string>
+    <string name="v870_bios_ds_download_failed">Не удалось скачать файлы BIOS DS.</string>
+    <string name="v870_bios_dsi_verify_failed">Не удалось проверить файлы BIOS DSi после копирования.</string>
+    <string name="v870_bios_dsi_download_failed">Не удалось скачать файлы BIOS DSi и образ NAND.</string>
+    <string name="a11y_hotkey_menu">Меню</string>
+    <string name="a11y_hotkey_save">Быстрое сохранение</string>
+    <string name="a11y_hotkey_load">Быстрая загрузка</string>
+    <string name="a11y_hotkey_ff">Ускорение</string>
+    <string name="a11y_hotkey_rewind">Перемотка назад</string>
+    <string name="a11y_hotkey_screenshot">Снимок экрана</string>
+    <string name="a11y_hotkey_swap">Поменять экраны</string>
+    <string name="a11y_hotkey_mode">Режим управления</string>
+    <string name="vb_single_screen_mode">Одноэкранный режим Virtual Boy (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">Перемотка %s</string>
 </resources>

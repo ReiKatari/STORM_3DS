@@ -25,6 +25,7 @@ abstract class FrontendInputHandler : IInputListener {
             Input.SLOW_MOTION -> onSlowMotion()
             Input.FRAME_ADVANCE -> onFrameAdvance()
             Input.TAKE_SCREENSHOT -> onTakeScreenshot()
+            Input.WALKTHROUGH -> onWalkthrough()
             else -> {}
         }
     }
@@ -74,5 +75,6 @@ abstract class FrontendInputHandler : IInputListener {
     open fun onSlowMotion() {}
     open fun onFrameAdvance() {}
     open fun onTakeScreenshot() {}
+    open fun onWalkthrough() {}
     open fun onToggleScreenViewLock() {}
 }

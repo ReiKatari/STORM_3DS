@@ -570,11 +570,7 @@ class FileSystemRomsRepository(
                 directoryScanStatusFlow.value = emptyList()
             }
         }
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            coroutineScope.launch { clearBlock() }
-        } else {
-            runBlocking { clearBlock() }
-        }
+        coroutineScope.launch { clearBlock() }
     }
 
     private fun addRom(rom: Rom) {

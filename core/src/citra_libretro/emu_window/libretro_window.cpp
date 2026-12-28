@@ -192,7 +192,7 @@ void EmuWindow_LibRetro::SetupFramebuffer() {
 }
 
 void EmuWindow_LibRetro::PollEvents() {
-    // The software renderer doesn't call render_window.SwapBuffers() — standalone
+    // The software renderer doesn't call render_window.SwapBuffers() - standalone
     // frontends (Qt/SDL) use separate presentation threads that pull from screen_infos
     // instead. In libretro there's no such thread, so we present here: PollEvents is
     // called from EndFrame() during each VBlank, right after PrepareRenderTarget has

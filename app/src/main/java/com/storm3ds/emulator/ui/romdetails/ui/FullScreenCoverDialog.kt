@@ -1,4 +1,5 @@
 package com.storm3ds.emulator.ui.romdetails.ui
+import androidx.compose.ui.res.stringResource
 
 import com.storm3ds.emulator.R
 import android.content.ContentValues
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow
+import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import coil.compose.AsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -165,8 +168,13 @@ fun FullScreenCoverDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        )
     ) {
+        ApplyImmersiveDialogWindow()
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -204,7 +212,7 @@ fun FullScreenCoverDialog(
                 )
             }
 
-            // Top Bar: Game Title & Close Button
+            // Top Bar: Game Title
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -221,16 +229,6 @@ fun FullScreenCoverDialog(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(end = 12.dp)
                 )
-
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
-                ) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White)
-                }
             }
 
             // Bottom Actions Bar: Save Button & Format Selection & Pick from Gallery
@@ -332,6 +330,8 @@ fun FullScreenCoverDialog(
                         }
                     }
                 }
+                Spacer(Modifier.height(14.dp))
+                UnifiedBackButton(onClick = onDismiss)
             }
         }
     }

@@ -532,7 +532,7 @@ bool retro_load_game(const struct retro_game_info* info) {
     // the HW renderer setup. Without this, failures (encrypted ROMs, bad files)
     // are only detected in context_reset after retro_load_game already returned
     // true, leaving the frontend stuck on a black screen.
-    // GetLoader + LoadKernelMemoryMode only read ROM headers — no renderer needed.
+    // GetLoader + LoadKernelMemoryMode only read ROM headers - no renderer needed.
     {
         auto loader = Loader::GetLoader(LibRetro::settings.file_path);
         if (!loader) {

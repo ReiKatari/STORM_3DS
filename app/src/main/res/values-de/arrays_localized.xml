@@ -72,12 +72,14 @@
         <item>STORM 3DS</item>
     </string-array>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Unbegrenzt</item>
-        <item>1.5x</item>
+        <item>Unbegrenzt (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="firmware_settings_language_options">
         <item>Englisch</item>

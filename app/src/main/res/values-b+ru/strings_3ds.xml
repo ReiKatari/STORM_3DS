@@ -424,9 +424,6 @@ SDMC: %7$s</string>
     <string name="retroarch_shader_edit_text">Редактировать текстом</string>
     <string name="retroarch_shader_no_params">Настраиваемые параметры для этого пресета не найдены. Вы можете задать пары ключ=значение вручную:</string>
     <string name="retroarch_shader_reset_params">Сбросить все параметры</string>
-    <string name="freedreno_name_fd_dev_features">FD_DEV_FEATURES</string>
-    <string name="freedreno_name_tu_debug">TU_DEBUG</string>
-    <string name="freedreno_name_fd_mesa_debug">FD_MESA_DEBUG</string>
     <string name="pref_3ds_quicksaves_title">Быстрые сохранения</string>
     <string name="pref_3ds_quicksaves_summary">Слоты быстрых сохранений и превью хранятся в /STORM 3DS/quicksaves</string>
     <string name="pref_3ds_quicksaves_summary_path">Папка быстрых сохранений: %1$s</string>

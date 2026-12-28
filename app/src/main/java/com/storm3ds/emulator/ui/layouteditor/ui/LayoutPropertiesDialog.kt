@@ -53,6 +53,7 @@ fun LayoutPropertiesDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -99,21 +100,6 @@ fun LayoutPropertiesDialog(
                                 color = colors.text3,
                                 fontFamily = WatermelonMono,
                                 fontSize = 11.sp,
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(colors.surface2)
-                                .clickable(onClick = onDismiss),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = stringResource(R.string.cancel),
-                                tint = colors.text2,
-                                modifier = Modifier.size(18.dp),
                             )
                         }
                     }
@@ -316,24 +302,6 @@ fun LayoutPropertiesDialog(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(colors.surface2)
-                                .border(1.dp, colors.line, RoundedCornerShape(10.dp))
-                                .clickable(onClick = onDismiss)
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.cancel),
-                                color = colors.text2,
-                                fontFamily = SpaceGrotesk,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                        Spacer(Modifier.width(10.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
                                 .background(colors.green)
                                 .clickable {
                                     onSave(name, orientation, useCustomOpacity, opacity.roundToInt())
@@ -349,6 +317,10 @@ fun LayoutPropertiesDialog(
                                 fontWeight = FontWeight.Bold,
                             )
                         }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        com.storm3ds.emulator.ui.common.UnifiedBackButton(onClick = onDismiss)
                     }
                 }
             }

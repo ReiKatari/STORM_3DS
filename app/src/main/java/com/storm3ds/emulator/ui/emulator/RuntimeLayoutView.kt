@@ -64,6 +64,8 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
     var onQuickSlotCarouselRequested: (() -> Unit)? = null
     var onRewindSpeedWheelRequested: (() -> Unit)? = null
     var onFastForwardSpeedWheelRequested: (() -> Unit)? = null
+    var onWalkthroughRequested: (() -> Unit)? = null
+    var activePlatform: String = "3ds"
 
     private var currentRuntimeLayout: RuntimeInputLayoutConfiguration? = null
     private var frontendInputHandler: IInputListener? = null
@@ -214,6 +216,8 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
         }
         val depth = defaultPrefs.getString("video_vulkan_3d_depth_strength", null)?.toIntOrNull()
             ?: defaultPrefs.getInt("3ds_depth_factor", 50)
+        val ffMult = defaultPrefs.getString("fast_forward_speed_multiplier", "-1")?.toFloatOrNull() ?: -1f
+        val rwMult = defaultPrefs.getFloatCompat("rewind_speed_multiplier", 1.0f)
         ButtonThemeManager.init(context)
         _composeOverlayState.value = StormComposeOverlayState(
             components = components,
@@ -228,6 +232,9 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             buttonInnerScale = defaultPrefs.getFloatCompat("pref_button_cluster_inner_scale", 1.0f),
             depth3dPercent = depth.coerceIn(0, 100),
             areExtraButtonsVisible = areExtraButtonsVisible,
+            activePlatform = activePlatform,
+            fastForwardSpeedMultiplier = ffMult,
+            rewindSpeedMultiplier = rwMult,
             revision = ++composeRevision,
         )
     }
@@ -316,6 +323,8 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
             bindTouch(LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS, SingleButtonInputHandler(it, Input.TOGGLE_EXTRA_BUTTONS, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_LOCK_ROTATION, SingleButtonInputHandler(it, Input.LOCK_ROTATION, enableHapticFeedback, touchVibrator))
             bindTouch(LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK, SingleButtonInputHandler(it, Input.TOGGLE_ANALOG_STICK, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_SCREENSHOT, SingleButtonInputHandler(it, Input.TAKE_SCREENSHOT, enableHapticFeedback, touchVibrator))
+            bindTouch(LayoutComponent.BUTTON_WALKTHROUGH, SingleButtonInputHandler(it, Input.WALKTHROUGH, enableHapticFeedback, touchVibrator))
         }
 
         getLayoutComponentViews().forEach {
@@ -347,8 +356,14 @@ class RuntimeLayoutView(context: Context, attrs: AttributeSet? = null) : LayoutV
                 c == LayoutComponent.BUTTON_SELECT ||
                 c == LayoutComponent.BUTTON_HOME ||
                 c == LayoutComponent.BUTTON_PAUSE ||
-                c == LayoutComponent.BUTTON_SWAP_SCREENS ||
+                c == LayoutComponent.BUTTON_QUICK_SAVE ||
+                c == LayoutComponent.BUTTON_QUICK_LOAD ||
                 c == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE ||
+                c == LayoutComponent.BUTTON_REWIND ||
+                c == LayoutComponent.BUTTON_SCREENSHOT ||
+                c == LayoutComponent.BUTTON_SWAP_SCREENS ||
+                c == LayoutComponent.BUTTON_WALKTHROUGH ||
+                c == LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK ||
                 c == LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS ||
                 c.isScreen()
         return !isCore

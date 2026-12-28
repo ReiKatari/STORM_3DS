@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.romlist
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
@@ -318,7 +320,7 @@ class RomListFragment : Fragment() {
             .setView(container)
             .setNegativeButton(android.R.string.cancel) { _, _ -> cancelled = true }
             .setCancelable(false)
-            .show()
+            .create().showImmersive()
 
         viewLifecycleOwner.lifecycleScope.launch {
             val cachedFile = runCatching {
@@ -436,7 +438,7 @@ class RomListFragment : Fragment() {
                     }
                 }
                 .setNegativeButton(R.string.cancel, null)
-                .show()
+                .create().showImmersive()
         }
     }
 
@@ -453,7 +455,7 @@ class RomListFragment : Fragment() {
                 runZ3dsConversion(rom, shouldCompress)
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     private fun runZ3dsConversion(rom: Rom, shouldCompress: Boolean) {
@@ -476,7 +478,7 @@ class RomListFragment : Fragment() {
             .setTitle(if (shouldCompress) R.string.rom_action_compress_z3ds else R.string.rom_action_decompress_z3ds)
             .setView(container)
             .setCancelable(false)
-            .show()
+            .create().showImmersive()
 
         viewLifecycleOwner.lifecycleScope.launch {
             com.storm3ds.emulator.nativebridge.NativeBridgeHost.compressProgressCallback = { total, current ->
@@ -620,7 +622,7 @@ class RomListFragment : Fragment() {
                 .setMessage(getString(R.string.rom_save_file_import_message, rom.config.customName ?: rom.name))
                 .setPositiveButton(android.R.string.ok) { _, _ -> importSaveFile(rom, sourceUri) }
                 .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                .create().showImmersive()
         }
     }
 

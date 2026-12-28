@@ -1,4 +1,5 @@
 package com.storm3ds.emulator.ui.emulator.ui
+import androidx.activity.compose.BackHandler
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -575,6 +576,7 @@ private fun DualScreenFillAreaDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         (LocalView.current.parent as DialogWindowProvider).window.setDimAmount(0.8f)
         Surface(shape = RoundedCornerShape(17.dp), color = com.storm3ds.emulator.ui.theme.watermelon.surface, border = BorderStroke(1.dp, com.storm3ds.emulator.ui.theme.watermelon.line), modifier = Modifier.widthIn(min = DualScreenDialogMinWidth)) {
             var internalHeight by rememberSaveable { mutableStateOf(internalFillHeight) }
@@ -756,6 +758,7 @@ private fun DualScreenVerticalAlignmentDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         (LocalView.current.parent as DialogWindowProvider).window.setDimAmount(0.8f)
         Surface(shape = RoundedCornerShape(17.dp), color = com.storm3ds.emulator.ui.theme.watermelon.surface, border = BorderStroke(1.dp, com.storm3ds.emulator.ui.theme.watermelon.line)) {
             var internalSelection by remember(preset, internalAlignment) {

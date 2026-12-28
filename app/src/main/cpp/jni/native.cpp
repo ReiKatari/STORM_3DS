@@ -1541,12 +1541,24 @@ jobjectArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getInstalledG
             FileUtil::GetUserPath(FileUtil::UserPath::NANDDir) +
                 "00000000000000000000000000000000/title/00040010");
     jclass str_class = env->FindClass("java/lang/String");
+    if (!str_class || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     jobjectArray jgames = env->NewObjectArray(static_cast<jsize>(games.size()), str_class, nullptr);
-    if (str_class) env->DeleteLocalRef(str_class);
+    env->DeleteLocalRef(str_class);
+    if (!jgames || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     for (jsize i = 0; i < static_cast<jsize>(games.size()); ++i) {
         jstring jg = env->NewStringUTF(games[i].c_str());
+        if (!jg || env->ExceptionCheck()) {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+            continue;
+        }
         env->SetObjectArrayElement(jgames, i, jg);
-        if (jg) env->DeleteLocalRef(jg);
+        env->DeleteLocalRef(jg);
     }
     return jgames;
 }
@@ -1558,8 +1570,14 @@ jlongArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getSystemTitleI
     const auto mode = static_cast<Core::SystemTitleSet>(system_type);
     const std::vector<u64> titles = Core::GetSystemTitleIds(mode, region);
     jlongArray jTitles = env->NewLongArray(titles.size());
-    env->SetLongArrayRegion(jTitles, 0, titles.size(),
-                            reinterpret_cast<const jlong*>(titles.data()));
+    if (!jTitles || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
+    if (!titles.empty()) {
+        env->SetLongArrayRegion(jTitles, 0, titles.size(),
+                                reinterpret_cast<const jlong*>(titles.data()));
+    }
     return jTitles;
 }
 
@@ -2109,16 +2127,28 @@ jobjectArray Java_com_storm3ds_emulator_nativebridge_NativeLibrary_getSavestateI
     const auto savestates = Core::ListSaveStates(title_id, movie_id);
     const jobjectArray array =
         env->NewObjectArray(static_cast<jsize>(savestates.size()), savestate_info_class, nullptr);
+    if (!array || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     for (std::size_t i = 0; i < savestates.size(); ++i) {
         const jobject object = env->AllocObject(savestate_info_class);
+        if (!object || env->ExceptionCheck()) {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+            continue;
+        }
         env->SetIntField(object, slot_field, static_cast<jint>(savestates[i].slot));
         jobject date_obj = env->NewObject(date_class, date_constructor,
                                           static_cast<jlong>(savestates[i].time * 1000));
-        env->SetObjectField(object, date_field, date_obj);
+        if (date_obj && !env->ExceptionCheck()) {
+            env->SetObjectField(object, date_field, date_obj);
+        } else if (env->ExceptionCheck()) {
+            env->ExceptionClear();
+        }
         if (date_obj) env->DeleteLocalRef(date_obj);
 
         env->SetObjectArrayElement(array, static_cast<jsize>(i), object);
-        if (object) env->DeleteLocalRef(object);
+        env->DeleteLocalRef(object);
     }
     return array;
 }

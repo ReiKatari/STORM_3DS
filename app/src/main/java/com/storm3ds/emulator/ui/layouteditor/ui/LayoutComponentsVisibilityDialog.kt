@@ -221,6 +221,7 @@ fun LayoutComponentsVisibilityDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
 
     ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
 
         Box(
 
@@ -518,6 +519,10 @@ fun LayoutComponentsVisibilityDialog(
 
                                     LayoutComponent.BUTTON_COMBO_2 -> stringResource(R.string.ui_layout_comp_combo2)
 
+                                    LayoutComponent.BUTTON_SCREENSHOT -> stringResource(R.string.a11y_hotkey_screenshot)
+
+                                    LayoutComponent.BUTTON_WALKTHROUGH -> stringResource(R.string.storm_walkthrough_title)
+
                                 }
 
 
@@ -631,6 +636,10 @@ fun LayoutComponentsVisibilityDialog(
                                                 LayoutComponent.BUTTON_COMBO_1 -> Icons.Filled.Bolt
 
                                                 LayoutComponent.BUTTON_COMBO_2 -> Icons.Filled.Bolt
+
+                                                LayoutComponent.BUTTON_SCREENSHOT -> Icons.Filled.CameraAlt
+
+                                                LayoutComponent.BUTTON_WALKTHROUGH -> Icons.Filled.MenuBook
 
                                             },
 

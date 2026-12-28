@@ -46,6 +46,7 @@ fun DecryptionDialog(
             dismissOnClickOutside = state != DecryptionState.DECRYPTING
         )
     ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .fillMaxWidth()

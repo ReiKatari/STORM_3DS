@@ -23,6 +23,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dagger.hilt.android.AndroidEntryPoint
 import com.storm3ds.emulator.domain.model.Background
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.applyImmersiveToActivityWindow
 import com.storm3ds.emulator.parcelables.BackgroundParcelable
 import com.storm3ds.emulator.ui.backgrounds.ui.BackgroundListScreen
 import com.storm3ds.emulator.ui.backgrounds.ui.BackgroundPreviewScreen
@@ -41,9 +43,10 @@ class BackgroundsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         com.storm3ds.emulator.ui.theme.AppThemeManager.applyEdgeToEdgeTheme(this)
-        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
 
         val initialBackgroundId = intent.getStringExtra(KEY_INITIAL_BACKGROUND_ID)?.let {
             runCatching { UUID.fromString(it) }.getOrNull()
@@ -92,6 +95,18 @@ class BackgroundsActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 

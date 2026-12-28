@@ -162,10 +162,12 @@ int LaunchRoom(int argc, char** argv, bool called_by_option) {
     int option_index = 0;
     char* endarg;
 
-    char* new_argv0 = argv[0];
+    std::string new_argv0_storage = argv[0] ? std::string(argv[0]) : std::string();
     if (called_by_option) {
-        strcat(new_argv0, " --room");
+        new_argv0_storage += " --room";
     }
+    char* new_argv0 = new_argv0_storage.data();
+    (void)new_argv0;
 
     std::string room_name;
     std::string room_description;

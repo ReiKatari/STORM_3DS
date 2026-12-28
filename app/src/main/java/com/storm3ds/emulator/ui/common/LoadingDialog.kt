@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.ProgressBar
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.installImmersiveGuard
 import com.storm3ds.emulator.ui.Theme
 import com.storm3ds.emulator.ui.theme.AppThemeManager
 import com.storm3ds.emulator.ui.theme.CyberpunkWatermelonColors
@@ -86,5 +88,7 @@ class LoadingDialog(context: Context) : Dialog(context) {
         setCancelable(false)
         setCanceledOnTouchOutside(false)
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window?.applyImmersiveFullscreen()
+        window?.installImmersiveGuard()
     }
 }

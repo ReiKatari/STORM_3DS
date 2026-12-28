@@ -1,5 +1,8 @@
 package com.storm3ds.emulator.ui.settings
 
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.installImmersiveGuard
+
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -371,9 +374,16 @@ class SettingsSearchDialog(
 
     private fun dp(value: Int): Int = (value * density).toInt()
 
+    override fun show() {
+        window?.applyImmersiveFullscreen()
+        super.show()
+        window?.applyImmersiveFullscreen()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestWindowFeature(Window.FEATURE_NO_TITLE)
+        window?.installImmersiveGuard()
 
         val isDark = AppThemeManager.isDarkTheme(context)
         val accentColor = AppThemeManager.getAccentColor(context)

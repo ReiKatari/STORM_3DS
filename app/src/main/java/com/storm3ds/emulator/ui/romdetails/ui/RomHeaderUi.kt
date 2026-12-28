@@ -1,4 +1,5 @@
 package com.storm3ds.emulator.ui.romdetails.ui
+import androidx.compose.foundation.layout.FlowRow
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -266,6 +267,7 @@ fun SaveActionsButton(
             }
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        com.storm3ds.emulator.extensions.StormPopupImmersiveEffect()
             DropdownMenuItem(onClick = { menuOpen = false; onSendSaveFile() }) {
                 Text(stringResource(R.string.rom_action_send_save_file))
             }

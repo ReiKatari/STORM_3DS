@@ -5,7 +5,7 @@
       "id": "3ds__atomic_smoke_3d",
       "platform": "3ds",
       "style": "atomic_smoke_3d",
-      "assetFile": "3ds/atomic_smoke_3d.webp",
+      "assetFile": "3ds/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "3ds/atomic_smoke_3d.webp",
       "landscapeAssetFile": "3ds/atomic_smoke_3d_landscape.webp",
       "file": "3ds/atomic_smoke_3d_landscape.webp",
@@ -175,7 +175,7 @@
       "id": "3ds__classic_3d",
       "platform": "3ds",
       "style": "classic_3d",
-      "assetFile": "3ds/classic_3d.webp",
+      "assetFile": "3ds/classic_3d_landscape.webp",
       "portraitAssetFile": "3ds/classic_3d.webp",
       "landscapeAssetFile": "3ds/classic_3d_landscape.webp",
       "file": "3ds/classic_3d_landscape.webp",
@@ -345,7 +345,7 @@
       "id": "3ds__cobalt_matte_3d",
       "platform": "3ds",
       "style": "cobalt_matte_3d",
-      "assetFile": "3ds/cobalt_matte_3d.webp",
+      "assetFile": "3ds/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "3ds/cobalt_matte_3d.webp",
       "landscapeAssetFile": "3ds/cobalt_matte_3d_landscape.webp",
       "file": "3ds/cobalt_matte_3d_landscape.webp",
@@ -515,7 +515,7 @@
       "id": "3ds__obsidian_3d",
       "platform": "3ds",
       "style": "obsidian_3d",
-      "assetFile": "3ds/obsidian_3d.webp",
+      "assetFile": "3ds/obsidian_3d_landscape.webp",
       "portraitAssetFile": "3ds/obsidian_3d.webp",
       "landscapeAssetFile": "3ds/obsidian_3d_landscape.webp",
       "file": "3ds/obsidian_3d_landscape.webp",
@@ -685,7 +685,7 @@
       "id": "3ds__pearl_white_3d",
       "platform": "3ds",
       "style": "pearl_white_3d",
-      "assetFile": "3ds/pearl_white_3d.webp",
+      "assetFile": "3ds/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "3ds/pearl_white_3d.webp",
       "landscapeAssetFile": "3ds/pearl_white_3d_landscape.webp",
       "file": "3ds/pearl_white_3d_landscape.webp",
@@ -855,7 +855,7 @@
       "id": "new3ds__atomic_smoke_3d",
       "platform": "new3ds",
       "style": "atomic_smoke_3d",
-      "assetFile": "new3ds/atomic_smoke_3d.webp",
+      "assetFile": "new3ds/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "new3ds/atomic_smoke_3d.webp",
       "landscapeAssetFile": "new3ds/atomic_smoke_3d_landscape.webp",
       "file": "new3ds/atomic_smoke_3d_landscape.webp",
@@ -1025,7 +1025,7 @@
       "id": "new3ds__classic_3d",
       "platform": "new3ds",
       "style": "classic_3d",
-      "assetFile": "new3ds/classic_3d.webp",
+      "assetFile": "new3ds/classic_3d_landscape.webp",
       "portraitAssetFile": "new3ds/classic_3d.webp",
       "landscapeAssetFile": "new3ds/classic_3d_landscape.webp",
       "file": "new3ds/classic_3d_landscape.webp",
@@ -1195,7 +1195,7 @@
       "id": "new3ds__cobalt_matte_3d",
       "platform": "new3ds",
       "style": "cobalt_matte_3d",
-      "assetFile": "new3ds/cobalt_matte_3d.webp",
+      "assetFile": "new3ds/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "new3ds/cobalt_matte_3d.webp",
       "landscapeAssetFile": "new3ds/cobalt_matte_3d_landscape.webp",
       "file": "new3ds/cobalt_matte_3d_landscape.webp",
@@ -1365,7 +1365,7 @@
       "id": "new3ds__obsidian_3d",
       "platform": "new3ds",
       "style": "obsidian_3d",
-      "assetFile": "new3ds/obsidian_3d.webp",
+      "assetFile": "new3ds/obsidian_3d_landscape.webp",
       "portraitAssetFile": "new3ds/obsidian_3d.webp",
       "landscapeAssetFile": "new3ds/obsidian_3d_landscape.webp",
       "file": "new3ds/obsidian_3d_landscape.webp",
@@ -1535,7 +1535,7 @@
       "id": "new3ds__pearl_white_3d",
       "platform": "new3ds",
       "style": "pearl_white_3d",
-      "assetFile": "new3ds/pearl_white_3d.webp",
+      "assetFile": "new3ds/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "new3ds/pearl_white_3d.webp",
       "landscapeAssetFile": "new3ds/pearl_white_3d_landscape.webp",
       "file": "new3ds/pearl_white_3d_landscape.webp",
@@ -1705,7 +1705,7 @@
       "id": "virtual_boy__atomic_smoke_3d",
       "platform": "virtual_boy",
       "style": "atomic_smoke_3d",
-      "assetFile": "virtual_boy/atomic_smoke_3d.webp",
+      "assetFile": "virtual_boy/atomic_smoke_3d_landscape.webp",
       "portraitAssetFile": "virtual_boy/atomic_smoke_3d.webp",
       "landscapeAssetFile": "virtual_boy/atomic_smoke_3d_landscape.webp",
       "file": "virtual_boy/atomic_smoke_3d_landscape.webp",
@@ -1721,7 +1721,7 @@
           "left": 0.0597,
           "top": 0.1125,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3438
         }
       ],
       "landscapeCutouts": [
@@ -1823,7 +1823,7 @@
       "portraitCutoutLeft": 0.0597,
       "portraitCutoutTop": 0.1125,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
+      "portraitCutoutBottom": 0.345,
       "cutoutLeft": 0.175,
       "cutoutTop": 0.1633,
       "cutoutRight": 0.825,
@@ -1833,7 +1833,7 @@
       "id": "virtual_boy__classic_3d",
       "platform": "virtual_boy",
       "style": "classic_3d",
-      "assetFile": "virtual_boy/classic_3d.webp",
+      "assetFile": "virtual_boy/classic_3d_landscape.webp",
       "portraitAssetFile": "virtual_boy/classic_3d.webp",
       "landscapeAssetFile": "virtual_boy/classic_3d_landscape.webp",
       "file": "virtual_boy/classic_3d_landscape.webp",
@@ -1849,7 +1849,7 @@
           "left": 0.0597,
           "top": 0.1125,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3438
         }
       ],
       "landscapeCutouts": [
@@ -1951,7 +1951,7 @@
       "portraitCutoutLeft": 0.0597,
       "portraitCutoutTop": 0.1125,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
+      "portraitCutoutBottom": 0.345,
       "cutoutLeft": 0.175,
       "cutoutTop": 0.1633,
       "cutoutRight": 0.825,
@@ -1961,7 +1961,7 @@
       "id": "virtual_boy__cobalt_matte_3d",
       "platform": "virtual_boy",
       "style": "cobalt_matte_3d",
-      "assetFile": "virtual_boy/cobalt_matte_3d.webp",
+      "assetFile": "virtual_boy/cobalt_matte_3d_landscape.webp",
       "portraitAssetFile": "virtual_boy/cobalt_matte_3d.webp",
       "landscapeAssetFile": "virtual_boy/cobalt_matte_3d_landscape.webp",
       "file": "virtual_boy/cobalt_matte_3d_landscape.webp",
@@ -1977,7 +1977,7 @@
           "left": 0.0597,
           "top": 0.1125,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3438
         }
       ],
       "landscapeCutouts": [
@@ -2079,7 +2079,7 @@
       "portraitCutoutLeft": 0.0597,
       "portraitCutoutTop": 0.1125,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
+      "portraitCutoutBottom": 0.345,
       "cutoutLeft": 0.175,
       "cutoutTop": 0.1633,
       "cutoutRight": 0.825,
@@ -2089,7 +2089,7 @@
       "id": "virtual_boy__obsidian_3d",
       "platform": "virtual_boy",
       "style": "obsidian_3d",
-      "assetFile": "virtual_boy/obsidian_3d.webp",
+      "assetFile": "virtual_boy/obsidian_3d_landscape.webp",
       "portraitAssetFile": "virtual_boy/obsidian_3d.webp",
       "landscapeAssetFile": "virtual_boy/obsidian_3d_landscape.webp",
       "file": "virtual_boy/obsidian_3d_landscape.webp",
@@ -2105,7 +2105,7 @@
           "left": 0.0597,
           "top": 0.1125,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3438
         }
       ],
       "landscapeCutouts": [
@@ -2207,7 +2207,7 @@
       "portraitCutoutLeft": 0.0597,
       "portraitCutoutTop": 0.1125,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
+      "portraitCutoutBottom": 0.345,
       "cutoutLeft": 0.175,
       "cutoutTop": 0.1633,
       "cutoutRight": 0.825,
@@ -2217,7 +2217,7 @@
       "id": "virtual_boy__pearl_white_3d",
       "platform": "virtual_boy",
       "style": "pearl_white_3d",
-      "assetFile": "virtual_boy/pearl_white_3d.webp",
+      "assetFile": "virtual_boy/pearl_white_3d_landscape.webp",
       "portraitAssetFile": "virtual_boy/pearl_white_3d.webp",
       "landscapeAssetFile": "virtual_boy/pearl_white_3d_landscape.webp",
       "file": "virtual_boy/pearl_white_3d_landscape.webp",
@@ -2233,7 +2233,7 @@
           "left": 0.0597,
           "top": 0.1125,
           "right": 0.9403,
-          "bottom": 0.41
+          "bottom": 0.3438
         }
       ],
       "landscapeCutouts": [
@@ -2335,7 +2335,7 @@
       "portraitCutoutLeft": 0.0597,
       "portraitCutoutTop": 0.1125,
       "portraitCutoutRight": 0.9403,
-      "portraitCutoutBottom": 0.41,
+      "portraitCutoutBottom": 0.345,
       "cutoutLeft": 0.175,
       "cutoutTop": 0.1633,
       "cutoutRight": 0.825,

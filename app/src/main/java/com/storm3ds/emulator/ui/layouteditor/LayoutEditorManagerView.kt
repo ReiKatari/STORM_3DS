@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.layouteditor
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.content.Context
 import android.util.AttributeSet
 import android.view.KeyEvent
@@ -930,8 +932,10 @@ class LayoutEditorManagerView(
         )
         val modelCode = prefs.getString("3ds_console_model", "-1")?.toIntOrNull() ?: -1
         val isNew3ds = prefs.getBoolean("system_is_new_3ds", true)
+        val isVb = previewSkinTheme.platformCategory() == com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinPlatform.VIRTUAL_BOY ||
+            prefs.getString("active_rom_platform", "")?.equals("virtual_boy", ignoreCase = true) == true
         previewBezelSystem = com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(
-            isVirtualBoy = false,
+            isVirtualBoy = isVb,
             isNew3ds = isNew3ds,
             consoleModel = modelCode,
         )
@@ -1541,7 +1545,7 @@ class LayoutEditorManagerView(
             setType(WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG)
             attributes.token = this@LayoutEditorManagerView.windowToken
         }
-        dialog.show()
+        dialog.showImmersive()
         return dialog
     }
 }

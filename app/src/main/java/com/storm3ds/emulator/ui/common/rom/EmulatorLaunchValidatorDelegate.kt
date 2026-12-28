@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.common.rom
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -93,7 +95,7 @@ class EmulatorLaunchValidatorDelegate(
             }
             .setNegativeButton(R.string.cancel) { _, _ -> callback.onValidationAborted() }
             .setOnCancelListener { callback.onValidationAborted() }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showIncorrectConfigurationDirectoryDialogForRom(configurationDirResult: ConfigurationDirResult) {
@@ -106,7 +108,7 @@ class EmulatorLaunchValidatorDelegate(
             }
             .setNegativeButton(R.string.cancel) { _, _ -> callback.onValidationAborted() }
             .setOnCancelListener { callback.onValidationAborted() }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showDsiWareTitleLoadIssueDialog(reason: RomLaunchPreconditionCheckResult.DSiWareTitleValidationFailed.Reason) {
@@ -123,7 +125,7 @@ class EmulatorLaunchValidatorDelegate(
             .setOnCancelListener {
                 callback.onValidationAborted()
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showInvalidDirectoryAccessDialog() {
@@ -132,7 +134,7 @@ class EmulatorLaunchValidatorDelegate(
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
             .setOnDismissListener { callback.onValidationAborted() }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRendererUnsupportedDialog(renderer: VideoRenderer) {
@@ -152,7 +154,7 @@ class EmulatorLaunchValidatorDelegate(
             }
             .setNegativeButton(R.string.cancel) { _, _ -> callback.onValidationAborted() }
             .setOnCancelListener { callback.onValidationAborted() }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRendererInitFailedDialog(renderer: VideoRenderer) {
@@ -172,7 +174,7 @@ class EmulatorLaunchValidatorDelegate(
             }
             .setNegativeButton(R.string.cancel) { _, _ -> callback.onValidationAborted() }
             .setOnCancelListener { callback.onValidationAborted() }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRomEncryptedDialog(rom: Rom) {
@@ -188,7 +190,7 @@ class EmulatorLaunchValidatorDelegate(
             }
             .setNegativeButton(R.string.cancel) { _, _ -> callback.onValidationAborted() }
             .setOnCancelListener { callback.onValidationAborted() }
-            .show()
+            .create().showImmersive()
     }
 
     private fun startRomDecryptionWithProgressDialog(rom: Rom) {
@@ -229,7 +231,7 @@ class EmulatorLaunchValidatorDelegate(
             .create()
 
         if (!context.isFinishing && !context.isDestroyed) {
-            progressDialog.show()
+            progressDialog.showImmersive()
         }
 
         context.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
@@ -286,7 +288,7 @@ class EmulatorLaunchValidatorDelegate(
                 .setOnCancelListener {
                     callback.onValidationAborted()
                 }
-                .show()
+                .create().showImmersive()
         } else {
             val reasonRes = when (result) {
                 com.storm3ds.emulator.MelonRomDecryptor.DecryptResult.ERROR_READING_FILE -> R.string.decrypt_rom_err_read
@@ -309,7 +311,7 @@ class EmulatorLaunchValidatorDelegate(
                 .setOnCancelListener {
                     callback.onValidationAborted()
                 }
-                .show()
+                .create().showImmersive()
         }
     }
 

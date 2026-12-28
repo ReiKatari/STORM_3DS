@@ -34,6 +34,12 @@ import com.storm3ds.emulator.R
 import com.storm3ds.emulator.databinding.ActivityShortcutSetupBinding
 import com.storm3ds.emulator.domain.model.RomIconFiltering
 import com.storm3ds.emulator.domain.model.rom.Rom
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.applyImmersiveToActivityWindow
+import com.storm3ds.emulator.ui.common.StormBottomBackBar
+import com.storm3ds.emulator.ui.theme.MelonTheme
 import com.storm3ds.emulator.ui.emulator.EmulatorActivity
 import com.storm3ds.emulator.ui.romlist.NoRomSearchDirectoriesFragment
 import com.storm3ds.emulator.ui.romlist.RomIcon
@@ -54,9 +60,20 @@ class ShortcutSetupActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         com.storm3ds.emulator.ui.theme.AppThemeManager.applyEdgeToEdgeTheme(this)
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
         binding = ActivityShortcutSetupBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
+        binding.viewStatusBarBackground.visibility = android.view.View.GONE
+        binding.bottomBackHost.apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                MelonTheme {
+                    StormBottomBackBar(onBack = { finish() })
+                }
+            }
+        }
 
         var defaultContentInsetLeft = -1
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
@@ -70,9 +87,7 @@ class ShortcutSetupActivity : AppCompatActivity() {
                 left = insets.left,
                 right = insets.right,
             )
-            binding.viewStatusBarBackground.updateLayoutParams {
-                height = insets.top
-            }
+            binding.viewStatusBarBackground.visibility = android.view.View.GONE
             binding.layoutRoot.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 leftMargin = insets.left
                 rightMargin = insets.right
@@ -94,6 +109,18 @@ class ShortcutSetupActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 

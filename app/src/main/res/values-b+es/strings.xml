@@ -37,7 +37,6 @@
     <string name="error_load_rom_report_issue">Se generó un registro de errores que puede ayudar a solucionar este problema. ¿Deseas abrir un problema en GitHub con este registro? Necesitarás una cuenta de GitHub.</string>
     <string name="title_emulator_running">Emulador ejecutándose</string>
     <string name="message_stop_emulation">¿Detener la emulación y cargar una nueva ROM?</string>
-    <string name="error_load_gba_rom">No se pudo cargar la ROM de GBA</string>
     <string name="action_search_roms">Buscar ROMs</string>
     <string name="action_sort_roms">Ordenar ROMs</string>
     <string name="action_boot_firmware">Arrancar firmware</string>
@@ -294,8 +293,6 @@
     <string name="rom_settings">Configuración de ROM</string>
     <string name="rom_options_read_error">No se pudo leer la configuración de la ROM. El archivo se recreará al guardar ajustes de ROM.</string>
     <string name="label_rom_config_console">Sistema de arranque</string>
-    <string name="label_rom_config_gba_rom_path">Ruta de acceso de la ROM de GBA</string>
-    <string name="label_rom_config_gba_save_path">Ruta de guardado de GBA</string>
     <string name="rom_details_configuration_tab">Configuración</string>
     <string name="retro_achievements_tab">Retro​Achievements</string>
     <string name="offline_ra_softcore_enabled">Activar RetroAchievements Softcore offline</string>
@@ -420,12 +417,14 @@
     <string name="leaderboard_submission_info">%1$s • Puesto %2$d de %3$d</string>
     <string name="leaderboard_best_score">Mejor marca personal: %1$s</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Ilimitado</item>
-        <item>1,5x</item>
+        <item>Ilimitado (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1,0x</item>
@@ -747,7 +746,6 @@
     <string name="info_vulkan_compiling_progress">%1$s (%2$d/%3$d)</string>
     <string name="load_states_unavailable_ra_hardcore_enabled">La carga de estados no está disponible mientras el modo Hardcore está activado</string>
     <string name="cheats_unavailable_ra_hardcore_enabled">Los trucos no están disponibles mientras el modo Hardcore está activado</string>
-    <string name="emulator_stop_gba_mode_unsupported">El modo GBA no es compatible</string>
     <string name="emulator_stop_internal_error">Se produjo un error durante la ejecución de la ROM</string>
     <string name="action_layout_export">Exportar a un archivo</string>
     <string name="action_layout_import">Importar diseño</string>
@@ -784,8 +782,6 @@
     <string name="rom_filter_dsiware_empty">No se encontraron juegos de Nintendo 3DS (Digital)</string>
     <string name="rom_filter_retro_achievements_empty">No se encontraron juegos con RetroAchievements</string>
     <string name="rom_config">Configuración de la ROM</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
     <string name="block_bios_download_title">Bloquear descarga de archivos BIOS</string>
     <string name="block_bios_download_summary">Oculta los botones de descarga automática de archivos BIOS y firmware verificados</string>
     <string name="auto_download_ds_bios_title">Download Official DS BIOS Files</string>
@@ -921,7 +917,6 @@
     <string name="label_rom_config_hg_engine_fix">Usar corrección hg-engine</string>
     <string name="label_rom_config_input_mode">Asignación del mando</string>
     <string name="label_rom_config_custom_input_mapping">Asignación de teclas personalizada</string>
-    <string name="label_rom_config_gba_slot">Ranura GBA</string>
     <string name="rom_details_audio_tab">Audio y sonido</string>
     <string name="rom_details_offline_achievements_tab">Sin conexión</string>
     <string name="custom_layout">Diseño personalizado</string>
@@ -1433,7 +1428,6 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="video_ds_hinge_gap_64">Bisagra de Nintendo 33DS TN (64 px)</string>
     <string name="video_ds_hinge_gap_90">Bisagra de Nintendo 3DS XL (90 px)</string>
     <string name="enhancement_active_notification">Activo: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Accesorio de Slot-2 (GBA)</string>
     <string name="rom_settings_solar_sensor_title">Sensor solar (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Podómetro IR Pokéwalker</string>
     <plurals name="ir_pedometer_steps">
@@ -1547,8 +1541,8 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="about_credits_borked3ds_summary">Canalización oficial de SPIRV-Tools para validación, legalización y optimización de shaders en Vulkan</string>
     <string name="about_credits_azaharplus_title">Extensiones Mandarine y 3DS</string>
     <string name="about_credits_azaharplus_summary">Asistentes de descifrado ROM/NCCH/CIA, compatibilidad con formatos antiguos, mejoras de velocidad y extensiones en línea</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Interfaz de usuario Android)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Arquitectura de interfaz Android Jetpack Compose, temas, editor de disposición, traductor OCR en vivo y controles táctiles</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Arquitectura de interfaz Android Jetpack Compose, temas, editor de disposición, traductor OCR en vivo y controles táctiles</string>
     <string name="about_credits_libraries_title">Bibliotecas y herramientas de código abierto</string>
     <string name="about_credits_libraries_summary">librashader (shaders Slang de RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Ajustes de Freedreno</string>
@@ -1700,4 +1694,26 @@ Rechazos permanentes del servidor: %7$d.</string>
     <string name="storm_walkthrough_applied">Truco activado</string>
     <string name="storm_walkthrough_open">Abrir</string>
     <string name="storm_walkthrough_opacity">Opacidad</string>
+    <string name="v870_bios_ds_verify_failed">No se pudieron verificar los archivos BIOS de DS tras copiar.</string>
+    <string name="v870_bios_ds_download_failed">No se pudieron descargar los archivos BIOS de DS.</string>
+    <string name="v870_bios_dsi_verify_failed">No se pudieron verificar los archivos BIOS de DSi tras copiar.</string>
+    <string name="v870_bios_dsi_download_failed">No se pudieron descargar los archivos BIOS de DSi e imagen NAND.</string>
+    <string name="a11y_hotkey_menu">Menu</string>
+    <string name="a11y_hotkey_save">Guardado rapido</string>
+    <string name="a11y_hotkey_load">Carga rapida</string>
+    <string name="a11y_hotkey_ff">Avance rapido</string>
+    <string name="a11y_hotkey_rewind">Rebobinar</string>
+    <string name="a11y_hotkey_screenshot">Captura de pantalla</string>
+    <string name="a11y_hotkey_swap">Intercambiar pantallas</string>
+    <string name="a11y_hotkey_mode">Modo de control</string>
+    <string name="vb_single_screen_mode">Modo de pantalla unica Virtual Boy (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">Rebobinar %s</string>
 </resources>

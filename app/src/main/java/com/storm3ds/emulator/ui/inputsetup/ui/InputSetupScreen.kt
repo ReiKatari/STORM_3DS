@@ -328,6 +328,7 @@ private fun InputSetupScreenContent(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
                 ) {
+        com.storm3ds.emulator.extensions.StormPopupImmersiveEffect()
                     DropdownMenuItem(onClick = {
                         menuExpanded = false
                         onAutoMapClick()

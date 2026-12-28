@@ -1,6 +1,6 @@
 [package]
 name = "storm_3ds"
-version = "1.25.12"
+version = "1.25.13"
 edition = "2021"
 description = "STORM 3DS - Unified STORM Desktop Emulator"
 

@@ -15,8 +15,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -45,11 +49,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.storm3ds.emulator.ui.theme.SpaceGroteskExtraBold
 import kotlin.math.roundToInt
 
@@ -367,12 +369,13 @@ fun StormQuickHotkeyButton(
     alpha: Float,
     shape: Shape = CircleShape,
     pulseWhenActive: Boolean = false,
+    speedBadgeText: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
     val wDp = with(density) { sizeWPx.toDp() }
     val hDp = with(density) { sizeHPx.toDp() }
-    val iconDp = with(density) { (minOf(sizeWPx, sizeHPx) * 0.54f).toDp() }
+    val iconDp = with(density) { (minOf(sizeWPx, sizeHPx) * 0.53f).toDp().coerceIn(13.dp, 21.dp) }
     val pressAnim by animateFloatAsState(
         if (pressed) 1f else 0f,
         spring(stiffness = 780f, dampingRatio = 0.72f),
@@ -391,14 +394,14 @@ fun StormQuickHotkeyButton(
     } else {
         1.0f
     }
-    val isDockRect = shape == RectangleShape
+    val resolvedShape = CircleShape
     val bgTop by animateColorAsState(
-        if (active) accent.copy(alpha = 0.42f) else if (isDockRect) Color(0xE0111827) else Color(0xCC111827),
+        if (active) accent.copy(alpha = 0.36f) else Color(0xCC111827),
         tween(220),
         label = "3dsQuickBgTop",
     )
     val borderCol by animateColorAsState(
-        if (active || pressed) accent else borderGlow.copy(alpha = if (isDockRect) 0.35f else 0.66f),
+        if (active || pressed) accent else borderGlow.copy(alpha = 0.44f),
         tween(220),
         label = "3dsQuickBorder",
     )
@@ -409,30 +412,49 @@ fun StormQuickHotkeyButton(
         modifier = modifier
             .size(wDp, hDp)
             .graphicsLayer {
-                val s = (1f + (if (isDockRect) 0.02f else 0.05f) * activeAnim) * (1f - 0.08f * pressAnim)
+                val s = (1f + 0.05f * activeAnim) * (1f - 0.08f * pressAnim)
                 scaleX = s
                 scaleY = s
                 translationY = pressDepthPx * pressAnim
             }
             .drawBehind {
-                if (!isDockRect && (pressAnim > 0.01f || activeAnim > 0.01f)) {
+                if (pressAnim > 0.01f || activeAnim > 0.01f) {
                     val intensity = maxOf(0.55f * activeAnim * pulsePhase, pressAnim)
                     val ringR = minOf(sizeWPx, sizeHPx) * (0.58f + 0.14f * maxOf(pressAnim, activeAnim * pulsePhase * 0.6f))
                     drawCircle(
-                        brush = Brush.radialGradient(listOf(accent.copy(alpha = 0.38f * intensity), Color.Transparent), Offset(sizeWPx / 2f, sizeHPx / 2f), ringR),
+                        brush = Brush.radialGradient(listOf(accent.copy(alpha = 0.42f * intensity), Color.Transparent), Offset(sizeWPx / 2f, sizeHPx / 2f), ringR),
                         radius = ringR,
                         center = Offset(sizeWPx / 2f, sizeHPx / 2f),
                     )
                 }
             }
             .alpha(alpha.coerceIn(0.45f, 1f))
-            .then(if (isDockRect) Modifier else Modifier.shadow(if (active) 10.dp else 5.dp, shape, spotColor = if (active) accent else borderGlow))
-            .clip(shape)
+            .shadow(if (active) 8.dp else 4.dp, resolvedShape, spotColor = if (active) accent else borderGlow)
+            .clip(resolvedShape)
             .background(Brush.verticalGradient(listOf(bgTop, Color(0xDD090C14))))
-            .border(if (active || pressed) 1.6.dp else 1.0.dp, borderCol, shape),
+            .border(if (active || pressed) 1.6.dp else 1.0.dp, borderCol, resolvedShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = contentDescription, tint = iconTint, modifier = Modifier.size(iconDp))
+        if (!speedBadgeText.isNullOrBlank()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(1.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color(0xE60B0F1A))
+                    .border(0.6.dp, accent.copy(alpha = 0.85f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 2.5.dp, vertical = 0.5.dp),
+            ) {
+                Text(
+                    text = speedBadgeText,
+                    color = Color.White,
+                    fontSize = 7.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 

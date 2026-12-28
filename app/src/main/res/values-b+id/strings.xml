@@ -41,7 +41,6 @@
     <string name="error_load_rom_report_issue">Sebuah catatan kesalahan telah dibuat yang dapat membantu memperbaiki masalah ini. Apakah anda ingin membuka masalah ini pada GitHub dengan catatan ini? Anda akan memerlukan akun GitHub.</string>
     <string name="title_emulator_running">Emulator berjalan</string>
     <string name="message_stop_emulation">Hentikan emulasi dan muat ROM baru?</string>
-    <string name="error_load_gba_rom">Tidak dapat memuat ROM GBA</string>
     <string name="action_search_roms">Cari ROM</string>
     <string name="action_sort_roms">Menyortir ROM</string>
     <string name="action_boot_firmware">Nyalakan firmware</string>
@@ -92,7 +91,6 @@
     <string name="rewind_unavailable_ra_hardcore_enabled">Putar ulang tidak tersedia saat moda Hardcore diaktifkan</string>
     <string name="no_image_selected">Tidak ada gambar terpilih</string>
     <string name="failed_to_load_image">Gagal memuat gambar</string>
-    <string name="emulator_stop_gba_mode_unsupported">Moda GBA tidak didukung</string>
     <string name="emulator_stop_internal_error">Sebuah kesalahan ditemukan pada saat eksekusi ROM</string>
     <string name="action_sort_alphabetically">Sesuai abjad</string>
     <string name="action_sort_recently_played">Baru saja dimainkan</string>
@@ -285,9 +283,6 @@
     <string name="rom_settings">Pengaturan Rom</string>
     <string name="label_rom_config_console">Sistem mulai</string>
     <string name="label_rom_config_custom_name">Nama tampilan ROM</string>
-    <string name="label_rom_config_gba_slot">Slot GBA</string>
-    <string name="label_rom_config_gba_rom_path">Jalur ROM GBA</string>
-    <string name="label_rom_config_gba_save_path">Jalur simpan GBA</string>
     <string name="rom_details_configuration_tab">Konfigurasi</string>
     <string name="retro_achievements_tab">Pencapaian Retro</string>
     <string name="theme_option_light">Terang</string>
@@ -427,12 +422,14 @@
     <string name="retroachievements_unsynchronized_data_synchronized">Semua data telah disinkronisasi!</string>
     <string name="retroachievements_unsynchronized_data_exiting">Emulator akan keluar sekarang.</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Tidak terbatas</item>
-        <item>1.5x</item>
+        <item>Tak Terbatas (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="rom_icon_filtering_options">
         <item>Tidak ada (Berpiksel)</item>
@@ -767,8 +764,6 @@
     <string name="pause_hint_accept">Pilih</string>
     <string name="pause_hint_resume">Lanjutkan</string>
     <string name="pause_hint_back">Kembali</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">Buka</string>
     <string name="external_hint_favorite">Favorit</string>
     <string name="save_state_slot_quick">CEPAT</string>
@@ -1460,7 +1455,6 @@ Impor ke STORM 3DS?</string>
     <string name="video_ds_hinge_gap_64">Engsel Nintendo 33DS TN (64 px)</string>
     <string name="video_ds_hinge_gap_90">Engsel Nintendo 3DS XL (90 px)</string>
     <string name="enhancement_active_notification">Aktif: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Aksesori Slot-2 (GBA)</string>
     <string name="rom_settings_solar_sensor_title">Sensor surya (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Pedometer IR Pokéwalker</string>
     <plurals name="ir_pedometer_steps">
@@ -1561,8 +1555,8 @@ Impor ke STORM 3DS?</string>
     <string name="about_credits_borked3ds_summary">Validasi, legalisasi, dan pipeline optimasi shader SPIRV-Tools hulu untuk Vulkan</string>
     <string name="about_credits_azaharplus_title">Ekstensi Mandarine &amp; 3DS</string>
     <string name="about_credits_azaharplus_summary">Pembantu dekripsi ROM/NCCH/CIA terenkripsi, kompatibilitas format lama, peningkatan kecepatan, dan ekstensi online</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Antarmuka UI Android)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Arsitektur UI Android Jetpack Compose, tema, editor tata letak, penerjemah OCR Langsung, dan kontrol sentuh</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Arsitektur UI Android Jetpack Compose, tema, editor tata letak, penerjemah OCR Langsung, dan kontrol sentuh</string>
     <string name="about_credits_libraries_title">Pustaka dan alat sumber terbuka</string>
     <string name="about_credits_libraries_summary">librashader (shader Slang RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Pengaturan Freedreno</string>
@@ -1714,4 +1708,26 @@ Impor ke STORM 3DS?</string>
     <string name="storm_walkthrough_applied">Cheat diaktifkan</string>
     <string name="storm_walkthrough_open">Buka</string>
     <string name="storm_walkthrough_opacity">Transparansi</string>
+    <string name="v870_bios_ds_verify_failed">Gagal memverifikasi file BIOS DS setelah menyalin.</string>
+    <string name="v870_bios_ds_download_failed">Gagal mengunduh file BIOS DS.</string>
+    <string name="v870_bios_dsi_verify_failed">Gagal memverifikasi file BIOS DSi setelah menyalin.</string>
+    <string name="v870_bios_dsi_download_failed">Gagal mengunduh file BIOS DSi dan citra NAND.</string>
+    <string name="a11y_hotkey_menu">Menu</string>
+    <string name="a11y_hotkey_save">Simpan Cepat</string>
+    <string name="a11y_hotkey_load">Muat Cepat</string>
+    <string name="a11y_hotkey_ff">Percepat</string>
+    <string name="a11y_hotkey_rewind">Putar Balik</string>
+    <string name="a11y_hotkey_screenshot">Tangkapan Layar</string>
+    <string name="a11y_hotkey_swap">Tukar Layar</string>
+    <string name="a11y_hotkey_mode">Mode Kontrol</string>
+    <string name="vb_single_screen_mode">Mode Layar Tunggal Virtual Boy (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">Putar balik %s</string>
 </resources>

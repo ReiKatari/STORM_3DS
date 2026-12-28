@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -701,12 +702,52 @@ private fun DrawScope.drawNineSliceFittedBezel(
 ) {
     val imgW = image.width
     val imgH = image.height
-    if (imgW <= 4 || imgH <= 4) return
+    if (imgW <= 4 || imgH <= 4 || mappedScreens.isEmpty()) return
 
-    val uLeft = (mappedScreens.minOf { it.left }).roundToInt().coerceIn(0, canvasW.roundToInt())
-    val uTop = (mappedScreens.minOf { it.top }).roundToInt().coerceIn(0, canvasH.roundToInt())
-    val uRight = (mappedScreens.maxOf { it.right }).roundToInt().coerceIn(uLeft, canvasW.roundToInt())
-    val uBottom = (mappedScreens.maxOf { it.bottom }).roundToInt().coerceIn(uTop, canvasH.roundToInt())
+    if (mappedScreens.size >= 2) {
+        val primary = mappedScreens[0]
+        val secondary = mappedScreens[1]
+        val dx = kotlin.math.abs(primary.center.x - secondary.center.x)
+        val dy = kotlin.math.abs(primary.center.y - secondary.center.y)
+        if (dy >= dx) {
+            val (topScr, botScr) = if (primary.top <= secondary.top) primary to secondary else secondary to primary
+            val midY = ((topScr.bottom + botScr.top) * 0.5f).coerceIn(0f, canvasH)
+            clipRect(left = 0f, top = 0f, right = canvasW, bottom = midY) {
+                drawSingleScreenNineSliceBezel(image, cutout, topScr, canvasW, canvasH, alpha)
+            }
+            clipRect(left = 0f, top = midY, right = canvasW, bottom = canvasH) {
+                drawSingleScreenNineSliceBezel(image, cutout, botScr, canvasW, canvasH, alpha)
+            }
+        } else {
+            val (leftScr, rightScr) = if (primary.left <= secondary.left) primary to secondary else secondary to primary
+            val midX = ((leftScr.right + rightScr.left) * 0.5f).coerceIn(0f, canvasW)
+            clipRect(left = 0f, top = 0f, right = midX, bottom = canvasH) {
+                drawSingleScreenNineSliceBezel(image, cutout, leftScr, canvasW, canvasH, alpha)
+            }
+            clipRect(left = midX, top = 0f, right = canvasW, bottom = canvasH) {
+                drawSingleScreenNineSliceBezel(image, cutout, rightScr, canvasW, canvasH, alpha)
+            }
+        }
+        return
+    }
+
+    drawSingleScreenNineSliceBezel(image, cutout, mappedScreens[0], canvasW, canvasH, alpha)
+}
+
+private fun DrawScope.drawSingleScreenNineSliceBezel(
+    image: ImageBitmap,
+    cutout: BezelManifestCutout,
+    screenRect: androidx.compose.ui.geometry.Rect,
+    canvasW: Float,
+    canvasH: Float,
+    alpha: Float,
+) {
+    val imgW = image.width
+    val imgH = image.height
+    val uLeft = screenRect.left.roundToInt().coerceIn(0, canvasW.roundToInt())
+    val uTop = screenRect.top.roundToInt().coerceIn(0, canvasH.roundToInt())
+    val uRight = screenRect.right.roundToInt().coerceIn(uLeft, canvasW.roundToInt())
+    val uBottom = screenRect.bottom.roundToInt().coerceIn(uTop, canvasH.roundToInt())
 
     val sx1 = (imgW * cutout.left).roundToInt().coerceIn(1, imgW - 2)
     val sx2 = (imgW * cutout.right).roundToInt().coerceIn(sx1 + 1, imgW - 1)

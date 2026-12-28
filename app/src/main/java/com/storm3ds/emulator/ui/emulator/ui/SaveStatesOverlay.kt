@@ -668,6 +668,7 @@ private fun RenameSaveStateDialog(
     )
 
     Dialog(onDismissRequest = onDismiss) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = colors.surface,
@@ -793,6 +794,7 @@ private fun DuplicateSaveStateDialog(
     val colors = watermelon
 
     Dialog(onDismissRequest = onDismiss) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = colors.surface,

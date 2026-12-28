@@ -10,6 +10,9 @@ import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.DialogFragment
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.databinding.DialogTextInputBinding
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.installImmersiveGuard
+import com.storm3ds.emulator.extensions.showImmersive
 
 class TextInputDialog : DialogFragment() {
     companion object {
@@ -46,7 +49,7 @@ class TextInputDialog : DialogFragment() {
                     onConfirmListener?.invoke(text)
                 }
                 .setNegativeButton(R.string.cancel, null)
-                .show()
+                .create().showImmersive()
 
         binding.editText.doOnTextChanged { text, _, _, _ ->
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = (text?.length ?: 0) > 0
@@ -57,6 +60,8 @@ class TextInputDialog : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.window?.applyImmersiveFullscreen()
+        dialog?.window?.installImmersiveGuard()
         isCancelable = true
 
         binding.editText.apply {

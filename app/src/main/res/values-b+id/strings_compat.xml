@@ -8,10 +8,8 @@
     <string name="compat_capability_fallback_toast">%1$s tidak didukung di perangkat ini, dialihkan ke %2$s</string>
     <string name="compat_touch_stick_mode_enabled">Mode stik mini diaktifkan</string>
     <string name="compat_touch_dpad_mode_enabled">Mode tombol arah diaktifkan</string>
-    <string name="compat_slot2_addon_title">Aksesori Slot-2 (GBA)</string>
     <string name="compat_slot2_addon_disabled">Nonaktif</string>
     <string name="compat_slot2_addon_rumble_pak">Rumble Pak (paket getar DS)</string>
-    <string name="compat_slot2_addon_memory_expansion">Memory Expansion Pak (RAM 8 MB)</string>
     <string name="compat_slot2_addon_solar_sensor">Solar Sensor (sensor cahaya Boktai)</string>
     <string name="compat_slot2_addon_motion_pak">Motion Pak (giroskop dan akselerometer)</string>
     <string name="compat_slot2_addon_guitar_grip">Guitar Grip (4 tombol Guitar Hero)</string>

@@ -38,6 +38,7 @@ enum class Input(val keyCode: Int) {
     SLOW_MOTION(-1),
     FRAME_ADVANCE(-1),
     TAKE_SCREENSHOT(-1),
+    WALKTHROUGH(-1),
     TOGGLE_HARDWARE_TURBO(-1),
     COMBO_1(-1),
     COMBO_2(-1),

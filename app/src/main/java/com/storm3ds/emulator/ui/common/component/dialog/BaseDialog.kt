@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow
 import com.storm3ds.emulator.ui.common.melonTextButtonColors
 
 @Composable
@@ -35,8 +36,9 @@ fun BaseDialog(
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        ApplyImmersiveDialogWindow()
         Card(
             modifier = Modifier
                 .widthIn(max = 450.dp)

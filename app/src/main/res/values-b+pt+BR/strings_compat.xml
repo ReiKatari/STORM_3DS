@@ -8,10 +8,8 @@
     <string name="compat_capability_fallback_toast">%1$s não é compatível com este dispositivo, alterado para %2$s</string>
     <string name="compat_touch_stick_mode_enabled">Modo de mini-analógico ativado</string>
     <string name="compat_touch_dpad_mode_enabled">Modo de botões direcionais ativado</string>
-    <string name="compat_slot2_addon_title">Acessório Slot-2 (GBA)</string>
     <string name="compat_slot2_addon_disabled">Desativado</string>
     <string name="compat_slot2_addon_rumble_pak">Rumble Pak (cartucho de vibração do DS)</string>
-    <string name="compat_slot2_addon_memory_expansion">Memory Expansion Pak (8 MB de RAM)</string>
     <string name="compat_slot2_addon_solar_sensor">Solar Sensor (sensor solar de Boktai)</string>
     <string name="compat_slot2_addon_motion_pak">Motion Pak (giroscópio e acelerômetro)</string>
     <string name="compat_slot2_addon_guitar_grip">Guitar Grip (4 botões de Guitar Hero)</string>

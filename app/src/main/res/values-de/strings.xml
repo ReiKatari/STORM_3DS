@@ -43,7 +43,6 @@
     <string name="error_load_rom_report_issue">Es wurde ein Fehlerprotokoll erstellt, das bei der Behebung dieses Problems helfen kann. Möchtest du ein Issue auf GitHub mit diesem Protokoll erstellen? Dafür ist ein GitHub-Konto erforderlich.</string>
     <string name="title_emulator_running">Emulator läuft</string>
     <string name="message_stop_emulation">Emulation beenden und neues ROM laden?</string>
-    <string name="error_load_gba_rom">GBA-ROM konnte nicht geladen werden</string>
     <string name="renderer_unsupported_title">Renderer wird nicht unterstützt</string>
     <string name="renderer_unsupported_message">Der Renderer %1$s ist auf diesem Gerät/Build nicht verfügbar. Ändere den Grafik-Renderer in den Einstellungen.</string>
     <string name="renderer_init_failed_title">Renderer-Initialisierung fehlgeschlagen</string>
@@ -221,7 +220,6 @@
     <string name="cheats_unavailable_ra_hardcore_enabled">Cheats sind im Hardcore-Modus nicht verfügbar</string>
     <string name="no_image_selected">Kein Bild ausgewählt</string>
     <string name="failed_to_load_image">Bild konnte nicht geladen werden</string>
-    <string name="emulator_stop_gba_mode_unsupported">GBA-Modus wird nicht unterstützt</string>
     <string name="emulator_stop_internal_error">Bei der Ausführung des ROMs ist ein Fehler aufgetreten</string>
     <string name="action_sort_alphabetically">Alphabetisch</string>
     <string name="action_sort_recently_played">Zuletzt gespielt</string>
@@ -350,8 +348,6 @@
     <string name="pause_hint_accept">Auswählen</string>
     <string name="pause_hint_resume">Fortsetzen</string>
     <string name="pause_hint_back">Zurück</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">Öffnen</string>
     <string name="external_hint_favorite">Favorit</string>
     <string name="save_state_slot_quick">SCHNELL</string>
@@ -629,9 +625,6 @@
     <string name="label_rom_config_hg_engine_fix">hg-engine-Fix verwenden</string>
     <string name="label_rom_config_input_mode">Controller-Belegung</string>
     <string name="label_rom_config_custom_input_mapping">Benutzerdefinierte Tastenbelegung</string>
-    <string name="label_rom_config_gba_slot">GBA-Slot</string>
-    <string name="label_rom_config_gba_rom_path">GBA-ROM-Pfad</string>
-    <string name="label_rom_config_gba_save_path">GBA-Speicherpfad</string>
     <string name="rom_details_configuration_tab">Konfiguration</string>
     <string name="rom_details_audio_tab">Audio &amp; Ton</string>
     <string name="retro_achievements_tab">RetroAchievements</string>
@@ -1300,7 +1293,6 @@
     <string name="video_ds_hinge_gap_64">Nintendo 33DS TN (64 px)</string>
     <string name="video_ds_hinge_gap_90">Nintendo 3DS XL (90 px)</string>
     <string name="enhancement_active_notification">Aktiv: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Slot-2-Zubehör (GBA)</string>
     <string name="rom_settings_solar_sensor_title">Solarsensor (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Pokéwalker-IR-Schrittzähler</string>
     <plurals name="ir_pedometer_steps">
@@ -1414,8 +1406,8 @@
     <string name="about_credits_borked3ds_summary">Upstream-SPIRV-Tools-Validierungs-, Legalisierungs- und Shader-Optimierungspipeline für Vulkan</string>
     <string name="about_credits_azaharplus_title">Mandarine- &amp; 3DS-Erweiterungen</string>
     <string name="about_credits_azaharplus_summary">Entschlüsselungshilfen für ROM/NCCH/CIA, Legacy-Formatkompatibilität, Geschwindigkeitsverbesserungen und Online-Erweiterungen</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Android-UI-Oberfläche)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI-Architektur, Designs, Layout-Editor, Live-OCR-Übersetzer und Touch-Steuerung</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Android Jetpack Compose UI-Architektur, Designs, Layout-Editor, Live-OCR-Übersetzer und Touch-Steuerung</string>
     <string name="about_credits_libraries_title">Open-Source-Bibliotheken und Tools</string>
     <string name="about_credits_libraries_summary">librashader (RetroArch-Slang-Shader), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Freedreno-Einstellungen</string>
@@ -1567,4 +1559,26 @@
     <string name="storm_walkthrough_applied">Cheat aktiviert</string>
     <string name="storm_walkthrough_open">Öffnen</string>
     <string name="storm_walkthrough_opacity">Deckkraft</string>
+    <string name="v870_bios_ds_verify_failed">DS-BIOS-Dateien konnten nach dem Kopieren nicht geprueft werden.</string>
+    <string name="v870_bios_ds_download_failed">DS-BIOS-Dateien konnten nicht heruntergeladen werden.</string>
+    <string name="v870_bios_dsi_verify_failed">DSi-BIOS-Dateien konnten nach dem Kopieren nicht geprueft werden.</string>
+    <string name="v870_bios_dsi_download_failed">DSi-BIOS-Dateien und NAND-Image konnten nicht geladen werden.</string>
+    <string name="a11y_hotkey_menu">Menue</string>
+    <string name="a11y_hotkey_save">Schnellspeichern</string>
+    <string name="a11y_hotkey_load">Schnellladen</string>
+    <string name="a11y_hotkey_ff">Vorspulen</string>
+    <string name="a11y_hotkey_rewind">Zurueckspulen</string>
+    <string name="a11y_hotkey_screenshot">Bildschirmfoto</string>
+    <string name="a11y_hotkey_swap">Bildschirme tauschen</string>
+    <string name="a11y_hotkey_mode">Steuerungsmodus</string>
+    <string name="vb_single_screen_mode">Virtual Boy Einzelbildmodus (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">Rücklauf %s</string>
 </resources>

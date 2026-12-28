@@ -31,6 +31,8 @@ fun getLayoutComponentName(layoutComponent: LayoutComponent): Int {
         LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> R.string.input_toggle_extra_buttons
         LayoutComponent.BUTTON_LOCK_ROTATION -> R.string.input_lock_rotation
         LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> R.string.input_toggle_analog_stick
+        LayoutComponent.BUTTON_SCREENSHOT -> R.string.a11y_hotkey_screenshot
+        LayoutComponent.BUTTON_WALKTHROUGH -> R.string.storm_walkthrough_title
         LayoutComponent.CIRCLE_PAD -> R.string.input_circle_pad
         LayoutComponent.C_STICK -> R.string.input_c_stick
         LayoutComponent.SLIDER_3D_DEPTH -> R.string.input_slider_3d_depth

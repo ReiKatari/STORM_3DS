@@ -1,4 +1,6 @@
 package com.storm3ds.emulator.translator.ui
+import androidx.compose.material.IconButton
+import androidx.compose.ui.res.stringResource
 
 import android.app.Activity
 import android.content.ClipData
@@ -31,6 +33,8 @@ import androidx.compose.ui.window.Dialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.storm3ds.emulator.R
+import com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow
+import com.storm3ds.emulator.extensions.showImmersive
 import com.storm3ds.emulator.translator.backlog.DialogueBacklogStore
 import com.storm3ds.emulator.translator.glossary.UserGlossaryManager
 import com.storm3ds.emulator.translator.grammar.Gender
@@ -87,7 +91,7 @@ object DialogueBacklogBottomSheet {
         bottomSheetDialog.setContentView(composeView)
         bottomSheetDialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         bottomSheetDialog.behavior.skipCollapsed = true
-        bottomSheetDialog.show()
+        bottomSheetDialog.showImmersive()
     }
 }
 
@@ -157,7 +161,7 @@ fun DialogueBacklogContent(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Header with Title and Close Button
+        // Header with Title
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -169,14 +173,6 @@ fun DialogueBacklogContent(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
-            IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = null,
-                    tint = textMuted,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -242,6 +238,8 @@ fun DialogueBacklogContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         // Tab Content
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxSize()) {
         if (selectedTab == 0) {
             // === TAB 0: DIALOGUE BACKLOG HISTORY ===
             Row(
@@ -450,6 +448,13 @@ fun DialogueBacklogContent(
                     }
                 }
             }
+        }
+        }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            com.storm3ds.emulator.ui.common.UnifiedBackButton(onClick = onClose)
         }
     }
 
@@ -817,7 +822,7 @@ fun GlossaryEntryCard(
                 IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Filled.Edit,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.edit),
                         tint = textMuted,
                         modifier = Modifier.size(17.dp)
                     )
@@ -825,7 +830,7 @@ fun GlossaryEntryCard(
                 IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Filled.Delete,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.delete),
                         tint = Color(0xFFEF4444),
                         modifier = Modifier.size(17.dp)
                     )
@@ -862,6 +867,7 @@ fun AddOrEditGlossaryTermDialog(
     val accentGreen = colors.green
 
     Dialog(onDismissRequest = onDismiss) {
+        ApplyImmersiveDialogWindow()
         Card(
             shape = RoundedCornerShape(16.dp),
             backgroundColor = cardDark,

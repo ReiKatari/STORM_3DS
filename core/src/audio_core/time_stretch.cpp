@@ -30,8 +30,8 @@ TimeStretcher::TimeStretcher()
     sound_touch->setSampleRate(native_sample_rate);
     sound_touch->setPitch(1.0);
     sound_touch->setTempo(1.0);
-    sample_buffers->float_in.reserve(0x4000);
-    sample_buffers->float_out.reserve(0x4000);
+    sample_buffers->float_in.reserve(0x20000);
+    sample_buffers->float_out.reserve(0x20000);
 }
 
 TimeStretcher::~TimeStretcher() = default;
@@ -63,16 +63,16 @@ std::size_t TimeStretcher::Process(const s16* in, std::size_t num_in, s16* out,
     const double tweak_correction = (backlog_fullness - 0.5) * (time_delta / tweak_time_scale);
     const double correction_base = std::max(0.1, 1.0 + 2.0 * tweak_correction);
     current_ratio *= std::pow(correction_base, tweak_correction < 0 ? 3.0 : 1.0);
-    current_ratio = std::clamp(current_ratio, 0.05, 4.5);
+    current_ratio = std::clamp(current_ratio, 0.05, 6.5);
 
     // This low-pass filter smoothes out variance in the calculated stretch ratio.
-    // Respond faster when speeding up (1.0x..4.0x fast-forward) so SoundTouch catches up cleanly.
+    // Respond faster when speeding up (1.0x..6.0x fast-forward) so SoundTouch catches up cleanly.
     const double lpf_time_scale = (current_ratio > stretch_ratio) ? 0.12 : 0.45; // seconds
     const double lpf_gain = 1.0 - std::exp(-time_delta / lpf_time_scale);
     stretch_ratio += lpf_gain * (current_ratio - stretch_ratio);
 
-    // Clamp stretch ratio cleanly to [0.05, 4.5] across slow-motion and 1.0x..4.0x fast-forward.
-    stretch_ratio = std::clamp(stretch_ratio, 0.05, 4.5);
+    // Clamp stretch ratio cleanly to [0.05, 6.5] across slow-motion and 1.0x..6.0x fast-forward.
+    stretch_ratio = std::clamp(stretch_ratio, 0.05, 6.5);
     sound_touch->setTempo(stretch_ratio);
 
     LOG_TRACE(Audio, "{:5}/{:5} ratio:{:0.6f} backlog:{:0.6f}", num_in, num_out, stretch_ratio,

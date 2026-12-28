@@ -1,4 +1,5 @@
 package com.storm3ds.emulator.ui.common
+import androidx.compose.ui.res.stringResource
 
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
@@ -18,9 +19,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -227,6 +232,45 @@ fun GamepadHintsFooter(
     }
 }
 
+fun Modifier.stormTvFocusRing(
+    interactionSource: MutableInteractionSource,
+    shape: Shape = CircleShape,
+    focusBorderColor: Color = Color(0xFF00E5FF),
+    hoverBorderColor: Color = Color(0x6600E5FF),
+    focusScale: Float = 1.03f,
+    focusBorderWidth: Dp = 2.5.dp,
+    hoverBorderWidth: Dp = 1.5.dp,
+): Modifier = composed {
+    val focused by interactionSource.collectIsFocusedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (focused) focusScale else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "storm3ds_tv_focus_scale",
+    )
+    val tintColor by animateColorAsState(
+        targetValue = if (focused) focusBorderColor.copy(alpha = 0.12f) else Color.Transparent,
+        label = "storm3ds_tv_focus_tint",
+    )
+    val base = this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .hoverable(interactionSource = interactionSource)
+    when {
+        focused -> base
+            .background(tintColor, shape)
+            .border(focusBorderWidth, focusBorderColor, shape)
+        hovered -> base
+            .border(hoverBorderWidth, hoverBorderColor, shape)
+        else -> base
+    }
+}
+
 @Composable
 fun UnifiedBackButton(
     onClick: () -> Unit,
@@ -247,6 +291,7 @@ fun UnifiedBackButton(
     } else {
         iconSize
     }
+    val interactionSource = remember { MutableInteractionSource() }
 
     Box(
         modifier = modifier
@@ -254,7 +299,9 @@ fun UnifiedBackButton(
             .clip(CircleShape)
             .background(colors.surface2)
             .border(1.5.dp, accentColor, CircleShape)
-            .bouncingClickable(onClick = onClick),
+            .stormTvFocusRing(interactionSource, shape = CircleShape)
+            .focusable(interactionSource = interactionSource)
+            .bouncingClickable(interactionSource = interactionSource, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -366,6 +413,7 @@ fun <T> StormPlatformDropdown(
             onDismissRequest = { expanded = false },
             modifier = Modifier.background(colors.surface),
         ) {
+            com.storm3ds.emulator.extensions.StormPopupImmersiveEffect()
             options.forEach { opt ->
                 val isSel = opt.value == selected
                 DropdownMenuItem(

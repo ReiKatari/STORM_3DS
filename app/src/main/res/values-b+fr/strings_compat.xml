@@ -8,10 +8,8 @@
     <string name="compat_capability_fallback_toast">%1$s n’est pas pris en charge sur cet appareil, passage à %2$s</string>
     <string name="compat_touch_stick_mode_enabled">Mode mini-joystick activé</string>
     <string name="compat_touch_dpad_mode_enabled">Mode touches directionnelles activé</string>
-    <string name="compat_slot2_addon_title">Accessoire Slot-2 (GBA)</string>
     <string name="compat_slot2_addon_disabled">Désactivé</string>
     <string name="compat_slot2_addon_rumble_pak">Rumble Pak (module de vibration DS)</string>
-    <string name="compat_slot2_addon_memory_expansion">Memory Expansion Pak (8 Mo de RAM)</string>
     <string name="compat_slot2_addon_solar_sensor">Solar Sensor (capteur solaire Boktai)</string>
     <string name="compat_slot2_addon_motion_pak">Motion Pak (gyroscope et accéléromètre)</string>
     <string name="compat_slot2_addon_guitar_grip">Guitar Grip (4 touches Guitar Hero)</string>

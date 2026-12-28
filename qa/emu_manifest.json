@@ -2,9 +2,9 @@
   "schema": "storm.emu.qa/1",
   "emulator": "STORM 3DS",
   "package": "com.storm3ds.emulator",
-  "version": "1.25.12",
-  "version_code": 12512,
-  "artifact_path": "Files/STORM_3DS_1.25.12.apk",
+  "version": "1.25.13",
+  "version_code": 12513,
+  "artifact_path": "Files/STORM_3DS_1.25.13.apk",
   "device": {
     "serial": "R5CY52F0SKW",
     "model": "SM-S938B",
@@ -49,9 +49,9 @@
     "Nintendo 3DS": 60.0,
     "New Nintendo 3DS": 60.0
   },
-  "notes": "EQ8 Ultra 333-rule Wave 2 release 1.25.12 (STORM 3DS): In-game SGW Walkthrough overlay (Windows & Android) with levels, bosses, secrets, 1-click cheats, mods & maps; guaranteed complete exit on [X] (E333, 1500ms watchdog, native WM_CLOSE verified); STORM CONNECT installer standard; STORM LIMITS UI (Laws 1-69, Law 66 About tab, 34 WOFF2 fonts).",
-  "verified_at_utc": "2026-12-27T20:27:55Z",
-  "previous_version": "1.25.11",
+  "notes": "EQ8 Ultra 333-rule Wave 3 release 1.25.13 (STORM 3DS): Canonical circular hotkey dock bar across all 18 Android & Windows apps; Virtual Boy single-screen 384:224 fix & authentic multi-platform 3D-skins/bezels/controls; full speeds 0.5X..6X/MAX, smooth rewind & glitch-free audio (WSOLA/Oboe/WASAPI); bottom-center UnifiedBackButton & hidden system bars; STORM HYPER VELVET 2.0.0 (Laws 1-76, Win11 Snap, live Drag-and-Drop); 797/797 STORM TEAM audit findings fixed & verified.",
+  "verified_at_utc": "2026-12-28T21:56:59Z",
+  "previous_version": "1.25.12",
   "platforms_verified": [
     {
       "platform": "Nintendo 3DS",
@@ -73,22 +73,22 @@
     }
   ],
   "status": "release",
-  "artifact_sha256": "2c4dbac9b98be0c302d28210a453769536e3943ae0736fbeec57a85af2f2ae41",
+  "artifact_sha256": "8ea6b04196b5008cf7e00cf5fca66a4f2240960eb961dce81e6a1ddfee1dea34",
   "release_artifacts": {
     "android_apk": {
-      "path": "Files/STORM_3DS_1.25.12.apk",
-      "sha256": "2c4dbac9b98be0c302d28210a453769536e3943ae0736fbeec57a85af2f2ae41",
-      "size_bytes": 88436399
+      "path": "Files/STORM_3DS_1.25.13.apk",
+      "sha256": "8ea6b04196b5008cf7e00cf5fca66a4f2240960eb961dce81e6a1ddfee1dea34",
+      "size_bytes": 88688595
     },
     "windows_setup": {
-      "path": "Files/STORM_3DS_1.25.12_Setup.exe",
-      "sha256": "c18a24329a2c9387f5920e3bb4abad37422111a2ff7fc618b62a4e5e2e05d409",
-      "size_bytes": 139232848
+      "path": "Files/STORM_3DS_1.25.13_Setup.exe",
+      "sha256": "0316bda4ed77b3d0a2f841650ecaef71ec7684bb079142ba7426d7445a1bc693",
+      "size_bytes": 139523664
     },
     "windows_zip": {
-      "path": "Files/STORM_3DS_1.25.12_Portable.zip",
-      "sha256": "970f41f18223411586b99a69fabe3f177c8902c4d3405aa4afadbcfb773cac82",
-      "size_bytes": 20684760
+      "path": "Files/STORM_3DS_1.25.13_Portable.zip",
+      "sha256": "fda5fd732c932cc031a7ab8fe0be64afbf370dbc595b5d3c4b34441b65d36842",
+      "size_bytes": 20969512
     }
   }
 }

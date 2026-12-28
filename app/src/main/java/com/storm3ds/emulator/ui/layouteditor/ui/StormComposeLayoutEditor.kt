@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,6 +62,7 @@ import com.storm3ds.emulator.domain.model.Rect
 import com.storm3ds.emulator.domain.model.layout.LayoutComponent
 import com.storm3ds.emulator.domain.model.layout.PositionedLayoutComponent
 import com.storm3ds.emulator.ui.common.StormHintTrigger
+import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import com.storm3ds.emulator.ui.common.views.ButtonThemeManager
 import com.storm3ds.emulator.ui.emulator.ui.DpadStyle
 import com.storm3ds.emulator.ui.emulator.ui.StormComposeCStick
@@ -150,6 +152,8 @@ fun StormComposeLayoutEditor(
             onLayoutChanged(editableComponents.toList())
         }
     }
+
+    BackHandler { onExitWithoutSaving() }
 
     Box(
         modifier = modifier
@@ -393,7 +397,6 @@ fun StormComposeLayoutEditor(
                 }
                 EditorIconChip(Icons.Filled.Menu, active = false) { showMenuDialog = true }
                 EditorIconChip(Icons.Filled.Check, active = true) { onSaveAndExit(editableComponents.toList()) }
-                EditorIconChip(Icons.Filled.Close, active = false) { onExitWithoutSaving() }
             }
 
             // Selected component resize slider panel
@@ -445,6 +448,14 @@ fun StormComposeLayoutEditor(
                 }
             }
         }
+
+        UnifiedBackButton(
+            onClick = onExitWithoutSaving,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 8.dp),
+        )
     }
 
     if (showMenuDialog) {

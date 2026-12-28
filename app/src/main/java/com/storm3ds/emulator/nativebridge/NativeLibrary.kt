@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.nativebridge
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -338,7 +340,7 @@ object NativeLibrary {
                     synchronized(coreErrorAlertLock) { coreErrorAlertLock.notifyAll() }
                 }
             }
-            builder.show()
+            builder.create().showImmersive()
         }
         synchronized(coreErrorAlertLock) {
             runCatching { coreErrorAlertLock.wait(30_000L) }
@@ -383,7 +385,7 @@ object NativeLibrary {
                     synchronized(alertLock) { alertLock.notifyAll() }
                 }
             }
-            builder.show()
+            builder.create().showImmersive()
         }
         synchronized(alertLock) {
             runCatching { alertLock.wait(30_000L) }
@@ -409,7 +411,7 @@ object NativeLibrary {
                 .setMessage(activity.getString(err.stringRes))
                 .setPositiveButton(android.R.string.ok) { _, _ -> activity.finish() }
                 .setCancelable(false)
-                .show()
+                .create().showImmersive()
         }
     }
 

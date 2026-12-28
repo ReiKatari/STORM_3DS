@@ -21,45 +21,89 @@ void AndroidMiiSelector::Setup(const Frontend::MiiSelectorConfig& config) {
     auto miis = Frontend::LoadMiis();
 
     // Create the Java MiiSelectorConfig object
+    if (!s_mii_selector_class || !s_mii_selector_config_class || !s_mii_selector_data_class || !s_mii_selector_execute) {
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
     jobject java_config = env->AllocObject(s_mii_selector_config_class);
-    env->SetBooleanField(java_config,
-                         env->GetFieldID(s_mii_selector_config_class, "enableCancelButton", "Z"),
-                         static_cast<jboolean>(config.enable_cancel_button));
-    env->SetObjectField(java_config,
-                        env->GetFieldID(s_mii_selector_config_class, "title", "Ljava/lang/String;"),
-                        ToJString(env, config.title));
-    env->SetLongField(
-        java_config, env->GetFieldID(s_mii_selector_config_class, "initiallySelectedMiiIndex", "J"),
-        static_cast<jlong>(config.initially_selected_mii_index));
+    if (!java_config || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
+    const jfieldID cancel_field = env->GetFieldID(s_mii_selector_config_class, "enableCancelButton", "Z");
+    const jfieldID title_field = env->GetFieldID(s_mii_selector_config_class, "title", "Ljava/lang/String;");
+    const jfieldID idx_field = env->GetFieldID(s_mii_selector_config_class, "initiallySelectedMiiIndex", "J");
+    const jfieldID names_field = env->GetFieldID(s_mii_selector_config_class, "miiNames", "[Ljava/lang/String;");
+    if (!cancel_field || !title_field || !idx_field || !names_field || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(java_config);
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
+    env->SetBooleanField(java_config, cancel_field, static_cast<jboolean>(config.enable_cancel_button));
+    jstring jtitle = ToJString(env, config.title);
+    env->SetObjectField(java_config, title_field, jtitle);
+    if (jtitle) env->DeleteLocalRef(jtitle);
+    env->SetLongField(java_config, idx_field, static_cast<jlong>(config.initially_selected_mii_index));
 
     // List mii names
     // The 'Standard Mii' is not included here as we need Java side to translate it
     const jclass string_class = reinterpret_cast<jclass>(env->FindClass("java/lang/String"));
+    if (!string_class || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(java_config);
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
     const jobjectArray array =
         env->NewObjectArray(static_cast<jsize>(miis.size()), string_class, nullptr);
+    env->DeleteLocalRef(string_class);
+    if (!array || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(java_config);
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
     for (std::size_t i = 0; i < miis.size(); ++i) {
         const auto name = Common::UTF16BufferToUTF8(miis[i].mii_name);
         jstring jname = ToJString(env, name);
-        env->SetObjectArrayElement(array, static_cast<jsize>(i), jname);
-        if (jname) env->DeleteLocalRef(jname);
+        if (jname) {
+            env->SetObjectArrayElement(array, static_cast<jsize>(i), jname);
+            env->DeleteLocalRef(jname);
+        }
     }
-    env->SetObjectField(
-        java_config,
-        env->GetFieldID(s_mii_selector_config_class, "miiNames", "[Ljava/lang/String;"), array);
+    env->SetObjectField(java_config, names_field, array);
+    env->DeleteLocalRef(array);
 
     // Invoke backend execute method
     jobject data =
         env->CallStaticObjectMethod(s_mii_selector_class, s_mii_selector_execute, java_config);
+    env->DeleteLocalRef(java_config);
+    if (!data || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (data) env->DeleteLocalRef(data);
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
 
-    const u32 return_code = static_cast<u32>(
-        env->GetLongField(data, env->GetFieldID(s_mii_selector_data_class, "returnCode", "J")));
+    const jfieldID rc_field = env->GetFieldID(s_mii_selector_data_class, "returnCode", "J");
+    const jfieldID res_idx_field = env->GetFieldID(s_mii_selector_data_class, "index", "I");
+    if (!rc_field || !res_idx_field || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(data);
+        Finalize(1, Mii::MiiData{});
+        return;
+    }
+    const u32 return_code = static_cast<u32>(env->GetLongField(data, rc_field));
     if (return_code == 1) {
+        env->DeleteLocalRef(data);
         Finalize(return_code, Mii::MiiData{});
         return;
     }
 
-    const int index = static_cast<int>(
-        env->GetIntField(data, env->GetFieldID(s_mii_selector_data_class, "index", "I")));
+    const int index = static_cast<int>(env->GetIntField(data, res_idx_field));
+    env->DeleteLocalRef(data);
     ASSERT_MSG(index >= 0 && index <= miis.size(), "Index returned is out of bound");
     Finalize(return_code, index == 0
                               ? HLE::Applets::MiiSelector::GetStandardMiiResult().selected_mii_data
@@ -67,23 +111,36 @@ void AndroidMiiSelector::Setup(const Frontend::MiiSelectorConfig& config) {
 }
 
 void InitJNI(JNIEnv* env) {
-    s_mii_selector_class = reinterpret_cast<jclass>(
-        env->NewGlobalRef(env->FindClass("com/storm3ds/emulator/nativebridge/applets/MiiSelector")));
-    s_mii_selector_config_class = reinterpret_cast<jclass>(env->NewGlobalRef(
-        env->FindClass("com/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorConfig")));
-    s_mii_selector_data_class = reinterpret_cast<jclass>(env->NewGlobalRef(
-        env->FindClass("com/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorData")));
+    auto load_global = [&](const char* name) -> jclass {
+        jclass local = env->FindClass(name);
+        if (!local || env->ExceptionCheck()) {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+            return nullptr;
+        }
+        jclass global = reinterpret_cast<jclass>(env->NewGlobalRef(local));
+        env->DeleteLocalRef(local);
+        return global;
+    };
+    s_mii_selector_class = load_global("com/storm3ds/emulator/nativebridge/applets/MiiSelector");
+    s_mii_selector_config_class = load_global("com/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorConfig");
+    s_mii_selector_data_class = load_global("com/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorData");
 
-    s_mii_selector_execute =
-        env->GetStaticMethodID(s_mii_selector_class, "execute",
-                               "(Lcom/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorConfig;)"
-                               "Lcom/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorData;");
+    if (s_mii_selector_class) {
+        s_mii_selector_execute =
+            env->GetStaticMethodID(s_mii_selector_class, "execute",
+                                   "(Lcom/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorConfig;)"
+                                   "Lcom/storm3ds/emulator/nativebridge/applets/MiiSelector$MiiSelectorData;");
+        if (env->ExceptionCheck()) {
+            env->ExceptionClear();
+            s_mii_selector_execute = nullptr;
+        }
+    }
 }
 
 void CleanupJNI(JNIEnv* env) {
-    env->DeleteGlobalRef(s_mii_selector_class);
-    env->DeleteGlobalRef(s_mii_selector_config_class);
-    env->DeleteGlobalRef(s_mii_selector_data_class);
+    if (s_mii_selector_class) { env->DeleteGlobalRef(s_mii_selector_class); s_mii_selector_class = nullptr; }
+    if (s_mii_selector_config_class) { env->DeleteGlobalRef(s_mii_selector_config_class); s_mii_selector_config_class = nullptr; }
+    if (s_mii_selector_data_class) { env->DeleteGlobalRef(s_mii_selector_data_class); s_mii_selector_data_class = nullptr; }
 }
 
 } // namespace MiiSelector

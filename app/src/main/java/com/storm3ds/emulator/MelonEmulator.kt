@@ -313,7 +313,7 @@ object MelonEmulator {
         val skipSlowDraw = prefs.getBoolean("3ds_skip_slow_draw", false)
         val skipTexCopy = prefs.getBoolean("3ds_skip_tex_copy", false)
         val accurateMul = prefs.getBoolean("3ds_accurate_mul", false)
-        val audioStretch = prefs.getBoolean("3ds_audio_stretch", false)
+        val audioStretch = prefs.getBoolean("3ds_audio_stretch", true)
         val spirvOpt = prefs.getBoolean("3ds_spirv_opt", false)
         val disableRightEye = cfg.disableRightEyeRenderOverride ?: prefs.getBoolean("3ds_disable_right_eye", false)
         adrenoTurboEnabled = prefs.getBoolean("3ds_adreno_turbo", false)
@@ -958,8 +958,15 @@ object MelonEmulator {
         rewindTask = null
         runCatching { NativeLibrary.playTimeManagerStop() }
         runCatching { NativeLibrary.stopEmulation() }
-        runCatching { emulatorThread?.join(1500L) }
+        val thread = emulatorThread
         emulatorThread = null
+        if (thread != null) {
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                Thread({ runCatching { thread.join(1500L) } }, "Storm3dsTeardown").start()
+            } else {
+                runCatching { thread.join(1500L) }
+            }
+        }
     }
 
     fun saveState(path: Uri): Boolean {
@@ -1230,23 +1237,25 @@ object MelonEmulator {
 
     private fun applyFastForwardAudioAndLimitState() {
         if (fastForwardActive) {
-            val limit = if (configuredFastForwardMultiplier < 0f) {
+            val isMaxSpeed = configuredFastForwardMultiplier < 0f || configuredFastForwardMultiplier >= 15.5f
+            val limit = if (isMaxSpeed) {
                 0.0
             } else {
-                (configuredFastForwardMultiplier * 100.0).coerceIn(100.0, 1600.0)
+                (configuredFastForwardMultiplier * 100.0).coerceIn(25.0, 1600.0)
             }
             NativeLibrary.setTemporaryFrameLimit(limit)
-            val withinSmoothStretchRange = configuredFastForwardMultiplier in 1.0f..4.0f
-            val ffMuted = muteOnFastForward || !withinSmoothStretchRange
-            val ffStretching = !ffMuted && withinSmoothStretchRange
+            val withinSmoothStretchRange = !isMaxSpeed && configuredFastForwardMultiplier in 0.25f..6.5f
+            val ffMuted = muteOnFastForward || isMaxSpeed || !withinSmoothStretchRange
+            val ffStretching = !ffMuted && withinSmoothStretchRange && kotlin.math.abs(configuredFastForwardMultiplier - 1.0f) > 0.02f
             runCatching { NativeLibrary.setFastForwardAudioState(ffMuted, ffStretching) }
         } else {
-            if (slowMotionMultiplier < 0.99f) {
+            val slowActive = slowMotionMultiplier < 0.98f
+            if (slowActive) {
                 NativeLibrary.setTemporaryFrameLimit((slowMotionMultiplier * 100.0).coerceIn(10.0, 200.0))
             } else {
                 NativeLibrary.disableTemporaryFrameLimit()
             }
-            runCatching { NativeLibrary.setFastForwardAudioState(muted = false, stretching = false) }
+            runCatching { NativeLibrary.setFastForwardAudioState(muted = false, stretching = slowActive) }
         }
     }
 
@@ -1264,11 +1273,7 @@ object MelonEmulator {
         slowMotionMultiplier = multiplier.coerceIn(0.1f, 2.0f)
         currentSpeedMultiplier = (slowMotionMultiplier * 100.0).coerceIn(10.0, 500.0)
         if (!fastForwardActive) {
-            if (slowMotionMultiplier in 0.99f..1.01f) {
-                NativeLibrary.disableTemporaryFrameLimit()
-            } else {
-                NativeLibrary.setTemporaryFrameLimit(currentSpeedMultiplier)
-            }
+            applyFastForwardAudioAndLimitState()
         }
     }
 

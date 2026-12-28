@@ -199,7 +199,18 @@ struct BezelCutoutSpec {
     qreal portrait_bottom = 0.4675;
 };
 
-BezelCutoutSpec ResolveManifestCutoutSpec(const std::string& style_key) {
+QString ResolveBezelPlatformDir(const std::string& active_system) {
+    if (active_system == "virtual_boy") {
+        return QStringLiteral("virtual_boy");
+    }
+    if (active_system == "new_3ds" || active_system == "new3ds") {
+        return QStringLiteral("new3ds");
+    }
+    return QStringLiteral("3ds");
+}
+
+BezelCutoutSpec ResolveManifestCutoutSpec(const std::string& style_key,
+                                          const std::string& active_system) {
     static std::mutex manifest_mutex;
     static bool loaded = false;
     static std::map<std::string, BezelCutoutSpec> by_stem;
@@ -233,8 +244,16 @@ BezelCutoutSpec ResolveManifestCutoutSpec(const std::string& style_key) {
                 spec.portrait_bottom = obj.value(QStringLiteral("portraitCutoutBottom")).toDouble(0.4675);
                 const std::string id = obj.value(QStringLiteral("id")).toString().toStdString();
                 const std::string style = obj.value(QStringLiteral("style")).toString().toStdString();
-                if (!id.empty()) by_stem[id] = spec;
-                if (!style.empty()) by_stem[style] = spec;
+                const std::string plat = obj.value(QStringLiteral("platform")).toString().toStdString();
+                if (!plat.empty() && !style.empty()) {
+                    by_stem[plat + "/" + style] = spec;
+                }
+                if (!id.empty()) {
+                    by_stem[id] = spec;
+                }
+                if (plat.empty() && !style.empty()) {
+                    by_stem[style] = spec;
+                }
             }
             if (!by_stem.empty()) {
                 break;
@@ -242,9 +261,25 @@ BezelCutoutSpec ResolveManifestCutoutSpec(const std::string& style_key) {
         }
     }
 
+    const std::string plat_dir = ResolveBezelPlatformDir(active_system).toStdString();
     const std::string stem = ResolveNanoBananaBezelStem(style_key).toStdString();
+    if (const auto it = by_stem.find(plat_dir + "__" + stem); it != by_stem.end()) return it->second;
+    if (const auto it = by_stem.find(plat_dir + "/" + stem); it != by_stem.end()) return it->second;
+    if (const auto it = by_stem.find(plat_dir + "/" + style_key); it != by_stem.end()) return it->second;
     if (const auto it = by_stem.find(style_key); it != by_stem.end()) return it->second;
     if (const auto it = by_stem.find(stem); it != by_stem.end()) return it->second;
+    if (active_system == "virtual_boy") {
+        BezelCutoutSpec vb_spec;
+        vb_spec.left = 0.175;
+        vb_spec.top = 0.1633;
+        vb_spec.right = 0.825;
+        vb_spec.bottom = 0.8367;
+        vb_spec.portrait_left = 0.055;
+        vb_spec.portrait_top = 0.065;
+        vb_spec.portrait_right = 0.945;
+        vb_spec.portrait_bottom = 0.299;
+        return vb_spec;
+    }
     return {};
 }
 
@@ -314,14 +349,17 @@ void PaintAspectSafeBezelPixmap(QPainter& p, qreal w, qreal h, const std::vector
     p.drawPixmap(QRectF(dst_x, dst_y, dst_w, dst_h), pm, QRectF(0, 0, pm.width(), pm.height()));
 }
 
-QPixmap LoadCachedNanoBananaBezel(const std::string& style_key, bool is_portrait) {
+QPixmap LoadCachedNanoBananaBezel(const std::string& style_key, const std::string& active_system,
+                                      bool is_portrait) {
     static std::mutex webp_cache_mutex;
     static std::map<std::string, QPixmap> webp_cache;
 
+    const QString plat_dir = ResolveBezelPlatformDir(active_system);
     const QString stem = ResolveNanoBananaBezelStem(style_key);
     const QString filename = is_portrait ? QStringLiteral("%1_portrait.webp").arg(stem)
                                          : QStringLiteral("%1.webp").arg(stem);
-    const std::string cache_key = filename.toStdString();
+    const QString plat_rel = QStringLiteral("%1/%2").arg(plat_dir, filename);
+    const std::string cache_key = plat_rel.toStdString();
 
     std::scoped_lock lock{webp_cache_mutex};
     if (const auto it = webp_cache.find(cache_key); it != webp_cache.end()) {
@@ -330,6 +368,9 @@ QPixmap LoadCachedNanoBananaBezel(const std::string& style_key, bool is_portrait
 
     const QString exe_dir = QCoreApplication::applicationDirPath();
     const QStringList candidates = {
+        QStringLiteral(":/storm_bezels/%1").arg(plat_rel),
+        QStringLiteral("%1/assets/bezels/%2").arg(exe_dir, plat_rel),
+        QStringLiteral("%1/bezels/%2").arg(exe_dir, plat_rel),
         QStringLiteral(":/storm_bezels/%1").arg(filename),
         QStringLiteral("%1/assets/bezels/%2").arg(exe_dir, filename),
         QStringLiteral("%1/bezels/%2").arg(exe_dir, filename),
@@ -720,7 +761,11 @@ void PaintBezel(QPainter& painter, int w_int, int h_int, const std::vector<QRect
     const qreal alpha = std::clamp<qreal>(static_cast<qreal>(opacity_percent) / 100.0, 0.30, 1.0);
 
     const StylePalette& pal = ResolvePalette(style_key, active_system);
-    const SystemInfo& sys = FindSystemInfo(pal.system_id ? std::string(pal.system_id) : active_system);
+    const std::string resolved_system =
+        (active_system == "virtual_boy")
+            ? active_system
+            : (pal.system_id ? std::string(pal.system_id) : active_system);
+    const SystemInfo& sys = FindSystemInfo(resolved_system);
 
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing, true);
@@ -752,9 +797,9 @@ void PaintBezel(QPainter& painter, int w_int, int h_int, const std::vector<QRect
 
     // Nano Banana 3 per-platform WebP bezel asset (landscape 1600x900 / portrait 720x1600)
     const bool is_portrait = (h_int > w_int);
-    const QPixmap bundled_webp = LoadCachedNanoBananaBezel(style_key, is_portrait);
+    const QPixmap bundled_webp = LoadCachedNanoBananaBezel(style_key, active_system, is_portrait);
     if (!bundled_webp.isNull()) {
-        const BezelCutoutSpec cutout = ResolveManifestCutoutSpec(style_key);
+        const BezelCutoutSpec cutout = ResolveManifestCutoutSpec(style_key, active_system);
         PaintAspectSafeBezelPixmap(painter, w, h, screens, bundled_webp, pal, alpha, &cutout,
                                    is_portrait);
         painter.restore();

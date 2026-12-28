@@ -75,6 +75,7 @@ fun RetroAchievementsLoginDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Box(
             modifier = Modifier
                 .widthIn(max = 460.dp)

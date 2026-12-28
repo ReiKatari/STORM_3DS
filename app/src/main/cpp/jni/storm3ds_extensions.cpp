@@ -177,8 +177,14 @@ Java_com_storm3ds_emulator_nativebridge_NativeLibrary_queryLibrashaderParams(JNI
     const std::string preset_path = GetJString(env, j_preset_path);
     const auto params = VideoCore::StormLibrashader::QueryPresetParameters(preset_path);
     jclass str_class = env->FindClass("java/lang/String");
+    if (!str_class || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     jobjectArray out = env->NewObjectArray(static_cast<jsize>(params.size()), str_class, nullptr);
-    if (!out) {
+    env->DeleteLocalRef(str_class);
+    if (!out || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
         return nullptr;
     }
     for (std::size_t i = 0; i < params.size(); ++i) {
@@ -191,6 +197,10 @@ Java_com_storm3ds_emulator_nativebridge_NativeLibrary_queryLibrashaderParams(JNI
         oss << params[i].name << '\t' << desc << '\t' << params[i].initial << '\t'
             << params[i].minimum << '\t' << params[i].maximum << '\t' << params[i].step;
         jstring jstr = env->NewStringUTF(oss.str().c_str());
+        if (!jstr || env->ExceptionCheck()) {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+            continue;
+        }
         env->SetObjectArrayElement(out, static_cast<jsize>(i), jstr);
         env->DeleteLocalRef(jstr);
     }
@@ -202,12 +212,22 @@ Java_com_storm3ds_emulator_nativebridge_NativeLibrary_consumeLibrashaderDiagnost
                                                                                     jobject) {
     const auto records = VideoCore::StormLibrashader::ConsumeDiagnostics();
     jclass str_class = env->FindClass("java/lang/String");
+    if (!str_class || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     jobjectArray out = env->NewObjectArray(static_cast<jsize>(records.size()), str_class, nullptr);
-    if (!out) {
+    env->DeleteLocalRef(str_class);
+    if (!out || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
         return nullptr;
     }
     for (std::size_t i = 0; i < records.size(); ++i) {
         jstring jstr = env->NewStringUTF(records[i].c_str());
+        if (!jstr || env->ExceptionCheck()) {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+            continue;
+        }
         env->SetObjectArrayElement(out, static_cast<jsize>(i), jstr);
         env->DeleteLocalRef(jstr);
     }

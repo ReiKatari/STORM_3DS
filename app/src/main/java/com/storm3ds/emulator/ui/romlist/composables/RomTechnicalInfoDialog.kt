@@ -189,6 +189,7 @@ fun RomTechnicalInfoDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material.LocalElevationOverlay provides null) {
             Surface(
                 shape = RoundedCornerShape(18.dp),

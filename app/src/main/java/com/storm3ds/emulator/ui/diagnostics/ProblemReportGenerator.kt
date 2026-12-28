@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.diagnostics
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.app.ActivityManager
 import android.content.ClipData
 import android.content.Context
@@ -68,7 +70,7 @@ object ProblemReportGenerator {
                 generateAndShare(activity, lastRom)
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 
     fun generateAndShare(activity: AppCompatActivity, lastRom: Rom? = null) {

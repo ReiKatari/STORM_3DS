@@ -2,6 +2,7 @@ package com.storm3ds.emulator.ui.emulator.skin
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.preference.PreferenceManager
@@ -883,7 +885,7 @@ private fun resolveSkinPalette(
 }
 
 
-internal data class Skin3DCutout(
+data class Skin3DCutout(
     val left: Float,
     val top: Float,
     val right: Float,
@@ -895,8 +897,11 @@ internal data class Skin3DManifestEntry(
     val platform: String,
     val style: String,
     val assetFile: String,
+    val portraitAssetFile: String,
+    val landscapeAssetFile: String,
     val dual: Boolean,
     val cutouts: List<Skin3DCutout>,
+    val landscapeCutouts: List<Skin3DCutout>,
 )
 
 object Skin3DRepository {
@@ -917,14 +922,16 @@ object Skin3DRepository {
     private var manifestCache: Map<String, Skin3DManifestEntry>? = null
 
     fun resolvePlatformDir(theme: ConsoleSkinTheme, activePlatform: String? = null): String {
+        val plat = activePlatform?.trim()?.lowercase()
+        if (plat == "virtual_boy") {
+            return "virtual_boy"
+        }
         return when (theme.platformCategory()) {
             ConsoleSkinPlatform.VIRTUAL_BOY -> "virtual_boy"
             ConsoleSkinPlatform.NEW_NINTENDO_3DS -> "new3ds"
             ConsoleSkinPlatform.NINTENDO_3DS -> {
-                if (theme == ConsoleSkinTheme.AURORA_AUTO_THEME &&
-                    (activePlatform == "new3ds" || activePlatform == "virtual_boy")
-                ) {
-                    activePlatform
+                if (theme == ConsoleSkinTheme.AURORA_AUTO_THEME && plat == "new3ds") {
+                    "new3ds"
                 } else {
                     "3ds"
                 }
@@ -996,14 +1003,34 @@ object Skin3DRepository {
                             }
                         }
                     }
+                    val landCutsArr = obj.optJSONArray("landscapeCutouts")
+                    val landscapeCutouts = buildList {
+                        if (landCutsArr != null) {
+                            for (j in 0 until landCutsArr.length()) {
+                                val cObj = landCutsArr.optJSONObject(j) ?: continue
+                                val l = cObj.optDouble("left", 0.08).toFloat().coerceIn(0.01f, 0.90f)
+                                val t = cObj.optDouble("top", 0.05).toFloat().coerceIn(0.01f, 0.90f)
+                                val r = cObj.optDouble("right", 0.92).toFloat().coerceIn(0.10f, 0.99f)
+                                val b = cObj.optDouble("bottom", 0.95).toFloat().coerceIn(0.10f, 0.99f)
+                                if (r > l && b > t) {
+                                    add(Skin3DCutout(l, t, r, b))
+                                }
+                            }
+                        }
+                    }
                     val assetFile = obj.optString("assetFile", "$platform/$style.webp").trim()
+                    val portraitAssetFile = obj.optString("portraitAssetFile", "$platform/$style.webp").trim()
+                    val landscapeAssetFile = obj.optString("landscapeAssetFile", "${platform}/${style}_landscape.webp").trim()
                     val entry = Skin3DManifestEntry(
                         id = id.ifEmpty { "${platform}__${style}" },
                         platform = platform,
                         style = style,
                         assetFile = assetFile,
+                        portraitAssetFile = portraitAssetFile,
+                        landscapeAssetFile = landscapeAssetFile,
                         dual = obj.optBoolean("dual", cutouts.size >= 2),
                         cutouts = cutouts,
+                        landscapeCutouts = landscapeCutouts,
                     )
                     map["${platform}__${style}"] = entry
                 }
@@ -1020,13 +1047,14 @@ object Skin3DRepository {
         return getManifestMap(context)["${platformDir.lowercase()}__${edition.lowercase()}"]
     }
 
-    private fun cacheKey(platformDir: String, edition: String, maxW: Int, maxH: Int): String {
+    private fun cacheKey(platformDir: String, edition: String, maxW: Int, maxH: Int, isLandscape: Boolean = false): String {
         val bucket = maxOf(maxW, maxH).coerceIn(256, 2400)
-        return "${platformDir.lowercase()}__${edition.lowercase()}__$bucket"
+        val orient = if (isLandscape) "land" else "port"
+        return "${platformDir.lowercase()}__${edition.lowercase()}__${orient}__$bucket"
     }
 
-    fun getCachedBitmap(platformDir: String, edition: String, maxW: Int, maxH: Int): ImageBitmap? {
-        return bitmapCache.get(cacheKey(platformDir, edition, maxW, maxH))
+    fun getCachedBitmap(platformDir: String, edition: String, maxW: Int, maxH: Int, isLandscape: Boolean = false): ImageBitmap? {
+        return bitmapCache.get(cacheKey(platformDir, edition, maxW, maxH, isLandscape))
     }
 
     fun loadSkin3DBitmap(
@@ -1035,17 +1063,28 @@ object Skin3DRepository {
         edition: String,
         maxW: Int,
         maxH: Int,
+        isLandscape: Boolean = false,
     ): ImageBitmap? {
         val pLower = platformDir.lowercase()
         val eLower = edition.lowercase()
-        val cKey = cacheKey(pLower, eLower, maxW, maxH)
+        val cKey = cacheKey(pLower, eLower, maxW, maxH, isLandscape)
         bitmapCache.get(cKey)?.let { return it }
 
         val entry = getManifestMap(context)["${pLower}__${eLower}"]
-        val candidates = listOfNotNull(
-            "skins3d/$pLower/$eLower.webp",
-            entry?.assetFile?.let { "skins3d/$it" },
-        ).distinct()
+        val candidates = if (isLandscape) {
+            listOfNotNull(
+                "skins3d/$pLower/${eLower}_landscape.webp",
+                entry?.landscapeAssetFile?.takeIf { it.isNotBlank() }?.let { "skins3d/$it" },
+                entry?.assetFile?.takeIf { it.endsWith("_landscape.webp", ignoreCase = true) }?.let { "skins3d/$it" },
+                "skins3d/$pLower/$eLower.webp",
+            ).distinct()
+        } else {
+            listOfNotNull(
+                "skins3d/$pLower/$eLower.webp",
+                entry?.portraitAssetFile?.takeIf { it.isNotBlank() }?.let { "skins3d/$it" },
+                entry?.assetFile?.takeIf { !it.endsWith("_landscape.webp", ignoreCase = true) }?.let { "skins3d/$it" },
+            ).distinct()
+        }
 
         for (rel in candidates) {
             val bmp = runCatching {
@@ -1268,6 +1307,14 @@ fun ConsoleSkinFullFrame(
 
     val density = LocalDensity.current
     val dm = context.resources.displayMetrics
+    val configOrientation = LocalConfiguration.current.orientation
+    val isLandscapeHint = remember(surfaceWidth, surfaceHeight, dm.widthPixels, dm.heightPixels, configOrientation) {
+        when {
+            surfaceWidth > 0 && surfaceHeight > 0 -> surfaceWidth > surfaceHeight
+            dm.widthPixels > 0 && dm.heightPixels > 0 && dm.widthPixels != dm.heightPixels -> dm.widthPixels > dm.heightPixels
+            else -> configOrientation == Configuration.ORIENTATION_LANDSCAPE
+        }
+    }
     val targetMaxPx = remember(surfaceWidth, surfaceHeight, dm.widthPixels, dm.heightPixels) {
         maxOf(surfaceWidth, surfaceHeight, dm.widthPixels, dm.heightPixels).coerceIn(320, 2400)
     }
@@ -1277,17 +1324,18 @@ fun ConsoleSkinFullFrame(
     val editionKey = remember(activeTheme, activeSkinKey, overrideTheme) {
         Skin3DRepository.resolveEdition(activeTheme, if (overrideTheme) null else activeSkinKey)
     }
-    val cachedFastBmp = remember(platformDir, editionKey, targetMaxPx) {
-        Skin3DRepository.getCachedBitmap(platformDir, editionKey, targetMaxPx, targetMaxPx)
+    val cachedFastBmp = remember(platformDir, editionKey, targetMaxPx, isLandscapeHint) {
+        Skin3DRepository.getCachedBitmap(platformDir, editionKey, targetMaxPx, targetMaxPx, isLandscapeHint)
     }
     val skin3dState by produceState<Pair<ImageBitmap?, Skin3DManifestEntry?>?>(
         initialValue = cachedFastBmp?.let { it to Skin3DRepository.getEntry(context, platformDir, editionKey) },
         platformDir,
         editionKey,
         targetMaxPx,
+        isLandscapeHint,
     ) {
         value = withContext(Dispatchers.IO) {
-            val bmp = Skin3DRepository.loadSkin3DBitmap(context, platformDir, editionKey, targetMaxPx, targetMaxPx)
+            val bmp = Skin3DRepository.loadSkin3DBitmap(context, platformDir, editionKey, targetMaxPx, targetMaxPx, isLandscapeHint)
             val entry = Skin3DRepository.getEntry(context, platformDir, editionKey)
             bmp to entry
         }
@@ -1350,19 +1398,29 @@ fun ConsoleSkinFullFrame(
         val outerBezelPx = 3.0f * density.density
 
         clipPath(screenCutoutPath, clipOp = ClipOp.Difference) {
+            val hasLandscapePhoto = skin3dBmp != null && skin3dBmp.width >= skin3dBmp.height
             if (isDualScreen && !isVertical) {
-                drawLandscapeLayout(
-                    s1 = primaryA!!,
-                    s2 = primaryB!!,
-                    w = w,
-                    h = h,
-                    palette = palette,
-                    ledAlpha = ledAlpha,
-                    wifiAlpha = wifiAlpha,
-                    threeDAlpha = threeDAlpha,
-                    outerBezelPx = outerBezelPx,
-                    density = density.density,
-                )
+                if (hasLandscapePhoto && (skin3dEntry?.landscapeCutouts?.size ?: 0) >= 2) {
+                    drawRect(color = palette.primaryBody)
+                    drawImage(
+                        image = skin3dBmp!!,
+                        dstOffset = IntOffset.Zero,
+                        dstSize = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1)),
+                    )
+                } else {
+                    drawLandscapeLayout(
+                        s1 = primaryA!!,
+                        s2 = primaryB!!,
+                        w = w,
+                        h = h,
+                        palette = palette,
+                        ledAlpha = ledAlpha,
+                        wifiAlpha = wifiAlpha,
+                        threeDAlpha = threeDAlpha,
+                        outerBezelPx = outerBezelPx,
+                        density = density.density,
+                    )
+                }
             } else if (isDualScreen && isVertical) {
                 val upperScr = if (primaryA!!.y <= primaryB!!.y) primaryA else primaryB
                 val lowerScr = if (primaryA.y <= primaryB.y) primaryB else primaryA
@@ -1392,9 +1450,18 @@ fun ConsoleSkinFullFrame(
                     )
                 }
             } else {
-                val singleCut = skin3dEntry?.cutouts?.firstOrNull()
-                    ?: Skin3DCutout(0.0597f, 0.1125f, 0.9403f, 0.41f)
-                if (isVertical && skin3dBmp != null) {
+                val singleCut = if (isVertical) {
+                    skin3dEntry?.cutouts?.firstOrNull() ?: Skin3DCutout(0.0597f, 0.1125f, 0.9403f, 0.3438f)
+                } else {
+                    skin3dEntry?.landscapeCutouts?.firstOrNull() ?: Skin3DCutout(0.175f, 0.1633f, 0.825f, 0.8367f)
+                }
+                val isDualCutoutAsset = (skin3dEntry?.cutouts?.size ?: 0) >= 2
+                val orientMatches = if (isVertical) {
+                    skin3dBmp != null && skin3dBmp.height >= skin3dBmp.width
+                } else {
+                    hasLandscapePhoto
+                }
+                if (orientMatches && skin3dBmp != null && !isDualCutoutAsset) {
                     drawSingleScreen3DSkinWebp(
                         bmp = skin3dBmp,
                         cw = w.roundToInt().coerceAtLeast(1),

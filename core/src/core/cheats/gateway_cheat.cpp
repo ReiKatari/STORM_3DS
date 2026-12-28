@@ -372,57 +372,57 @@ void GatewayCheat::Execute(Core::System& system, u32 process_id) const {
             break;
         }
         case CheatType::SetOffset: {
-            // D3000000 XXXXXXXX – Sets the offset to XXXXXXXX
+            // D3000000 XXXXXXXX - Sets the offset to XXXXXXXX
             SetOffsetOp(line, state);
             break;
         }
         case CheatType::AddValue: {
-            // D4000000 XXXXXXXX – reg += XXXXXXXX
+            // D4000000 XXXXXXXX - reg += XXXXXXXX
             AddValueOp(line, state);
             break;
         }
         case CheatType::SetValue: {
-            // D5000000 XXXXXXXX – reg = XXXXXXXX
+            // D5000000 XXXXXXXX - reg = XXXXXXXX
             SetValueOp(line, state);
             break;
         }
         case CheatType::IncrementiveWrite32: {
-            // D6000000 XXXXXXXX – (32bit) [XXXXXXXX+offset] = reg ; offset += 4
+            // D6000000 XXXXXXXX - (32bit) [XXXXXXXX+offset] = reg ; offset += 4
             IncrementiveWriteOp<u32>(line, state, Read32, Write32, system);
             break;
         }
         case CheatType::IncrementiveWrite16: {
-            // D7000000 XXXXXXXX – (16bit) [XXXXXXXX+offset] = reg & 0xffff ; offset += 2
+            // D7000000 XXXXXXXX - (16bit) [XXXXXXXX+offset] = reg & 0xffff ; offset += 2
             IncrementiveWriteOp<u16>(line, state, Read16, Write16, system);
             break;
         }
         case CheatType::IncrementiveWrite8: {
-            // D8000000 XXXXXXXX – (16bit) [XXXXXXXX+offset] = reg & 0xff ; offset++
+            // D8000000 XXXXXXXX - (16bit) [XXXXXXXX+offset] = reg & 0xff ; offset++
             IncrementiveWriteOp<u8>(line, state, Read8, Write8, system);
             break;
         }
         case CheatType::Load32: {
-            // D9000000 XXXXXXXX – reg = [XXXXXXXX+offset]
+            // D9000000 XXXXXXXX - reg = [XXXXXXXX+offset]
             LoadOp<u32>(line, state, Read32);
             break;
         }
         case CheatType::Load16: {
-            // DA000000 XXXXXXXX – reg = [XXXXXXXX+offset] & 0xFFFF
+            // DA000000 XXXXXXXX - reg = [XXXXXXXX+offset] & 0xFFFF
             LoadOp<u16>(line, state, Read16);
             break;
         }
         case CheatType::Load8: {
-            // DB000000 XXXXXXXX – reg = [XXXXXXXX+offset] & 0xFF
+            // DB000000 XXXXXXXX - reg = [XXXXXXXX+offset] & 0xFF
             LoadOp<u8>(line, state, Read8);
             break;
         }
         case CheatType::AddOffset: {
-            // DC000000 XXXXXXXX – offset + XXXXXXXX
+            // DC000000 XXXXXXXX - offset + XXXXXXXX
             AddOffsetOp(line, state);
             break;
         }
         case CheatType::Joker: {
-            // DD000000 XXXXXXXX – if KEYPAD has value XXXXXXXX execute next block
+            // DD000000 XXXXXXXX - if KEYPAD has value XXXXXXXX execute next block
             JokerOp(line, state, system);
             break;
         }

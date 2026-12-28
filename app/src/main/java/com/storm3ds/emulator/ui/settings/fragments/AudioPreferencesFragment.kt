@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import com.storm3ds.emulator.extensions.setSummarySafe
 
 import android.Manifest
@@ -463,7 +465,7 @@ class AudioPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
                 .setTitle(R.string.microphone_permission_required)
                 .setMessage(R.string.microphone_permission_required_info)
                 .setPositiveButton(R.string.ok) { _, _ -> requestMicrophonePermission(true) }
-                .show()
+                .create().showImmersive()
         } else {
             microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }

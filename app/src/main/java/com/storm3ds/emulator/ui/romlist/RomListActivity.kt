@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.romlist
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import com.storm3ds.emulator.StormUserStorage
 import android.app.Dialog
 import android.app.SearchManager
@@ -793,7 +795,7 @@ class RomListActivity : AppCompatActivity() {
             .setMessage(R.string.error_invalid_directory_description)
             .setPositiveButton(R.string.ok, null)
             .setCancelable(true)
-            .show()
+            .create().showImmersive()
     }
 
     override fun onDestroy() {

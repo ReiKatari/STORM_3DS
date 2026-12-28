@@ -206,6 +206,7 @@ private fun BackgroundItemBase(
                             onDismissRequest = { isOptionsPopupVisible = false },
                             modifier = Modifier.background(colors.surface),
                         ) {
+                            com.storm3ds.emulator.extensions.StormPopupImmersiveEffect()
                             DropdownMenuItem(
                                 onClick = {
                                     isOptionsPopupVisible = false

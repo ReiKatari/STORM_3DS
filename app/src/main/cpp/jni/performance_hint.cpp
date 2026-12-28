@@ -2,11 +2,46 @@
 // Licensed under GPLv3 or any later version
 // Refer to the LICENSE.txt file included.
 
+#include <algorithm>
+#include <atomic>
+#include <cctype>
 #include <cstdint>
+#include <cstring>
 #include <dlfcn.h>
+#include <string>
 #include <unistd.h>
+#include <android/api-level.h>
+#include <sys/system_properties.h>
 #include "common/logging/log.h"
 #include "jni/performance_hint.h"
+
+namespace {
+
+std::atomic<std::uint64_t> g_report_counter{0};
+
+bool is_adpf_safe_3ds() {
+    if (android_get_device_api_level() < 31) {
+        return false;
+    }
+    char prop[PROP_VALUE_MAX] = {};
+    const char* keys[] = {"ro.board.platform", "ro.hardware", "ro.soc.manufacturer"};
+    for (const char* k : keys) {
+        prop[0] = '\0';
+        if (__system_property_get(k, prop) > 0) {
+            std::string s(prop);
+            for (auto& ch : s) {
+                ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+            }
+            if (s.find("rk3") != std::string::npos || s.find("rockchip") != std::string::npos ||
+                s.find("amlogic") != std::string::npos || s.find("allwinner") != std::string::npos) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+} // namespace
 
 struct APerformanceHintManager;
 
@@ -21,6 +56,9 @@ struct HintApi {
     void (*close_session)(APerformanceHintSession*);
 
     bool Load() {
+        if (!is_adpf_safe_3ds()) {
+            return false;
+        }
         void* lib = dlopen("libandroid.so", RTLD_NOW);
         if (!lib) {
             return false;
@@ -78,11 +116,18 @@ void PerformanceHintSession::ReportWork(std::chrono::nanoseconds actual,
         return;
     }
     const HintApi* api = GetApi();
-    if (target != current_target) {
-        api->update_target(session, target.count());
-        current_target = target;
+    if (!api) {
+        return;
     }
-    if (actual.count() > 0) {
-        api->report_actual(session, actual.count());
+    const std::int64_t clamped_target = std::clamp<std::int64_t>(target.count(), 1'000'000LL, 100'000'000LL);
+    if (clamped_target != current_target.count()) {
+        api->update_target(session, clamped_target);
+        current_target = std::chrono::nanoseconds{clamped_target};
+    }
+    // Decimate actual work reporting (1 in 8 frames) and clamp duration to prevent PowerHAL Binder floods
+    const std::uint64_t seq = g_report_counter.fetch_add(1, std::memory_order_relaxed);
+    if ((seq & 7ULL) == 0 && actual.count() > 0) {
+        const std::int64_t clamped_actual = std::clamp<std::int64_t>(actual.count(), 100'000LL, 100'000'000LL);
+        api->report_actual(session, clamped_actual);
     }
 }

@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.translator
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
@@ -498,7 +500,7 @@ class GameTranslatorManager(
             }
         }
         bottomSheetDialog.setContentView(composeView)
-        bottomSheetDialog.show()
+        bottomSheetDialog.showImmersive()
     }
 
     fun openRegionEditor() {

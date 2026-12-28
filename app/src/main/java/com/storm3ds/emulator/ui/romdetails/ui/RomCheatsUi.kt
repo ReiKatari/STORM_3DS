@@ -591,8 +591,9 @@ fun RomCheatsUi(
     if (showJusrcheatBrowser) {
         Dialog(
             onDismissRequest = { showJusrcheatBrowser = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -624,14 +625,6 @@ fun RomCheatsUi(
                                 fontSize = 14.sp
                             )
                         }
-                        Icon(
-                            Icons.Filled.Close,
-                            contentDescription = "Close",
-                            tint = colors.text2,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clickable { showJusrcheatBrowser = false }
-                        )
                     }
 
                     Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
@@ -642,8 +635,15 @@ fun RomCheatsUi(
                         onCheatAttached = {
                             refreshCheats()
                         },
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxWidth().weight(1f)
                     )
+
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        com.storm3ds.emulator.ui.common.UnifiedBackButton(onClick = { showJusrcheatBrowser = false })
+                    }
                 }
             }
         }

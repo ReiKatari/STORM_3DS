@@ -54,7 +54,10 @@ import com.storm3ds.emulator.R
 import com.storm3ds.emulator.ui.common.StormSettingsIconBadge
 import com.storm3ds.emulator.ui.common.StormTvCalibrationFullscreenDialog
 import com.storm3ds.emulator.ui.common.TvCalibrationMode
+import com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow
 import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.installImmersiveGuard
+import com.storm3ds.emulator.extensions.showImmersive
 import com.storm3ds.emulator.ui.theme.LocalWatermelonColors
 import com.storm3ds.emulator.ui.theme.MelonTheme
 import com.storm3ds.emulator.ui.theme.SpaceGrotesk
@@ -105,8 +108,7 @@ fun showSettingsComposeDialog(
     }
 
     dialog.setContentView(composeView)
-    dialog.show()
-    dialog.window?.applyImmersiveFullscreen()
+    dialog.showImmersive()
     return dialog
 }
 

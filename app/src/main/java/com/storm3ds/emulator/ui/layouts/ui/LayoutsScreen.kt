@@ -471,6 +471,7 @@ private fun LayoutItem(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
             ) {
+        com.storm3ds.emulator.extensions.StormPopupImmersiveEffect()
                 DropdownMenuItem(
                     onClick = {
                         showMenu = false

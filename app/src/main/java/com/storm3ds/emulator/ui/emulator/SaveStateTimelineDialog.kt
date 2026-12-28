@@ -96,8 +96,9 @@ fun SaveStateTimelineDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         val colors = com.storm3ds.emulator.ui.theme.watermelon
         Box(
             modifier = Modifier
@@ -146,10 +147,6 @@ fun SaveStateTimelineDialog(
                             )
                         }
                     }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close", tint = colors.text)
-                    }
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -174,6 +171,11 @@ fun SaveStateTimelineDialog(
                             }
                         )
                     }
+                }
+
+                Spacer(Modifier.height(14.dp))
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    com.storm3ds.emulator.ui.common.UnifiedBackButton(onClick = onDismiss)
                 }
             }
         }

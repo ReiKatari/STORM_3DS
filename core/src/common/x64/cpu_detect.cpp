@@ -8,6 +8,7 @@
 #include "common/arch.h"
 #if CITRA_ARCH(x86_64)
 
+#include <cstdio>
 #include <cstring>
 #include "common/common_types.h"
 #include "common/x64/cpu_detect.h"
@@ -74,7 +75,7 @@ static CPUCaps Detect() {
     u32 max_ex_fn = cpu_id[0];
 
     // Set reasonable default brand string even if brand string not available
-    strcpy(caps.cpu_string, caps.brand_string);
+    std::snprintf(caps.cpu_string, sizeof(caps.cpu_string), "%s", caps.brand_string);
 
     // Detect family and other miscellaneous features
     if (max_std_fn >= 1) {

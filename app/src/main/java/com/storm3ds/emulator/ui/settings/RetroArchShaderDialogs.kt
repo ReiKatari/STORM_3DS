@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -203,7 +205,7 @@ object RetroArchShaderDialogs {
                         }
                     }
                     .setNegativeButton(R.string.cancel, null)
-                    .show()
+                    .create().showImmersive()
             }
         }
     }
@@ -268,7 +270,7 @@ object RetroArchShaderDialogs {
             }
             .create()
 
-        dialog.show()
+        dialog.showImmersive()
 
         thread(name = "RetroArchParamQuery", isDaemon = true) {
             val params = MelonEmulator.queryRetroArchShaderParameters(resolvedPath)
@@ -426,6 +428,6 @@ object RetroArchShaderDialogs {
                 onConfirm(input.text.toString().trim().ifBlank { null })
             }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .create().showImmersive()
     }
 }

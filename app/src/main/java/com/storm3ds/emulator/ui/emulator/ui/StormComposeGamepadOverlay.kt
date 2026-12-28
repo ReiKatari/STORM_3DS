@@ -4,9 +4,9 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,23 +15,27 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.FastForward
-import androidx.compose.material.icons.filled.FastRewind
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PhonelinkSetup
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.RestorePage
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -39,17 +43,20 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.storm3ds.emulator.MelonEmulator
+import com.storm3ds.emulator.R
 import com.storm3ds.emulator.common.vibration.TouchVibrator
 import com.storm3ds.emulator.domain.model.Input
 import com.storm3ds.emulator.domain.model.Rect
@@ -58,6 +65,7 @@ import com.storm3ds.emulator.domain.model.layout.PositionedLayoutComponent
 import com.storm3ds.emulator.ui.common.views.ButtonColorStyle
 import com.storm3ds.emulator.ui.common.views.ButtonThemeManager
 import com.storm3ds.emulator.ui.emulator.input.IInputListener
+import com.storm3ds.emulator.ui.emulator.input.SpeedHotkeyGestureController
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -76,20 +84,23 @@ data class StormComposeOverlayState(
     val buttonInnerScale: Float = 1.0f,
     val depth3dPercent: Int = 50,
     val areExtraButtonsVisible: Boolean = false,
+    val activePlatform: String = "3ds",
+    val fastForwardSpeedMultiplier: Float = -1.0f,
+    val rewindSpeedMultiplier: Float = 1.0f,
     val revision: Int = 0,
 )
 
 private val PORTRAIT_DOCK_COMPONENTS = setOf(
     LayoutComponent.BUTTON_PAUSE,
-    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
-    LayoutComponent.BUTTON_SWAP_SCREENS,
-    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
     LayoutComponent.BUTTON_QUICK_SAVE,
     LayoutComponent.BUTTON_QUICK_LOAD,
+    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE,
     LayoutComponent.BUTTON_REWIND,
-    LayoutComponent.BUTTON_MICROPHONE_TOGGLE,
-    LayoutComponent.BUTTON_HINGE,
-    LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT,
+    LayoutComponent.BUTTON_SCREENSHOT,
+    LayoutComponent.BUTTON_SWAP_SCREENS,
+    LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK,
+    LayoutComponent.BUTTON_WALKTHROUGH,
+    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS,
 )
 
 /**
@@ -105,6 +116,11 @@ fun StormComposeGamepadOverlay(
     touchVibrator: TouchVibrator?,
     prefs: SharedPreferences,
     onQuickSlotCarouselRequested: (() -> Unit)? = null,
+    onRewindSpeedWheelRequested: (() -> Unit)? = null,
+    onFastForwardSpeedWheelRequested: (() -> Unit)? = null,
+    onSetFastForwardActive: ((Boolean) -> Unit)? = null,
+    onSetRewindActive: ((Boolean) -> Unit)? = null,
+    onWalkthroughRequested: (() -> Unit)? = null,
     onCirclePadAxisChanged: ((Float, Float) -> Unit)? = null,
     onCStickAxisChanged: ((Float, Float) -> Unit)? = null,
     onDepth3dChanged: ((Int) -> Unit)? = null,
@@ -123,12 +139,71 @@ fun StormComposeGamepadOverlay(
     var buttonGlowAlpha by remember { mutableFloatStateOf(state.baseAlpha) }
     buttonGlowAlpha = state.baseAlpha
 
-    val visibleControls = remember(state.components, state.hiddenComponents, state.areExtraButtonsVisible) {
+    val isFastForwardLatched by rememberUpdatedState(state.toggleStates[LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE] == true)
+    val isRewindLatched by rememberUpdatedState(state.toggleStates[LayoutComponent.BUTTON_REWIND] == true)
+    val latestSetFf by rememberUpdatedState(onSetFastForwardActive)
+    val latestFfWheel by rememberUpdatedState(onFastForwardSpeedWheelRequested)
+    val latestSetRw by rememberUpdatedState(onSetRewindActive)
+    val latestRwWheel by rememberUpdatedState(onRewindSpeedWheelRequested)
+
+    val ffGestureController = remember(frontendInputHandler) {
+        SpeedHotkeyGestureController(
+            isCurrentlyActive = { isFastForwardLatched },
+            onSetActive = { active ->
+                val cb = latestSetFf
+                if (cb != null) {
+                    cb(active)
+                } else if (active != isFastForwardLatched) {
+                    frontendInputHandler?.onKeyPress(Input.FAST_FORWARD)
+                    frontendInputHandler?.onKeyReleased(Input.FAST_FORWARD)
+                }
+            },
+            onOpenRadialWheel = { latestFfWheel?.invoke() },
+        )
+    }
+    val rwGestureController = remember(frontendInputHandler) {
+        SpeedHotkeyGestureController(
+            isCurrentlyActive = { isRewindLatched },
+            onSetActive = { active ->
+                val cb = latestSetRw
+                if (cb != null) {
+                    cb(active)
+                } else if (active) {
+                    frontendInputHandler?.onKeyPress(Input.REWIND)
+                } else {
+                    frontendInputHandler?.onKeyReleased(Input.REWIND)
+                }
+            },
+            onOpenRadialWheel = { latestRwWheel?.invoke() },
+            immediateHold = true,
+        )
+    }
+    DisposableEffect(ffGestureController, rwGestureController) {
+        onDispose {
+            ffGestureController.onCancel()
+            rwGestureController.onCancel()
+        }
+    }
+
+    val isVirtualBoy = state.activePlatform.equals("virtual_boy", ignoreCase = true)
+    val visibleControls = remember(state.components, state.hiddenComponents, state.areExtraButtonsVisible, isVirtualBoy, state.isLandscape) {
+        var portraitDockCount = 0
         state.components.filter { item ->
-            !item.component.isScreen() &&
-                item.rect.width > 0 &&
-                item.rect.height > 0 &&
-                item.component !in state.hiddenComponents
+            if (item.component.isScreen() || item.rect.width <= 0 || item.rect.height <= 0 ||
+                item.component in state.hiddenComponents ||
+                (isVirtualBoy && item.component == LayoutComponent.BUTTON_SWAP_SCREENS)
+            ) {
+                false
+            } else if (!state.isLandscape && item.component in PORTRAIT_DOCK_COMPONENTS) {
+                if (portraitDockCount < 8) {
+                    portraitDockCount++
+                    true
+                } else {
+                    false
+                }
+            } else {
+                true
+            }
         }
     }
 
@@ -138,18 +213,21 @@ fun StormComposeGamepadOverlay(
         }
     }
 
-    // Rectangular PortraitDockBar backdrop directly below the bottom 3DS screen
+    // Canonical 48dp PortraitDockBar backdrop directly below screen with subtle top & bottom crimson hairlines
     val portraitDockBounds = remember(visibleControls, state.isLandscape) {
         if (state.isLandscape) {
             null
         } else {
-            val dockItems = visibleControls.filter { it.component in PORTRAIT_DOCK_COMPONENTS }
+            val dockItems = visibleControls.filter { it.component in PORTRAIT_DOCK_COMPONENTS }.take(8)
             if (dockItems.isEmpty()) {
                 null
             } else {
-                val top = dockItems.minOf { it.rect.y }
-                val bot = dockItems.maxOf { it.rect.bottom }
-                Rect(0, top, 1, (bot - top).coerceAtLeast(1))
+                val minItemTop = dockItems.minOf { it.rect.y }
+                val maxItemBot = dockItems.maxOf { it.rect.bottom }
+                val centerY = (minItemTop + maxItemBot) / 2
+                val dockPx = with(density) { 48.dp.roundToPx() }.coerceAtLeast(maxItemBot - minItemTop + 8)
+                val top = (centerY - dockPx / 2).coerceAtLeast(0)
+                Rect(0, top, 1, dockPx)
             }
         }
     }
@@ -161,8 +239,13 @@ fun StormComposeGamepadOverlay(
                     .fillMaxWidth()
                     .offset { IntOffset(0, portraitDockBounds.y) }
                     .height(with(density) { portraitDockBounds.height.toDp() })
-                    .background(Color(0xD80A0F1A), RectangleShape)
-                    .border(width = 1.dp, color = Color(0x4038BDF8), shape = RectangleShape),
+                    .background(Color(0xEB0B0F1A))
+                    .drawBehind {
+                        val stroke = 0.8.dp.toPx()
+                        val hairline = Color(0xFFEF4444).copy(alpha = 0.28f)
+                        drawLine(hairline, Offset(0f, stroke * 0.5f), Offset(size.width, stroke * 0.5f), strokeWidth = stroke)
+                        drawLine(hairline, Offset(0f, size.height - stroke * 0.5f), Offset(size.width, size.height - stroke * 0.5f), strokeWidth = stroke)
+                    },
             )
         }
 
@@ -592,42 +675,85 @@ fun StormComposeGamepadOverlay(
                     val isSystemComp = comp == LayoutComponent.BUTTON_HINGE
                     val handler = if (isSystemComp) systemInputHandler else frontendInputHandler
                     val isToggled = state.toggleStates[comp] == true
-                    val isSpeedToggle = comp == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE || comp == LayoutComponent.BUTTON_REWIND
+                    val isFfBtn = comp == LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE
+                    val isRwBtn = comp == LayoutComponent.BUTTON_REWIND
+                    val isSpeedToggle = isFfBtn || isRwBtn
                     val iconTint = hotkeyAccentFor(comp, isToggled)
-                    val isPortraitDock = !state.isLandscape && comp in PORTRAIT_DOCK_COMPONENTS
-                    val shape = if (isPortraitDock) RectangleShape else CircleShape
+                    val shape = CircleShape
                     val longPressSave = comp == LayoutComponent.BUTTON_QUICK_SAVE || comp == LayoutComponent.BUTTON_QUICK_LOAD
+                    val speedBadge = when {
+                        isFfBtn && (isToggled || kotlin.math.abs(state.fastForwardSpeedMultiplier - 1.0f) > 0.05f) ->
+                            formatHotkeySpeedBadge(state.fastForwardSpeedMultiplier)
+                        isRwBtn && isToggled ->
+                            formatHotkeySpeedBadge(state.rewindSpeedMultiplier)
+                        else -> null
+                    }
+                    val a11yDesc = stringResource(hotkeyContentDescResFor(comp))
                     Box(
                         modifier = Modifier
                             .offset { IntOffset(r.x, r.y) }
                             .size(with(density) { wPx.toDp() }, with(density) { hPx.toDp() })
-                            .pointerInput(comp, handler) {
+                            .pointerInput(comp, handler, ffGestureController, rwGestureController, onWalkthroughRequested) {
                                 awaitEachGesture {
-                                    awaitFirstDown(requireUnconsumed = false)
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    down.consume()
                                     activeInputs[comp] = setOf(input)
                                     triggerHaptic()
-                                    var longFired = false
-                                    val lpTask = if (longPressSave && onQuickSlotCarouselRequested != null) {
-                                        Runnable {
-                                            longFired = true
-                                            onQuickSlotCarouselRequested()
-                                        }.also { mainHandler.postDelayed(it, 550L) }
+                                    if (isFfBtn) {
+                                        ffGestureController.onPressDown()
+                                        val up = waitForUpOrCancellation()
+                                        if (up != null) {
+                                            up.consume()
+                                            ffGestureController.onPressUp()
+                                        } else {
+                                            ffGestureController.onCancel()
+                                        }
+                                        activeInputs[comp] = emptySet()
+                                    } else if (isRwBtn) {
+                                        rwGestureController.onPressDown()
+                                        val up = waitForUpOrCancellation()
+                                        if (up != null) {
+                                            up.consume()
+                                            rwGestureController.onPressUp()
+                                        } else {
+                                            rwGestureController.onCancel()
+                                        }
+                                        activeInputs[comp] = emptySet()
                                     } else {
-                                        null
+                                        var longFired = false
+                                        val lpTask = if (longPressSave && onQuickSlotCarouselRequested != null) {
+                                            Runnable {
+                                                longFired = true
+                                                onQuickSlotCarouselRequested()
+                                            }.also { mainHandler.postDelayed(it, 550L) }
+                                        } else {
+                                            null
+                                        }
+                                        if (comp == LayoutComponent.BUTTON_WALKTHROUGH && onWalkthroughRequested != null) {
+                                            val up = waitForUpOrCancellation()
+                                            lpTask?.let { mainHandler.removeCallbacks(it) }
+                                            if (up != null) {
+                                                up.consume()
+                                                onWalkthroughRequested()
+                                            }
+                                            activeInputs[comp] = emptySet()
+                                        } else {
+                                            handler?.onKeyPress(input)
+                                            val up = waitForUpOrCancellation()
+                                            lpTask?.let { mainHandler.removeCallbacks(it) }
+                                            if (!longFired && up != null) {
+                                                up.consume()
+                                                handler?.onKeyReleased(input)
+                                            }
+                                            activeInputs[comp] = emptySet()
+                                        }
                                     }
-                                    handler?.onKeyPress(input)
-                                    while (awaitPointerEvent().changes.any { it.pressed }) { /* hold */ }
-                                    lpTask?.let { mainHandler.removeCallbacks(it) }
-                                    if (!longFired) {
-                                        handler?.onKeyReleased(input)
-                                    }
-                                    activeInputs[comp] = emptySet()
                                 }
                             },
                     ) {
                         StormQuickHotkeyButton(
                             icon = hotkeyIconFor(comp, isToggled),
-                            contentDescription = comp.name,
+                            contentDescription = a11yDesc,
                             sizeWPx = wPx,
                             sizeHPx = hPx,
                             accent = iconTint,
@@ -637,6 +763,7 @@ fun StormComposeGamepadOverlay(
                             alpha = compAlpha,
                             shape = shape,
                             pulseWhenActive = isSpeedToggle,
+                            speedBadgeText = speedBadge,
                         )
                     }
                 }
@@ -645,13 +772,42 @@ fun StormComposeGamepadOverlay(
     }
 }
 
+private fun formatHotkeySpeedBadge(mult: Float): String {
+    if (mult < 0f || mult >= 15.5f) return "MAX"
+    val rounded = mult.toInt()
+    return if (kotlin.math.abs(mult - rounded.toFloat()) < 0.05f) "${rounded}X" else "${mult}X"
+}
+
+private fun hotkeyContentDescResFor(comp: LayoutComponent): Int = when (comp) {
+    LayoutComponent.BUTTON_PAUSE -> R.string.a11y_hotkey_menu
+    LayoutComponent.BUTTON_QUICK_SAVE -> R.string.a11y_hotkey_save
+    LayoutComponent.BUTTON_QUICK_LOAD -> R.string.a11y_hotkey_load
+    LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> R.string.a11y_hotkey_ff
+    LayoutComponent.BUTTON_REWIND -> R.string.a11y_hotkey_rewind
+    LayoutComponent.BUTTON_SCREENSHOT -> R.string.a11y_hotkey_screenshot
+    LayoutComponent.BUTTON_SWAP_SCREENS -> R.string.a11y_hotkey_swap
+    LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> R.string.a11y_hotkey_mode
+    LayoutComponent.BUTTON_WALKTHROUGH -> R.string.storm_walkthrough_title
+    LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> R.string.input_toggle_extra_buttons
+    LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> R.string.input_microphone
+    LayoutComponent.BUTTON_HINGE -> R.string.input_lid
+    LayoutComponent.BUTTON_TOGGLE_SOFT_INPUT -> R.string.input_toggle_soft_input
+    LayoutComponent.BUTTON_LOCK_ROTATION -> R.string.input_lock_rotation
+    LayoutComponent.BUTTON_RESET -> R.string.reset
+    LayoutComponent.BUTTON_TRANSLATE -> R.string.button_translate
+    else -> R.string.app_name
+}
+
 private fun hotkeyIconFor(comp: LayoutComponent, toggled: Boolean): ImageVector = when (comp) {
-    LayoutComponent.BUTTON_PAUSE -> Icons.Filled.Pause
+    LayoutComponent.BUTTON_PAUSE -> Icons.Filled.Menu
     LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> Icons.Filled.FastForward
-    LayoutComponent.BUTTON_REWIND -> Icons.Filled.FastRewind
-    LayoutComponent.BUTTON_QUICK_SAVE -> Icons.Filled.BookmarkAdd
-    LayoutComponent.BUTTON_QUICK_LOAD -> Icons.Filled.RestorePage
+    LayoutComponent.BUTTON_REWIND -> Icons.Filled.History
+    LayoutComponent.BUTTON_QUICK_SAVE -> Icons.Filled.Save
+    LayoutComponent.BUTTON_QUICK_LOAD -> Icons.Filled.Upload
+    LayoutComponent.BUTTON_SCREENSHOT -> Icons.Filled.CameraAlt
     LayoutComponent.BUTTON_SWAP_SCREENS -> Icons.Filled.SwapVert
+    LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> Icons.Filled.SportsEsports
+    LayoutComponent.BUTTON_WALKTHROUGH -> Icons.Filled.List
     LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> Icons.Filled.MoreHoriz
     LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> if (toggled) Icons.Filled.Mic else Icons.Filled.MicOff
     LayoutComponent.BUTTON_HINGE -> Icons.Filled.PhonelinkSetup
@@ -668,7 +824,9 @@ private fun hotkeyAccentFor(comp: LayoutComponent, toggled: Boolean): Color = wh
     LayoutComponent.BUTTON_QUICK_LOAD -> Color(0xFFA855F7)
     LayoutComponent.BUTTON_FAST_FORWARD_TOGGLE -> Color(0xFFEF4444)
     LayoutComponent.BUTTON_REWIND -> if (toggled) Color(0xFF00E5FF) else Color(0xFFA855F7)
-    LayoutComponent.BUTTON_SWAP_SCREENS, LayoutComponent.BUTTON_LOCK_ROTATION -> Color(0xFF00E5FF)
+    LayoutComponent.BUTTON_SCREENSHOT, LayoutComponent.BUTTON_SWAP_SCREENS, LayoutComponent.BUTTON_LOCK_ROTATION -> Color(0xFF00E5FF)
+    LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> Color(0xFFEF4444)
+    LayoutComponent.BUTTON_WALKTHROUGH -> Color(0xFFA78BFA)
     LayoutComponent.BUTTON_RESET -> Color(0xFFEF4444)
     LayoutComponent.BUTTON_MICROPHONE_TOGGLE -> if (toggled) Color(0xFF10B981) else Color(0xFF94A3B8)
     else -> if (toggled) Color(0xFF38BDF8) else Color(0xFFCBD5E1)

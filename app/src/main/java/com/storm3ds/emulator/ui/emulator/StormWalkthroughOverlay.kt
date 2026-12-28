@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -69,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.storm3ds.emulator.R
+import com.storm3ds.emulator.ui.common.UnifiedBackButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,23 +89,30 @@ fun StormWalkthroughHudHost(
     platformName: String,
     sgwPlatformId: Int? = null,
     isRaHardcore: Boolean = false,
+    externalToggleToken: Int = 0,
     onApplyCheat: ((title: String, code: String) -> Boolean)? = null,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember(gameTitle) { mutableStateOf(false) }
+    LaunchedEffect(externalToggleToken) {
+        if (externalToggleToken > 0) {
+            expanded = !expanded
+        }
+    }
     var pillOffsetX by remember { mutableFloatStateOf(0f) }
     var pillOffsetY by remember { mutableFloatStateOf(0f) }
     Box(modifier = modifier.fillMaxSize().zIndex(50f)) {
         if (!expanded && gameTitle.isNotBlank()) {
             Surface(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 10.dp)
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = 6.dp)
                     .offset { IntOffset(pillOffsetX.roundToInt(), pillOffsetY.roundToInt()) }
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
-                            pillOffsetX = (pillOffsetX + drag.x).coerceIn(-600f, 0f)
+                            pillOffsetX = (pillOffsetX + drag.x).coerceIn(-400f, 400f)
                             pillOffsetY = (pillOffsetY + drag.y).coerceIn(0f, 900f)
                         }
                     }
@@ -151,6 +161,7 @@ fun StormWalkthroughOverlay(
     onDismiss: () -> Unit,
 ) {
     if (!visible) return
+    BackHandler { onDismiss() }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -308,8 +319,9 @@ fun StormWalkthroughOverlay(
 
         Column(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(12.dp)
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 8.dp, start = 12.dp, end = 12.dp)
                 .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
                 .width(targetWidthDp)
                 .height(targetHeightDp)
@@ -325,9 +337,9 @@ fun StormWalkthroughOverlay(
                     .pointerInput(Unit) {
                         detectDragGestures { change, drag ->
                             change.consume()
-                            val limX = (maxWpx - with(density) { targetWidthDp.toPx() } - 24f).coerceAtLeast(0f)
+                            val halfLimX = ((maxWpx - with(density) { targetWidthDp.toPx() }) * 0.5f - 12f).coerceAtLeast(0f)
                             val limY = (maxHpx - with(density) { targetHeightDp.toPx() } - 24f).coerceAtLeast(0f)
-                            offsetX = (offsetX + drag.x).coerceIn(-limX, 0f)
+                            offsetX = (offsetX + drag.x).coerceIn(-halfLimX, halfLimX)
                             offsetY = (offsetY + drag.y).coerceIn(0f, limY)
                         }
                     }
@@ -380,15 +392,6 @@ fun StormWalkthroughOverlay(
                     modifier = Modifier
                         .size(22.dp)
                         .clickable { minimized = true; settingsOpen = false }
-                        .padding(2.dp),
-                )
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = "Close",
-                    tint = txtColor,
-                    modifier = Modifier
-                        .size(22.dp)
-                        .clickable { onDismiss() }
                         .padding(2.dp),
                 )
             }
@@ -560,6 +563,15 @@ fun StormWalkthroughOverlay(
                 onLoadBatch = { cnt -> loadBatchChapters(cnt) },
                 onApplyCheat = onApplyCheat,
             )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                UnifiedBackButton(onClick = onDismiss)
+            }
         }
     }
 }

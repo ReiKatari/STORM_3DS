@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.nativebridge.applets
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.view.ContextThemeWrapper
 import android.widget.ArrayAdapter
 import androidx.annotation.Keep
@@ -47,7 +49,7 @@ object MiiSelector {
                 synchronized(finishLock) { finishLock.notifyAll() }
             }
         }
-        builder.show()
+        builder.create().showImmersive()
     }
 
     @Keep

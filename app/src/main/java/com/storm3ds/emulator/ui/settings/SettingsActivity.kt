@@ -422,9 +422,7 @@ class SettingsActivity :
                 left = insets.left,
                 right = insets.right,
             )
-            binding.viewStatusBarBackground.updateLayoutParams {
-                height = insets.top
-            }
+            binding.viewStatusBarBackground.visibility = View.GONE
             binding.settingsContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 leftMargin = insets.left
                 rightMargin = insets.right

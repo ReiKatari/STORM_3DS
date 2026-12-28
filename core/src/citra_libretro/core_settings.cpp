@@ -1058,7 +1058,7 @@ static void ParseLayoutOptions(void) {
 
     // EmuWindow::get3DMode() forces the mode Off on mobile builds while
     // render_3d_which_display is None, which is its default and which no
-    // libretro code path ever changes — so render_3d alone is inert on Android.
+    // libretro code path ever changes - so render_3d alone is inert on Android.
     Settings::values.render_3d_which_display =
         (Settings::values.render_3d.GetValue() == Settings::StereoRenderOption::Off)
             ? Settings::StereoWhichDisplay::None

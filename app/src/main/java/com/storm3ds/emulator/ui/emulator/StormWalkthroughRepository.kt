@@ -315,7 +315,7 @@ object StormWalkthroughRepository {
             requestMethod = "GET"
             connectTimeout = timeoutMs
             readTimeout = timeoutMs
-            setRequestProperty("User-Agent", "STORM-3DS/1.25.12")
+            setRequestProperty("User-Agent", "STORM-3DS/1.25.13")
             setRequestProperty("Accept", "application/json")
         }
         try {

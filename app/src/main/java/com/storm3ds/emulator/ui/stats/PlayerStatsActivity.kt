@@ -1,4 +1,5 @@
 package com.storm3ds.emulator.ui.stats
+import androidx.compose.foundation.layout.FlowRow
 
 import android.app.Application
 import android.content.ClipData
@@ -9,6 +10,8 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.applyImmersiveToActivityWindow
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -176,9 +179,10 @@ class PlayerStatsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppThemeManager.applyEdgeToEdgeTheme(this)
-        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        applyImmersiveToActivityWindow(this)
+        window.applyImmersiveFullscreen()
 
         setContent {
             MelonTheme {
@@ -231,6 +235,18 @@ class PlayerStatsActivity : AppCompatActivity() {
                     },
                 )
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.applyImmersiveFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            window.applyImmersiveFullscreen()
         }
     }
 
@@ -371,24 +387,16 @@ private fun PlayerStatsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding(),
+                .padding(top = 6.dp),
         ) {
             // Header Bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBackClick, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = null,
-                        tint = colors.text,
-                    )
-                }
-                Spacer(Modifier.width(6.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.feature_stats_title),
@@ -1075,7 +1083,7 @@ private fun InteractiveDailyChartCard(
             ) {
                 Icon(
                     imageVector = if (style == ChartStyle.BARS) Icons.Filled.ShowChart else Icons.Filled.BarChart,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.v792_stats_chart_title),
                     tint = colors.text2,
                     modifier = Modifier.size(17.dp),
                 )

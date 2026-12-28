@@ -22,46 +22,72 @@ namespace SoftwareKeyboard {
 
 static jobject ToJavaKeyboardConfig(const Frontend::KeyboardConfig& config) {
     JNIEnv* env = IDCache::GetEnvForThread();
+    if (!s_keyboard_config_class) return nullptr;
     jobject object = env->AllocObject(s_keyboard_config_class);
-    env->SetIntField(object, env->GetFieldID(s_keyboard_config_class, "buttonConfig", "I"),
-                     static_cast<jint>(config.button_config));
-    env->SetIntField(object, env->GetFieldID(s_keyboard_config_class, "maxTextLength", "I"),
-                     static_cast<jint>(config.max_text_length));
-    env->SetBooleanField(object, env->GetFieldID(s_keyboard_config_class, "multilineMode", "Z"),
-                         static_cast<jboolean>(config.multiline_mode));
+    if (!object || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
+    const jfieldID btn_cfg_id = env->GetFieldID(s_keyboard_config_class, "buttonConfig", "I");
+    const jfieldID max_len_id = env->GetFieldID(s_keyboard_config_class, "maxTextLength", "I");
+    const jfieldID multi_id = env->GetFieldID(s_keyboard_config_class, "multilineMode", "Z");
+    const jfieldID hint_id = env->GetFieldID(s_keyboard_config_class, "hintText", "Ljava/lang/String;");
+    const jfieldID btn_txt_id = env->GetFieldID(s_keyboard_config_class, "buttonText", "[Ljava/lang/String;");
+    if (!btn_cfg_id || !max_len_id || !multi_id || !hint_id || !btn_txt_id || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(object);
+        return nullptr;
+    }
+    env->SetIntField(object, btn_cfg_id, static_cast<jint>(config.button_config));
+    env->SetIntField(object, max_len_id, static_cast<jint>(config.max_text_length));
+    env->SetBooleanField(object, multi_id, static_cast<jboolean>(config.multiline_mode));
     jstring jhint = ToJString(env, config.hint_text);
-    env->SetObjectField(object,
-                        env->GetFieldID(s_keyboard_config_class, "hintText", "Ljava/lang/String;"),
-                        jhint);
+    env->SetObjectField(object, hint_id, jhint);
     if (jhint) env->DeleteLocalRef(jhint);
 
     const jclass string_class = reinterpret_cast<jclass>(env->FindClass("java/lang/String"));
+    if (!string_class || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(object);
+        return nullptr;
+    }
     jstring initial_btn = config.button_text.empty() ? env->NewStringUTF("") : ToJString(env, config.button_text[0]);
     const jobjectArray array =
         env->NewObjectArray(static_cast<jsize>(config.button_text.size()), string_class, initial_btn);
     if (initial_btn) env->DeleteLocalRef(initial_btn);
-    if (string_class) env->DeleteLocalRef(string_class);
+    env->DeleteLocalRef(string_class);
+    if (!array || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(object);
+        return nullptr;
+    }
     for (std::size_t i = 1; i < config.button_text.size(); ++i) {
         jstring btn = ToJString(env, config.button_text[i]);
-        env->SetObjectArrayElement(array, static_cast<jsize>(i), btn);
-        if (btn) env->DeleteLocalRef(btn);
+        if (btn) {
+            env->SetObjectArrayElement(array, static_cast<jsize>(i), btn);
+            env->DeleteLocalRef(btn);
+        }
     }
-    env->SetObjectField(
-        object, env->GetFieldID(s_keyboard_config_class, "buttonText", "[Ljava/lang/String;"),
-        array);
-    if (array) env->DeleteLocalRef(array);
+    env->SetObjectField(object, btn_txt_id, array);
+    env->DeleteLocalRef(array);
 
     return object;
 }
 
 static Frontend::KeyboardData ToFrontendKeyboardData(jobject object) {
+    if (!object || !s_keyboard_data_class) return Frontend::KeyboardData{"", 0};
     JNIEnv* env = IDCache::GetEnvForThread();
-    const jstring string = reinterpret_cast<jstring>(env->GetObjectField(
-        object, env->GetFieldID(s_keyboard_data_class, "text", "Ljava/lang/String;")));
-    return Frontend::KeyboardData{
-        GetJString(env, string),
-        static_cast<u8>(
-            env->GetIntField(object, env->GetFieldID(s_keyboard_data_class, "button", "I")))};
+    const jfieldID text_id = env->GetFieldID(s_keyboard_data_class, "text", "Ljava/lang/String;");
+    const jfieldID btn_id = env->GetFieldID(s_keyboard_data_class, "button", "I");
+    if (!text_id || !btn_id || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return Frontend::KeyboardData{"", 0};
+    }
+    const jstring string = reinterpret_cast<jstring>(env->GetObjectField(object, text_id));
+    std::string text = string ? GetJString(env, string) : std::string{};
+    if (string) env->DeleteLocalRef(string);
+    const u8 btn = static_cast<u8>(env->GetIntField(object, btn_id));
+    return Frontend::KeyboardData{std::move(text), btn};
 }
 
 AndroidKeyboard::~AndroidKeyboard() = default;
@@ -69,53 +95,75 @@ AndroidKeyboard::~AndroidKeyboard() = default;
 void AndroidKeyboard::Execute(const Frontend::KeyboardConfig& config) {
     SoftwareKeyboard::Execute(config);
 
+    if (!s_software_keyboard_class || !s_swkbd_execute) {
+        Finalize("", 0);
+        return;
+    }
     JNIEnv* env = IDCache::GetEnvForThread();
     jobject jcfg = ToJavaKeyboardConfig(config);
+    if (!jcfg) {
+        Finalize("", 0);
+        return;
+    }
     jobject jdata = env->CallStaticObjectMethod(s_software_keyboard_class, s_swkbd_execute, jcfg);
-    if (jcfg) env->DeleteLocalRef(jcfg);
-    if (env->ExceptionCheck()) {
-        env->ExceptionClear();
+    env->DeleteLocalRef(jcfg);
+    if (!jdata || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        if (jdata) env->DeleteLocalRef(jdata);
         Finalize("", 0);
         return;
     }
     const auto data = ToFrontendKeyboardData(jdata);
-    if (jdata) env->DeleteLocalRef(jdata);
+    env->DeleteLocalRef(jdata);
     Finalize(data.text, data.button);
 }
 
 void AndroidKeyboard::ShowError(const std::string& error) {
+    if (!s_software_keyboard_class || !s_swkbd_show_error) return;
     JNIEnv* env = IDCache::GetEnvForThread();
     jstring jerr = ToJString(env, error);
-    env->CallStaticVoidMethod(s_software_keyboard_class, s_swkbd_show_error, jerr);
-    if (jerr) env->DeleteLocalRef(jerr);
+    if (jerr) {
+        env->CallStaticVoidMethod(s_software_keyboard_class, s_swkbd_show_error, jerr);
+        env->DeleteLocalRef(jerr);
+    }
     if (env->ExceptionCheck()) {
         env->ExceptionClear();
     }
 }
 
 void InitJNI(JNIEnv* env) {
-    s_software_keyboard_class = reinterpret_cast<jclass>(
-        env->NewGlobalRef(env->FindClass("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard")));
-    s_keyboard_config_class = reinterpret_cast<jclass>(env->NewGlobalRef(
-        env->FindClass("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$KeyboardConfig")));
-    s_keyboard_data_class = reinterpret_cast<jclass>(env->NewGlobalRef(
-        env->FindClass("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$KeyboardData")));
-    s_validation_error_class = reinterpret_cast<jclass>(env->NewGlobalRef(
-        env->FindClass("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$ValidationError")));
+    auto load_global = [&](const char* name) -> jclass {
+        jclass local = env->FindClass(name);
+        if (!local || env->ExceptionCheck()) {
+            if (env->ExceptionCheck()) env->ExceptionClear();
+            return nullptr;
+        }
+        jclass global = reinterpret_cast<jclass>(env->NewGlobalRef(local));
+        env->DeleteLocalRef(local);
+        return global;
+    };
+    s_software_keyboard_class = load_global("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard");
+    s_keyboard_config_class = load_global("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$KeyboardConfig");
+    s_keyboard_data_class = load_global("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$KeyboardData");
+    s_validation_error_class = load_global("com/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$ValidationError");
 
-    s_swkbd_execute = env->GetStaticMethodID(
-        s_software_keyboard_class, "execute",
-        "(Lcom/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$KeyboardConfig;)Lcom/storm3ds/emulator/nativebridge/"
-        "applets/SoftwareKeyboard$KeyboardData;");
-    s_swkbd_show_error =
-        env->GetStaticMethodID(s_software_keyboard_class, "showError", "(Ljava/lang/String;)V");
+    if (s_software_keyboard_class) {
+        s_swkbd_execute = env->GetStaticMethodID(
+            s_software_keyboard_class, "execute",
+            "(Lcom/storm3ds/emulator/nativebridge/applets/SoftwareKeyboard$KeyboardConfig;)Lcom/storm3ds/emulator/nativebridge/"
+            "applets/SoftwareKeyboard$KeyboardData;");
+        if (env->ExceptionCheck()) { env->ExceptionClear(); s_swkbd_execute = nullptr; }
+        s_swkbd_show_error =
+            env->GetStaticMethodID(s_software_keyboard_class, "showError", "(Ljava/lang/String;)V");
+        if (env->ExceptionCheck()) { env->ExceptionClear(); s_swkbd_show_error = nullptr; }
+    }
 }
 
 void CleanupJNI(JNIEnv* env) {
-    env->DeleteGlobalRef(s_software_keyboard_class);
-    env->DeleteGlobalRef(s_keyboard_config_class);
-    env->DeleteGlobalRef(s_keyboard_data_class);
-    env->DeleteGlobalRef(s_validation_error_class);
+    if (s_software_keyboard_class) { env->DeleteGlobalRef(s_software_keyboard_class); s_software_keyboard_class = nullptr; }
+    if (s_keyboard_config_class) { env->DeleteGlobalRef(s_keyboard_config_class); s_keyboard_config_class = nullptr; }
+    if (s_keyboard_data_class) { env->DeleteGlobalRef(s_keyboard_data_class); s_keyboard_data_class = nullptr; }
+    if (s_validation_error_class) { env->DeleteGlobalRef(s_validation_error_class); s_validation_error_class = nullptr; }
 }
 
 } // namespace SoftwareKeyboard

@@ -16,6 +16,7 @@ class SpeedHotkeyGestureController(
     private val onSetActive: (Boolean) -> Unit,
     private val onOpenRadialWheel: () -> Unit,
     private val canActivate: () -> Boolean = { true },
+    private val immediateHold: Boolean = false,
     private val nowMs: () -> Long = { SystemClock.uptimeMillis() },
     private val scheduler: Scheduler = MainLooperScheduler(),
 ) {
@@ -83,6 +84,10 @@ class SpeedHotkeyGestureController(
 
         scheduler.removeCallbacks(doubleTapExpireRunnable)
         pendingDoubleTap = false
+        if (immediateHold && canActivate()) {
+            preTapActiveState = isCurrentlyActive()
+            onSetActive(true)
+        }
         scheduler.postDelayed(HOLD_THRESHOLD_MS, holdRunnable)
     }
 
@@ -106,6 +111,14 @@ class SpeedHotkeyGestureController(
 
         if (!canActivate()) {
             onSetActive(false)
+            return
+        }
+
+        if (immediateHold) {
+            onSetActive(!preTapActiveState)
+            lastTapUpMs = nowMs()
+            pendingDoubleTap = true
+            scheduler.postDelayed(DOUBLE_TAP_WINDOW_MS, doubleTapExpireRunnable)
             return
         }
 

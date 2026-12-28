@@ -265,17 +265,62 @@ class AdrenoVulkanDriverManager(
     private fun syncNativeDriverConfiguration() {
         runCatching {
             val config = settingsRepository.getVulkanDriverConfiguration(context.applicationInfo.nativeLibraryDir)
-            MelonDSAndroidInterface.configureVulkanDriver(config)
+            val safeConfig = resolveSafeDriverConfiguration(config)
+            MelonDSAndroidInterface.configureVulkanDriver(safeConfig)
         }
     }
 
+    fun resolveSafeDriverConfiguration(config: VulkanDriverConfiguration): VulkanDriverConfiguration {
+        if (config.mode != VulkanDriverMode.CUSTOM || config.customDriverDir.isNullOrBlank() || config.customDriverName.isNullOrBlank()) {
+            return config
+        }
+        val driverPath = File(config.customDriverDir, config.customDriverName).absolutePath
+        return VulkanDriverSafeProbe.guardCustomDriver(
+            context = context,
+            driverPath = driverPath,
+            onCrashReverted = {
+                settingsRepository.setVulkanDriverMode(VulkanDriverMode.SYSTEM)
+            },
+        ) { effectivePath ->
+            if (effectivePath.isBlank()) {
+                config.copy(
+                    mode = VulkanDriverMode.SYSTEM,
+                    customDriverDir = null,
+                    customDriverName = null,
+                    customDriverDisplayName = null,
+                )
+            } else {
+                config
+            }
+        }
+    }
+
+    fun <T> runReadOnlyDriverProbe(
+        config: VulkanDriverConfiguration,
+        block: (effectiveDriverPath: String) -> T,
+    ): T {
+        val driverPath = if (config.mode == VulkanDriverMode.CUSTOM &&
+            !config.customDriverDir.isNullOrBlank() &&
+            !config.customDriverName.isNullOrBlank()
+        ) {
+            File(config.customDriverDir, config.customDriverName).absolutePath
+        } else {
+            ""
+        }
+        return VulkanDriverSafeProbe.guardReadOnlyProbe(context, driverPath, block)
+    }
+
     fun setSystemDriver() {
+        VulkanDriverSafeProbe.clearDriverState(context)
         settingsRepository.setVulkanDriverMode(VulkanDriverMode.SYSTEM)
         updateActiveDriverPipelineCachePath()
         syncNativeDriverConfiguration()
     }
 
     fun selectDriver(id: String) {
+        val selected = settingsRepository.getInstalledVulkanDrivers().firstOrNull { it.id == id }
+        val selectedPath = selected?.let { File(it.driverDir, it.driverName).absolutePath }.orEmpty()
+        VulkanDriverSafeProbe.clearDriverState(context, selectedPath)
         settingsRepository.setSelectedVulkanDriver(id)
         settingsRepository.setVulkanDriverMode(VulkanDriverMode.CUSTOM)
         updateActiveDriverPipelineCachePath()
@@ -458,6 +503,7 @@ class AdrenoVulkanDriverManager(
                 assetFileName = assetFileName,
                 installedAtEpochMs = System.currentTimeMillis(),
             )
+            VulkanDriverSafeProbe.clearDriverState(context, File(currentDriverDir, driverFile.name).absolutePath)
             settingsRepository.setSelectedVulkanDriver(finalDriverId)
             settingsRepository.setVulkanDriverMode(VulkanDriverMode.CUSTOM)
             updateActiveDriverPipelineCachePath()

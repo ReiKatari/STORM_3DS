@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.storm3ds.emulator.R
+import com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow
 import com.storm3ds.emulator.ui.common.component.text.CaptionText
 import com.storm3ds.emulator.ui.common.melonTextButtonColors
 
@@ -79,8 +80,9 @@ private fun SingleChoiceDialog(
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
+        ApplyImmersiveDialogWindow()
         Card(
             modifier = Modifier
                 .widthIn(max = 450.dp)

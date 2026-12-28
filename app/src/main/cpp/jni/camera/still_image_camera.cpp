@@ -16,17 +16,30 @@ static jmethodID s_load_image_from_file;
 namespace Camera::StillImage {
 
 void InitJNI(JNIEnv* env) {
-    s_still_image_camera_helper_class = reinterpret_cast<jclass>(
-        env->NewGlobalRef(env->FindClass("com/storm3ds/emulator/nativebridge/camera/StillImageCameraHelper")));
+    jclass local = env->FindClass("com/storm3ds/emulator/nativebridge/camera/StillImageCameraHelper");
+    if (!local || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return;
+    }
+    s_still_image_camera_helper_class = reinterpret_cast<jclass>(env->NewGlobalRef(local));
+    env->DeleteLocalRef(local);
+    if (!s_still_image_camera_helper_class) {
+        return;
+    }
     s_open_file_picker = env->GetStaticMethodID(s_still_image_camera_helper_class, "openFilePicker",
                                                 "()Ljava/lang/String;");
+    if (env->ExceptionCheck()) { env->ExceptionClear(); s_open_file_picker = nullptr; }
     s_load_image_from_file =
         env->GetStaticMethodID(s_still_image_camera_helper_class, "loadImageFromFile",
                                "(Ljava/lang/String;II)Landroid/graphics/Bitmap;");
+    if (env->ExceptionCheck()) { env->ExceptionClear(); s_load_image_from_file = nullptr; }
 }
 
 void CleanupJNI(JNIEnv* env) {
-    env->DeleteGlobalRef(s_still_image_camera_helper_class);
+    if (s_still_image_camera_helper_class) {
+        env->DeleteGlobalRef(s_still_image_camera_helper_class);
+        s_still_image_camera_helper_class = nullptr;
+    }
 }
 
 Interface::Interface(SharedGlobalRef<jstring> path_, const Service::CAM::Flip& flip)

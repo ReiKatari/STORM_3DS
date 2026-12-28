@@ -94,6 +94,7 @@ fun RomContextMenu(
 
     if (showDeleteConfirm && !rom.isCloudSgw) {
         Dialog(onDismissRequest = { showDeleteConfirm = false }) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = colors.surface,
@@ -182,6 +183,7 @@ fun RomContextMenu(
     }
 
     Dialog(onDismissRequest = onDismiss) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material.LocalElevationOverlay provides null) {
         Surface(
             shape = RoundedCornerShape(17.dp),

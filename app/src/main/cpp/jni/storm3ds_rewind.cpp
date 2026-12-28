@@ -27,8 +27,12 @@ bool ExecuteOnEmuThread(std::function<bool(Core::System&)> fn);
 
 namespace {
 
+constexpr std::size_t kKeyframeInterval = 8;
+
 struct RewindSnapshot {
     std::vector<u8> cst_zstd_data;
+    bool is_keyframe = true;
+    std::size_t target_size = 0;
     jlong timestamp_ms = 0;
     std::size_t delta_bytes = 0;
 };
@@ -78,34 +82,171 @@ struct RewindSnapshot {
     return changed;
 }
 
-std::size_t ComputeRewindDeltaBytes(const std::vector<u8>& prev, const std::vector<u8>& cur, bool use_simd = true) {
+void xor_update_segment_64(u8* dst, const u8* delta, bool use_simd = true) {
+#if defined(STORM3DS_REWIND_NEON)
+    if (use_simd) {
+        for (int off = 0; off < 64; off += 16) {
+            const uint8x16_t a = vld1q_u8(dst + off);
+            const uint8x16_t b = vld1q_u8(delta + off);
+            vst1q_u8(dst + off, veorq_u8(a, b));
+        }
+        return;
+    }
+#elif defined(STORM3DS_REWIND_SSE2)
+    if (use_simd) {
+        for (int off = 0; off < 64; off += 16) {
+            const __m128i a = _mm_loadu_si128(reinterpret_cast<const __m128i*>(dst + off));
+            const __m128i b = _mm_loadu_si128(reinterpret_cast<const __m128i*>(delta + off));
+            _mm_storeu_si128(reinterpret_cast<__m128i*>(dst + off), _mm_xor_si128(a, b));
+        }
+        return;
+    }
+#endif
+    (void)use_simd;
+    for (int off = 0; off < 64; ++off) {
+        dst[off] ^= delta[off];
+    }
+}
+
+// Sparse XOR chunk format:
+// [u32 chunk_count] followed by chunk_count entries of [u32 byte_offset, u8 chunk_len, u8 xor_bytes[chunk_len]]
+std::vector<u8> EncodeXorDelta(const std::vector<u8>& prev, const std::vector<u8>& cur, std::size_t& out_delta_bytes, bool use_simd) {
     const std::size_t min_len = std::min(prev.size(), cur.size());
-    std::size_t changed_bytes = (prev.size() > cur.size()) ? (prev.size() - cur.size()) : (cur.size() - prev.size());
+    std::vector<u8> encoded(4, 0);
+    u32 chunk_count = 0;
+    out_delta_bytes = (cur.size() > prev.size()) ? (cur.size() - prev.size()) : (prev.size() - cur.size());
+
+    auto append_chunk = [&](u32 offset, const u8* bytes, u8 len) {
+        encoded.push_back(static_cast<u8>(offset & 0xFF));
+        encoded.push_back(static_cast<u8>((offset >> 8) & 0xFF));
+        encoded.push_back(static_cast<u8>((offset >> 16) & 0xFF));
+        encoded.push_back(static_cast<u8>((offset >> 24) & 0xFF));
+        encoded.push_back(len);
+        encoded.insert(encoded.end(), bytes, bytes + len);
+        ++chunk_count;
+    };
+
+    u8 xor_tmp[64];
     std::size_t off = 0;
     for (; off + 64 <= min_len; off += 64) {
-        if (diff_segment_64(prev.data() + off, cur.data() + off, nullptr, use_simd)) {
-            changed_bytes += 64;
+        if (diff_segment_64(prev.data() + off, cur.data() + off, xor_tmp, use_simd)) {
+            append_chunk(static_cast<u32>(off), xor_tmp, 64);
+            out_delta_bytes += 64;
         }
     }
-    for (; off < min_len; ++off) {
-        if (prev[off] != cur[off]) {
-            ++changed_bytes;
+    if (off < min_len) {
+        const u8 rem = static_cast<u8>(min_len - off);
+        bool any = false;
+        for (u8 i = 0; i < rem; ++i) {
+            xor_tmp[i] = static_cast<u8>(prev[off + i] ^ cur[off + i]);
+            any = any || (xor_tmp[i] != 0);
+        }
+        if (any) {
+            append_chunk(static_cast<u32>(off), xor_tmp, rem);
+            out_delta_bytes += rem;
         }
     }
-    return changed_bytes;
+    if (cur.size() > min_len) {
+        std::size_t tail = min_len;
+        while (tail < cur.size()) {
+            const u8 seg = static_cast<u8>(std::min<std::size_t>(64, cur.size() - tail));
+            append_chunk(static_cast<u32>(tail), cur.data() + tail, seg);
+            tail += seg;
+        }
+    }
+    encoded[0] = static_cast<u8>(chunk_count & 0xFF);
+    encoded[1] = static_cast<u8>((chunk_count >> 8) & 0xFF);
+    encoded[2] = static_cast<u8>((chunk_count >> 16) & 0xFF);
+    encoded[3] = static_cast<u8>((chunk_count >> 24) & 0xFF);
+    return encoded;
+}
+
+bool ApplyXorDelta(std::vector<u8>& state, const std::vector<u8>& delta, std::size_t target_size, bool use_simd) {
+    if (delta.size() < 4) return false;
+    const std::size_t prev_size = state.size();
+    state.resize(target_size, 0);
+    const u32 chunk_count = static_cast<u32>(delta[0]) |
+        (static_cast<u32>(delta[1]) << 8) |
+        (static_cast<u32>(delta[2]) << 16) |
+        (static_cast<u32>(delta[3]) << 24);
+    std::size_t pos = 4;
+    for (u32 c = 0; c < chunk_count; ++c) {
+        if (pos + 5 > delta.size()) return false;
+        const u32 offset = static_cast<u32>(delta[pos]) |
+            (static_cast<u32>(delta[pos + 1]) << 8) |
+            (static_cast<u32>(delta[pos + 2]) << 16) |
+            (static_cast<u32>(delta[pos + 3]) << 24);
+        const u8 len = delta[pos + 4];
+        pos += 5;
+        if (pos + len > delta.size() || static_cast<std::size_t>(offset) + len > target_size) {
+            return false;
+        }
+        if (len == 64 && static_cast<std::size_t>(offset) + 64 <= prev_size) {
+            xor_update_segment_64(state.data() + offset, delta.data() + pos, use_simd);
+        } else {
+            for (u8 i = 0; i < len; ++i) {
+                state[offset + i] ^= delta[pos + i];
+            }
+        }
+        pos += len;
+    }
+    return true;
 }
 
 struct RewindRingBuffer {
     std::deque<RewindSnapshot> entries;
+    std::vector<u8> last_full_snapshot;
     std::size_t total_bytes = 0;
     std::size_t budget_bytes = 128ULL * 1024ULL * 1024ULL; // 128 MB default cap
+    std::size_t since_keyframe = 0;
     bool use_simd = true;
 
-    void trim_to_budget() {
-        while (total_bytes > budget_bytes && entries.size() > 1) {
+    bool reconstruct_at(std::size_t idx, std::vector<u8>& out_buf) const {
+        if (idx >= entries.size()) return false;
+        std::size_t kf = idx;
+        while (kf > 0 && !entries[kf].is_keyframe) {
+            --kf;
+        }
+        if (!entries[kf].is_keyframe) return false;
+        out_buf = entries[kf].cst_zstd_data;
+        for (std::size_t i = kf + 1; i <= idx; ++i) {
+            if (entries[i].is_keyframe) {
+                out_buf = entries[i].cst_zstd_data;
+            } else if (!ApplyXorDelta(out_buf, entries[i].cst_zstd_data, entries[i].target_size, use_simd)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void promote_front_if_needed() {
+        while (!entries.empty() && !entries.front().is_keyframe) {
+            // Never mark a delta as a keyframe without reconstructing it; drop orphan delta entries
             total_bytes -= entries.front().cst_zstd_data.size();
             entries.pop_front();
         }
+    }
+
+    void trim_to_budget() {
+        while (total_bytes > budget_bytes && entries.size() > 1) {
+            // If index 1 is a delta and index 0 is its keyframe, reconstruct index 1 first so it becomes a valid keyframe
+            if (!entries[1].is_keyframe) {
+                std::vector<u8> rebuilt;
+                if (reconstruct_at(1, rebuilt)) {
+                    total_bytes -= entries[1].cst_zstd_data.size();
+                    total_bytes += rebuilt.size();
+                    entries[1].cst_zstd_data = std::move(rebuilt);
+                    entries[1].is_keyframe = true;
+                } else {
+                    total_bytes -= entries[1].cst_zstd_data.size();
+                    entries.erase(entries.begin() + 1);
+                    continue;
+                }
+            }
+            total_bytes -= entries.front().cst_zstd_data.size();
+            entries.pop_front();
+        }
+        promote_front_if_needed();
     }
 };
 
@@ -126,7 +267,7 @@ extern "C" {
 JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_setRewindBudgetMb(
     JNIEnv*, jobject, jint budget_mb) {
     std::scoped_lock lock{g_rewind_mutex};
-    const std::size_t clamped = static_cast<std::size_t>(std::max(16, static_cast<int>(budget_mb)));
+    const std::size_t clamped = static_cast<std::size_t>(std::clamp(static_cast<int>(budget_mb), 16, 256));
     g_rewind_budget_bytes = clamped * 1024ULL * 1024ULL;
     TrimToBudgetLocked();
 }
@@ -135,7 +276,9 @@ JNIEXPORT void JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_cle
     JNIEnv*, jobject) {
     std::scoped_lock lock{g_rewind_mutex};
     g_rewind_ring.clear();
+    g_rewind_state.last_full_snapshot.clear();
     g_rewind_total_bytes = 0;
+    g_rewind_state.since_keyframe = 0;
 }
 
 JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary_captureRewindSnapshot(
@@ -165,15 +308,33 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
                             std::chrono::system_clock::now().time_since_epoch())
                             .count();
     std::scoped_lock lock{g_rewind_mutex};
-    const std::size_t sz = buf->size();
-    if (sz > g_rewind_budget_bytes) {
+    const std::size_t full_sz = buf->size();
+    if (full_sz > g_rewind_budget_bytes) {
         return JNI_FALSE;
     }
-    const std::size_t delta_bytes = g_rewind_ring.empty()
-                                        ? sz
-                                        : ComputeRewindDeltaBytes(g_rewind_ring.back().cst_zstd_data, *buf, g_rewind_state.use_simd);
-    g_rewind_total_bytes += sz;
-    g_rewind_ring.push_back(RewindSnapshot{std::move(*buf), static_cast<jlong>(now_ms), delta_bytes});
+    const bool force_keyframe = g_rewind_ring.empty() ||
+                                g_rewind_state.last_full_snapshot.empty() ||
+                                g_rewind_state.since_keyframe >= kKeyframeInterval;
+    if (force_keyframe) {
+        g_rewind_state.last_full_snapshot = *buf;
+        g_rewind_total_bytes += full_sz;
+        g_rewind_ring.push_back(RewindSnapshot{std::move(*buf), true, full_sz, static_cast<jlong>(now_ms), full_sz});
+        g_rewind_state.since_keyframe = 1;
+    } else {
+        std::size_t delta_bytes = 0;
+        std::vector<u8> encoded = EncodeXorDelta(g_rewind_state.last_full_snapshot, *buf, delta_bytes, g_rewind_state.use_simd);
+        if (encoded.size() < (full_sz * 7) / 10) {
+            g_rewind_state.last_full_snapshot = std::move(*buf);
+            g_rewind_total_bytes += encoded.size();
+            g_rewind_ring.push_back(RewindSnapshot{std::move(encoded), false, full_sz, static_cast<jlong>(now_ms), delta_bytes});
+            ++g_rewind_state.since_keyframe;
+        } else {
+            g_rewind_state.last_full_snapshot = *buf;
+            g_rewind_total_bytes += full_sz;
+            g_rewind_ring.push_back(RewindSnapshot{std::move(*buf), true, full_sz, static_cast<jlong>(now_ms), delta_bytes});
+            g_rewind_state.since_keyframe = 1;
+        }
+    }
     TrimToBudgetLocked();
     return JNI_TRUE;
 }
@@ -193,7 +354,10 @@ JNIEXPORT jboolean JNICALL Java_com_storm3ds_emulator_nativebridge_NativeLibrary
         const std::size_t back =
             std::min<std::size_t>(std::max(1, static_cast<int>(steps_back)), g_rewind_ring.size());
         const std::size_t target_idx = g_rewind_ring.size() - back;
-        target_buf = g_rewind_ring[target_idx].cst_zstd_data;
+        if (!g_rewind_state.reconstruct_at(target_idx, target_buf) || target_buf.empty()) {
+            return JNI_FALSE;
+        }
+        g_rewind_state.last_full_snapshot = target_buf;
         // Pop future snapshots beyond the rewound point
         while (g_rewind_ring.size() > target_idx + 1) {
             g_rewind_total_bytes -= g_rewind_ring.back().cst_zstd_data.size();

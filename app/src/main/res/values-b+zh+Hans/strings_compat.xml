@@ -8,10 +8,8 @@
     <string name="compat_capability_fallback_toast">当前设备不支持 %1$s，已自动切换为 %2$s</string>
     <string name="compat_touch_stick_mode_enabled">已启用迷你摇杆模式</string>
     <string name="compat_touch_dpad_mode_enabled">已启用方向键模式</string>
-    <string name="compat_slot2_addon_title">Slot-2 扩展配件 (GBA)</string>
     <string name="compat_slot2_addon_disabled">已禁用</string>
     <string name="compat_slot2_addon_rumble_pak">震动卡带 (DS 震动包)</string>
-    <string name="compat_slot2_addon_memory_expansion">内存扩展卡带 (8 MB RAM)</string>
     <string name="compat_slot2_addon_solar_sensor">太阳光传感器 (我们的太阳 Boktai)</string>
     <string name="compat_slot2_addon_motion_pak">动作感应卡带 (陀螺仪和加速度计)</string>
     <string name="compat_slot2_addon_guitar_grip">吉他握把 (吉他英雄 4 键配件)</string>

@@ -41,7 +41,6 @@
     <string name="error_load_rom_report_issue">生成的错误日志有助于解决该问题。您想在 GitHub 上针对该日志打开一个议题吗？您需要一个 GitHub 账号。</string>
     <string name="title_emulator_running">模拟器运行中</string>
     <string name="message_stop_emulation">停止模拟并加载新的 ROM？</string>
-    <string name="error_load_gba_rom">无法加载 GBA ROM</string>
     <string name="renderer_unsupported_title">渲染器不受支持</string>
     <string name="renderer_unsupported_message">此设备/构建版本不支持 %1$s 渲染器。请在设置中更改视频渲染器。</string>
     <string name="renderer_init_failed_title">渲染器初始化失败</string>
@@ -109,7 +108,6 @@
     <string name="cheats_unavailable_ra_hardcore_enabled">硬核模式开启时无法使用金手指</string>
     <string name="no_image_selected">未选择图像</string>
     <string name="failed_to_load_image">加载图像失败</string>
-    <string name="emulator_stop_gba_mode_unsupported">不支持 GBA 模式</string>
     <string name="emulator_stop_internal_error">在 ROM 的执行过程中遇到错误</string>
     <string name="action_sort_alphabetically">按字母顺序</string>
     <string name="action_sort_recently_played">按游玩时间</string>
@@ -403,9 +401,6 @@
     <string name="label_rom_config_hg_engine_fix">使用 hg-engine 修正</string>
     <string name="label_rom_config_input_mode">控制器映射</string>
     <string name="label_rom_config_custom_input_mapping">自定义按键映射</string>
-    <string name="label_rom_config_gba_slot">GBA 卡槽</string>
-    <string name="label_rom_config_gba_rom_path">GBA ROM 路径</string>
-    <string name="label_rom_config_gba_save_path">GBA 存档路径</string>
     <string name="rom_details_configuration_tab">配置</string>
     <string name="retro_achievements_tab">Retro Achievements</string>
     <string name="rom_details_offline_achievements_tab">离线</string>
@@ -643,12 +638,14 @@
     <string name="retroachievements_unsynchronized_data_synchronized">已同步所有数据！</string>
     <string name="retroachievements_unsynchronized_data_exiting">现在将退出模拟器。</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>无限制</item>
-        <item>1.5倍</item>
-        <item>2倍</item>
-        <item>3倍</item>
-        <item>4倍</item>
-        <item>8倍</item>
+        <item>无限制 (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
+        <item>2x</item>
+        <item>3x</item>
+        <item>4x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0倍</item>
@@ -939,8 +936,6 @@
     <string name="pause_hint_accept">确认</string>
     <string name="pause_hint_resume">继续</string>
     <string name="pause_hint_back">返回</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">打开</string>
     <string name="external_hint_favorite">收藏</string>
     <string name="save_state_slot_quick">快速</string>
@@ -1474,7 +1469,6 @@
     <string name="video_ds_hinge_gap_64">Nintendo 33DS TN 转轴 (64 px)</string>
     <string name="video_ds_hinge_gap_90">Nintendo 3DS XL 转轴 (90 px)</string>
     <string name="enhancement_active_notification">已启用：%1$s</string>
-    <string name="rom_settings_slot2_addon_title">Slot-2 扩展配件 (GBA)</string>
     <string name="rom_settings_solar_sensor_title">阳光传感器（我们的太阳）</string>
     <string name="rom_settings_ir_pedometer_title">宝可计步器红外计步器</string>
     <plurals name="ir_pedometer_steps">
@@ -1575,8 +1569,8 @@
     <string name="about_credits_borked3ds_summary">适用于 Vulkan 的上游 SPIRV-Tools 验证、合法化与着色器优化管线</string>
     <string name="about_credits_azaharplus_title">Mandarine 与 3DS 扩展</string>
     <string name="about_credits_azaharplus_summary">加密 ROM/NCCH/CIA 解密辅助、旧格式兼容、速度提升与联机扩展</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Android UI 界面)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI 架构、主题、布局编辑器、实时 OCR 翻译器与触控控制</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Android Jetpack Compose UI 架构、主题、布局编辑器、实时 OCR 翻译器与触控控制</string>
     <string name="about_credits_libraries_title">开源库与工具</string>
     <string name="about_credits_libraries_summary">librashader (RetroArch Slang 着色器)、SPIRV-Tools、Glslang、VMA、libadrenotools、Dynarmic、Teakra、SoundTouch、Cubeb、Zstd、Crypto++、ML Kit</string>
     <string name="freedreno_settings">Freedreno 设置</string>
@@ -1728,4 +1722,26 @@
     <string name="storm_walkthrough_applied">金手指已启用</string>
     <string name="storm_walkthrough_open">打开</string>
     <string name="storm_walkthrough_opacity">透明度</string>
+    <string name="v870_bios_ds_verify_failed">复制后验证 DS BIOS 文件失败。</string>
+    <string name="v870_bios_ds_download_failed">下载 DS BIOS 文件失败。</string>
+    <string name="v870_bios_dsi_verify_failed">复制后验证 DSi BIOS 文件失败。</string>
+    <string name="v870_bios_dsi_download_failed">下载 DSi BIOS 文件和 NAND 镜像失败。</string>
+    <string name="a11y_hotkey_menu">菜单</string>
+    <string name="a11y_hotkey_save">快速保存</string>
+    <string name="a11y_hotkey_load">快速读取</string>
+    <string name="a11y_hotkey_ff">快进</string>
+    <string name="a11y_hotkey_rewind">倒带</string>
+    <string name="a11y_hotkey_screenshot">截图</string>
+    <string name="a11y_hotkey_swap">切换屏幕</string>
+    <string name="a11y_hotkey_mode">控制模式</string>
+    <string name="vb_single_screen_mode">Virtual Boy 单屏模式 (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">倒带 %s</string>
 </resources>

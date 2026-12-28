@@ -43,7 +43,6 @@
     <string name="error_load_rom_report_issue">이 문제를 해결하는 데 도움이 되는 오류 로그가 생성되었습니다. 이 로그로 GitHub에 이슈를 등록하시겠습니까? GitHub 계정이 필요합니다.</string>
     <string name="title_emulator_running">에뮬레이터 실행 중</string>
     <string name="message_stop_emulation">에뮬레이션을 중지하고 새 ROM을 불러올까요?</string>
-    <string name="error_load_gba_rom">GBA ROM을 불러올 수 없습니다</string>
     <string name="renderer_unsupported_title">렌더러가 지원되지 않음</string>
     <string name="renderer_unsupported_message">이 기기/빌드에서는 %1$s 렌더러를 사용할 수 없습니다. 설정에서 비디오 렌더러를 변경하세요.</string>
     <string name="renderer_init_failed_title">렌더러 초기화 실패</string>
@@ -217,7 +216,6 @@
     <string name="cheats_unavailable_ra_hardcore_enabled">Hardcore 모드가 활성화된 동안에는 치트를 사용할 수 없습니다</string>
     <string name="no_image_selected">이미지 미선택</string>
     <string name="failed_to_load_image">이미지를 불러올 수 없습니다</string>
-    <string name="emulator_stop_gba_mode_unsupported">GBA 모드는 지원되지 않습니다</string>
     <string name="emulator_stop_internal_error">ROM 실행 중 오류가 발생했습니다</string>
     <string name="action_sort_alphabetically">알파벳순</string>
     <string name="action_sort_recently_played">최근 플레이</string>
@@ -624,9 +622,6 @@
     <string name="label_rom_config_hg_engine_fix">hg-engine 수정 적용</string>
     <string name="label_rom_config_input_mode">컨트롤러 매핑</string>
     <string name="label_rom_config_custom_input_mapping">사용자 지정 키 매핑</string>
-    <string name="label_rom_config_gba_slot">GBA 슬롯</string>
-    <string name="label_rom_config_gba_rom_path">GBA ROM 경로</string>
-    <string name="label_rom_config_gba_save_path">GBA 저장 경로</string>
     <string name="rom_details_configuration_tab">설정</string>
     <string name="rom_details_audio_tab">오디오</string>
     <string name="retro_achievements_tab">RetroAchievements</string>
@@ -1282,7 +1277,6 @@
     <string name="video_ds_hinge_gap_64">Nintendo DS Lite 힌지 (64 px)</string>
     <string name="video_ds_hinge_gap_90">Nintendo DSi XL 힌지 (90 px)</string>
     <string name="enhancement_active_notification">활성화됨: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Slot-2 액세서리 (GBA)</string>
     <string name="rom_settings_solar_sensor_title">태양광 센서 (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Pokéwalker IR 만보기</string>
     <string name="wfc_custom_dns_invalid">잘못된 IPv4 주소 (예: 178.62.43.212)</string>
@@ -1379,8 +1373,8 @@
     <string name="about_credits_borked3ds_summary">Vulkan에 대한 업스트림 SPIRV-도구 검증, 합법화 및 셰이더 최적화 파이프라인</string>
     <string name="about_credits_azaharplus_title">중국어 및 3DS 확장</string>
     <string name="about_credits_azaharplus_summary">암호화된 ROM/NCCH/CIA 암호 해독 도우미, 레거시 형식 호환성, 속도 개선 및 온라인 확장</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS(안드로이드 UI 인터페이스)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Android Jetpack Compose UI 아키텍처, 테마, 레이아웃 편집기, 실시간 OCR 번역기 및 터치 컨트롤</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Android Jetpack Compose UI 아키텍처, 테마, 레이아웃 편집기, 실시간 OCR 번역기 및 터치 컨트롤</string>
     <string name="about_credits_libraries_title">오픈소스 라이브러리 및 도구</string>
     <string name="about_credits_libraries_summary">librashader(RetroArch Slang 셰이더), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML 키트</string>
     <string name="freedreno_settings">Freedreno 설정</string>
@@ -2018,10 +2012,8 @@ SDMC: %7$s</string>
     <string name="compat_capability_fallback_toast">%1$s은(는) 이 장치에서 지원되지 않습니다. %2$s로 전환되었습니다.</string>
     <string name="compat_touch_stick_mode_enabled">미니스틱 모드 활성화</string>
     <string name="compat_touch_dpad_mode_enabled">방향 버튼 모드 활성화됨</string>
-    <string name="compat_slot2_addon_title">Slot-2 액세서리 (GBA)</string>
     <string name="compat_slot2_addon_disabled">꺼짐</string>
     <string name="compat_slot2_addon_rumble_pak">Rumble Pak(DS 진동 팩)</string>
-    <string name="compat_slot2_addon_memory_expansion">메모리 확장 팩(8MB RAM)</string>
     <string name="compat_slot2_addon_solar_sensor">태양광 센서(복타이 광센서)</string>
     <string name="compat_slot2_addon_motion_pak">Motion Pak(자이로스코프 및 가속도계)</string>
     <string name="compat_slot2_addon_guitar_grip">기타 그립(기타 히어로 프렛 4개)</string>
@@ -3231,11 +3223,6 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="pref_3ds_fsr_quality_ultra_perf">울트라 성능 (33%)</string>
     <string name="arm9_overclock_2x">133 MHz (2x 오버클럭)</string>
     <string name="dsiware_boot_mode_system_menu">HOME 메뉴 런처</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
-    <string name="freedreno_name_fd_dev_features">FD_DEV_FEATURES</string>
-    <string name="freedreno_name_tu_debug">TU_DEBUG</string>
-    <string name="freedreno_name_fd_mesa_debug">FD_MESA_DEBUG</string>
     <string name="delete_game_action">게임 삭제</string>
     <string name="delete_game_subtitle">라이브러리에서 제거하고 저장소에서 ROM 파일 삭제</string>
     <string name="delete_game_confirm_title">ROM 파일을 삭제할까요?</string>
@@ -3297,12 +3284,14 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="sgw_all_platforms">모든 플랫폼</string>
     <string name="cheat_add_to_code">코드에 추가</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>무제한</item>
-        <item>1.5x</item>
+        <item>무제한 (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0x</item>
@@ -3591,4 +3580,26 @@ RAM 검색 탭을 열어 자신만의 Gateway 3DS 코드를 생성하거나 게�
     <string name="storm_walkthrough_applied">치트 활성화됨</string>
     <string name="storm_walkthrough_open">열기</string>
     <string name="storm_walkthrough_opacity">투명도</string>
+    <string name="v870_bios_ds_verify_failed">복사 후 DS BIOS 파일 확인에 실패했습니다.</string>
+    <string name="v870_bios_ds_download_failed">DS BIOS 파일 다운로드에 실패했습니다.</string>
+    <string name="v870_bios_dsi_verify_failed">복사 후 DSi BIOS 파일 확인에 실패했습니다.</string>
+    <string name="v870_bios_dsi_download_failed">DSi BIOS 파일 및 NAND 이미지 다운로드에 실패했습니다.</string>
+    <string name="a11y_hotkey_menu">메뉴</string>
+    <string name="a11y_hotkey_save">빠른 저장</string>
+    <string name="a11y_hotkey_load">빠른 불러오기</string>
+    <string name="a11y_hotkey_ff">빨리 감기</string>
+    <string name="a11y_hotkey_rewind">되감기</string>
+    <string name="a11y_hotkey_screenshot">스크린샷</string>
+    <string name="a11y_hotkey_swap">화면 전환</string>
+    <string name="a11y_hotkey_mode">조작 모드</string>
+    <string name="vb_single_screen_mode">Virtual Boy 단일 화면 모드 (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">되감기 %s</string>
 </resources>

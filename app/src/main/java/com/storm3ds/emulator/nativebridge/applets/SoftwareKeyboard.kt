@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.nativebridge.applets
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.text.InputFilter
 import android.text.Spanned
 import android.view.ContextThemeWrapper
@@ -61,7 +63,7 @@ object SoftwareKeyboard {
                 synchronized(finishLock) { finishLock.notifyAll() }
             }
         }
-        val dialog = builder.show()
+        val dialog = builder.create().showImmersive()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
             val txt = editText.text?.toString().orEmpty()
             val err = runCatching { ValidateInput(txt) }.getOrDefault(ValidationError.None)

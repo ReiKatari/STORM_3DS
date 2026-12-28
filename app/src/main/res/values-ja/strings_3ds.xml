@@ -423,9 +423,6 @@ SDMC: %7$s</string>
     <string name="retroarch_shader_edit_text">テキストとして編集</string>
     <string name="retroarch_shader_no_params">調整可能なシェーダーパラメータが見つかりません。key=value形式で手動入力できます:</string>
     <string name="retroarch_shader_reset_params">すべてのパラメータをリセット</string>
-    <string name="freedreno_name_fd_dev_features">FD_DEV_FEATURES</string>
-    <string name="freedreno_name_tu_debug">TU_DEBUG</string>
-    <string name="freedreno_name_fd_mesa_debug">FD_MESA_DEBUG</string>
     <string name="pref_3ds_quicksaves_title">クイックセーブ</string>
     <string name="pref_3ds_quicksaves_summary">クイックセーブスロットとサムネイルは /STORM 3DS/quicksaves に保存されます</string>
     <string name="pref_3ds_quicksaves_summary_path">クイックセーブフォルダ: %1$s</string>

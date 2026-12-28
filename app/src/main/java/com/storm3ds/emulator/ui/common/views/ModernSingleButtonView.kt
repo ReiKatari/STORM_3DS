@@ -818,6 +818,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> drawToggleExtraIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_LOCK_ROTATION -> drawLockRotationIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> drawStickIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_SCREENSHOT -> drawScreenshotIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_WALKTHROUGH -> drawWalkthroughIcon(canvas, cx, cy, iconSize)
                 else -> {
                     val label = getLabel().ifBlank { "BTN" }
                     drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
@@ -890,6 +892,8 @@ class ModernSingleButtonView @JvmOverloads constructor(
                 LayoutComponent.BUTTON_TOGGLE_EXTRA_BUTTONS -> drawToggleExtraIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_LOCK_ROTATION -> drawLockRotationIcon(canvas, cx, cy, iconSize)
                 LayoutComponent.BUTTON_TOGGLE_ANALOG_STICK -> drawStickIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_SCREENSHOT -> drawScreenshotIcon(canvas, cx, cy, iconSize)
+                LayoutComponent.BUTTON_WALKTHROUGH -> drawWalkthroughIcon(canvas, cx, cy, iconSize)
                 else -> {
                     val label = getLabel().ifBlank { "BTN" }
                     drawTextLabel(canvas, cx, cy, label, min(w, h) * 0.35f, w - padding * 2, style)
@@ -1272,5 +1276,41 @@ class ModernSingleButtonView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, r * 0.52f, capPaint)
         canvas.drawCircle(cx, cy, r * 0.52f, capStroke)
         canvas.drawCircle(cx, cy, r * 0.22f, ringPaint)
+    }
+
+    private fun drawScreenshotIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+        val bodyW = size * 0.86f
+        val bodyH = size * 0.62f
+        val top = cy - bodyH * 0.42f
+        val stroke = Paint(iconPaint).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2.4f
+        }
+        canvas.drawRoundRect(
+            RectF(cx - bodyW / 2f, top, cx + bodyW / 2f, top + bodyH),
+            4f, 4f, stroke,
+        )
+        canvas.drawRoundRect(
+            RectF(cx - bodyW * 0.22f, top - size * 0.12f, cx + bodyW * 0.22f, top + 1f),
+            2f, 2f, stroke,
+        )
+        canvas.drawCircle(cx, top + bodyH * 0.52f, size * 0.18f, stroke)
+    }
+
+    private fun drawWalkthroughIcon(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+        val stroke = Paint(iconPaint).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeWidth = 2.4f
+        }
+        val dot = Paint(iconPaint).apply { style = Paint.Style.FILL }
+        val leftDot = cx - size * 0.34f
+        val lineStart = cx - size * 0.16f
+        val lineEnd = cx + size * 0.36f
+        for (row in -1..1) {
+            val ry = cy + row * size * 0.26f
+            canvas.drawCircle(leftDot, ry, size * 0.06f, dot)
+            canvas.drawLine(lineStart, ry, lineEnd, ry, stroke)
+        }
     }
 }

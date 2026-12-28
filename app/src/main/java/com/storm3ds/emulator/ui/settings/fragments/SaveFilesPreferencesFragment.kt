@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.settings.fragments
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import com.storm3ds.emulator.extensions.setSummarySafe
 
 import android.net.Uri
@@ -163,7 +165,7 @@ class SaveFilesPreferencesFragment : BasePreferenceFragment(), PreferenceFragmen
                         settingsBackupManager.requestMirrorWrite()
                     }
                 }
-                .show()
+                .create().showImmersive()
         }
     }
 }

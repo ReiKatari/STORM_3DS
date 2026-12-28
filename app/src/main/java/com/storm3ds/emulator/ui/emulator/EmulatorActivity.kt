@@ -1,5 +1,7 @@
 package com.storm3ds.emulator.ui.emulator
 
+import com.storm3ds.emulator.extensions.showImmersive
+
 import android.os.Looper
 import kotlin.math.roundToInt
 
@@ -578,6 +580,10 @@ class EmulatorActivity : AppCompatActivity() {
             takeCleanScreenshot()
         }
 
+        override fun onWalkthrough() {
+            walkthroughToggleTokenState.intValue += 1
+        }
+
         override fun onRewind() {
             rewindGestureController.onPressDown()
         }
@@ -843,6 +849,7 @@ class EmulatorActivity : AppCompatActivity() {
     private val showSlowMotionSpeedDialog = mutableStateOf(false)
     private val showRewindRadialWheel = mutableStateOf(false)
     private val showFastForwardRadialWheel = mutableStateOf(false)
+    private val walkthroughToggleTokenState = androidx.compose.runtime.mutableIntStateOf(0)
     private val rewindHoldHandler by lazy(LazyThreadSafetyMode.NONE) { Handler(Looper.getMainLooper()) }
     private var isHoldRewinding = false
     private var holdRewindAccumulator = 0f
@@ -1287,6 +1294,7 @@ class EmulatorActivity : AppCompatActivity() {
             onQuickSlotCarouselRequested = { openQuickSlotCarousel() }
             onRewindSpeedWheelRequested = { openRewindRadialWheel() }
             onFastForwardSpeedWheelRequested = { openFastForwardRadialWheel() }
+            onWalkthroughRequested = { walkthroughToggleTokenState.intValue += 1 }
         }
         binding.layoutComposeGamepadOverlay.setViewCompositionStrategy(
             androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
@@ -1301,6 +1309,13 @@ class EmulatorActivity : AppCompatActivity() {
                     touchVibrator = binding.viewLayoutControls.touchVibrator,
                     prefs = defaultPrefs,
                     onQuickSlotCarouselRequested = { openQuickSlotCarousel() },
+                    onRewindSpeedWheelRequested = { openRewindRadialWheel() },
+                    onFastForwardSpeedWheelRequested = { openFastForwardRadialWheel() },
+                    onSetFastForwardActive = { active -> frontendInputHandler.setFastForwardLatched(active) },
+                    onSetRewindActive = { active ->
+                        if (active) startHoldRewindLoop() else stopHoldRewindLoop()
+                    },
+                    onWalkthroughRequested = { walkthroughToggleTokenState.intValue += 1 },
                 )
             }
         }
@@ -1467,9 +1482,10 @@ class EmulatorActivity : AppCompatActivity() {
                 val title = currentRom?.let { it.config.customName ?: it.name } ?: ""
                 StormWalkthroughHudHost(
                     gameTitle = title,
-                    platformName = "Nintendo 3DS",
-                    sgwPlatformId = 180,
+                    platformName = if (currentRom?.isVirtualBoy == true) "Nintendo Virtual Boy" else "Nintendo 3DS",
+                    sgwPlatformId = if (currentRom?.isVirtualBoy == true) 86 else 180,
                     isRaHardcore = viewModel.isRetroAchievementsHardcoreActive(),
+                    externalToggleToken = walkthroughToggleTokenState.intValue,
                 )
             }
         }
@@ -1671,9 +1687,12 @@ class EmulatorActivity : AppCompatActivity() {
                                 viewModel.setActiveQuickSlot(slotNum)
                             },
                             onSaveToSlot = { slot ->
-                                lifecycleScope.launch {
+                                lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                                     viewModel.saveStateToSlot(slot, resumeAfter = false).join()
-                                    slots = currentRom?.let { viewModel.getRomSaveStateSlots(it) } ?: emptyList()
+                                    val updatedSlots = currentRom?.let { viewModel.getRomSaveStateSlots(it) } ?: emptyList()
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                        slots = updatedSlots
+                                    }
                                 }
                             },
                             onLoadFromSlot = { slot ->
@@ -2037,9 +2056,12 @@ class EmulatorActivity : AppCompatActivity() {
                         onSelectSpeedPref = { speedPref ->
                             defaultPrefs.edit().putString("fast_forward_speed_multiplier", speedPref).apply()
                             viewModel.onSettingsChanged(resumeWhenFinished = false)
-                            if (!frontendInputHandler.fastForwardEnabled) {
+                            if (speedPref == "1" || speedPref == "1.0") {
+                                frontendInputHandler.setFastForwardLatched(false)
+                            } else {
                                 frontendInputHandler.setFastForwardLatched(true)
                             }
+                            binding.viewLayoutControls.invalidateInputControlViews()
                             activeOverlays.removeActiveOverlay(EmulatorOverlay.FAST_FORWARD_RADIAL_WHEEL)
                             showFastForwardRadialWheel.value = false
                             viewModel.resumeEmulator()
@@ -2265,7 +2287,7 @@ class EmulatorActivity : AppCompatActivity() {
                             if (it.isWidescreen3d) items.add("🖥️ 3D 16:9")
                             getString(R.string.enhancement_active_notification, items.joinToString(" • ")) to Toast.LENGTH_SHORT
                         }
-                        ToastEvent.GbaLoadFailed -> getString(R.string.error_load_gba_rom) to Toast.LENGTH_SHORT
+                        ToastEvent.GbaLoadFailed -> getString(R.string.error_load_rom) to Toast.LENGTH_SHORT
                         ToastEvent.QuickSaveSuccessful -> getString(R.string.saved) to Toast.LENGTH_SHORT
                         ToastEvent.QuickLoadSuccessful -> getString(R.string.loaded) to Toast.LENGTH_SHORT
                         ToastEvent.RewindNotEnabled -> getString(R.string.rewind_not_enabled) to Toast.LENGTH_SHORT
@@ -2288,7 +2310,7 @@ class EmulatorActivity : AppCompatActivity() {
                         ToastEvent.CannotLoadStateWhenRunningFirmware,
                         ToastEvent.CannotSaveStateWhenRunningFirmware -> getString(R.string.save_states_not_supported) to Toast.LENGTH_LONG
                         ToastEvent.CannotSwitchRetroAchievementsMode -> getString(R.string.retro_achievements_relaunch_to_apply_settings) to Toast.LENGTH_LONG
-                        ToastEvent.GbaModeNotSupported -> getString(R.string.emulator_stop_gba_mode_unsupported) to Toast.LENGTH_SHORT
+                        ToastEvent.GbaModeNotSupported -> getString(R.string.emulator_stop_internal_error) to Toast.LENGTH_SHORT
                         ToastEvent.InternalError -> getString(R.string.emulator_stop_internal_error) to Toast.LENGTH_LONG
                         ToastEvent.OfflineAchievementsLedgerTampered -> getString(R.string.offline_ra_ledger_tampered_toast) to Toast.LENGTH_LONG
                         ToastEvent.OfflineAchievementsSyncFailed -> getString(R.string.offline_ra_sync_failed_toast) to Toast.LENGTH_LONG
@@ -2821,7 +2843,7 @@ class EmulatorActivity : AppCompatActivity() {
             .setNegativeButton(R.string.offline_ra_continue_offline) { _, _ ->
                 viewModel.submitOfflineAchievementsSyncChoice(OfflineAchievementsSyncChoice.CONTINUE_OFFLINE)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun getLedgerExpirationText(expiresInMs: Long?): String? {
@@ -2880,7 +2902,7 @@ class EmulatorActivity : AppCompatActivity() {
             }
         }
         hardcorePendingExitDialog = dialog
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showRaPendingSyncProgressDialog(pending: RaPendingCounts) {
@@ -2906,7 +2928,7 @@ class EmulatorActivity : AppCompatActivity() {
             }
         }
         raPendingSyncProgressDialog = dialog
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showRaPendingSyncResultDialog(
@@ -2952,7 +2974,7 @@ class EmulatorActivity : AppCompatActivity() {
             }
         }
         raPendingSyncResultDialog = dialog
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun renderRaPendingModalState(state: RaPendingModalState) {
@@ -2999,7 +3021,7 @@ class EmulatorActivity : AppCompatActivity() {
             .setCancelable(false)
             .create()
 
-        offlineSyncProgressDialog?.show()
+        offlineSyncProgressDialog?.showImmersive()
     }
 
     override fun onStart() {
@@ -3219,7 +3241,7 @@ class EmulatorActivity : AppCompatActivity() {
                     .setOnCancelListener {
                         viewModel.resumeEmulator()
                     }
-                    .show()
+                    .create().showImmersive()
         } else {
             dismissActiveErrorDialogs()
             lastDecryptPromptedRomUri = null
@@ -4208,10 +4230,12 @@ class EmulatorActivity : AppCompatActivity() {
         val topView = binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.TOP_SCREEN)
         val bottomView = binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.BOTTOM_SCREEN)
         val hybridView = binding.viewLayoutControls.getLayoutComponentView(LayoutComponent.HYBRID_SCREEN)
+        val isVbRunning = (viewModel.emulatorState.value as? EmulatorState.RunningRom)?.rom?.isVirtualBoy == true ||
+            com.storm3ds.emulator.MelonEmulator.currentRomIsVirtualBoy()
         val isExplicitScreenLayoutMode = currentScreenLayoutMode != null &&
             currentScreenLayoutMode != com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.AUTO_ROTATE &&
             currentScreenLayoutMode != com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.OPEN_LAYOUT_EDITOR
-        val (hybridTopRect, hybridBottomRect) = if (isExplicitScreenLayoutMode) {
+        val (hybridTopRect, hybridBottomRect) = if (isExplicitScreenLayoutMode || isVbRunning) {
             null to null
         } else {
             hybridView?.let { splitHybridScreenRect(it.getRect()) } ?: (null to null)
@@ -4239,6 +4263,73 @@ class EmulatorActivity : AppCompatActivity() {
             com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.CUSTOM_TOUCH
         } else {
             currentScreenLayoutMode
+        }
+
+        if (isVbRunning) {
+            val vbAspect = com.storm3ds.emulator.domain.model.ThreeDS.VB_SCREEN_ASPECT_RATIO
+            val layoutMatchesOrientation = instantiatedLayoutIsLandscape == null || instantiatedLayoutIsLandscape == isLandscape
+            val candidateTop = (topView?.initialRect ?: topView?.getRect())?.takeIf {
+                it.width > 0 && it.height > 0 && layoutMatchesOrientation && isRectValidForSurface(it, surfaceW, surfaceH)
+            }
+            val vbRect = when (effectiveMode) {
+                com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.FULLSCREEN_LANDSCAPE -> Rect(0, 0, surfaceW.coerceAtLeast(1), surfaceH.coerceAtLeast(1))
+                com.storm3ds.emulator.ui.emulator.ui.ScreenLayoutMode.CUSTOM_TOUCH -> {
+                    val raw = if (showInteractiveScreenEditor.value && customTouchLiveTopRect != null) {
+                        customTouchLiveTopRect!!
+                    } else {
+                        candidateTop ?: loadCustomTouchRects(isLandscape, surfaceW, surfaceH)?.first
+                    }
+                    if (raw != null && raw.width > 0 && raw.height > 0) {
+                        val w = raw.width.coerceIn(96.coerceAtMost(surfaceW), surfaceW.coerceAtLeast(1))
+                        val h = raw.height.coerceIn(60.coerceAtMost(surfaceH), surfaceH.coerceAtLeast(1))
+                        Rect(raw.x.coerceIn(0, (surfaceW - w).coerceAtLeast(0)), raw.y.coerceIn(0, (surfaceH - h).coerceAtLeast(0)), w, h)
+                    } else {
+                        null
+                    }
+                }
+                else -> candidateTop
+            } ?: run {
+                if (isLandscape) {
+                    val availH = (surfaceH - topReservePx - bottomReservePx).coerceAtLeast((surfaceH * 0.66f).roundToInt())
+                    var sH = availH
+                    var sW = (sH * vbAspect).toInt()
+                    if (sW > centerAreaW) {
+                        sW = centerAreaW
+                        sH = (sW / vbAspect).toInt().coerceAtLeast(60)
+                    }
+                    Rect(leftRailPx + ((centerAreaW - sW) / 2).coerceAtLeast(0), topReservePx + ((availH - sH) / 2).coerceAtLeast(0), sW, sH)
+                } else {
+                    val isSkin = isConsoleSkinActive()
+                    val sideInset = if (isSkin) (16f * densityPx).roundToInt() else (10f * densityPx).roundToInt()
+                    val topInset = if (isSkin) (28f * densityPx).roundToInt() else (8f * densityPx).roundToInt()
+                    val minDeckPx = ((if (isSkin) 328f else 312f) * densityPx).roundToInt()
+                    val availW = (surfaceW - 2 * sideInset).coerceAtLeast(120)
+                    val maxH = (surfaceH - topInset - minDeckPx).coerceAtLeast((surfaceH * 0.34f).roundToInt())
+                    var sW = availW
+                    var sH = (sW / vbAspect).toInt()
+                    if (sH > maxH) {
+                        sH = maxH.coerceAtLeast(60)
+                        sW = (sH * vbAspect).toInt().coerceAtMost(availW)
+                    }
+                    Rect(sideInset + ((availW - sW) / 2).coerceAtLeast(0), topInset, sW, sH)
+                }
+            }
+            binding.viewLayoutControls.updateComponentRect(LayoutComponent.TOP_SCREEN, vbRect)
+            binding.viewLayoutControls.updateComponentRect(LayoutComponent.BOTTOM_SCREEN, Rect(0, 0, 0, 0))
+            lastKnownGoodTopRect = vbRect
+            lastKnownGoodBottomRect = null
+            return ScreenPresentationAreas(
+                topScreenRect = vbRect,
+                bottomScreenRect = null,
+                topAlpha = topView?.baseAlpha ?: 1f,
+                bottomAlpha = 0f,
+                topOnTop = topView?.onTop ?: false,
+                bottomOnTop = false,
+                hybridTopScreenRect = null,
+                hybridBottomScreenRect = null,
+                hybridAlpha = 0f,
+                hybridOnTop = false,
+            )
         }
 
         when (effectiveMode) {
@@ -4698,7 +4789,7 @@ class EmulatorActivity : AppCompatActivity() {
             .setCancelable(false)
             .setPositiveButton(R.string.shader_heavy_compile_continue) { _, _ -> request.response.complete(true) }
             .setNegativeButton(R.string.shader_heavy_compile_skip) { _, _ -> request.response.complete(false) }
-            .show()
+            .create().showImmersive()
     }
 
     private fun formatShaderCompileDuration(millis: Long): String {
@@ -5512,8 +5603,19 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
         val skinType = prefs.getString("video_console_skin_type", "aurora_auto_theme") ?: "aurora_auto_theme"
         val isVbRunning = (viewModel.emulatorState.value as? EmulatorState.RunningRom)?.rom?.isVirtualBoy == true ||
             com.storm3ds.emulator.MelonEmulator.currentRomIsVirtualBoy()
-        val resolvedSkin = if (isVbRunning && skinType.equals("aurora_auto_theme", ignoreCase = true)) {
-            com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC
+        val resolvedSkin = if (isVbRunning) {
+            val rawTheme = com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(skinType)
+            if (rawTheme.platformCategory() == com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinPlatform.VIRTUAL_BOY) {
+                rawTheme
+            } else {
+                when (com.storm3ds.emulator.ui.emulator.skin.Skin3DRepository.resolveEdition(rawTheme, skinType)) {
+                    "obsidian_3d" -> com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CARBON_VR
+                    "cobalt_matte_3d" -> com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_GUNMETAL_PRO
+                    "atomic_smoke_3d" -> com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_TOKYO_NIGHT
+                    "pearl_white_3d" -> com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_STORM_CYBER
+                    else -> com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.VIRTUAL_BOY_CLASSIC
+                }
+            }
         } else {
             com.storm3ds.emulator.ui.emulator.skin.ConsoleSkinTheme.fromKey(skinType)
         }
@@ -5522,6 +5624,8 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
 
         val modelCode = prefs.getString("3ds_console_model", "-1")?.toIntOrNull() ?: -1
         val isNew3ds = prefs.getBoolean("system_is_new_3ds", true)
+        binding.viewLayoutControls.activePlatform = if (isVbRunning) "virtual_boy" else if (isNew3ds) "new3ds" else "3ds"
+        binding.viewLayoutControls.invalidateInputControlViews()
         bezelSystemState.value = com.storm3ds.emulator.ui.emulator.bezel.BezelSystem.detect(
             isVirtualBoy = isVbRunning,
             isNew3ds = isNew3ds,
@@ -5799,7 +5903,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             .setNegativeButton(R.string.cancel) { _, _ ->
                 handler.post { showRendererDebugMenu() }
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun dumpVulkanDebugReportFromMenu() {
@@ -6191,7 +6295,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             }
             updateRendererDebugRuntimeButtons(dialog)
         }
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun showRendererDebugScrollDialog(
@@ -6234,7 +6338,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
             }
             updateRendererDebugRuntimeButtons(dialog)
         }
-        dialog.show()
+        dialog.showImmersive()
     }
 
     private fun updateRendererDebugRuntimeButtons(dialog: AlertDialog) {
@@ -7791,7 +7895,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 romLoadErrorDialog = null
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.ROM_LOAD_ERROR_DIALOG)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRomNotFoundDialog(romPath: String) {
@@ -7808,7 +7912,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.ROM_NOT_FOUND_DIALOG)
                 finish()
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showFirmwareLoadErrorDialog(error: EmulatorState.FirmwareLoadError) {
@@ -7826,7 +7930,7 @@ private fun refreshRomSettingsMenuIfOpen(): Boolean {
                 firmwareLoadErrorDialog = null
                 activeOverlays.removeActiveOverlay(EmulatorOverlay.FIRMWARE_LOAD_ERROR_DIALOG)
             }
-            .show()
+            .create().showImmersive()
     }
 
     private fun showRewindWindow(rewindWindow: RewindWindow) {
@@ -8226,6 +8330,7 @@ private fun RaHardcoreLoadConfirmDialog(
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
     ) {
+        com.storm3ds.emulator.extensions.ApplyImmersiveDialogWindow()
         Column(
             modifier = Modifier
                 .fillMaxWidth(0.92f)

@@ -8,10 +8,8 @@
     <string name="compat_capability_fallback_toast">この端末は%1$sに非対応のため、%2$sに切り替えました</string>
     <string name="compat_touch_stick_mode_enabled">ミニスティックモードを有効化しました</string>
     <string name="compat_touch_dpad_mode_enabled">方向ボタンモードを有効化しました</string>
-    <string name="compat_slot2_addon_title">スロット2周辺機器（GBA）</string>
     <string name="compat_slot2_addon_disabled">無効</string>
     <string name="compat_slot2_addon_rumble_pak">振動カートリッジ（DS振動パック）</string>
-    <string name="compat_slot2_addon_memory_expansion">メモリ拡張カートリッジ（8 MB RAM）</string>
     <string name="compat_slot2_addon_solar_sensor">太陽センサー（ボクらの太陽）</string>
     <string name="compat_slot2_addon_motion_pak">モーションパック（ジャイロ・加速度センサー）</string>
     <string name="compat_slot2_addon_guitar_grip">ギターグリップ（Guitar Hero 4フレット）</string>

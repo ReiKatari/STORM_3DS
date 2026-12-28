@@ -311,6 +311,10 @@ jintArray Java_com_storm3ds_emulator_nativebridge_model_GameInfo_getIcon(JNIEnv*
     }
 
     jintArray icon = env->NewIntArray(static_cast<jsize>(argb_pixels.size()));
+    if (!icon || env->ExceptionCheck()) {
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        return nullptr;
+    }
     env->SetIntArrayRegion(icon, 0, env->GetArrayLength(icon), argb_pixels.data());
 
     return icon;

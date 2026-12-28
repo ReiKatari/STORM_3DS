@@ -43,7 +43,6 @@
     <string name="error_load_rom_report_issue">एक त्रुटि लॉग तैयार किया गया है जो इस समस्या को हल करने में मदद कर सकता है। क्या आप इस लॉग के साथ GitHub पर एक मुद्दा खोलना चाहते हैं? इसके लिए GitHub खाता आवश्यक होगा।</string>
     <string name="title_emulator_running">एमुलेटर चल रहा है</string>
     <string name="message_stop_emulation">एमुलेशन रोकें और नया ROM लोड करें?</string>
-    <string name="error_load_gba_rom">GBA ROM लोड नहीं हो सका</string>
     <string name="renderer_unsupported_title">रेंडरर समर्थित नहीं है</string>
     <string name="renderer_unsupported_message">%1$s रेंडरर इस डिवाइस/बिल्ड पर उपलब्ध नहीं है। सेटिंग्स में वीडियो रेंडरर बदलें।</string>
     <string name="renderer_init_failed_title">रेंडरर प्रारंभ करने में विफल</string>
@@ -217,7 +216,6 @@
     <string name="cheats_unavailable_ra_hardcore_enabled">Hardcore मोड सक्षम होने पर चीट्स उपलब्ध नहीं हैं</string>
     <string name="no_image_selected">कोई इमेज चयनित नहीं</string>
     <string name="failed_to_load_image">छवि लोड करने में विफल</string>
-    <string name="emulator_stop_gba_mode_unsupported">GBA मोड समर्थित नहीं है</string>
     <string name="emulator_stop_internal_error">ROM निष्पादन के दौरान एक त्रुटि हुई</string>
     <string name="action_sort_alphabetically">वर्णमाला क्रम में</string>
     <string name="action_sort_recently_played">हाल में खेले गए</string>
@@ -624,9 +622,6 @@
     <string name="label_rom_config_hg_engine_fix">hg-engine फ़िक्स उपयोग करें</string>
     <string name="label_rom_config_input_mode">कंट्रोलर मैपिंग</string>
     <string name="label_rom_config_custom_input_mapping">कस्टम की मैपिंग</string>
-    <string name="label_rom_config_gba_slot">GBA स्लॉट</string>
-    <string name="label_rom_config_gba_rom_path">GBA ROM पथ</string>
-    <string name="label_rom_config_gba_save_path">GBA सेव पथ</string>
     <string name="rom_details_configuration_tab">कॉन्फ़िगरेशन</string>
     <string name="rom_details_audio_tab">ऑडियो</string>
     <string name="retro_achievements_tab">RetroAchievements</string>
@@ -1282,7 +1277,6 @@
     <string name="video_ds_hinge_gap_64">Nintendo DS Lite हिंज (64 px)</string>
     <string name="video_ds_hinge_gap_90">Nintendo DSi XL हिंज (90 px)</string>
     <string name="enhancement_active_notification">सक्रिय: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Slot-2 एक्सेसरी (GBA)</string>
     <string name="rom_settings_solar_sensor_title">सौर सेंसर (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Pokéwalker IR पेडोमीटर</string>
     <string name="wfc_custom_dns_invalid">अमान्य IPv4 पता (उदाहरण: 178.62.43.212)</string>
@@ -1379,8 +1373,8 @@
     <string name="about_credits_borked3ds_summary">Vulkan के लिए अपस्ट्रीम SPIRV-टूल्स सत्यापन, वैधीकरण और शेडर अनुकूलन पाइपलाइन</string>
     <string name="about_credits_azaharplus_title">मंदारिन और 3डीएस एक्सटेंशन</string>
     <string name="about_credits_azaharplus_summary">एन्क्रिप्टेड ROM/NCCH/CIA डिक्रिप्शन सहायक, विरासत प्रारूप अनुकूलता, गति में सुधार और ऑनलाइन एक्सटेंशन</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (एंड्रॉइड यूआई इंटरफ़ेस)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - एंड्रॉइड जेटपैक कंपोज़ यूआई आर्किटेक्चर, थीम, लेआउट संपादक, लाइव ओसीआर अनुवादक और स्पर्श नियंत्रण</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">एंड्रॉइड जेटपैक कंपोज़ यूआई आर्किटेक्चर, थीम, लेआउट संपादक, लाइव ओसीआर अनुवादक और स्पर्श नियंत्रण</string>
     <string name="about_credits_libraries_title">ओपन सोर्स लाइब्रेरी और टूल</string>
     <string name="about_credits_libraries_summary">लाइब्रशैडर (रेट्रोआर्क स्लैंग शेडर्स), एसपीआईआरवी-टूल्स, ग्लस्लैंग, वीएमए, लिबैड्रेनोटूल्स, डायनर्मिक, टेकरा, साउंडटच, क्यूबेब, जेडएसटीडी, क्रिप्टो++, एमएल किट</string>
     <string name="freedreno_settings">Freedreno सेटिंग्स</string>
@@ -2018,10 +2012,8 @@ aes_keys.txt / key.txt: %3$s
     <string name="compat_capability_fallback_toast">%1$s इस डिवाइस पर समर्थित नहीं है, %2$s पर स्विच किया गया है</string>
     <string name="compat_touch_stick_mode_enabled">मिनी-स्टिक मोड सक्षम</string>
     <string name="compat_touch_dpad_mode_enabled">दिशात्मक बटन मोड सक्षम किया गया</string>
-    <string name="compat_slot2_addon_title">Slot-2 एक्सेसरी (GBA)</string>
     <string name="compat_slot2_addon_disabled">अक्षम</string>
     <string name="compat_slot2_addon_rumble_pak">रंबल पाक (डीएस कंपन पैक)</string>
-    <string name="compat_slot2_addon_memory_expansion">मेमोरी एक्सपेंशन पाक (8 एमबी रैम)</string>
     <string name="compat_slot2_addon_solar_sensor">सौर सेंसर (बोक्टाई लाइट सेंसर)</string>
     <string name="compat_slot2_addon_motion_pak">मोशन पाक (जाइरोस्कोप और एक्सेलेरोमीटर)</string>
     <string name="compat_slot2_addon_guitar_grip">गिटार ग्रिप (4 गिटार हीरो फ़्रीट्स)</string>
@@ -3231,11 +3223,6 @@ aes_keys.txt / key.txt: %3$s
     <string name="pref_3ds_fsr_quality_ultra_perf">अल्ट्रा प्रदर्शन (33%)</string>
     <string name="arm9_overclock_2x">133 MHz (2x ओवरक्लॉक)</string>
     <string name="dsiware_boot_mode_system_menu">HOME मेनू लॉन्चर</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
-    <string name="freedreno_name_fd_dev_features">FD_DEV_FEATURES</string>
-    <string name="freedreno_name_tu_debug">TU_DEBUG</string>
-    <string name="freedreno_name_fd_mesa_debug">FD_MESA_DEBUG</string>
     <string name="delete_game_action">गेम हटाएं</string>
     <string name="delete_game_subtitle">लाइब्रेरी से हटाएं और स्टोरेज से ROM फ़ाइल मिटाएं</string>
     <string name="delete_game_confirm_title">ROM फ़ाइल हटाएं?</string>
@@ -3297,12 +3284,14 @@ aes_keys.txt / key.txt: %3$s
     <string name="sgw_all_platforms">सभी प्लेटफ़ॉर्म</string>
     <string name="cheat_add_to_code">कोड में जोड़ें</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>असीमित</item>
-        <item>1.5x</item>
+        <item>असीमित (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="frame_limit_speed_multiplier_options">
         <item>1.0x</item>
@@ -3591,4 +3580,26 @@ aes_keys.txt / key.txt: %3$s
     <string name="storm_walkthrough_applied">चीट चालू हुआ</string>
     <string name="storm_walkthrough_open">खोलें</string>
     <string name="storm_walkthrough_opacity">पारदर्शिता</string>
+    <string name="v870_bios_ds_verify_failed">कॉपी करने के बाद DS BIOS फ़ाइलों की पुष्टि विफल रही।</string>
+    <string name="v870_bios_ds_download_failed">DS BIOS फ़ाइलें डाउनलोड करने में विफल।</string>
+    <string name="v870_bios_dsi_verify_failed">कॉपी करने के बाद DSi BIOS फ़ाइलों की पुष्टि विफल रही।</string>
+    <string name="v870_bios_dsi_download_failed">DSi BIOS फ़ाइलें और NAND छवि डाउनलोड करने में विफल।</string>
+    <string name="a11y_hotkey_menu">मेनू</string>
+    <string name="a11y_hotkey_save">त्वरित सेव</string>
+    <string name="a11y_hotkey_load">त्वरित लोड</string>
+    <string name="a11y_hotkey_ff">फास्ट फॉरवर्ड</string>
+    <string name="a11y_hotkey_rewind">रिवाइंड</string>
+    <string name="a11y_hotkey_screenshot">स्क्रीनशॉट</string>
+    <string name="a11y_hotkey_swap">स्क्रीन बदलें</string>
+    <string name="a11y_hotkey_mode">नियंत्रण मोड</string>
+    <string name="vb_single_screen_mode">Virtual Boy सिंगल-स्क्रीन मोड (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">रिवाइंड %s</string>
 </resources>

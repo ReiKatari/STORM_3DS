@@ -37,6 +37,9 @@ void DspInterface::SetSink(AudioCore::SinkType sink_type, std::string_view audio
     // Dispose of the current sink first to avoid contention.
     sink.reset();
 
+    if (fifo_pop_buffer.size() < fifo.Capacity() * 2) {
+        fifo_pop_buffer.resize(fifo.Capacity() * 2);
+    }
     sink = AudioCore::GetSinkDetails(sink_type).create_sink(audio_device);
     sink->SetCallback(
         [this](s16* buffer, std::size_t num_frames) { OutputCallback(buffer, num_frames); });
@@ -237,10 +240,8 @@ void DspInterface::OutputCallback(s16* buffer, std::size_t num_frames) {
 
     std::size_t frames_written = 0;
     if (performing_time_stretching) {
-        if (fifo_pop_buffer.size() < fifo.Capacity() * 2) {
-            fifo_pop_buffer.resize(fifo.Capacity() * 2);
-        }
-        const std::size_t num_in = fifo.Pop(fifo_pop_buffer.data(), fifo.Capacity());
+        const std::size_t max_pop = std::min(fifo.Capacity(), fifo_pop_buffer.size() / 2);
+        const std::size_t num_in = max_pop > 0 ? fifo.Pop(fifo_pop_buffer.data(), max_pop) : 0;
         frames_written =
             time_stretcher.Process(fifo_pop_buffer.data(), num_in, buffer, num_frames);
     } else {

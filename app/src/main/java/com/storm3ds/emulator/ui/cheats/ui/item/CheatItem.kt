@@ -151,6 +151,7 @@ fun CheatItem(
                 expanded = showCheatOptions,
                 onDismissRequest = { showCheatOptions = false },
             ) {
+        com.storm3ds.emulator.extensions.StormPopupImmersiveEffect()
                 DropdownMenuItem(
                     onClick = {
                         showCheatOptions = false

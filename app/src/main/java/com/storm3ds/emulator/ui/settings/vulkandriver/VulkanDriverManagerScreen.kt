@@ -1220,7 +1220,7 @@ private fun RepositoriesHubTab(
             trailingIcon = {
                 if (state.searchQuery.isNotEmpty()) {
                     IconButton(onClick = { onSearchQueryChange("") }) {
-                        Icon(Icons.Filled.Clear, contentDescription = null, tint = colors.text2)
+                        Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear), tint = colors.text2)
                     }
                 }
             },

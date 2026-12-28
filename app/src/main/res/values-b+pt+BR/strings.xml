@@ -32,7 +32,6 @@
     <string name="error_load_rom_report_issue">Foi gerado um log (registro de erros) que pode ajudar a resolver este problema. Você quer abrir um problema no GitHub com este log (registro)? Você precisará de uma conta no GitHub.</string>
     <string name="title_emulator_running">Emulador em execução</string>
     <string name="message_stop_emulation">Parar a emulação e carregar a nova ROM?</string>
-    <string name="error_load_gba_rom">Não foi possível carregar a ROM do GBA</string>
     <string name="action_search_roms">Pesquisar ROMs</string>
     <string name="action_sort_roms">Ordenar ROMs</string>
     <string name="action_boot_firmware">Firmware de inicialização</string>
@@ -189,8 +188,6 @@
     <string name="symbol_decrease">-</string>
     <string name="rom_settings">Configurações da ROM</string>
     <string name="label_rom_config_console">Sistema Inicializador</string>
-    <string name="label_rom_config_gba_rom_path">Caminho da ROM de GBA</string>
-    <string name="label_rom_config_gba_save_path">Caminho do arquivo de salvamento GBA</string>
     <string name="theme_option_light">Claro</string>
     <string name="theme_option_dark">Escuro</string>
     <string name="theme_option_system_default">Padrão do Sistema</string>
@@ -248,12 +245,14 @@
     <string name="background_deleted">Plano de fundo deletado</string>
     <string name="background_add_processing_failed">Falha ao processar a imagem de plano de fundo selecionada. Certifique-se de que não está corrompida.</string>
     <string-array name="fast_forward_speed_multiplier_options">
-        <item>Ilimitado</item>
-        <item>1.5x</item>
+        <item>Ilimitado (MAX)</item>
+        <item>0.5x</item>
+        <item>1x</item>
         <item>2x</item>
         <item>3x</item>
         <item>4x</item>
-        <item>8x</item>
+        <item>5x</item>
+        <item>6x</item>
     </string-array>
     <string-array name="rom_icon_filtering_options">
         <item>Nenhum (Pixelado)</item>
@@ -501,7 +500,6 @@
     <string name="cheats_unavailable_ra_hardcore_enabled">Os códigos de trapaça não estão disponíveis enquanto o modo Hardcore estiver ativado</string>
     <string name="no_image_selected">Nenhuma imagem selecionada</string>
     <string name="failed_to_load_image">Falha ao carregar a imagem</string>
-    <string name="emulator_stop_gba_mode_unsupported">O modo GBA não é suportado</string>
     <string name="emulator_stop_internal_error">Ocorreu um erro durante a execução da ROM</string>
     <string name="action_layout_export">Exportar para arquivo</string>
     <string name="action_layout_import">Importar layout</string>
@@ -584,8 +582,6 @@
     <string name="pause_hint_accept">Confirmar</string>
     <string name="pause_hint_resume">Continuar</string>
     <string name="pause_hint_back">Voltar</string>
-    <string name="app_brand_watermelon">STORM</string>
-    <string name="app_brand_ds"> 3DS</string>
     <string name="external_hint_open">Abrir</string>
     <string name="external_hint_favorite">Favorito</string>
     <string name="save_state_slot_quick">RÁPIDO</string>
@@ -788,7 +784,6 @@
     <string name="label_rom_config_hg_engine_fix">Usar correção hg-engine</string>
     <string name="label_rom_config_input_mode">Mapeamento do controle</string>
     <string name="label_rom_config_custom_input_mapping">Mapeamento personalizado de botões</string>
-    <string name="label_rom_config_gba_slot">Slot de GBA</string>
     <string name="rom_details_configuration_tab">Configuração</string>
     <string name="rom_details_audio_tab">Áudio</string>
     <string name="retro_achievements_tab">Retro​Achievements</string>
@@ -1417,7 +1412,6 @@ Importá-los para o STORM 3DS?</string>
     <string name="video_ds_hinge_gap_64">Dobradiça do Nintendo 33DS TN (64 px)</string>
     <string name="video_ds_hinge_gap_90">Dobradiça do Nintendo 3DS XL (90 px)</string>
     <string name="enhancement_active_notification">Ativo: %1$s</string>
-    <string name="rom_settings_slot2_addon_title">Acessório de Slot-2 (GBA)</string>
     <string name="rom_settings_solar_sensor_title">Sensor solar (Boktai)</string>
     <string name="rom_settings_ir_pedometer_title">Pedômetro IR Pokéwalker</string>
     <plurals name="ir_pedometer_steps">
@@ -1531,8 +1525,8 @@ Importá-los para o STORM 3DS?</string>
     <string name="about_credits_borked3ds_summary">Pipeline upstream de validação, legalização e otimização de shaders SPIRV-Tools para Vulkan</string>
     <string name="about_credits_azaharplus_title">Mandarine e extensões 3DS</string>
     <string name="about_credits_azaharplus_summary">Auxiliares de descriptografia de ROM/NCCH/CIA criptografados, compatibilidade com formatos legados, melhorias de velocidade e extensões online</string>
-    <string name="about_credits_watermelonds_title">STORM 3DS (Interface UI Android)</string>
-    <string name="about_credits_watermelonds_summary">STORM 3DS - Arquitetura de UI Android Jetpack Compose, temas, editor de layout, tradutor OCR ao vivo e controles por toque</string>
+    <string name="about_credits_watermelonds_title">WatermelonDS (SapphireRhodonite)</string>
+    <string name="about_credits_watermelonds_summary">Arquitetura de UI Android Jetpack Compose, temas, editor de layout, tradutor OCR ao vivo e controles por toque</string>
     <string name="about_credits_libraries_title">Bibliotecas e ferramentas de código aberto</string>
     <string name="about_credits_libraries_summary">librashader (shaders Slang do RetroArch), SPIRV-Tools, Glslang, VMA, libadrenotools, Dynarmic, Teakra, SoundTouch, Cubeb, Zstd, Crypto++, ML Kit</string>
     <string name="freedreno_settings">Configurações do Freedreno</string>
@@ -1684,4 +1678,26 @@ Importá-los para o STORM 3DS?</string>
     <string name="storm_walkthrough_applied">Código ativado</string>
     <string name="storm_walkthrough_open">Abrir</string>
     <string name="storm_walkthrough_opacity">Opacidade</string>
+    <string name="v870_bios_ds_verify_failed">Falha ao verificar os arquivos BIOS do DS apos copiar.</string>
+    <string name="v870_bios_ds_download_failed">Falha ao baixar os arquivos BIOS do DS.</string>
+    <string name="v870_bios_dsi_verify_failed">Falha ao verificar os arquivos BIOS do DSi apos copiar.</string>
+    <string name="v870_bios_dsi_download_failed">Falha ao baixar os arquivos BIOS do DSi e imagem NAND.</string>
+    <string name="a11y_hotkey_menu">Menu</string>
+    <string name="a11y_hotkey_save">Salvamento rapido</string>
+    <string name="a11y_hotkey_load">Carregamento rapido</string>
+    <string name="a11y_hotkey_ff">Avanco rapido</string>
+    <string name="a11y_hotkey_rewind">Retroceder</string>
+    <string name="a11y_hotkey_screenshot">Captura de tela</string>
+    <string name="a11y_hotkey_swap">Trocar telas</string>
+    <string name="a11y_hotkey_mode">Modo de controle</string>
+    <string name="vb_single_screen_mode">Modo de tela unica Virtual Boy (384x224)</string>
+    <string name="speed_0_5x">0.5X</string>
+    <string name="speed_1x">1X</string>
+    <string name="speed_2x">2X</string>
+    <string name="speed_3x">3X</string>
+    <string name="speed_4x">4X</string>
+    <string name="speed_5x">5X</string>
+    <string name="speed_6x">6X</string>
+    <string name="speed_max">MAX</string>
+    <string name="rewind_speed_fmt">Retroceder %s</string>
 </resources>

@@ -423,9 +423,6 @@ SDMC : %7$s</string>
     <string name="retroarch_shader_edit_text">Modifier en texte</string>
     <string name="retroarch_shader_no_params">Aucun parametre reglable trouve pour ce preset. Vous pouvez saisir cle=valeur manuellement :</string>
     <string name="retroarch_shader_reset_params">Reinitialiser les parametres</string>
-    <string name="freedreno_name_fd_dev_features">FD_DEV_FEATURES</string>
-    <string name="freedreno_name_tu_debug">TU_DEBUG</string>
-    <string name="freedreno_name_fd_mesa_debug">FD_MESA_DEBUG</string>
     <string name="pref_3ds_quicksaves_title">Sauvegardes rapides</string>
     <string name="pref_3ds_quicksaves_summary">Les emplacements rapides et aperçus sont stockés dans /STORM 3DS/quicksaves</string>
     <string name="pref_3ds_quicksaves_summary_path">Dossier des sauvegardes rapides: %1$s</string>

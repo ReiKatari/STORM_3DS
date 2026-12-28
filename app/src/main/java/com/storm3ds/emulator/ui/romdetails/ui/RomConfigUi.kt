@@ -1,4 +1,5 @@
 package com.storm3ds.emulator.ui.romdetails.ui
+import androidx.compose.foundation.layout.FlowRow
 
 import android.app.Activity
 import android.app.ActivityManager
@@ -543,7 +544,7 @@ private fun Content(
                 onClick = {
                     fastForwardSpeedDialogState.show(
                         title = context.getString(R.string.rom_config_speed_multiplier),
-                        items = listOf(null, -1f, 1.5f, 2f, 3f, 4f, 8f),
+                        items = listOf(null, 0.5f, 1f, 2f, 3f, 4f, 5f, 6f, -1f),
                         labelOf = {
                             when (it) {
                                 null -> useGlobalWithValue(
@@ -1117,7 +1118,7 @@ private fun Content(
     }
 
     if (showResetConfirmDialog) {
-        androidx.compose.material.AlertDialog(
+        com.storm3ds.emulator.ui.common.StormModalDialog(
             onDismissRequest = { showResetConfirmDialog = false },
             backgroundColor = com.storm3ds.emulator.ui.theme.watermelon.surface,
             title = {

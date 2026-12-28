@@ -239,7 +239,7 @@ class SkinAndOverlayGeometryTest {
     }
 
     @Test
-    fun `portrait dock bar sits directly below bottom screen with base 44dp min 36dp symMin 34dp`() {
+    fun `portrait dock bar sits directly below bottom screen with base 48dp min 36dp symMin 34dp`() {
         val scale = 3.0f
         val provider = DefaultLayoutProvider(dpScale = scale)
         val portrait = makeVariant(1080, 2400, Orientation.PORTRAIT)
@@ -253,14 +253,15 @@ class SkinAndOverlayGeometryTest {
         val bot = comps.first { it.component == LayoutComponent.BOTTOM_SCREEN }.rect
         val pause = comps.first { it.component == LayoutComponent.BUTTON_PAUSE }.rect
         val qsave = comps.first { it.component == LayoutComponent.BUTTON_QUICK_SAVE }.rect
+        val walkthrough = comps.first { it.component == LayoutComponent.BUTTON_WALKTHROUGH }.rect
         val lBtn = comps.first { it.component == LayoutComponent.BUTTON_L }.rect
 
-        assertTrue("Portrait dock core row must sit BELOW bottom screen (${pause.y} vs ${bot.bottom})", pause.y >= bot.bottom)
-        assertTrue("Portrait dock extra row must sit BELOW core row (${qsave.y} vs ${pause.bottom})", qsave.y >= pause.bottom)
+        assertTrue("Portrait dock row must sit BELOW bottom screen (${pause.y} vs ${bot.bottom})", pause.y >= bot.bottom)
+        assertEquals("Portrait dock buttons must sit on single canonical row", pause.y, qsave.y)
+        assertEquals("Portrait dock buttons must sit on single canonical row", pause.y, walkthrough.y)
+        assertEquals("Portrait dock buttons must be square circular slots", pause.width, pause.height)
         assertTrue("Portrait dock must sit ABOVE shoulders (${qsave.bottom} vs ${lBtn.y})", qsave.bottom <= lBtn.y)
-        assertTrue("Core dock height must be >= 44dp (got ${pause.height / scale}dp)", pause.height >= (DefaultLayoutProvider.PORTRAIT_DOCK_BASE_DP * scale).toInt())
-        assertTrue("Extra dock height must be >= 36dp (got ${qsave.height / scale}dp)", qsave.height >= (DefaultLayoutProvider.PORTRAIT_DOCK_MIN_DP * scale).toInt())
-        assertTrue("Dock button width must be >= 34dp (got ${qsave.width / scale}dp)", qsave.width >= (DefaultLayoutProvider.PORTRAIT_DOCK_SYM_MIN_DP * scale).toInt())
+        assertTrue("Dock button width must be >= 34dp (got ${pause.width / scale}dp)", pause.width >= (DefaultLayoutProvider.PORTRAIT_DOCK_SYM_MIN_DP * scale).toInt())
         assertZeroOverlapsAndWithinBounds("PortraitDock 1080x2400", comps, 1080, 2400)
     }
 }

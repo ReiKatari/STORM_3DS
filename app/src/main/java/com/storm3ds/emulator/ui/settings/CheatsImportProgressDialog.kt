@@ -13,6 +13,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import com.storm3ds.emulator.R
 import com.storm3ds.emulator.databinding.DialogCheatsImportProgressBinding
+import com.storm3ds.emulator.extensions.applyImmersiveFullscreen
+import com.storm3ds.emulator.extensions.installImmersiveGuard
 import com.storm3ds.emulator.domain.model.CheatImportProgress
 import com.storm3ds.emulator.ui.settings.viewmodel.CheatsPreferencesViewModel
 
@@ -38,6 +40,8 @@ class CheatsImportProgressDialog : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        dialog?.window?.applyImmersiveFullscreen()
+        dialog?.window?.installImmersiveGuard()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
